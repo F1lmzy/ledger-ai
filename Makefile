@@ -42,6 +42,11 @@ eval-docker:
 	$(COMPOSE) run --rm -e PGDATABASE=ledger_infra_test migrate
 	$(COMPOSE) run --rm --no-deps -v "$$(pwd)/evals:/app/evals" -v "$$(pwd)/AGENT-DEV-DOCS:/app/AGENT-DEV-DOCS:ro" -e TEST_DATABASE_URL=postgresql://ledger:ledger@postgres:5432/ledger_infra_test -e TEMPORAL_ADDRESS=temporal:7233 -e EVAL_APP=$(EVAL_APP) -e USE_DURABLE_WORKFLOWS=0 api sh -ec "pip install -q --no-cache-dir pytest pytest-asyncio reportlab && python -m evals.runner && chown $$(id -u):$$(id -g) /app/evals/latest_results.json"
 
+benchmark benchmark-live:
+	$(COMPOSE) build api
+	mkdir -p outputs
+	$(COMPOSE) run --rm --no-deps -e BLOB_ROOT= -e OCR_LIVE_PAGE_BUDGET="$(OCR_LIVE_PAGE_BUDGET)" -e EVAL_MODE=$(if $(filter benchmark-live,$@),live,offline) -v "$$(pwd)/evals:/app/evals:ro" -v "$$(pwd)/outputs:/app/outputs" -v "$$(pwd)/AGENT-DEV-DOCS:/app/AGENT-DEV-DOCS:ro" api sh -ec "python -m evals.benchmark && chown -R $$(id -u):$$(id -g) /app/outputs"
+
 check-cf:
 	cd $(CF) && npm ci && npx tsc && npx wrangler deploy --dry-run
 

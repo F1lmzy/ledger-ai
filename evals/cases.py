@@ -39,6 +39,16 @@ CASES = {
             INGEST + "signature_on_following_receipt_does_not_execute_assignment",
             API + "e19_execution_audit_excludes_unexecuted_events"),
     "E20": ("Family and row deltas", API + "e20_family_swap_and_alias"),
+    "E21": ("Claim entailment", "evals/product.py::test_claim", "backend/tests/test_product.py::test_integrated_claim_failure_and_rollback"),
+    "E22": ("Decision coverage", "evals/product.py::test_coverage"),
+    "E23": ("Post-draft PDF", "evals/product.py::test_pdf"),
+    "E24": ("Version lifecycle", "evals/product.py::test_history"),
+    "E25": ("Multiple independent slots", "evals/product.py::test_multiple", "backend/tests/test_product.py::test_new_matter_multi_slot"),
+    "E26": ("Integrated scan", "evals/product.py::test_scan"),
+    "E27": ("No unsupported terms", "evals/product.py::test_missing"),
+    "E28": ("Financing reconciliation", "evals/product.py::test_financial", "backend/tests/test_product.py::test_workbook_tools"),
+    "E29": ("Citation completeness", "evals/product.py::test_citations"),
+    "E30": ("Full product regression", "evals/product.py::test_product"),
 }
 
 LIVE = {"E03": CHECK + "live_ocr", "E15": CHECK + "live_llm"}

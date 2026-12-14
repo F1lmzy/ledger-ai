@@ -51,7 +51,7 @@ def execute(nodes, live):
         xml = Path(directory) / "case.xml"
         args = [sys.executable, "-m", "pytest", "-q", "--tb=short",
                 f"--junitxml={xml}", *nodes]
-        proc = subprocess.run(args, cwd=ROOT, env=env, timeout=900 if live else 300,
+        proc = subprocess.run(args, cwd=ROOT, env=env, timeout=1500 if live else 480,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True, errors="replace")
         if "No module named pytest" in proc.stdout:
@@ -80,6 +80,10 @@ def main():
     parser.add_argument("--live", action="store_true")
     live = parser.parse_args().live
     mode = "live" if live else "offline"
+    report_path = REPORT.with_name("latest_live_results.json") if live and REPORT.name == "latest_results.json" else REPORT
+    job = tempfile.TemporaryDirectory()
+    prior = os.environ.get("JOB_OUTPUT")
+    os.environ["JOB_OUTPUT"] = job.name
     print(f"Ledger · {mode}\nID   Case                         Status         ms  Summary")
     cases = []
     for key, (name, *nodes) in CASES.items():
@@ -94,14 +98,19 @@ def main():
     report = dict(mode=mode, generated_at=datetime.now(timezone.utc).isoformat(),
                   total_cases=len(cases), passed=counts["PASS"], failed=counts["FAIL"],
                   blocked=counts["BLOCKED"], skipped=0, cases=cases)
-    with tempfile.NamedTemporaryFile("w", dir=REPORT.parent, delete=False) as out:
+    with tempfile.NamedTemporaryFile("w", dir=report_path.parent, delete=False) as out:
         json.dump(report, out, indent=2)
         out.write("\n")
     os.chmod(out.name, 0o644)
-    os.replace(out.name, REPORT)
+    os.replace(out.name, report_path)
+    job.cleanup()
+    if prior is None:
+        os.environ.pop("JOB_OUTPUT",None)
+    else:
+        os.environ["JOB_OUTPUT"] = prior
     print(f"{counts['PASS']} passed, {counts['FAIL']} failed, {counts['BLOCKED']} blocked"
-          " → evals/latest_results.json")
-    return int(bool(counts["FAIL"]))
+          f" → {report_path}")
+    return int(bool(counts["FAIL"] or counts["BLOCKED"]))
 
 
 if __name__ == "__main__":

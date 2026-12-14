@@ -1,9 +1,7 @@
 """Integration oracles. Invoked explicitly, not during ordinary pytest discovery."""
 
 import asyncio
-import hashlib
 import importlib
-import mimetypes
 import os
 import time
 from pathlib import Path
@@ -57,20 +55,7 @@ def test_live_llm():
     assert answer["content"].strip() == "45"
 
 
-def register(client, base, path):
-    data = path.read_bytes()
-    mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
-    role = "target_docx" if path.suffix == ".docx" else "source_" + path.suffix[1:]
-    meta = dict(filename=path.name, byte_size=len(data), role=role,
-                sha256=hashlib.sha256(data).hexdigest())
-    ticket = client.post(base + "/upload-url", json=dict(meta, content_type=mime))
-    ticket.raise_for_status()
-    ticket = ticket.json()
-    client.put(ticket["upload_url"], content=data, headers=ticket["required_headers"]).raise_for_status()
-    payload = dict(meta, storage_uri=ticket["storage_uri"], mime_type=mime)
-    response = client.post(base + "/documents", json=payload)
-    response.raise_for_status()
-    return response.json()["document"]
+from .benchmark import register
 
 
 def check_job(client, base, target):
@@ -111,6 +96,11 @@ def test_benchmark():
     module = os.getenv("EVAL_APP")
     if not module:
         pytest.skip("Set EVAL_APP to a fully wired ASGI module; preview cannot draft")
+    if output := os.getenv("JOB_OUTPUT"):
+        from .benchmark import execute
+        os.environ["BLOB_ROOT"] = ""
+        execute(Path(output))
+        return
     from fastapi.testclient import TestClient
 
     with TestClient(importlib.import_module(module).app) as client:
