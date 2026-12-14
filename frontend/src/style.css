@@ -237,6 +237,12 @@ ins,
 [role="alert"] {
   padding: 0.7rem 1rem;
 }
+[role="status"] {
+  background: #e8f5f1;
+  color: var(--ink);
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
 blockquote,
 article {
   border: 1px solid var(--line);

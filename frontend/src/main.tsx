@@ -191,6 +191,7 @@ function Workspace({ mid }: { mid: string }) {
   const [run, setRun] = useState<C.WorkflowRun | null>(null);
   const [mode, setMode] = useState("full");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [revision, bump] = useState(0);
   const refresh = useCallback(() => bump((r) => r + 1), []);
@@ -244,12 +245,17 @@ function Workspace({ mid }: { mid: string }) {
       setError(String(err));
     } finally {
       setBusy(false);
+      setNotice("");
       if (reload) refresh();
     }
   }
   function add(files: File[], draft: boolean) {
     void act(async () => {
-      for (const file of files) {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        setNotice(
+          `Uploading and indexing ${file.name} (${i + 1}/${files.length})… Keep this tab open; scanned PDFs take 15–120s during OCR.`,
+        );
         const result = await upload(mid, file, draft);
         if (draft) select(result.document.id);
       }
@@ -345,6 +351,7 @@ function Workspace({ mid }: { mid: string }) {
           {active(run) ? run?.status : "Run"}
         </button>
       </nav>
+      {notice && <header role="status">{notice}</header>}
       {error && (
         <header role="alert">
           {error}
