@@ -107,11 +107,19 @@ def _location(span, lo, hi):
             boxes = boxes[lo:hi]
         elif len(boxes) == len(_compact(span.text)):
             boxes = boxes[len(_compact(span.text[:lo])) : len(_compact(span.text[:hi]))]
+        page = boxes[0].page if boxes else loc.page
+        if loc._page_runs:
+            offset = len(_compact(span.text[:lo]))
+            for number, count in loc._page_runs:
+                if offset < count:
+                    page = number
+                    break
+                offset -= count
         base = loc.char_start or 0
         loc = loc.model_copy(
             update={
                 "bboxes": boxes,
-                "page": boxes[0].page if boxes else loc.page,
+                "page": page,
                 "char_start": base + lo,
                 "char_end": base + hi,
             }

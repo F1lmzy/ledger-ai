@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, PrivateAttr, field_validator
 
 from .enums import (
     DocumentRole,
@@ -69,6 +69,7 @@ class PdfBoundingBox(ContractModel):
 
 
 class PdfSpanLocator(ContractModel):
+    _page_runs: list[tuple[int, int]] = PrivateAttr(default_factory=list)
     kind: Literal["pdf"] = "pdf"
     page: int = Field(..., ge=1)
     char_start: int | None = Field(default=None, ge=0)

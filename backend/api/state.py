@@ -1,4 +1,4 @@
-"""Single-process reference adapter for local evaluation. No public file paths."""
+"""Domain staging area, request-local in durable mode and shared only in preview."""
 
 import asyncio
 from collections import defaultdict
@@ -45,6 +45,7 @@ class Services:
     agent_factory: Callable[["State", d.WorkflowRun], DraftingAgent] | None = None
     editor_secret: str = ""
     editor_url: str = ""
+    editor_internal: str = ""
     api_url: str = ""
     fetch_editor: Callable[[str], Awaitable[bytes]] | None = None
 
@@ -52,6 +53,8 @@ class Services:
 class State:
     def __init__(self, services):
         self.services = services
+        self.refs = {}
+        self.reviews = []
         self.matters = {}
         self.uploads = {}
         self.staged = {}
@@ -66,6 +69,12 @@ class State:
         self.editor_sessions = {}
         self.locks = defaultdict(asyncio.Lock)
 
+    async def workspace(self, **kwargs):
+        return self
+
+    async def flush(self):
+        pass  # The preview already owns its in-process changes.
+
     def current(self, mid):
         require(self.matters, mid)
         return [
@@ -75,7 +84,9 @@ class State:
         ]
 
     def refresh(self, mid):
-        items = [x for x in self.current(mid) if not x.document.role.startswith("export_")]
+        items = [
+            x for x in self.current(mid) if not x.document.role.startswith("export_")
+        ]
         expected = self.matters[mid].metadata_json.get("expected_sources", [])
         ledger = build_ledger(mid, items, expected)
         generated = {i.id for i in ledger.issues}
@@ -91,13 +102,31 @@ class State:
             ledger.issues.extend(manual)
             ledger.facts.extend(f for f in previous.facts if f.id in extra)
             valid = {f.id for f in ledger.facts}
+            active_spans = {s.id for item in items for s in item.spans}
             ledger.evidence_links.extend(
                 e
                 for e in previous.evidence_links
                 if e.fact_id in extra
-                or (e.fact_id in valid and e.relationship == "USED_IN")
+                or (
+                    e.fact_id in valid
+                    and e.relationship == "USED_IN"
+                    and e.span_id in active_spans
+                )
             )
-            resolved = {i.id: i for i in previous.issues if i.state != "OPEN"}
+
+            def dependencies(snapshot, finding):
+                return {
+                    (l.span_id, l.relationship)
+                    for l in snapshot.evidence_links
+                    if l.fact_id == finding.fact_id and l.relationship != "USED_IN"
+                }
+
+            resolved = {
+                i.id: i
+                for i in previous.issues
+                if i.state != "OPEN"
+                and dependencies(previous, i) == dependencies(ledger, i)
+            }
             ledger.issues = [resolved.get(i.id, i) for i in ledger.issues]
         self.audit_ids[mid] = generated
         families = {
@@ -125,21 +154,48 @@ class State:
         old = self.docs[run.target_document_id]
         parent = self.versions[old.head_version_id]
         if sha256(before).hexdigest() != parent.blob_sha256:
-            return GateDecision(allowed=False, error_code="ANCHOR_STALE_CONFLICT",
-                                message="The document changed while drafting.")
+            return GateDecision(
+                allowed=False,
+                error_code="ANCHOR_STALE_CONFLICT",
+                message="The document changed while drafting.",
+            )
         digest = sha256(after).hexdigest()
         doc = old.model_copy(deep=True)
         doc.head_version_id = uuid4()
         version = d.DocumentVersion(
-            id=doc.head_version_id, document_id=doc.id, parent_version_id=parent.id,
-            version_num=1 + max(v.version_num for v in self.versions.values()
-                                if v.document_id == doc.id),
-            blob_sha256=digest, created_at=now(), op_batch_id=run.workflow_id,
+            id=doc.head_version_id,
+            document_id=doc.id,
+            parent_version_id=parent.id,
+            version_num=1
+            + max(
+                v.version_num for v in self.versions.values() if v.document_id == doc.id
+            ),
+            blob_sha256=digest,
+            created_at=now(),
+            op_batch_id=(
+                f"{run.workflow_id}:{parent.id}"
+                if old.role == "target_xlsx"
+                else run.workflow_id
+            ),
             metadata_json=metadata or {},
         )
         item = await self.services.ingest(doc, after)
+        if item.document.id != doc.id or item.document.head_version_id != version.id:
+            raise ValueError("Ingestion returned the wrong version")
+        previous = self.index[parent.id]
+        if version.metadata_json.get("origin") != "promote" and len(
+            previous.clauses
+        ) == len(item.clauses):
+            # The batch oracle proves paragraph alignment; never infer this for a native save.
+            version.metadata_json["anchor_updates"] = {
+                str(a.anchor.id): str(b.anchor.id)
+                for a, b in zip(previous.clauses, item.clauses)
+                if a.anchor.id != b.anchor.id
+            }
         if self.services.blobs:
-            await self.services.blobs.put_bytes(after, content_type=doc.mime_type)
+            self.refs[digest] = await self.services.blobs.put_bytes(
+                after, content_type=doc.mime_type
+            )
         else:
             self.data[digest] = after
 
@@ -147,13 +203,16 @@ class State:
         self.index[version.id] = item
         self.docs[doc.id] = doc
         try:
-            self.refresh(doc.matter_id)
+            await asyncio.to_thread(self.refresh, doc.matter_id)
         except Exception:
             self.docs[doc.id] = old
             del self.index[version.id], self.versions[version.id]
             raise
-        return GateDecision(allowed=True, message="Committed new canonical version",
-                            details={"version_id": str(version.id)})
+        return GateDecision(
+            allowed=True,
+            message="Committed new canonical version",
+            details={"version_id": str(version.id)},
+        )
 
     async def save(self, mid, filename, role, mime, data, parent=None):
         digest = sha256(data).hexdigest()
@@ -188,7 +247,9 @@ class State:
         if item.document.id != doc.id or item.document.head_version_id != version.id:
             raise ValueError("Ingestion returned the wrong version")
         if self.services.blobs:
-            await self.services.blobs.put_bytes(data, content_type=mime)
+            self.refs[digest] = await self.services.blobs.put_bytes(
+                data, content_type=mime
+            )
         else:
             self.data[digest] = data
         async with self.locks[mid]:
@@ -205,7 +266,7 @@ class State:
             self.versions[version.id] = version
             try:
                 if not parent and not role.startswith("export_"):
-                    self.refresh(mid)
+                    await asyncio.to_thread(self.refresh, mid)
             except Exception:
                 self.docs.pop(doc.id, None)
                 del self.index[version.id], self.versions[version.id]
@@ -263,7 +324,11 @@ class State:
                     "[REDACTED]",
                     str(exc),
                 ).strip()
-                msg = f"{type(exc).__name__}: {detail[:240]}" if detail else type(exc).__name__
+                msg = (
+                    f"{type(exc).__name__}: {detail[:240]}"
+                    if detail
+                    else type(exc).__name__
+                )
                 run.status = e.RunStatus.FAILED
                 run.error_message = msg
                 emit(e.EventType.RUN_FAILED, {"error": msg})
