@@ -43,10 +43,16 @@ class Research:
                 raise ValueError("Foreign document")
             if not doc.role.startswith("source_"):
                 continue
-            if (
-                list(execution_defects(doc.execution_audit))
-                or any(list(execution_defects(a)) for a in item.exhibits.values())
-            ) and not is_nonbinding_proposal(item):
+            unexecuted = (
+                doc.execution_audit.status not in ("fully_executed", "not_applicable")
+                or doc.execution_audit.is_blank_form_exhibit
+                or any(
+                    a.status not in ("fully_executed", "not_applicable")
+                    or a.is_blank_form_exhibit
+                    for a in item.exhibits.values()
+                )
+            )
+            if unexecuted and not is_nonbinding_proposal(item):
                 continue
             for s in item.spans:
                 if s.version_id != doc.head_version_id or s.id in self.sources:

@@ -78,7 +78,14 @@ class DraftingAgent:
                 return
             if len(calls) > 20:
                 raise ValueError("Tool budget exceeded")
-            messages.append({"role": "assistant", "content": None, "tool_calls": calls})
+            assistant_msg = {
+                "role": "assistant",
+                "content": msg.get("content"),
+                "tool_calls": calls,
+            }
+            if msg.get("reasoning_content") is not None:
+                assistant_msg["reasoning_content"] = msg["reasoning_content"]
+            messages.append(assistant_msg)
             for call in calls:
                 fn = call["function"]
                 output = await self.execute(fn["name"], fn["arguments"])

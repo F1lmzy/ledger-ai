@@ -155,7 +155,10 @@ def audit_document(ledger, item):
                 IssueType.EXECUTION_DEFECT,
                 f"{doc.filename} ({doc.id}) {label}: " + ", ".join(defects),
             )
-            blocked = True
+            # Only exclude documents/exhibits that are actually unexecuted, partially executed,
+            # or blank forms; a fully executed agreement with a stray bracket stays active.
+            if audit.status not in ("fully_executed", "not_applicable") or audit.is_blank_form_exhibit:
+                blocked = True
     if INJECTION.search(" ".join(s.text for s in item.spans)):
         issue(
             ledger,

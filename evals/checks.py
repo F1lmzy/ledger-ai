@@ -36,8 +36,8 @@ def test_live_ocr():
 
 
 def test_live_llm():
-    if not os.getenv("LLM_MODEL"):
-        pytest.skip("Set LLM_MODEL and install litellm")
+    if not (os.getenv("LLM_MODEL") or os.getenv("NVIDIA_NIM_API_KEY")):
+        pytest.skip("Set LLM_MODEL or NVIDIA_NIM_API_KEY and install litellm")
     pytest.importorskip("litellm")
     from backend.core.agent.providers import LiteLLMProvider
 

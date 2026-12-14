@@ -106,7 +106,13 @@ def blocks_from_doclang(raw, page):
 
 
 def _remote(backend, model, png):
-    base = os.environ[f"OCR_{backend.upper()}_BASE_URL"].rstrip("/")
+    base = os.getenv(f"OCR_{backend.upper()}_BASE_URL", "").rstrip("/")
+    if not base and backend == OcrBackend.VLLM and (ep := os.getenv("RUNPOD_ENDPOINT_ID")):
+        base = f"https://api.runpod.ai/v2/{ep.strip()}/openai/v1"
+    if not base:
+        raise KeyError(
+            f"Set OCR_{backend.upper()}_BASE_URL (or RUNPOD_ENDPOINT_ID for RunPod Serverless)"
+        )
     url = base + (
         "/chat/completions" if base.endswith("/v1") else "/v1/chat/completions"
     )
@@ -124,10 +130,11 @@ def _remote(backend, model, png):
         "max_tokens": 8192,
     }
     headers = {"Content-Type": "application/json"}
-    if key := os.getenv("OCR_API_KEY"):
+    if key := (os.getenv("OCR_API_KEY") or os.getenv("RUNPOD_API_KEY")):
         headers["Authorization"] = "Bearer " + key
     with urlopen(
-        Request(url, json.dumps(payload).encode(), headers), timeout=180
+        Request(url, json.dumps(payload).encode(), headers),
+        timeout=int(os.getenv("OCR_HTTP_TIMEOUT", "180")),
     ) as response:
         choice = json.loads(response.read(8_000_000))["choices"][0]
     if choice.get("finish_reason") == "length":

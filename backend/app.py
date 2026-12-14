@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import html
 import io
 import json
 import os
@@ -15,7 +16,10 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from fastapi import HTTPException
+from dotenv import load_dotenv
 from starlette.concurrency import run_in_threadpool
+
+load_dotenv(override=False)
 
 from backend.api import Services, State, create_app
 from backend.core.agent import DraftingAgent, LiteLLMProvider
@@ -254,11 +258,27 @@ def project_word_clauses(
                     if (known_span_ids is None or uid in known_span_ids) and uid not in cited:
                         cited.append(uid)
 
+        raw_parts: list[str] = []
+        for node in p:
+            if node.tag == W + "ins":
+                t_ins = "".join(n.text or "" for n in node.iter(W + "t"))
+                who = html.escape(node.get(W + "author", ""), quote=True)
+                raw_parts.append(f'<ins data-author="{who}">{html.escape(t_ins)}</ins>')
+            elif node.tag == W + "del":
+                t_del = "".join(n.text or "" for n in node.iter(W + "delText"))
+                who = html.escape(node.get(W + "author", ""), quote=True)
+                raw_parts.append(f'<del data-author="{who}">{html.escape(t_del)}</del>')
+            elif node.tag == W + "r":
+                t_run = "".join(n.text or "" for n in node.iter(W + "t"))
+                if t_run:
+                    raw_parts.append(html.escape(t_run))
+
         clauses.append(
             ClauseReviewItem(
                 anchor=anchor,
                 accepted_text=accepted,
                 rejected_text=rejected,
+                raw_html="".join(raw_parts),
                 has_agent_revisions=has_agent,
                 has_prior_revisions=has_prior,
                 comments=p_comments,
@@ -590,7 +610,8 @@ def make_agent_factory(excel_engine: ExcelEngine):
         )
 
         use_live = os.getenv("EVAL_MODE") == "live" or (
-            bool(os.getenv("LLM_MODEL")) and os.getenv("EVAL_MODE") != "offline"
+            (bool(os.getenv("LLM_MODEL")) or bool(os.getenv("NVIDIA_NIM_API_KEY")))
+            and os.getenv("EVAL_MODE") != "offline"
         )
         provider = (
             LiteLLMProvider()
