@@ -7,13 +7,17 @@ x-engine: &engine
     TEMPORAL_ADDRESS: temporal:7233
     BLOB_ROOT: /data/blobs
     BLOB_SIGNING_KEY: ${BLOB_SIGNING_KEY:-dev-local-only}
-    PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8000}
+    PUBLIC_URL: ${PUBLIC_URL:-}
     SECTION_HANDLER: ${SECTION_HANDLER:-backend.app:section_handler}
     API_APP: ${API_APP:-backend.app:app}
-    USE_DURABLE_WORKFLOWS: ${USE_DURABLE_WORKFLOWS:-1}
+    USE_DURABLE_WORKFLOWS: ${USE_DURABLE_WORKFLOWS:-0}
     ONLYOFFICE_PUBLIC_URL: ${ONLYOFFICE_PUBLIC_URL:-http://localhost:8082}
     OCR_BACKEND: ${OCR_BACKEND:-replay}
     OCR_VLLM_BASE_URL: ${OCR_VLLM_BASE_URL:-}
+    RUNPOD_ENDPOINT_ID: ${RUNPOD_ENDPOINT_ID:-}
+    RUNPOD_API_KEY: ${RUNPOD_API_KEY:-}
+    NVIDIA_NIM_API_KEY: ${NVIDIA_NIM_API_KEY:-}
+    LLM_MODEL: ${LLM_MODEL:-}
     LLM_API_KEY: ${LLM_API_KEY:-}
     ONLYOFFICE_JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:-local-onlyoffice-secret}
   volumes: [blobs:/data]

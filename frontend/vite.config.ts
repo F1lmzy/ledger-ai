@@ -16,6 +16,14 @@ export default defineConfig({
             : "http://127.0.0.1:8000"),
         changeOrigin: false,
       },
+      "/_blobs": {
+        target:
+          process.env.API_PROXY ||
+          (existsSync("/.dockerenv")
+            ? "http://api:8000"
+            : "http://127.0.0.1:8000"),
+        changeOrigin: false,
+      },
     },
   },
 });
