@@ -42,10 +42,18 @@ def edits(old, new, offset):
         yield start, offset, added
 
 
+SPECIAL_TAGS = {
+    "\t": "tab",
+    "\n": "br",
+    "‑": "noBreakHyphen",
+    "\xad": "softHyphen",
+}
+
+
 def write_text(run, text, deleted=False):
-    for item in re.split(r"([\t\n])", text):
-        if item in ("\t", "\n"):
-            ET.SubElement(run, W + ("tab" if item == "\t" else "br"))
+    for item in re.split(r"([\t\n‑\xad])", text):
+        if item in SPECIAL_TAGS:
+            ET.SubElement(run, W + SPECIAL_TAGS[item])
         elif item:
             node = ET.SubElement(run, W + ("delText" if deleted else "t"))
             node.set(SPACE, "preserve")

@@ -140,11 +140,11 @@ def affected_terms(text, bounds):
     return terms
 
 
-def dependencies(terms, removed):
+def dependencies(terms, removed, bounds=None):
     for term in sorted(terms):
         yield term, re.compile(rf"(?<!\w){re.escape(term)}(?!\w)")
     m = SECTION.match(removed)
-    if m:
+    if m and (bounds is None or (m.start() < bounds[1] and m.end() > bounds[0])):
         label = "Article" if (m[1] or "").lower() == "article" else "Section"
         prefix = "Articles?" if label == "Article" else r"(?:Sections?|§§?)"
         yield (
@@ -156,12 +156,15 @@ def dependencies(terms, removed):
 def cascade(rows, source, removed, bounds=None):
     refs = []
     terms = affected_terms(removed, bounds)
+    matched_terms = set()
     broken = set()
-    for key, pattern in dependencies(terms, removed):
+    for key, pattern in dependencies(terms, removed, bounds):
         for anchor, _, text in rows:
             if anchor.id == source.id or not (match := pattern.search(text)):
                 continue
-            if key not in terms:
+            if key in terms:
+                matched_terms.add(key)
+            else:
                 broken.add(key)
             refs.append(
                 CascadeReference(
@@ -175,7 +178,7 @@ def cascade(rows, source, removed, bounds=None):
     if refs:
         return CascadeWarning(
             source_anchor_id=source.id,
-            orphaned_terms=sorted(terms),
+            orphaned_terms=sorted(matched_terms),
             broken_section_refs=sorted(broken),
             downstream_references=refs,
         )

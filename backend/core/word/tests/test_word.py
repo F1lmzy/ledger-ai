@@ -196,3 +196,42 @@ def test_open_item():
     )
     assert gate.allowed and accept_all(out) == "Pay [price]"
     assert b"Agent Open Item" in unpack(out)[COMMENTS]
+
+
+def test_benign_layout_runs_page_break_and_tab():
+    data = doc(
+        '<w:p w14:paraId="AAAA1111"><w:r><w:lastRenderedPageBreak/><w:t>Issue [SHARES] shares</w:t></w:r></w:p>'
+        '<w:p w14:paraId="AAAA2222"><w:r><w:tab/><w:t>[Insert Company Name]</w:t></w:r></w:p>'
+        '<w:p w14:paraId="AAAA3333"><w:r><w:fldChar w:fldCharType="begin"/><w:t>[FIELD]</w:t></w:r></w:p>'
+        '<w:p w14:paraId="AAAA4444"><w:r><w:br w:type="page"/><w:t>[PAGEBREAK]</w:t></w:r></w:p>'
+    )
+    e, (a1, a2, a3, a4) = setup(data)
+    out1, gate1 = e.apply_redline(data, edit(a1, "[SHARES]", "1,000,000"))
+    assert gate1.allowed and "Issue 1,000,000 shares" in accept_all(out1)
+
+    out2, gate2 = e.apply_redline(data, edit(a2, "[Insert Company Name]", "Helioform, Inc."))
+    assert gate2.allowed and "\tHelioform, Inc." in accept_all(out2)
+
+    _, gate3 = e.apply_redline(data, edit(a3, "[FIELD]", "X"))
+    assert not gate3.allowed and gate3.error_code == "ANCHOR_STALE_CONFLICT"
+
+    _, gate4 = e.apply_redline(data, edit(a4, "[PAGEBREAK]", "X"))
+    assert not gate4.allowed and gate4.error_code == "ANCHOR_STALE_CONFLICT"
+
+
+def test_partial_edit_in_numbered_section_no_false_cascade():
+    data = doc(
+        para("Section 3.2. Pay [AMOUNT].", "A0000010")
+        + para("Under Section 3.2(a), payment is due.", "A0000011")
+    )
+    e, (a, _) = setup(data)
+    out, gate = e.apply_redline(data, edit(a, "[AMOUNT]", "$100"))
+    assert gate.allowed
+    assert "CASCADE_WARNING" not in gate.details
+    assert b"CASCADE_WARNING" not in unpack(out)[COMMENTS]
+
+
+def test_xxe_dtd_rejected():
+    evil = b'<!DOCTYPE foo [<!ENTITY xxe SYSTEM "file:///etc/passwd">]><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"/>'
+    with pytest.raises(ValueError, match="DTD not supported"):
+        parse(evil)

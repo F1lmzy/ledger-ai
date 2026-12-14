@@ -11,7 +11,7 @@ from packages.contracts.tools import (
 
 from .anchors import anchors, cascade, view
 from .oracle import verify_roundtrip
-from .package import DOC, W, comment_parts, next_id, pack, parse, unpack
+from .package import DOC, SPECIAL, W, comment_parts, next_id, pack, parse, unpack
 from .splice import add_comment, splice
 
 
@@ -42,8 +42,14 @@ def annotation(proposal, comment_text):
     return "\n".join(lines)
 
 
+SAFE_RUN_CHILDREN = {W + "t", W + "rPr", W + "lastRenderedPageBreak", *SPECIAL}
+
+
 def unsafe(span):
-    return any(c.tag not in (W + "t", W + "rPr") for c in span.run)
+    return any(
+        c.tag not in SAFE_RUN_CHILDREN or (c.tag == W + "br" and bool(c.attrib))
+        for c in span.run
+    )
 
 
 class WordRedlineEngine:
