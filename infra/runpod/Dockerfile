@@ -14,4 +14,4 @@ ENV MODEL_NAME="ibm-granite/granite-docling-v2-2b" \
     GPU_MEMORY_UTILIZATION="0.90" \
     TRUST_REMOTE_CODE="true" \
     RAW_OPENAI_OUTPUT="1" \
-    VLLM_EXTRA_ARGS="--model-impl transformers --speculative-config {\"method\":\"mtp\",\"num_speculative_tokens\":3}"
+    VLLM_EXTRA_ARGS="--model-impl transformers"
