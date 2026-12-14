@@ -217,6 +217,16 @@ class State:
                 run.status = e.RunStatus.COMPLETED
                 emit(e.EventType.RUN_COMPLETED, {})
             except Exception as exc:  # noqa: BLE001 - isolate provider errors at run boundary
+                import logging
+                import re
+
+                logging.getLogger(__name__).exception("Drafting run %s failed", run.id)
+                detail = re.sub(
+                    r"(?:Bearer\s+\S+|nvapi-\S+|sk-\S+|rpa_\S+)",
+                    "[REDACTED]",
+                    str(exc),
+                ).strip()
+                msg = f"{type(exc).__name__}: {detail[:240]}" if detail else type(exc).__name__
                 run.status = e.RunStatus.FAILED
-                run.error_message = type(exc).__name__
-                emit(e.EventType.RUN_FAILED, {"error": run.error_message})
+                run.error_message = msg
+                emit(e.EventType.RUN_FAILED, {"error": msg})

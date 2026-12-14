@@ -32,6 +32,94 @@ def sections(target):
     return groups
 
 
+def _batch_sections(section_map, max_clauses=12, max_chars=8000):
+    """Pack consecutive small sections into lossless batches to limit live LLM turns."""
+    batches = []
+    cur_names, cur_clauses, cur_chars = [], [], 0
+    for name, clauses in section_map.items():
+        size = sum(len(c.accepted_text) for c in clauses)
+        if cur_clauses and (
+            len(cur_clauses) + len(clauses) > max_clauses or cur_chars + size > max_chars
+        ):
+            batches.append((" | ".join(cur_names[:3]), cur_clauses))
+            cur_names, cur_clauses, cur_chars = [], [], 0
+        cur_names.append(name)
+        cur_clauses.extend(clauses)
+        cur_chars += size
+    if cur_names:
+        batches.append((" | ".join(cur_names[:3]), cur_clauses))
+    return batches
+
+
+def _summarize_issues(issues):
+    non_exec = [
+        i.description
+        for i in issues
+        if i.state == "OPEN" and i.issue_type != IssueType.EXECUTION_DEFECT
+    ]
+    exec_defects = [
+        i.description
+        for i in issues
+        if i.state == "OPEN" and i.issue_type == IssueType.EXECUTION_DEFECT
+    ]
+    if len(exec_defects) <= 5:
+        return non_exec + exec_defects
+    return non_exec + exec_defects[:5] + [
+        f"... and {len(exec_defects) - 5} additional EXECUTION_DEFECT items in ledger"
+    ]
+
+
+def _excerpt(text, query="", limit=6000):
+    if len(text) <= limit:
+        return text
+    idx = text.casefold().find(query.casefold()) if query else -1
+    if idx < 0:
+        return text[:limit] + "…"
+    start = max(0, idx - limit // 3)
+    end = min(len(text), start + limit)
+    prefix = "…" if start > 0 else ""
+    suffix = "…" if end < len(text) else ""
+    return prefix + text[start:end] + suffix
+
+
+def _compact_span_dict(span_dict, query="", limit=6000):
+    loc = span_dict.get("locator")
+    if isinstance(loc, dict) and loc.get("kind") == "pdf":
+        # Full per-character bboxes live in the backend store for UI highlighting;
+        # stripping them from LLM tool output avoids multi-megabyte context overflows.
+        loc["bboxes"] = []
+    if isinstance(span_dict.get("text"), str):
+        span_dict["text"] = _excerpt(span_dict["text"], query=query, limit=limit)
+    return span_dict
+
+
+def _compact_tool_output(name, query_obj, result):
+    data = result.model_dump(mode="json", by_alias=True)
+    if name == "search_evidence":
+        qtext = getattr(query_obj, "query", "")
+        for hit in data.get("hits", []):
+            if isinstance(hit.get("span"), dict):
+                _compact_span_dict(hit["span"], query=qtext, limit=4000)
+    elif name == "get_span":
+        if isinstance(data.get("span"), dict):
+            _compact_span_dict(data["span"], limit=16000)
+    return json.dumps(data)
+
+
+def _clean_tool_calls(calls):
+    cleaned = []
+    for call in calls:
+        fn = call["function"]
+        cleaned.append(
+            {
+                "id": str(call["id"]),
+                "type": call.get("type", "function"),
+                "function": {"name": fn["name"], "arguments": fn["arguments"]},
+            }
+        )
+    return cleaned
+
+
 class DraftingAgent:
     def __init__(self, provider, gate, commit, read_range=None):
         self.provider = provider
@@ -49,7 +137,14 @@ class DraftingAgent:
         self.seen = set()
         if any(i.issue_type == "PROMPT_INJECTION_BLOCKED" for i in ledger.issues):
             return
-        for section, clauses in sections(target).items():
+        section_map = sections(target)
+        work_items = (
+            _batch_sections(section_map)
+            if isinstance(self.provider, LiteLLMProvider) and len(section_map) > 25
+            else list(section_map.items())
+        )
+        open_issues = _summarize_issues(ledger.issues)
+        for section, clauses in work_items:
             self.scope = {c.anchor.id: c for c in clauses}
             payload = {
                 "section": section,
@@ -57,7 +152,7 @@ class DraftingAgent:
                 "matter": str(ledger.matter_id),
                 "clauses": [c.model_dump(mode="json") for c in clauses],
                 "assumptions": self.assumptions,
-                "issues": [i.description for i in ledger.issues if i.state == "OPEN"],
+                "issues": open_issues,
             }
             await self.turns(payload)
 
@@ -80,11 +175,14 @@ class DraftingAgent:
                 raise ValueError("Tool budget exceeded")
             assistant_msg = {
                 "role": "assistant",
-                "content": msg.get("content"),
-                "tool_calls": calls,
+                "content": msg.get("content") or "",
+                "tool_calls": _clean_tool_calls(calls),
             }
-            if msg.get("reasoning_content") is not None:
-                assistant_msg["reasoning_content"] = msg["reasoning_content"]
+            rc = msg.get("reasoning_content")
+            if rc is None and isinstance(msg.get("provider_specific_fields"), dict):
+                rc = msg["provider_specific_fields"].get("reasoning_content")
+            if rc is not None:
+                assistant_msg["reasoning_content"] = rc
             messages.append(assistant_msg)
             for call in calls:
                 fn = call["function"]
@@ -92,6 +190,8 @@ class DraftingAgent:
                 messages.append(
                     {"role": "tool", "tool_call_id": call["id"], "content": output}
                 )
+        if isinstance(self.provider, LiteLLMProvider):
+            return
         raise RuntimeError("Section turn budget exceeded")
 
     async def execute(self, name, args):
@@ -105,7 +205,7 @@ class DraftingAgent:
             if getattr(q, "matter_id", None) not in (None, self.ledger.matter_id):
                 raise ValueError("Wrong matter")
             if name in t.AGENT_READ_TOOLS:
-                return getattr(self.research, name)(q).model_dump_json(by_alias=True)
+                return _compact_tool_output(name, q, getattr(self.research, name)(q))
             if (
                 getattr(q, "anchor_id", None) is not None
                 and q.anchor_id not in self.scope

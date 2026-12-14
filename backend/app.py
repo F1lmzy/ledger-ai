@@ -610,7 +610,11 @@ def make_agent_factory(excel_engine: ExcelEngine):
         )
 
         use_live = os.getenv("EVAL_MODE") == "live" or (
-            (bool(os.getenv("LLM_MODEL")) or bool(os.getenv("NVIDIA_NIM_API_KEY")))
+            (
+                bool(os.getenv("LLM_MODEL"))
+                or bool(os.getenv("DEEPSEEK_API_KEY"))
+                or bool(os.getenv("NVIDIA_NIM_API_KEY"))
+            )
             and os.getenv("EVAL_MODE") != "offline"
         )
         provider = (
