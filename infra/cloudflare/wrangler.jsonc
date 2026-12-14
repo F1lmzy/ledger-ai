@@ -1,0 +1,81 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ledger-ai-gateway",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "containers": [
+    {
+      "class_name": "LedgerAIEngineContainer",
+      "image": "../../backend/Dockerfile",
+      "instance_type": "standard-3",
+      "max_instances": 10,
+      "image_build_context": "../.."
+    },
+    {
+      "class_name": "OnlyOfficeContainer",
+      "image": "./onlyoffice/Dockerfile",
+      "instance_type": "standard-4",
+      "max_instances": 5
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "MATTER_COORDINATOR",
+        "class_name": "MatterCoordinatorDO"
+      },
+      {
+        "name": "ENGINE_CONTAINER",
+        "class_name": "LedgerAIEngineContainer"
+      },
+      {
+        "name": "ONLYOFFICE_CONTAINER",
+        "class_name": "OnlyOfficeContainer"
+      }
+    ]
+  },
+  "r2_buckets": [
+    {
+      "binding": "BLOB_BUCKET",
+      "bucket_name": "ledger-ai-blobs"
+    }
+  ],
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "drafting-workflow",
+      "binding": "DRAFTING_WORKFLOW",
+      "class_name": "DraftingWorkflow"
+    }
+  ],
+  "vars": {
+    "STORAGE_MODE": "r2",
+    "OCR_BACKEND": "vllm",
+    "OCR_MODEL_ID": "ibm-granite/granite-docling-v2-2b",
+    "R2_BUCKET": "ledger-ai-blobs"
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "MatterCoordinatorDO",
+        "LedgerAIEngineContainer",
+        "OnlyOfficeContainer"
+      ]
+    }
+  ],
+  "workers_dev": false,
+  "preview_urls": false
+}

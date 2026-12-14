@@ -1,0 +1,9 @@
+FROM python:3.12-slim
+WORKDIR /app
+COPY backend/requirements-infra.txt .
+RUN pip install --no-cache-dir -r requirements-infra.txt
+COPY packages /app/packages
+COPY migrations /app/migrations
+COPY backend /app/backend
+EXPOSE 8000
+CMD ["uvicorn","backend.workflows.server:app","--host","0.0.0.0","--port","8000"]
