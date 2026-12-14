@@ -1,0 +1,2 @@
+lxml>=5.3,<7
+diff-match-patch==20241021
