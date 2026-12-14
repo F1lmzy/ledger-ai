@@ -1,0 +1,7 @@
+psycopg[binary]==3.3.10
+temporalio==1.38.0
+boto3==1.44.23
+httpx==0.29.0
+fastapi==0.168.0
+uvicorn==0.56.0
+pydantic==2.14.4

@@ -1,0 +1,43 @@
+COMPOSE ?= docker compose
+CF = infra/cloudflare
+PYTHON ?= .venv/bin/python
+TEST_DATABASE_URL ?= postgresql://ledger:ledger@localhost:$(or $(PG_PORT),5432)/ledger_infra_test
+UI = $(if $(wildcard frontend/package.json),--profile ui)
+
+.PHONY: up down doctor draft test-infra eval eval-live check-cf deploy-cf
+
+up:
+	$(COMPOSE) $(UI) up --build -d
+
+down:
+	$(COMPOSE) --profile ui down
+
+doctor:
+	$(COMPOSE) config -q
+	$(COMPOSE) ps
+	$(COMPOSE) exec -T postgres pg_isready -U ledger
+	$(COMPOSE) exec -T temporal temporal operator cluster health
+	curl -fsS http://localhost:8000/_health
+	curl -fsS http://localhost:$(or $(OFFICE_PORT),8082)/healthcheck | grep true
+
+draft:
+	@test -n "$(MATTER_ID)" -a -n "$(DOCUMENT_ID)" || (echo 'Set MATTER_ID and DOCUMENT_ID'; exit 1)
+	curl --fail-with-body -H 'Content-Type: application/json' -d '{"target_document_id":"$(DOCUMENT_ID)"}' http://localhost:8000/api/matters/$(MATTER_ID)/runs
+
+test-infra:
+	$(COMPOSE) up -d --wait postgres temporal
+	$(COMPOSE) exec -T postgres psql -U ledger -Atc "select datname from pg_database" | grep -qx ledger_infra_test || $(COMPOSE) exec -T postgres createdb -U ledger ledger_infra_test
+	$(COMPOSE) run --rm -e PGDATABASE=ledger_infra_test migrate
+	TEST_DATABASE_URL=$(TEST_DATABASE_URL) $(PYTHON) -m pytest -q backend/workflows/tests packages/contracts/tests
+
+eval eval-live:
+	@test -f evals/runner.py || (echo 'Blocked: evals/runner.py is not present; use make test-infra for Agent 1'; exit 1)
+	$(PYTHON) -m evals.runner $(if $(filter eval-live,$@),--live)
+
+check-cf:
+	cd $(CF) && npm ci && npx tsc && npx wrangler deploy --dry-run
+
+deploy-cf:
+	@! grep -q '00000000000000000000000000000000' $(CF)/wrangler.jsonc || (echo 'Configure Hyperdrive first'; exit 1)
+	test -f frontend/dist/index.html
+	cd $(CF) && npm ci && npx tsc && npx wrangler deploy --assets ../../frontend/dist
