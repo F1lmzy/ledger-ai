@@ -57,6 +57,10 @@ def borderless_table(lines):
         ):
             rows = []
             continue
+        # Two-column prose typically spans most of the page on every line.
+        if len(cols) == 2 and len(line["text"]) > 95:
+            rows = []
+            continue
         rows.append(cols)
         if len(rows) >= 3:
             shared = [
@@ -178,7 +182,7 @@ def _inspect(data):
                     "native_chars": count,
                     "image_area_ratio": ratio,
                     "borderless": table,
-                    "lines": [] if ocr else _native_lines(visible, lines),
+                    "lines": _native_lines(visible, lines),
                 }
             )
             page.close()
@@ -221,6 +225,8 @@ async def _ocr_spans(data, info, version, client, store, artifacts):
         raise ValueError("Invalid OCR page")
     info.update(
         model=output.model_id,
+        backend=getattr(client, "backend", "custom"),
+        image_sha256=sha256(page.image_png_bytes).hexdigest(),
         crop_box=page.crop_box,
         rotation=page.rotation_deg,
         width=page.page_width_pt,
@@ -283,10 +289,27 @@ async def pdf(data, version, client, store, artifacts):
         lines = info.pop("lines")
         if info["ocr"]:
             flush()
-            spans.extend(
-                await _ocr_spans(data, info, version, client, store, artifacts)
-            )
-            continue
+            active = client
+            if hasattr(client, "remaining"):
+                if client.remaining > 0:
+                    client.remaining -= 1
+                else:
+                    info["budget_exhausted"] = True
+                    active = client.replay
+            try:
+                found = await _ocr_spans(data, info, version, active, store, artifacts)
+                if not found:
+                    raise ValueError("Empty OCR response")
+            except (LookupError, ValueError, RuntimeError, OSError) as exc:
+                # Never invent text or geometry for a missing scan. A digital table
+                # still has its original glyph boxes if structured OCR is unavailable.
+                info["ocr_error"] = type(exc).__name__
+                info["fallback"] = "native" if info["borderless"] and lines else "unavailable"
+                if info["fallback"] == "unavailable":
+                    continue
+            else:
+                spans.extend(found)
+                continue
         for s, boxes, low in lines:
             if not boxes or FOOTER.fullmatch(s.strip()):
                 continue

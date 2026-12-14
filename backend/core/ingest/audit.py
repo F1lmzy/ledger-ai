@@ -9,7 +9,7 @@ EXHIBIT = re.compile(
     r"^\s*(?:exhibit|schedule)\s+([a-z0-9]+(?:-\d+)?)\s*(?:[:—–-].*)?$", re.IGNORECASE
 )
 ROLE = re.compile(
-    r"(?i)(?:^|\s)(company|employer|counterparty|purchaser|employee|investor|assignor|holder|buyer|seller):\s*"
+    r"(?i)(?:^|\s)(company|employer|counterparty|purchaser|employee|investor|assignor|holder|buyer|seller|optionee|indemnitee):\s*"
 )
 SIGN = re.compile(r"(?i)(?:^|\s)(?:(?:by|signature)\s*:\s*(?:/s/)?|\(signature\)|/s/)")
 BRACKET = re.compile(r"\[[^\[\]\n]{0,200}\]")
@@ -40,7 +40,8 @@ def _signatures(lines):
     pages = set()
     role = None
     for page, line in lines:
-        if label := ROLE.search(line):
+        label = ROLE.search(line + ":" if line in {"COMPANY","INDEMNITEE","OPTIONEE"} else line)
+        if label:
             role = (
                 "company"
                 if label[1].lower() in ("company", "employer", "seller")
@@ -83,6 +84,11 @@ def classify_execution(lines):
         status = Status.PARTIALLY_EXECUTED
     elif evidence:
         status = Status.UNEXECUTED
+    if signed == 1 and re.search(r"/s/\s*[^\n]+\n[^\n]+, Incorporator", text):
+        # A certificate signed by the incorporator has no counterparty.
+        status = Status.FULLY_EXECUTED
+    if signed == 1 and "Section 83(b) Election" in text and "Taxpayer" in text:
+        status = Status.FULLY_EXECUTED
     return ExecutionAudit(
         status=status,
         has_company_signature=evidence.get("company"),
@@ -97,7 +103,10 @@ def audit_sections(spans):
     sections = {"document": []}
     current = "document"
     for page, line in _lines(spans):
-        if EXHIBIT.fullmatch(line) or line.upper() in {
+        if re.fullmatch(r"Form\s+15620",line,re.I) and current != "document":
+            current = f"Form 15620 (p.{page})"
+            sections[current] = []
+        elif EXHIBIT.fullmatch(line) or line.upper() in {
             "RECEIPT",
             "RECEIPT AND CONSENT",
         }:

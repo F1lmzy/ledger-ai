@@ -149,8 +149,8 @@ def _inventory(part, root, inventory):
         )
 
 
-def _paragraph_spans(part, num, p, version_id):
-    para_id = p.get(PARA_ID) or f"p{num}"
+def _paragraph_spans(part, num, p, version_id, anchor=None):
+    para_id = anchor.para_id if anchor else p.get(PARA_ID) or f"p{num}"
     comment = next(p.iterancestors(W + "comment"), None)
     kind = SpanKind.DOCX_PARAGRAPH
     loc = DocxSpanLocator(part=part, para_id=para_id)
@@ -187,6 +187,11 @@ def word(parts, version_id):
         if not part.startswith("word/"):
             continue
         _inventory(part, root, inventory)
+        if part == "word/document.xml":
+            from backend.core.word.anchors import anchors
+            for num, (anchor,p,_) in enumerate(anchors(root,version_id),1):
+                spans.extend(_paragraph_spans(part,num,p,version_id,anchor))
+            continue
         for num, p in enumerate(root.iter(W + "p"), 1):
             spans.extend(_paragraph_spans(part, num, p, version_id))
     return spans, inventory

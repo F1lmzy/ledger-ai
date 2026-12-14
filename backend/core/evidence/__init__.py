@@ -171,6 +171,13 @@ class CitationGate:
             if not decision.allowed:
                 return decision
             verified.append(decision.details)
+        from .claims import supports
+        pairs = [(r.verbatim_quote, spans_by_id[r.span_id].text) for r in proposal.citations]
+        context = proposal.prefix_ctx + proposal.expected_substring + proposal.suffix_ctx
+        if not proposal.is_assumption and not supports(
+            proposal.replacement_text, pairs, context, proposal.prefix_ctx, proposal.suffix_ctx
+        ):
+            return _reject("Quotation does not establish this value in the proposed legal context")
         return GateDecision(
             allowed=True,
             message="Citation checks passed",
