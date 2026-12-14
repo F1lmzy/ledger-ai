@@ -14,7 +14,7 @@ from packages.contracts.domain import (
     LedgerIssue,
     SourceSpan,
 )
-from packages.contracts.enums import FactStatus, IssueType, SpanKind
+from packages.contracts.enums import FactStatus, IssueType, IssueSeverity, SpanKind
 
 from .extract import consent_rows, schedule_rows
 from .families import group_families
@@ -27,6 +27,7 @@ class Claim:
     value: str
     span_id: UUID
     inputs: tuple[UUID, ...] = ()
+    quote: str = ""
 
 
 @dataclass
@@ -39,6 +40,7 @@ class IndexedDocument:
     exhibits: dict[str, ExecutionAudit] = field(default_factory=dict)
     schedule: list[Position] = field(default_factory=list)
     records: list[Position] = field(default_factory=list)
+    inventory: dict = field(default_factory=dict)
 
 
 INJECTION = re.compile(
@@ -83,8 +85,10 @@ def extract_claims(span):
             context,
             re.IGNORECASE,
         ):
-            yield Claim("additional_closing_days", match[1], span.id)
+            yield Claim("additional_closing_days", match[1], span.id, quote=match[0])
     for k, v in re.findall(r"(?m)^([\w ]{2,60}):[ \t]*([^\n]+)", span.text):
+        if k.strip().lower() in {"address", "date", "title", "name"}:
+            continue
         if "[" not in v and re.fullmatch(r"[$€£]?[\d,.]+(?:[ %\w-]{0,20})", v.strip()):
             yield Claim("_".join(k.lower().split()), " ".join(v.split()), span.id)
 
@@ -95,7 +99,7 @@ def issue(ledger, kind, message, *, fact_id=None, anchor_id=None):
         id=uuid5(ledger.matter_id, key),
         matter_id=ledger.matter_id,
         issue_type=kind,
-        severity="BLOCKING",
+        severity="WARNING" if kind == IssueType.OPEN_ITEM else "BLOCKING",
         description=message,
         fact_id=fact_id,
         anchor_id=anchor_id,
@@ -125,7 +129,7 @@ def add_fact(ledger, key, observations, kind=IssueType.CROSS_DOCUMENT_CONFLICT):
     links = {}
     for c in observations:
         rel = "SUPPORTS" if c.value == values[0] else "CONTRADICTS"
-        links[c.span_id, rel] = {"value": c.value}
+        links[c.span_id, rel] = {"value": c.value, "quote": c.quote}
         for source in c.inputs:
             links[source, "DEPENDS_ON"] = {}
     for (sid, relation), metadata in links.items():
@@ -147,14 +151,19 @@ def add_fact(ledger, key, observations, kind=IssueType.CROSS_DOCUMENT_CONFLICT):
 def audit_document(ledger, item):
     doc = item.document
     blocked = False
+    for page in item.inventory.get("pages", []):
+        if page.get("fallback") == "unavailable":
+            issue(ledger, IssueType.SOURCE_MISSING, f"{doc.filename} p.{page['page']}: OCR unavailable ({page['ocr_error']}); obtain a legible copy or verify manually.")
     for label, audit in [(doc.filename, doc.execution_audit), *item.exhibits.items()]:
         defects = list(execution_defects(audit))
         if defects:
-            issue(
+            finding = issue(
                 ledger,
                 IssueType.EXECUTION_DEFECT,
-                f"{doc.filename} ({doc.id}) {label}: " + ", ".join(defects),
+                f"{doc.filename}{' · ' + label if label != doc.filename else ''}: " + ", ".join(defects),
             )
+            if audit.is_blank_form_exhibit or label != doc.filename or is_nonbinding_proposal(item):
+                finding.severity = IssueSeverity.WARNING
             # Only exclude documents/exhibits that are actually unexecuted, partially executed,
             # or blank forms; a fully executed agreement with a stray bracket stays active.
             if audit.status not in ("fully_executed", "not_applicable") or audit.is_blank_form_exhibit:
@@ -184,7 +193,13 @@ def build_ledger(matter_id, documents, expected_sources=()):
             s.version_id != doc.head_version_id for s in item.spans
         ):
             raise ValueError("Foreign document or span")
-        if audit_document(ledger, item):
+        if item.document.role == "target_docx":
+            for clause in item.clauses:
+                if clause.has_prior_revisions:
+                    description = "Prior counsel revision: " + clause.accepted_text[:130]
+                    issue(ledger, IssueType.PROTECTED_REVISION, description, anchor_id=clause.anchor.id)
+        excluded = audit_document(ledger, item)
+        if excluded and (doc.execution_audit.status != "fully_executed" or INJECTION.search(" ".join(s.text for s in item.spans))):
             continue
         if not item.schedule and doc.role == "source_xlsx":
             auto_schedule.extend(schedule_rows(item.spans))
@@ -198,10 +213,17 @@ def build_ledger(matter_id, documents, expected_sources=()):
         ids.update(local)
         schedule.extend(item.schedule)
         records.extend(item.records)
+        from .financing import extract
+        if doc.role.startswith("source_"):
+            for c in extract(item):
+                if not excluded or c.key.startswith("grant:"):
+                    claims[c.key].append(c)
+        if excluded:
+            continue
         for c in item.claims:
             claims[c.key].append(c)
         for span in item.spans:
-            if span.kind != SpanKind.DOCX_COMMENT:
+            if span.kind not in (SpanKind.DOCX_COMMENT, SpanKind.DOCX_REVISION):
                 for c in extract_claims(span):
                     claims[c.key].append(c)
     for key, items in claims.items():
@@ -216,10 +238,11 @@ def build_ledger(matter_id, documents, expected_sources=()):
         if any(p.span_id not in ids for p in positions):
             raise ValueError("Unknown row evidence")
         p = positions[0]
+        grant = claims.get("grant:" + p.holder_name, []) if p.security_type == "options" else []
         add_fact(
             ledger,
             f"position:{p.holder_name}:{p.security_type}:{i}",
-            [Claim("", str(row.amount), row.span_id) for row in positions],
+            [Claim("", str(row.amount), row.span_id) for row in positions] + grant,
             IssueType.ROW_RECONCILIATION_MISMATCH,
         )
     for name in sorted(
@@ -236,4 +259,20 @@ def build_ledger(matter_id, documents, expected_sources=()):
             ],
         )
     )
+    variants = defaultdict(list)
+    for item in documents:
+        if not item.document.role.startswith("source_"):
+            continue
+        text = " ".join(s.text for s in item.spans)
+        if re.search(r"vesting of the Unvested Shares shall accelerate", " ".join(text.split()), re.I):
+            label = "Good Reason resignation also covered" if "Good Reason" in text else "termination only"
+            variants[label].append(item.document.filename)
+    if len(variants) > 1:
+        detail = "; ".join(f"{k}: {', '.join(v)}" for k,v in variants.items())
+        issue(ledger, IssueType.CROSS_DOCUMENT_CONFLICT,
+              "Vesting acceleration differs after a change of control. Schedule exceptions to §2.2(d) and check approvals. " + detail)
+    versions = {s.id:str(s.version_id) for item in documents for s in item.spans}
+    for link in ledger.evidence_links:
+        if link.span_id in versions:
+            link.metadata_json["version_id"] = versions[link.span_id]
     return ledger

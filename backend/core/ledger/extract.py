@@ -87,7 +87,7 @@ def consent_rows(spans):
             ):
                 security = "options"
             elif re.search(
-                r"\bcommon stock\b.*(?:price|shares)|\bshares of common stock\b",
+                r"\bcommon stock\b.*(?:price|shares)|\bshares of common stock\b|^\s*name\s+shares and price\b",
                 line,
                 re.IGNORECASE,
             ):
