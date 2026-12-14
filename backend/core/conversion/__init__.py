@@ -111,6 +111,58 @@ def append_native(doc, text, losses, number):
         doc.add_paragraph(line)
 
 
+def freeze_references(root):
+    """Use Word's saved REF results: Writer can renumber legal lists differently."""
+    import re
+    from backend.core.word.package import W
+
+    for paragraph in root.iter(W+"p"):
+        stack = []
+        for node in list(paragraph.iter()):
+            if node.tag == W+"instrText" and stack:
+                stack[-1].append(node)
+                continue
+            if node.tag != W+"fldChar":
+                continue
+            kind = node.get(W+"fldCharType")
+            if kind == "begin":
+                stack.append([node])
+            elif kind=="separate" and stack:
+                stack[-1].append(node)
+            elif kind=="end" and stack:
+                field = stack.pop()
+                instruction = "".join(n.text or "" for n in field if n.tag==W+"instrText")
+                if re.match(r"\s*REF\s",instruction,re.I) and field[-1].get(W+"fldCharType")=="separate":
+                    for control in [*field,node]:
+                        control.getparent().remove(control)
+
+
+def accepted_copy(data):
+    """Flatten revision wrappers on a disposable render copy only.
+
+    Writer's default PDF filter interleaves deleted placeholder text with
+    inserted values. Preserve the actual DOCX and all pre-existing revisions.
+    """
+    from backend.core.word.package import DOC, W, pack, parse, unpack
+    from backend.core.word.oracle import project
+    from .outline import materialize
+    parts = unpack(data)
+    root = parse(parts[DOC])
+    expected = project(root, True)
+    for node in reversed(list(root.iter())):
+        if node.tag in (W+"del", W+"moveFrom"):
+            node.getparent().remove(node)
+        elif node.tag in (W+"ins", W+"moveTo"):
+            for child in list(node):
+                node.addprevious(child)
+            node.getparent().remove(node)
+    freeze_references(root)
+    if project(root, True) != expected:
+        raise ValueError("PDF staging changed the accepted text")
+    materialize(root,parts)
+    return pack(data, {DOC:root})
+
+
 class ConversionEngine:
     def __init__(self, ocr: OcrClient | None = None, *, use_pdf2docx=False):
         self.ocr = ocr
@@ -178,6 +230,8 @@ class ConversionEngine:
             data = source_bytes
             if extension == "xlsx":
                 data, _ = ExcelEngine().pre_ingest_recalc(data)
+            else:
+                data = accepted_copy(data)
             output = run_office(data, extension)
             with pdfium.PdfDocument(output) as pdf:
                 count = len(pdf)
@@ -190,6 +244,8 @@ class ConversionEngine:
                     "PDF freezes editable content. Check pagination, print areas and substituted fonts.",
                 )
             ]
+            if extension=="docx":
+                losses.append(loss("accepted_view","Renders proposed text, including prior insertions. Review deletions and comments in Word."))
         else:
             raise ValueError("Unsupported conversion")
         report = ConversionReport(

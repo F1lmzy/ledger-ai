@@ -1,5 +1,6 @@
 """Compile token-level Myers edits into isolated Word revisions."""
 
+from datetime import UTC, datetime
 import itertools
 import re
 from copy import deepcopy
@@ -71,6 +72,7 @@ def fragment(run, text, deleted=False):
 
 def revision(kind, run, ids, author):
     change = ET.Element(W + kind, {W + "id": str(next(ids)), W + "author": author})
+    change.set(W + "date", datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
     change.append(run)
     return change
 
@@ -131,6 +133,7 @@ def add_comment(p, selected, comments, author, message):
     cid = str(next_id(root, comments))
     attrs = {W + "id": cid}
     body = ET.SubElement(comments, W + "comment", {**attrs, W + "author": author})
+    body.set(W + "date", datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
     write_text(ET.SubElement(ET.SubElement(body, W + "p"), W + "r"), message)
 
     def boundary(node):
