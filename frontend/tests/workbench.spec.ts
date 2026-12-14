@@ -164,6 +164,55 @@ test("review a cited redline, resolve a conflict, follow the run and open a bran
   await expect(page.locator("ins")).toHaveText("120 days");
 });
 
+test("accepts more uploads while a scanned PDF is processing", async ({
+  page,
+}) => {
+  let finishScan!: () => void;
+  const scan = new Promise<void>((resolve) => (finishScan = resolve));
+  const base = "/api/matters/m";
+  await page.route(base + "/inventory", (route) =>
+    route.fulfill({
+      json: { matter: { name: "OCR" }, documents: [], missing_sources: [] },
+    }),
+  );
+  await page.route(base + "/ledger", (route) =>
+    route.fulfill({
+      json: { issues: [], facts: [], evidence_links: [], family_deltas: [] },
+    }),
+  );
+  await page.route(base + "/upload-url", (route) =>
+    route.fulfill({ json: { upload_url: "/api/put", required_headers: {} } }),
+  );
+  await page.route("/api/put", (route) => route.fulfill({ status: 204 }));
+  await page.route(base + "/documents", async (route) => {
+    if (route.request().postDataJSON().filename === "scan.pdf") {
+      await scan;
+      return route.fulfill({ json: { document: { id: "scan" } } });
+    }
+    return route.fulfill({ status: 422, json: { detail: "Invalid PDF" } });
+  });
+
+  await page.goto("/?matter=m");
+  const sources = page.locator("input[multiple]");
+  const pdf = (name: string) => ({
+    name,
+    mimeType: "application/pdf",
+    buffer: Buffer.from(name),
+  });
+  const processing = page.waitForRequest("**/matters/m/documents");
+  await sources.setInputFiles(pdf("scan.pdf"));
+  await processing;
+  await expect(page.getByText("Add draft")).toBeEnabled();
+  await expect(page.getByText("Add sources")).toBeEnabled();
+  await sources.setInputFiles(pdf("bad.pdf"));
+  await expect(page.getByRole("alert")).toContainText("bad.pdf");
+  await expect(page.getByRole("status")).toContainText("scan.pdf");
+  await expect(page.getByLabel("Run mode")).toBeDisabled();
+  finishScan();
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(page.getByLabel("Run mode")).toBeEnabled();
+});
+
 test("real API: ingest a draft and audit it", async ({ page }) => {
   test.skip(!process.env.REAL_API, "Start the API and set REAL_API=1");
   await page.goto("/");

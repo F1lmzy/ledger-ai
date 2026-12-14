@@ -191,13 +191,18 @@ function Workspace({ mid }: { mid: string }) {
   const [run, setRun] = useState<C.WorkflowRun | null>(null);
   const [mode, setMode] = useState("full");
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [pending, setPending] = useState<File[]>([]);
+  const latestDraft = useRef<File | null>(null);
+  const queue = useRef<{ file: File; draft: boolean }[]>([]);
+  const workers = useRef(0);
   const [busy, setBusy] = useState(false);
   const [revision, bump] = useState(0);
   const refresh = useCallback(() => bump((r) => r + 1), []);
   const { events, message } = useTimeline(run, setRun, refresh);
   const target = document?.role.startsWith("target_");
-  const locked = busy || !!branch || !!active(run);
+  const uploadsLocked = busy || !!branch || !!active(run);
+  const working = busy || pending.length > 0;
+  const locked = uploadsLocked || pending.length > 0;
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -245,22 +250,37 @@ function Workspace({ mid }: { mid: string }) {
       setError(String(err));
     } finally {
       setBusy(false);
-      setNotice("");
       if (reload) refresh();
     }
   }
+  async function processNextUpload() {
+    const job = queue.current.shift();
+    if (!job) return;
+    const { file, draft } = job;
+    workers.current++;
+    try {
+      const result = await upload(mid, file, draft);
+      if (file === latestDraft.current) select(result.document.id);
+      refresh();
+    } catch (err) {
+      const message = file.name + ": " + err;
+      setError((prev) => (prev ? prev + "; " + message : message));
+    } finally {
+      if (file === latestDraft.current) latestDraft.current = null;
+      setPending((files) => files.filter((item) => item !== file));
+      workers.current--;
+      void processNextUpload();
+    }
+  }
+
   function add(files: File[], draft: boolean) {
-    void act(async () => {
-      for (let i = 0; i < files.length; i++) {
-        const file = files[i];
-        setNotice(
-          `Uploading and indexing ${file.name} (${i + 1}/${files.length})… Keep this tab open; scanned PDFs take 15–120s during OCR.`,
-        );
-        const result = await upload(mid, file, draft);
-        if (draft) select(result.document.id);
-      }
-      setTab("Files");
-    }, true);
+    if (draft) latestDraft.current = files[0];
+    setTab("Files");
+    setPending((prev) => [...prev, ...files]);
+    for (const file of files) {
+      queue.current.push({ file, draft });
+      if (workers.current < 3) void processNextUpload();
+    }
   }
   const request = useRef(0);
   function jump(span: string) {
@@ -321,8 +341,8 @@ function Workspace({ mid }: { mid: string }) {
         >
           <RefreshCw />
         </button>
-        <Add target disabled={locked} add={add} />
-        <Add target={false} disabled={locked} add={add} />
+        <Add target disabled={uploadsLocked} add={add} />
+        <Add target={false} disabled={uploadsLocked} add={add} />
         <select
           aria-label="Run mode"
           disabled={locked}
@@ -351,7 +371,13 @@ function Workspace({ mid }: { mid: string }) {
           {active(run) ? run?.status : "Run"}
         </button>
       </nav>
-      {notice && <header role="status">{notice}</header>}
+      {pending.length > 0 && (
+        <header role="status">
+          Uploading and indexing {pending[0].name}
+          {pending.length > 1 && ` and ${pending.length - 1} more`}… Keep this tab
+          open. You can add more files during OCR.
+        </header>
+      )}
       {error && (
         <header role="alert">
           {error}
@@ -367,7 +393,7 @@ function Workspace({ mid }: { mid: string }) {
               className="flex-1 min-w-32"
               aria-label="Document"
               value={id ?? ""}
-              disabled={!id || !!branch || busy}
+              disabled={!id || !!branch || working}
               onChange={(e) => choose(e.target.value)}
             >
               {!id && <option>Documents</option>}
@@ -393,7 +419,7 @@ function Workspace({ mid }: { mid: string }) {
                   </button>
                 )}
                 {version && (
-                  <button disabled={busy} onClick={() => act(exportDocument)}>
+                  <button disabled={working} onClick={() => act(exportDocument)}>
                     Export {format.toUpperCase()}
                   </button>
                 )}
@@ -470,7 +496,7 @@ function Workspace({ mid }: { mid: string }) {
                 ledger={ledger}
                 jump={jump}
                 resolve={(job) => act(job, true)}
-                busy={busy}
+                busy={working}
                 focus={focus}
               />
             )}
@@ -503,7 +529,7 @@ function Workspace({ mid }: { mid: string }) {
                     <small>{d.role.replace("_", " ")}</small>
                     <button
                       className="link"
-                      disabled={busy || !!branch}
+                      disabled={working || !!branch}
                       onClick={() => choose(d.id)}
                     >
                       {d.filename}
