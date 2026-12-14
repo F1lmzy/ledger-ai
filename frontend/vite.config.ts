@@ -15,6 +15,8 @@ export default defineConfig({
             ? "http://api:8000"
             : "http://127.0.0.1:8000"),
         changeOrigin: false,
+        timeout: 600_000,
+        proxyTimeout: 600_000,
       },
       "/_blobs": {
         target:

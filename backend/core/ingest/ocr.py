@@ -136,7 +136,7 @@ def _remote(backend, model, png):
         headers["Authorization"] = "Bearer " + key
     with urlopen(
         Request(url, json.dumps(payload).encode(), headers),
-        timeout=int(os.getenv("OCR_HTTP_TIMEOUT", "180")),
+        timeout=int(os.getenv("OCR_HTTP_TIMEOUT", "600")),
     ) as response:
         choice = json.loads(response.read(8_000_000))["choices"][0]
     if choice.get("finish_reason") == "length":
