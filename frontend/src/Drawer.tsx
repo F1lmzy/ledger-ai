@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type * as C from "../../packages/contracts/ts/contracts";
 import { api } from "./api";
 
@@ -172,14 +173,48 @@ export function Paper({
   jump: Jump;
   issue: Jump;
 }) {
+  const [changesOnly, setChangesOnly] = useState(false);
+  const annotated = review.clauses.filter(
+    (c) =>
+      c.has_agent_revisions ||
+      c.accepted_text !== c.rejected_text ||
+      c.comments.length > 0 ||
+      c.linked_issue_ids.length > 0,
+  );
+  const redlines = review.clauses.filter(
+    (c) => c.has_agent_revisions || c.accepted_text !== c.rejected_text,
+  ).length;
+  const commentCount = review.clauses.reduce(
+    (sum, c) => sum + c.comments.length,
+    0,
+  );
+  const visible = changesOnly ? annotated : review.clauses;
   return (
     <div className="paper">
       <small>Structured review · Version {review.version.version_num}</small>
       <h1>{review.document.filename}</h1>
+      {!!review.clauses.length && (
+        <header className="mb-4">
+          <small>
+            {redlines} redlines · {commentCount} comments · {annotated.length}{" "}
+            annotated of {review.clauses.length} clauses
+          </small>
+          {!!annotated.length && (
+            <button
+              aria-pressed={changesOnly}
+              onClick={() => setChangesOnly(!changesOnly)}
+            >
+              {changesOnly
+                ? "Show all clauses"
+                : `Changes & comments (${annotated.length})`}
+            </button>
+          )}
+        </header>
+      )}
       {!review.clauses.length && (
         <p>No structured text available. Open the original document.</p>
       )}
-      {review.clauses.map((c) => (
+      {visible.map((c) => (
         <section className="my-6" key={c.anchor.id}>
           <small>
             {c.anchor.section_path}{" "}
