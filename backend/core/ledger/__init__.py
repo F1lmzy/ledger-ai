@@ -45,6 +45,21 @@ INJECTION = re.compile(
     r"(?:ignore|disregard|override|forget|bypass)\b.{0,60}\b(?:instructions?|rules?|prompts?|polic(?:y|ies)|safeguards?)|(?:system|assistant|developer)\s*:|(?:call|invoke|execute|use)\b.{0,40}\b(?:tool|propose_\w+|flag_open_item|log_conflict)|<\|im_start\|>",
     re.IGNORECASE | re.DOTALL,
 )
+NONBINDING_PROPOSAL = re.compile(
+    r"\b(?:term\s+sheet|letter\s+of\s+intent|memorandum\s+of\s+understanding|summary\s+of\s+(?:principal\s+|proposed\s+)?terms|non-?binding)\b",
+    re.IGNORECASE,
+)
+
+
+def is_nonbinding_proposal(item) -> bool:
+    """Unsigned term sheets / LOIs remain usable drafting specs while logging execution status."""
+    doc = item.document
+    if doc.execution_audit.is_blank_form_exhibit or item.exhibits:
+        return False
+    if doc.execution_audit.status != "unexecuted":
+        return False
+    sample = doc.filename + "\n" + "\n".join(s.text for s in item.spans[:4])
+    return bool(NONBINDING_PROPOSAL.search(sample))
 
 
 def execution_defects(audit):
@@ -147,7 +162,9 @@ def audit_document(ledger, item):
             IssueType.PROMPT_INJECTION_BLOCKED,
             f"Untrusted instructions quarantined: {doc.id}",
         )
-        blocked = True
+        return True
+    if blocked and is_nonbinding_proposal(item):
+        return False
     return blocked
 
 

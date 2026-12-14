@@ -61,7 +61,10 @@
     "STORAGE_MODE": "r2",
     "OCR_BACKEND": "vllm",
     "OCR_MODEL_ID": "ibm-granite/granite-docling-v2-2b",
-    "R2_BUCKET": "ledger-ai-blobs"
+    "R2_BUCKET": "ledger-ai-blobs",
+    "API_APP": "backend.app:app",
+    "SECTION_HANDLER": "backend.app:section_handler",
+    "USE_DURABLE_WORKFLOWS": "1"
   },
   "compatibility_flags": [
     "nodejs_compat"

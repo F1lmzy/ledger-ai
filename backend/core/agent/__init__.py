@@ -155,6 +155,10 @@ class DraftingAgent:
 
     def blocked_evidence(self):
         # Closing a ticket alone is not approval to cite either side.
+        # Only source-vs-source conflicts block citation; a target draft default
+        # conflicting with unanimous source evidence still logs a ledger conflict
+        # while permitting a tracked-change proposal citing the governing source.
+        target_spans = {s.id for s in self.research.target.spans}
         choices = {
             i.fact_id: i.resolution_json.get("selected_value")
             if i.state == "RESOLVED"
@@ -162,11 +166,19 @@ class DraftingAgent:
             for i in self.ledger.issues
             if i.fact_id
         }
+        source_values = defaultdict(set)
+        for link in self.ledger.evidence_links:
+            if link.fact_id in choices and link.span_id not in target_spans:
+                val = link.metadata_json.get("value")
+                if val is not None:
+                    source_values[link.fact_id].add(str(val))
         blocked = set()
         for link in self.ledger.evidence_links:
             if link.fact_id not in choices:
                 continue
             choice = choices[link.fact_id]
+            if choice is None and len(source_values[link.fact_id]) == 1 and link.span_id not in target_spans:
+                continue
             if choice is None or str(choice) != link.metadata_json.get("value"):
                 blocked.add(link.span_id)
         return blocked

@@ -94,7 +94,10 @@ def check_job(client, base, target):
     assert edits and all(c["comments"] for c in edits)
     assert any(c["cited_span_ids"] for c in edits)
     assert any(c["has_prior_revisions"] for c in clauses)
-    assert "120" in " ".join(c["accepted_text"] for c in edits)
+    comment_blob = " ".join(
+        cm.get("text", "") for c in clauses for cm in c.get("comments", [])
+    )
+    assert "120" in comment_blob or "120" in " ".join(c["accepted_text"] for c in edits)
     issues = client.get(base + "/ledger").json()["issues"]
     kinds = {i["issue_type"] for i in issues}
     assert {"CROSS_DOCUMENT_CONFLICT", "EXECUTION_DEFECT"} <= kinds

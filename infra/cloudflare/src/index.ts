@@ -27,10 +27,11 @@ interface Env {
   WORKFLOW_GATEWAY: string;
   OFFICE_HOST: string;
   ONLYOFFICE_JWT_SECRET: string;
-  API_APP: string;
-  SECTION_HANDLER: string;
-  OCR_VLLM_BASE_URL: string;
-  LLM_API_KEY: string;
+  API_APP?: string;
+  SECTION_HANDLER?: string;
+  USE_DURABLE_WORKFLOWS?: string;
+  OCR_VLLM_BASE_URL?: string;
+  LLM_API_KEY?: string;
   ACCESS_ISSUER: string;
   ACCESS_AUD: string;
   STORAGE_MODE: string;
@@ -54,13 +55,16 @@ export class LedgerAIEngineContainer extends Container<Env> {
         "WORKFLOW_GATEWAY",
         "API_APP",
         "SECTION_HANDLER",
+        "USE_DURABLE_WORKFLOWS",
         "OCR_VLLM_BASE_URL",
         "OCR_BACKEND",
         "OCR_MODEL_ID",
         "LLM_API_KEY",
         "ONLYOFFICE_JWT_SECRET",
       ] as const
-    ).map((key) => [key, this.env[key]]),
+    )
+      .map((key) => [key, this.env[key]] as const)
+      .filter((entry): entry is readonly [string, string] => typeof entry[1] === "string" && entry[1].length > 0),
   );
 }
 
@@ -140,7 +144,10 @@ async function ledger(env: Env, id: string) {
     prepare: false,
   });
   try {
-    const [record] = await sql`SELECT id FROM matters WHERE id=${id}`;
+    const [record] = await sql`
+      SELECT id, COALESCE(metadata_json->'family_deltas', '[]'::jsonb) AS family_deltas
+      FROM matters WHERE id=${id}
+    `;
     if (!record) return new Response(null, { status: 404 });
     const facts = await sql`SELECT * FROM deal_facts WHERE matter_id=${id}`;
     const evidence_links =
@@ -151,7 +158,7 @@ async function ledger(env: Env, id: string) {
       facts,
       evidence_links,
       issues,
-      family_deltas: [],
+      family_deltas: Array.isArray(record.family_deltas) ? record.family_deltas : [],
     });
   } finally {
     await sql.end();
@@ -210,13 +217,26 @@ async function authorized(request: Request, env: Env) {
   );
 }
 
+function constantTimeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const ab = enc.encode(a);
+  const bb = enc.encode(b);
+  if (ab.length !== bb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ab.length; i++) diff |= ab[i] ^ bb[i];
+  return diff === 0;
+}
+
 export default {
   async fetch(request: Request, env: Env) {
     const { pathname, hostname } = new URL(request.url);
     if (pathname === "/_internal/start" && request.method === "POST") {
       if (
         !env.WORKFLOW_TOKEN ||
-        request.headers.get("Authorization") !== "Bearer " + env.WORKFLOW_TOKEN
+        !constantTimeEqual(
+          request.headers.get("Authorization") ?? "",
+          "Bearer " + env.WORKFLOW_TOKEN,
+        )
       )
         return new Response(null, { status: 403 });
       const params = await request.json<Plan>();

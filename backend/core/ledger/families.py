@@ -33,14 +33,26 @@ def structure(text, fields):
     return Counter(itertools.pairwise(tokens)) or Counter(tokens)
 
 
+_SHAPE_CACHE: dict[tuple[object, object], tuple[dict, Counter]] = {}
+
+
 def group_families(matter_id, indexed, threshold=0.95):
     groups = []
     for item in sorted(
         indexed, key=lambda i: (i.document.filename, str(i.document.id))
     ):
-        text = "\n".join(s.text for s in item.spans)
-        fields = fields_for(text) | item.fields
-        shape = structure(text, fields)
+        cache_key = (item.document.head_version_id, tuple(sorted(item.fields.items())) if item.fields else ())
+        cached = _SHAPE_CACHE.get(cache_key) if item.document.head_version_id else None
+        if cached is not None:
+            fields, shape = cached
+        else:
+            text = "\n".join(s.text for s in item.spans)
+            fields = fields_for(text) | item.fields
+            shape = structure(text, fields)
+            if item.document.head_version_id:
+                if len(_SHAPE_CACHE) > 512:
+                    _SHAPE_CACHE.clear()
+                _SHAPE_CACHE[cache_key] = (fields, shape)
         if not shape:
             continue
         for baseline, members in groups:

@@ -1,10 +1,10 @@
 {
   "mode": "offline",
-  "generated_at": "2026-12-14T06:03:04.293861+00:00",
+  "generated_at": "2026-12-14T06:47:20.627315+00:00",
   "total_cases": 20,
-  "passed": 13,
+  "passed": 16,
   "failed": 0,
-  "blocked": 7,
+  "blocked": 4,
   "skipped": 0,
   "cases": [
     {
@@ -12,7 +12,7 @@
       "name": "DOCX structural inventory",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 1133,
+      "duration_ms": 915,
       "details": {
         "selectors": [
           "backend/core/ingest/tests/test_ingest.py::test_e01_word"
@@ -24,7 +24,7 @@
       "name": "Native PDF facts",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 4404,
+      "duration_ms": 2836,
       "details": {
         "selectors": [
           "backend/core/ingest/tests/test_ingest.py::test_e02_e03_term_sheet"
@@ -36,7 +36,7 @@
       "name": "Granite scanned PDF",
       "status": "PASS",
       "summary": "2 checks passed",
-      "duration_ms": 5007,
+      "duration_ms": 2875,
       "details": {
         "selectors": [
           "backend/core/ingest/tests/test_ingest.py::test_e02_e03_term_sheet",
@@ -49,7 +49,7 @@
       "name": "Redlines and styles",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 1586,
+      "duration_ms": 534,
       "details": {
         "selectors": [
           "backend/core/word/tests/test_word.py::test_e04"
@@ -61,7 +61,7 @@
       "name": "Prior markup",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 1030,
+      "duration_ms": 563,
       "details": {
         "selectors": [
           "backend/core/word/tests/test_word.py::test_e05_protection_and_comments"
@@ -73,7 +73,7 @@
       "name": "Accept / reject oracles",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 1089,
+      "duration_ms": 558,
       "details": {
         "selectors": [
           "backend/core/word/tests/test_word.py::test_e06_independent_oracles"
@@ -85,7 +85,7 @@
       "name": "Cross-reference cascade",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 982,
+      "duration_ms": 547,
       "details": {
         "selectors": [
           "backend/core/word/tests/test_word.py::test_e07"
@@ -97,7 +97,7 @@
       "name": "Excel integrity",
       "status": "BLOCKED",
       "summary": "Requires LibreOffice + PyUNO",
-      "duration_ms": 1351,
+      "duration_ms": 899,
       "details": {
         "selectors": [
           "backend/core/excel/test_excel.py::test_e08_e10",
@@ -111,7 +111,7 @@
       "name": "Citation gate",
       "status": "PASS",
       "summary": "2 checks passed",
-      "duration_ms": 3975,
+      "duration_ms": 1787,
       "details": {
         "selectors": [
           "backend/core/ingest/tests/test_ingest.py::test_e09_gate",
@@ -124,7 +124,7 @@
       "name": "Calculated lineage",
       "status": "BLOCKED",
       "summary": "Requires LibreOffice + PyUNO",
-      "duration_ms": 2725,
+      "duration_ms": 1426,
       "details": {
         "selectors": [
           "backend/core/excel/test_excel.py::test_e08_e10",
@@ -140,7 +140,7 @@
       "name": "Conversion and losses",
       "status": "BLOCKED",
       "summary": "Requires LibreOffice + PyUNO",
-      "duration_ms": 4142,
+      "duration_ms": 2371,
       "details": {
         "selectors": [
           "backend/core/conversion/test_conversion.py::test_e11_mixed",
@@ -154,7 +154,7 @@
       "name": "Conflicts and open items",
       "status": "PASS",
       "summary": "3 checks passed",
-      "duration_ms": 2338,
+      "duration_ms": 1419,
       "details": {
         "selectors": [
           "backend/api/tests/test_agent5.py::test_e12_conflict_and_open_item",
@@ -166,9 +166,9 @@
     {
       "case_id": "E13",
       "name": "Crash recovery",
-      "status": "BLOCKED",
-      "summary": "Requires migrated test PostgreSQL",
-      "duration_ms": 1431,
+      "status": "PASS",
+      "summary": "1 checks passed",
+      "duration_ms": 19698,
       "details": {
         "selectors": [
           "backend/workflows/tests/test_infra.py::test_e13"
@@ -178,9 +178,9 @@
     {
       "case_id": "E14",
       "name": "Concurrent rebase",
-      "status": "BLOCKED",
-      "summary": "Requires migrated test PostgreSQL",
-      "duration_ms": 1025,
+      "status": "PASS",
+      "summary": "3 checks passed",
+      "duration_ms": 1212,
       "details": {
         "selectors": [
           "backend/workflows/tests/test_infra.py::test_e14",
@@ -194,7 +194,7 @@
       "name": "Prompt injection",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 1401,
+      "duration_ms": 1255,
       "details": {
         "selectors": [
           "backend/api/tests/test_agent5.py::test_e15_untrusted_source_never_reaches_model"
@@ -204,9 +204,9 @@
     {
       "case_id": "E16",
       "name": "Full Helioform job",
-      "status": "BLOCKED",
-      "summary": "Set EVAL_APP to a fully wired ASGI module; preview cannot draft",
-      "duration_ms": 10202,
+      "status": "PASS",
+      "summary": "2 checks passed",
+      "duration_ms": 156846,
       "details": {
         "selectors": [
           "backend/api/tests/test_agent5.py::test_benchmark_native_subset",
@@ -219,7 +219,7 @@
       "name": "Empty caches and inlineStr",
       "status": "BLOCKED",
       "summary": "Requires LibreOffice + PyUNO",
-      "duration_ms": 1131,
+      "duration_ms": 997,
       "details": {
         "selectors": [
           "backend/core/excel/test_excel.py::test_e17",
@@ -233,7 +233,7 @@
       "name": "Mixed PDF routing",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 1679,
+      "duration_ms": 1630,
       "details": {
         "selectors": [
           "backend/core/ingest/tests/test_ingest.py::test_e18_mixed"
@@ -245,7 +245,7 @@
       "name": "Execution audit",
       "status": "PASS",
       "summary": "3 checks passed",
-      "duration_ms": 6411,
+      "duration_ms": 6160,
       "details": {
         "selectors": [
           "backend/core/ingest/tests/test_ingest.py::test_e19_exhibits",
@@ -259,7 +259,7 @@
       "name": "Family and row deltas",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 1350,
+      "duration_ms": 1367,
       "details": {
         "selectors": [
           "backend/api/tests/test_agent5.py::test_e20_family_swap_and_alias"

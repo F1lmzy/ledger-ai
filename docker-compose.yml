@@ -8,8 +8,10 @@ x-engine: &engine
     BLOB_ROOT: /data/blobs
     BLOB_SIGNING_KEY: ${BLOB_SIGNING_KEY:-dev-local-only}
     PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8000}
-    SECTION_HANDLER: ${SECTION_HANDLER:-}
-    API_APP: ${API_APP:-}
+    SECTION_HANDLER: ${SECTION_HANDLER:-backend.app:section_handler}
+    API_APP: ${API_APP:-backend.app:app}
+    USE_DURABLE_WORKFLOWS: ${USE_DURABLE_WORKFLOWS:-1}
+    ONLYOFFICE_PUBLIC_URL: ${ONLYOFFICE_PUBLIC_URL:-http://localhost:8082}
     OCR_BACKEND: ${OCR_BACKEND:-replay}
     OCR_VLLM_BASE_URL: ${OCR_VLLM_BASE_URL:-}
     LLM_API_KEY: ${LLM_API_KEY:-}

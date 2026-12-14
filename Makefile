@@ -1,6 +1,7 @@
 COMPOSE ?= docker compose
 CF = infra/cloudflare
 PYTHON ?= .venv/bin/python
+EVAL_APP ?= backend.app
 TEST_DATABASE_URL ?= postgresql://ledger:ledger@localhost:$(or $(PG_PORT),5432)/ledger_infra_test
 UI = $(if $(wildcard frontend/package.json),--profile ui)
 
@@ -32,7 +33,7 @@ test-infra:
 
 eval eval-live:
 	@test -f evals/runner.py || (echo 'Blocked: evals/runner.py is not present; use make test-infra for Agent 1'; exit 1)
-	$(PYTHON) -m evals.runner $(if $(filter eval-live,$@),--live)
+	EVAL_APP=$(EVAL_APP) $(PYTHON) -m evals.runner $(if $(filter eval-live,$@),--live)
 
 check-cf:
 	cd $(CF) && npm ci && npx tsc && npx wrangler deploy --dry-run
