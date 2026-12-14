@@ -1,0 +1,183 @@
+import { test, expect } from "@playwright/test";
+import { resolve } from "node:path";
+
+test("review a cited redline, resolve a conflict, follow the run and open a branch", async ({
+  page,
+}) => {
+  let decision = {};
+  let uploaded = false;
+  const draft = {
+    id: "draft",
+    head_version_id: "v1",
+    filename: "Agreement.docx",
+    role: "target_docx",
+    execution_audit: { status: "not_applicable" },
+  };
+  const issue = {
+    id: "i",
+    state: "OPEN",
+    severity: "BLOCKING",
+    description: "Confirm closing window",
+    issue_type: "CROSS_DOCUMENT_CONFLICT",
+    resolution_json: {},
+  };
+  const run = { id: "r", status: "COMPLETED" };
+  await page.route("**/office/**", (r) =>
+    r.fulfill({
+      contentType: "text/javascript",
+      body: `window.DocsAPI={DocEditor:class {
+ constructor(id,cfg){document.getElementById(id).textContent=cfg.token}
+ destroyEditor(){}
+ }}`,
+    }),
+  );
+  await page.route("/api/**", async (route) => {
+    const req = route.request();
+    const path = new URL(req.url()).pathname.slice(5);
+    const send = (json: unknown) => route.fulfill({ json });
+    switch (path) {
+      case "matters":
+        return send({ matter: { id: "m" } });
+      case "matters/m/inventory":
+        return send({
+          matter: { name: "Series A" },
+          documents: uploaded ? [draft] : [],
+          missing_sources: [],
+        });
+      case "matters/m/upload-url":
+        return send({
+          upload_url: "/api/put",
+          storage_uri: "file://demo",
+          required_headers: {},
+        });
+      case "put":
+        return route.fulfill({ status: 204 });
+      case "matters/m/documents":
+        expect(req.postDataJSON().sha256).toHaveLength(64);
+        uploaded = true;
+        return send({ document: draft });
+      case "matters/m/ledger":
+        return send({
+          issues: [issue],
+          facts: [],
+          evidence_links: [],
+          family_deltas: [],
+        });
+      case "documents/draft/versions/v1/review":
+        return send({
+          document: draft,
+          version: { id: "v1", document_id: "draft", version_num: 1 },
+          clauses: [
+            {
+              anchor: { id: "a" },
+              rejected_text: "90 days",
+              accepted_text: "120 days",
+              cited_span_ids: ["s"],
+              linked_issue_ids: ["i"],
+              comments: [],
+            },
+          ],
+        });
+      case "sources/v1/spans/s":
+        return send({
+          filename: "Terms.pdf",
+          span: {
+            text: "120 days",
+            kind: "pdf_native_text",
+            locator: {
+              kind: "pdf",
+              page: 1,
+              bboxes: [
+                { page: 1, x0: 24, y0: 24, x1: 88, y1: 46, page_height: 792 },
+              ],
+            },
+          },
+          source_download_url: "/api/pdf",
+        });
+      case "pdf":
+        return route.fulfill({
+          path: resolve(
+            "../AGENT-DEV-DOCS/Helioform Data Room/Helioform - Series A Term Sheet.pdf",
+          ),
+          contentType: "application/pdf",
+        });
+      case "issues/i/resolve":
+        decision = req.postDataJSON();
+        issue.state = "RESOLVED";
+        return send({ issue });
+      case "matters/m/runs":
+        return send({ run: { ...run, status: "QUEUED" } });
+      case "runs/r":
+        return send({ run });
+      case "runs/r/events":
+        return route.fulfill({
+          contentType: "text/event-stream",
+          body: 'id: 1\nevent: run.completed\ndata: {"id":1,"event_type":"run.completed","redacted_payload_json":{}}\n\n',
+        });
+      case "editor/config":
+        return send({
+          config: {},
+          token: "Signed branch",
+          document_server_url: "/office",
+        });
+      default:
+        return route.abort();
+    }
+  });
+  await page.goto("/");
+  await page.getByLabel("Matter name").fill("Series A");
+  await page.getByText("Create matter").click();
+  await expect(page.getByText("Series A")).toBeVisible();
+  await page
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles({
+      name: draft.filename,
+      mimeType: "application/octet-stream",
+      buffer: Buffer.from("test"),
+    });
+  await expect(page.locator("del")).toHaveText("90 days");
+  await page.getByText("[1]").click();
+  const canvas = page.locator("canvas[data-rendered=true]");
+  await expect(canvas).toBeVisible();
+  expect(
+    await canvas.evaluate((c) => {
+      const [r, , b] = (c as HTMLCanvasElement)
+        .getContext("2d")!
+        .getImageData(60, 60, 1, 1).data;
+      return r - b;
+    }),
+  ).toBeGreaterThan(40);
+  await page.getByText("Issue 1 →").click();
+  await page.getByLabel("Resolution note").fill("Confirmed");
+  await page.getByText("Save decision").click();
+  await expect(page.getByText("RESOLVED", { exact: true })).toBeVisible();
+  expect(decision).toMatchObject({
+    state: "RESOLVED",
+    resolution_note: "Confirmed",
+  });
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByText("run.completed")).toBeVisible();
+  await page.getByText("Edit branch").click();
+  await expect(page.getByText("Signed branch")).toBeVisible();
+  await page.getByText("Back to review").click();
+  await expect(page.locator("ins")).toHaveText("120 days");
+});
+
+test("real API: ingest a draft and audit it", async ({ page }) => {
+  test.skip(!process.env.REAL_API, "Start the API and set REAL_API=1");
+  await page.goto("/");
+  await page.getByLabel("Matter name").fill("Local audit");
+  await page.getByText("Create matter").click();
+  await expect(page.getByText("Local audit")).toBeVisible();
+  await page
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles(
+      "../AGENT-DEV-DOCS/Helioform Data Room/Helioform - Series A Preferred Stock Purchase Agreement (draft).docx",
+    );
+  await expect(page.locator(".paper")).toBeVisible({ timeout: 15000 });
+  await page.getByLabel("Run mode").selectOption("audit_only");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByText("run.completed")).toBeVisible();
+});
