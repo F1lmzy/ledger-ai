@@ -20,7 +20,7 @@ class Pipeline(DraftingAgent):
     range_protection = True  # The batch compiler checks the actual runs for overlap.
 
     def __init__(self, state, run, provider, gate, commit):
-        super().__init__(provider, gate, commit)
+        super().__init__(provider, gate, commit, self.read_range)
         self.state, self.run = state, run
         self.books = {}
 
@@ -66,7 +66,12 @@ class Pipeline(DraftingAgent):
                     ]
         return next(iter(choices.items())) if len(choices) == 1 else None
 
-    async def draft(
+    async def draft(self, documents, target, ledger, assumptions=None, emit=lambda *_: None):
+        plan = await self.prepare(documents, target, ledger, assumptions, emit)
+        if isinstance(plan, Plan):
+            await self.compile(plan)
+
+    async def prepare(
         self, documents, target, ledger, assumptions=None, emit=lambda *_: None
     ):
         if any(i.issue_type == "PROMPT_INJECTION_BLOCKED" for i in ledger.issues):
@@ -96,7 +101,7 @@ class Pipeline(DraftingAgent):
             self.phase("Model review of unresolved drafting decisions")
             await self.review(plan)
         self.phase("Verifying Word changes and citations")
-        await self.compile(plan)
+        return plan
 
     async def review(self, plan):
         """One bounded research pass over unresolved material slots; never trust generated prose."""

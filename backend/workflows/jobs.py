@@ -1,0 +1,323 @@
+"""Temporal transports run IDs only. PostgreSQL owns inputs, checkpoints and effects."""
+
+import asyncio
+import logging
+import os
+from pathlib import Path
+from uuid import uuid4, uuid5
+
+from fastapi import HTTPException
+from psycopg.types.json import Jsonb
+from pydantic import TypeAdapter
+
+from backend.core.agent.plan import Plan
+from backend.core.agent.research import Research
+from backend.core.storage.ledger import one
+from backend.core.word.batch import EmptyCell
+from packages.contracts import api as a
+from packages.contracts import domain as d
+from packages.contracts import tools as t
+from packages.contracts.enums import EventType as Event
+
+from .runner import Orchestrator, connect
+
+ACTIVE = ("QUEUED", "RUNNING")
+PROPOSALS = {
+    cls.__name__: TypeAdapter(cls)
+    for cls in (EmptyCell, t.ProposeClauseRedlineInput, t.FlagOpenItemInput)
+}
+
+
+def freeze(plan):
+    positions = {id(row): i for i, row in enumerate(plan.rows)}
+    pending = []
+    for q, message, row in plan.pending:
+        kind = type(q).__name__
+        pending.append(
+            [
+                kind,
+                PROPOSALS[kind].dump_python(q, mode="json"),
+                message,
+                positions[id(row)] if row is not None else None,
+            ]
+        )
+    return dict(
+        rows=plan.rows,
+        pending=pending,
+        rejected=plan.rejected,
+        ledger=plan.agent.ledger.model_dump(mode="json"),
+    )
+
+
+def restore(agent, target, documents, data, emit):
+    agent.emit = emit
+    agent.ledger = a.MatterLedgerResponse(**data["ledger"])
+    agent.research = Research(documents, target, agent.ledger)
+    plan = Plan(agent, target)
+    plan.rows = data["rows"]
+    plan.rejected = data["rejected"]
+    for kind, payload, msg, i in data["pending"]:
+        q = PROPOSALS[kind].validate_python(payload)
+        if isinstance(q, EmptyCell):
+            q.citations = [t.CitationRef(**ref) for ref in q.citations]
+        plan.pending.append((q, msg, None if i is None else plan.rows[i]))
+    return plan
+
+
+def config():
+    return {k: os.getenv(k, "") for k in ("EVAL_MODE", "LLM_MODEL", "OCR_BACKEND")}
+
+
+def decisions(db):
+    return [r for r in db.reviews if "issue" in r]
+
+
+async def event(conn, rid, kind, payload):
+    await conn.execute(
+        """INSERT INTO run_events(workflow_id,event_type,redacted_payload_json)
+        VALUES (%s,%s,%s)""",
+        (str(rid), kind, Jsonb(payload)),
+    )
+
+
+class Jobs(Orchestrator):
+    persistent = True
+
+    async def enqueue(self, db, body, key=None):
+        rid = uuid5(db.mid, "run:" + str(key)) if key else uuid4()
+        inputs = dict(
+            request=body.model_dump(mode="json"),
+            versions=db.dependencies(),
+            decisions=decisions(db),
+            config=config(),
+        )
+        async with await connect() as conn:
+            row = await one(
+                conn,
+                """INSERT INTO workflow_runs(id,matter_id,target_document_id,workflow_id)
+                VALUES (%s,%s,%s,%s) ON CONFLICT (id) DO NOTHING RETURNING *""",
+                rid,
+                db.mid,
+                body.target_document_id,
+                str(rid),
+            )
+            if not row:
+                previous = await one(
+                    conn,
+                    """SELECT r.*,s.inputs FROM workflow_runs r
+                    JOIN run_snapshots s ON s.run_id=r.id WHERE id=%s""",
+                    rid,
+                )
+                if not previous or previous["inputs"]["request"] != inputs["request"]:
+                    raise HTTPException(409, "Run key reused with different inputs")
+                return d.WorkflowRun(**previous)
+            await conn.execute(
+                "INSERT INTO run_snapshots(run_id,inputs) VALUES (%s,%s)",
+                (rid, Jsonb(inputs)),
+            )
+        return d.WorkflowRun(**row)
+
+    async def events_after(self, workflow_id, cursor):
+        async with await connect() as conn:
+            rows = await conn.execute(
+                "SELECT * FROM run_events WHERE workflow_id=%s AND id>%s ORDER BY id",
+                (workflow_id, cursor),
+            )
+            return [d.RunEvent(**r) for r in await rows.fetchall()]
+
+    async def dispatch_pending(self):
+        while True:
+            try:
+                async with await connect() as conn:
+                    rows = await (
+                        await conn.execute("""SELECT run_id,matter_id FROM run_snapshots
+                        JOIN workflow_runs ON id=run_id WHERE dispatched_at IS NULL AND status='QUEUED'
+                        ORDER BY created_at LIMIT 25""")
+                    ).fetchall()
+                for row in rows:
+                    await asyncio.wait_for(
+                        self.dispatch(row["run_id"], row["matter_id"]), 10
+                    )
+                    async with await connect() as conn:
+                        await conn.execute(
+                            "UPDATE run_snapshots SET dispatched_at=now() WHERE run_id=%s",
+                            (row["run_id"],),
+                        )
+            except Exception:
+                logging.getLogger(__name__).exception(
+                    "Dispatch interrupted; queued jobs remain pending"
+                )
+                await asyncio.sleep(3)
+            await asyncio.sleep(1)
+
+
+async def terminal(rid, status, message, kind):
+    async with await connect() as conn:
+        changed = await one(
+            conn,
+            """UPDATE workflow_runs SET status=%s,error_message=%s,
+            updated_at=now(),current_phase=%s WHERE id=%s AND status IN ('QUEUED','RUNNING') RETURNING id""",
+            status,
+            message,
+            status,
+            rid,
+        )
+        if changed:
+            await event(conn, rid, kind, {"phase": status, "error": message})
+    return True
+
+
+async def claim(rid, index):
+    async with await connect() as conn:
+        row = await one(
+            conn,
+            """SELECT r.*,s.* FROM workflow_runs r JOIN run_snapshots s ON r.id=s.run_id
+            WHERE id=%s FOR UPDATE OF r""",
+            rid,
+        )
+        if not row or row["status"] not in ACTIVE or row["checkpoint"] != index:
+            return row
+        phase = (
+            "Publishing verified batch"
+            if index
+            else "Researching sources and planning draft"
+        )
+        kind = Event.RUN_STARTED if row["status"] == "QUEUED" else Event.PHASE_CHANGED
+        await conn.execute(
+            "UPDATE workflow_runs SET status='RUNNING',current_phase=%s,updated_at=now() WHERE id=%s",
+            (phase, rid),
+        )
+        from temporalio import activity
+
+        attempt = activity.info().attempt if activity.in_activity() else 1
+        await event(
+            conn, rid, kind, {"phase": phase, "checkpoint": index, "attempt": attempt}
+        )
+        return row
+
+
+async def finish(db, run, index, plan):
+    done = plan is None
+    prepared = await asyncio.to_thread(db.prepare) if done else None
+    if done:
+        run.progress_json["version_id"] = str(
+            db.docs[run.target_document_id].head_version_id
+        )
+        db.emit(run, Event.RUN_COMPLETED, {})
+    else:
+        run.progress_json.update(
+            decisions=len(plan["rows"]), verified=len(plan["pending"])
+        )
+        run.current_phase = "Verified plan saved"
+        db.emit(
+            run, Event.PHASE_CHANGED, {"phase": run.current_phase, **run.progress_json}
+        )
+
+    async with await connect() as conn:
+        row = await one(
+            conn,
+            """SELECT status,checkpoint FROM workflow_runs JOIN run_snapshots
+            ON id=run_id WHERE id=%s FOR UPDATE""",
+            run.id,
+        )
+        if row["status"] not in ACTIVE:
+            return True
+        if row["checkpoint"] != index:
+            return False
+        if done:
+            await db.commit(conn, *prepared)
+        await conn.execute(
+            """UPDATE run_snapshots SET checkpoint=checkpoint+1,
+            plan=coalesce(%s,plan),result_ledger=%s WHERE run_id=%s""",
+            (Jsonb(plan) if plan else None, prepared[0] if done else None, run.id),
+        )
+        await conn.execute(
+            """UPDATE workflow_runs SET status=%s,progress_json=%s,
+            current_phase=%s,updated_at=now() WHERE id=%s""",
+            (
+                "COMPLETED" if done else "RUNNING",
+                Jsonb(run.progress_json),
+                run.current_phase,
+                run.id,
+            ),
+        )
+        for item in db.events[run.id]:
+            await event(conn, run.id, item.event_type, item.redacted_payload_json)
+    await barrier("published" if done else "planned")
+    return done
+
+
+async def barrier(stage):
+    # Isolated test stack only: pause *after* commit, before Temporal acknowledgement.
+    if os.getenv("RECOVERY_TEST") == "1":
+        flag = Path("/tmp/pause-" + stage)
+        if flag.exists():
+            flag.unlink()
+            Path("/tmp/paused-" + stage).touch()
+            await asyncio.sleep(120)
+
+
+async def advance(rid, index):
+    row = await claim(rid, index)
+    if row is None:
+        return None
+    if row["status"] not in ACTIVE:
+        return True
+    if index == -1:
+        return await terminal(
+            rid,
+            "FAILED",
+            "Activity retries exhausted. Check worker logs and retry.",
+            Event.RUN_FAILED,
+        )
+    if index < row["checkpoint"]:
+        return False
+    if index != row["checkpoint"]:
+        raise ValueError("Out of order drafting activity")
+
+    from backend.app import app
+
+    run = d.WorkflowRun(**row)
+    db = await app.state.db.workspace(mid=run.matter_id, heads=True)
+    inputs = row["inputs"]
+    if (
+        db.dependencies() != inputs["versions"]
+        or decisions(db) != inputs["decisions"]
+        or config() != inputs["config"]
+    ):
+        return await terminal(
+            rid,
+            "FAILED",
+            "Inputs changed. Review the new evidence and re-draft.",
+            Event.EDIT_CONFLICT,
+        )
+
+    request = a.StartRunRequest(**inputs["request"])
+    ledger = db.ledgers[db.mid]
+    if request.mode == "audit_only":
+        run.current_phase = "Audit complete"
+        db.emit(
+            run,
+            Event.LEDGER_UPDATED,
+            {"facts": len(ledger.facts), "issues": len(ledger.issues)},
+        )
+        return await finish(db, run, index, None)
+
+    def emit(kind, payload):
+        db.emit(run, kind, payload)
+
+    agent = db.services.agent_factory(db, run)
+    documents = [
+        i for i in db.current(db.mid) if not i.document.role.startswith("export_")
+    ]
+    target = db.index[db.docs[run.target_document_id].head_version_id]
+    if row["plan"] is not None:
+        plan = restore(agent, target, documents, row["plan"], emit)
+        await agent.compile(plan)
+    else:
+        plan = await agent.prepare(
+            documents, target, ledger, request.authorized_assumptions, emit
+        )
+        if isinstance(plan, Plan):
+            return await finish(db, run, index, freeze(plan))
+    return await finish(db, run, index, None)

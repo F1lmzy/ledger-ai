@@ -26,8 +26,21 @@ async def conflict(request, error):
 @app.get("/_health")
 async def health():
     async with await connect() as db:
-        await db.execute("SELECT 1 FROM drafting_plans LIMIT 1")
-    return {"ok": True}
+        await db.execute("SELECT 1 FROM run_snapshots LIMIT 1")
+        await db.execute("SELECT summary FROM version_indexes LIMIT 1")
+    if isinstance(store, LocalBlobStore):
+        store.root.mkdir(parents=True, exist_ok=True)
+        if not os.access(store.root, os.R_OK | os.W_OK):
+            raise HTTPException(503, "Blob storage unavailable")
+    return {
+        "ok": True,
+        "database": "ready",
+        "storage": type(store).__name__,
+        "durable": os.getenv("USE_DURABLE_WORKFLOWS") == "1",
+        "editor_callback": bool(
+            os.getenv("EDITOR_API_URL") and os.getenv("ONLYOFFICE_INTERNAL_URL")
+        ),
+    }
 
 
 @app.post("/_internal/step/{run_id}/{index}")

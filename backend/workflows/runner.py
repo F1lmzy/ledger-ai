@@ -118,7 +118,13 @@ class Orchestrator:
 
 
 async def step(run_id: str, index: int):
-    # Serialize duplicate activity deliveries without holding a document lock.
+    from .jobs import advance
+
+    managed = await advance(UUID(str(run_id)), index)
+    if managed is not None:
+        return managed
+
+    # Legacy section adapter retained for the standalone infrastructure tests.
     async with await connect() as db:
         row = await one(
             db,
