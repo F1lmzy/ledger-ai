@@ -1,0 +1,118 @@
+{
+  "mode": "live",
+  "ocr": "vllm",
+  "live_page_budget": "1",
+  "ocr_pages": [
+    {
+      "file": "Helioform - Series A Term Sheet.pdf",
+      "page": 2,
+      "backend": "vllm"
+    },
+    {
+      "file": "Board Consent - May 13, 2026 (Option Grants).pdf",
+      "page": 4,
+      "backend": "native"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf",
+      "page": 19,
+      "backend": "replay"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Ethan Wright).pdf",
+      "page": 19,
+      "backend": "replay"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Lena Park).pdf",
+      "page": 20,
+      "backend": "replay"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Maya Castillo).pdf",
+      "page": 20,
+      "backend": "replay"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Initial Board Consent.pdf",
+      "page": 1,
+      "backend": "native"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Initial Board Consent.pdf",
+      "page": 7,
+      "backend": "native"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Initial Board Consent.pdf",
+      "page": 8,
+      "backend": "native"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Initial Board Consent.pdf",
+      "page": 9,
+      "backend": "native"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Initial Board Consent.pdf",
+      "page": 10,
+      "backend": "native"
+    },
+    {
+      "file": "Option Agreement - Grace Holland.pdf",
+      "page": 1,
+      "backend": "native"
+    },
+    {
+      "file": "Option Agreement - Mei Chen.pdf",
+      "page": 1,
+      "backend": "native"
+    },
+    {
+      "file": "Option Agreement - Sam Ruiz.pdf",
+      "page": 1,
+      "backend": "native"
+    }
+  ],
+  "documents": 38,
+  "duration_seconds": 374.47,
+  "status": "REQUIRES_COUNSEL_REVIEW",
+  "model": "deepseek/deepseek-chat",
+  "estimated_cost_usd": null,
+  "issues": 97,
+  "blocking": 28,
+  "progress": {
+    "model": "deepseek/deepseek-chat",
+    "usage": {
+      "completion_tokens": 189,
+      "prompt_tokens": 3564,
+      "total_tokens": 3753,
+      "completion_tokens_details": null,
+      "prompt_tokens_details": {
+        "cached_tokens": 256
+      },
+      "prompt_cache_hit_tokens": 256,
+      "prompt_cache_miss_tokens": 3308
+    },
+    "coverage": {
+      "CONFLICT_REQUIRES_COUNSEL": 3,
+      "FILLED_FROM_SOURCE": 23,
+      "OPEN_ITEM": 58,
+      "INTENTIONALLY_UNCHANGED": 205,
+      "CALCULATED": 3
+    },
+    "edits": 26,
+    "rejected": 0,
+    "open_comments": 32,
+    "paragraphs": 407
+  },
+  "rejected": [],
+  "artifacts": [
+    "Citation_Report.json",
+    "Closing_Issues_List.md",
+    "Deal_Integrity_Report.json",
+    "Draft_Coverage.json",
+    "Helioform_SPA.pdf",
+    "Helioform_SPA_Redlined.docx"
+  ]
+}

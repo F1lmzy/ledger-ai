@@ -1,0 +1,2656 @@
+[
+  {
+    "paragraph": 3,
+    "anchor": "625f1620-935d-5d80-800a-962a89a917a9",
+    "original": "SERIES A PREFERRED STOCK PURCHASE AGREEMENT",
+    "offset": 0,
+    "disposition": "CONFLICT_REQUIRES_COUNSEL",
+    "fact": "prior revision",
+    "context": "SERIES A PREFERRED STOCK PURCHASE AGREEMENT"
+  },
+  {
+    "paragraph": 4,
+    "anchor": "1df0f34a-ae26-5821-be88-16a8297a8e5d",
+    "original": "THIS SERIES [___] PREFERRED STOCK PURCHASE AGREEMENT (this “Agreement”), is made as of [________], 20[__], by and among ",
+    "offset": 0,
+    "disposition": "CONFLICT_REQUIRES_COUNSEL",
+    "fact": "prior revision",
+    "context": "THIS SERIES [___] PREFERRED STOCK PURCHASE AGREEMENT (this “Agreement”), is made as of [__"
+  },
+  {
+    "paragraph": 4,
+    "anchor": "1df0f34a-ae26-5821-be88-16a8297a8e5d",
+    "original": "[___]",
+    "offset": 12,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "THIS SERIES [___] PREFERRED STOCK PURCHASE AGREEMENT (this “Agreement”), is made as of [________], 20[",
+    "replacement": "A"
+  },
+  {
+    "paragraph": 4,
+    "anchor": "1df0f34a-ae26-5821-be88-16a8297a8e5d",
+    "original": "[________]",
+    "offset": 87,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "CHASE AGREEMENT (this “Agreement”), is made as of [________], 20[__], by and among Helioform Technologies, Inc., a Delaware corporation (the"
+  },
+  {
+    "paragraph": 4,
+    "anchor": "1df0f34a-ae26-5821-be88-16a8297a8e5d",
+    "original": "[__]",
+    "offset": 101,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "T (this “Agreement”), is made as of [________], 20[__], by and among Helioform Technologies, Inc., a Delaware corporation (the “Company”), a"
+  },
+  {
+    "paragraph": 9,
+    "anchor": "8913f1c6-00f9-5914-a9bb-f7a851584d09",
+    "original": "[applicable]",
+    "offset": 157,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "grees to sell and issue to each Purchaser, at the [applicable] Closing (as defined below) that number of shares of Series [___] Preferred St"
+  },
+  {
+    "paragraph": 9,
+    "anchor": "8913f1c6-00f9-5914-a9bb-f7a851584d09",
+    "original": "[___]",
+    "offset": 229,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "as defined below) that number of shares of Series [___] Preferred Stock, $[__] par value per share (the “Series [___] Preferred Stock”), set",
+    "replacement": "A"
+  },
+  {
+    "paragraph": 9,
+    "anchor": "8913f1c6-00f9-5914-a9bb-f7a851584d09",
+    "original": "[__]",
+    "offset": 253,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "umber of shares of Series [___] Preferred Stock, $[__] par value per share (the “Series [___] Preferred Stock”), set forth opposite each Pur"
+  },
+  {
+    "paragraph": 9,
+    "anchor": "8913f1c6-00f9-5914-a9bb-f7a851584d09",
+    "original": "[___]",
+    "offset": 291,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "red Stock, $[__] par value per share (the “Series [___] Preferred Stock”), set forth opposite each Purchaser’s name on Exhibit A [with respe",
+    "replacement": "A"
+  },
+  {
+    "paragraph": 9,
+    "anchor": "8913f1c6-00f9-5914-a9bb-f7a851584d09",
+    "original": "[with respect to such Closing]",
+    "offset": 370,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "forth opposite each Purchaser’s name on Exhibit A [with respect to such Closing], at a purchase price of $[__] per share [or, as applicable,"
+  },
+  {
+    "paragraph": 9,
+    "anchor": "8913f1c6-00f9-5914-a9bb-f7a851584d09",
+    "original": "[__]",
+    "offset": 426,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "respect to such Closing], at a purchase price of $[__] per share [or, as applicable, a purchase price of $[___] per share with respect to th"
+  },
+  {
+    "paragraph": 9,
+    "anchor": "8913f1c6-00f9-5914-a9bb-f7a851584d09",
+    "original": "[or, as applicable, a purchase price of $[___] per share with respect to the sha",
+    "offset": 441,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": " Closing], at a purchase price of $[__] per share [or, as applicable, a purchase price of $[___] per share with respect to the shares of Ser"
+  },
+  {
+    "paragraph": 9,
+    "anchor": "8913f1c6-00f9-5914-a9bb-f7a851584d09",
+    "original": "[___]",
+    "offset": 482,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "er share [or, as applicable, a purchase price of $[___] per share with respect to the shares of Series [____] Preferred Stock being issued ["
+  },
+  {
+    "paragraph": 9,
+    "anchor": "8913f1c6-00f9-5914-a9bb-f7a851584d09",
+    "original": "[____]",
+    "offset": 535,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "_] per share with respect to the shares of Series [____] Preferred Stock being issued [in the Initial Closing] pursuant to any cancellation "
+  },
+  {
+    "paragraph": 9,
+    "anchor": "8913f1c6-00f9-5914-a9bb-f7a851584d09",
+    "original": "[in the Initial Closing]",
+    "offset": 571,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "res of Series [____] Preferred Stock being issued [in the Initial Closing] pursuant to any cancellation or conversion of Convertible Securit"
+  },
+  {
+    "paragraph": 9,
+    "anchor": "8913f1c6-00f9-5914-a9bb-f7a851584d09",
+    "original": "[___]",
+    "offset": 950,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": " Closing (as defined below). The shares of Series [___] Preferred Stock issued to the Purchasers pursuant to this Agreement shall be referre",
+    "replacement": "A"
+  },
+  {
+    "paragraph": 10,
+    "anchor": "07524a48-bc22-5561-9662-e531490a6286",
+    "original": "[s]",
+    "offset": 7,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "Closing[s]; Delivery."
+  },
+  {
+    "paragraph": 11,
+    "anchor": "9bfe4ba9-c2e0-590b-8f56-33086d189403",
+    "original": "[Initial Closing.]",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "[Initial Closing.] The [initial] purchase and sale of the Shares shall take place remotely"
+  },
+  {
+    "paragraph": 11,
+    "anchor": "9bfe4ba9-c2e0-590b-8f56-33086d189403",
+    "original": "[initial]",
+    "offset": 23,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "[Initial Closing.] The [initial] purchase and sale of the Shares shall take place remotely via the exchange of do"
+  },
+  {
+    "paragraph": 11,
+    "anchor": "9bfe4ba9-c2e0-590b-8f56-33086d189403",
+    "original": "[Initial]",
+    "offset": 333,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "f such purchase and sale being designated as the “[Initial] Closing”). , [Each Purchaser at the Initial Closing shall be obligated to purcha"
+  },
+  {
+    "paragraph": 11,
+    "anchor": "9bfe4ba9-c2e0-590b-8f56-33086d189403",
+    "original": "[Each Purchaser at the Initial Closing shall be obligated to purchase that numbe",
+    "offset": 356,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "e being designated as the “[Initial] Closing”). , [Each Purchaser at the Initial Closing shall be obligated to purchase that number of Tranc"
+  },
+  {
+    "paragraph": 11,
+    "anchor": "9bfe4ba9-c2e0-590b-8f56-33086d189403",
+    "original": "[1.2(c)]",
+    "offset": 662,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "“Tranche Closing Shares”), as provided in Section [1.2(c)] below.]"
+  },
+  {
+    "paragraph": 12,
+    "anchor": "88746184-9c76-5c30-9248-3471bbe88e7d",
+    "original": "[Additional Closings. After the Initial Closing and on or before the date that is ninety (90) days after the Initial Clo",
+    "offset": 0,
+    "disposition": "CONFLICT_REQUIRES_COUNSEL",
+    "fact": "prior revision",
+    "context": "[Additional Closings. After the Initial Closing and on or before the date that is ninety ("
+  },
+  {
+    "paragraph": 12,
+    "anchor": "88746184-9c76-5c30-9248-3471bbe88e7d",
+    "original": "[Additional Closings. After the Initial Closing and on or before the date that i",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Additional Closings. After the Initial Closing and on or before the date that is ninety ("
+  },
+  {
+    "paragraph": 12,
+    "anchor": "88746184-9c76-5c30-9248-3471bbe88e7d",
+    "original": "[up to [_________] additional shares (subject to appropriate adjustment in the e",
+    "offset": 237,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "se contained in this Agreement, any unsold shares [up to [_________] additional shares (subject to appropriate adjustment in the event of an"
+  },
+  {
+    "paragraph": 12,
+    "anchor": "88746184-9c76-5c30-9248-3471bbe88e7d",
+    "original": "[_________]",
+    "offset": 244,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "ained in this Agreement, any unsold shares [up to [_________] additional shares (subject to appropriate adjustment in the event of any stock"
+  },
+  {
+    "paragraph": 12,
+    "anchor": "88746184-9c76-5c30-9248-3471bbe88e7d",
+    "original": "[___]",
+    "offset": 432,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "ecapitalization affecting such shares)] of Series [___] Preferred Stock (the “Additional Shares”), to one or more purchasers (the “Additiona",
+    "replacement": "A"
+  },
+  {
+    "paragraph": 12,
+    "anchor": "88746184-9c76-5c30-9248-3471bbe88e7d",
+    "original": "[reasonably acceptable to Purchasers holding a [specify percentage] of the then ",
+    "offset": 537,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": " or more purchasers (the “Additional Purchasers”) [reasonably acceptable to Purchasers holding a [specify percentage] of the then outstandin"
+  },
+  {
+    "paragraph": 12,
+    "anchor": "88746184-9c76-5c30-9248-3471bbe88e7d",
+    "original": "[specify percentage]",
+    "offset": 584,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "”) [reasonably acceptable to Purchasers holding a [specify percentage] of the then outstanding Shares] in any number of Closings (each an “A"
+  },
+  {
+    "paragraph": 12,
+    "anchor": "88746184-9c76-5c30-9248-3471bbe88e7d",
+    "original": "[(i)]",
+    "offset": 709,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ngs (each an “Additional Closing”), provided that [(i)]  each Additional Purchaser becomes a party to the Investors’ Rights Agreement, the V"
+  },
+  {
+    "paragraph": 12,
+    "anchor": "88746184-9c76-5c30-9248-3471bbe88e7d",
+    "original": "[and (ii) each Additional Purchaser in an Additional Closing occurring prior to ",
+    "offset": 989,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "ature page to each of such Transaction Agreements [and (ii) each Additional Purchaser in an Additional Closing occurring prior to the Tranch"
+  },
+  {
+    "paragraph": 12,
+    "anchor": "88746184-9c76-5c30-9248-3471bbe88e7d",
+    "original": "[1.2(c)]",
+    "offset": 1184,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "’s Tranche Closing Shares, as provided in Section [1.2(c)] below]. Exhibit A to this Agreement shall be updated to reflect [(i)] the number "
+  },
+  {
+    "paragraph": 12,
+    "anchor": "88746184-9c76-5c30-9248-3471bbe88e7d",
+    "original": "[(i)]",
+    "offset": 1257,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "t A to this Agreement shall be updated to reflect [(i)] the number of Additional Shares purchased at each such Closing and the parties purch"
+  },
+  {
+    "paragraph": 12,
+    "anchor": "88746184-9c76-5c30-9248-3471bbe88e7d",
+    "original": "[and (ii) the number of Tranche Closing Shares, if applicable, required to be purchased by each Additional Purchaser.]",
+    "offset": 1376,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "and the parties purchasing such Additional Shares [and (ii) the number of Tranche Closing Shares, if applicable, required to be purchased by"
+  },
+  {
+    "paragraph": 13,
+    "anchor": "93c173cc-ed7c-5af6-9ef2-d44df075f437",
+    "original": "[Tranche Closing. ",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Tranche Closing. "
+  },
+  {
+    "paragraph": 14,
+    "anchor": "7c11e6e9-9e4c-57d1-8831-d20ff0122825",
+    "original": "[date]",
+    "offset": 34,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "Tranche Closing. If, on or before [date] (the “Determination Date”), the Tranche Closing Condition (as defined below) is sat"
+  },
+  {
+    "paragraph": 15,
+    "anchor": "baa389d7-52ab-5723-aba6-ae24e6c5954f",
+    "original": "[Elective Closings. Each Purchaser may elect to purchase from the Company up to ",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Elective Closings. Each Purchaser may elect to purchase from the Company up to the full n"
+  },
+  {
+    "paragraph": 15,
+    "anchor": "baa389d7-52ab-5723-aba6-ae24e6c5954f",
+    "original": "[3]",
+    "offset": 341,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "uch Purchaser providing the Company with at least [3] business days’ prior written notice (an “Elective Notice”) of the date on which such P"
+  },
+  {
+    "paragraph": 16,
+    "anchor": "4bfd6ade-0fc0-5db9-b33d-444a33fe1f50",
+    "original": "[5]",
+    "offset": 884,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "y delivering written notice to the Company within [5] business days after the Company’s delivery of the Shortfall Notice, which notice shall"
+  },
+  {
+    "paragraph": 16,
+    "anchor": "4bfd6ade-0fc0-5db9-b33d-444a33fe1f50",
+    "original": "[15]",
+    "offset": 2277,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ortfall Notice, which date shall be not less than [15] business days after and not more than [20] business days after the date on which the "
+  },
+  {
+    "paragraph": 16,
+    "anchor": "4bfd6ade-0fc0-5db9-b33d-444a33fe1f50",
+    "original": "[20]",
+    "offset": 2320,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "s than [15] business days after and not more than [20] business days after the date on which the Shortfall Notice is delivered to the Comply"
+  },
+  {
+    "paragraph": 17,
+    "anchor": "add4cf4a-0866-59b8-8254-a9fc54da5ed8",
+    "original": "[Special Mandatory Conversion.  ",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Special Mandatory Conversion.  "
+  },
+  {
+    "paragraph": 18,
+    "anchor": "f2cd6b97-ff45-5704-835f-79f71dc89870",
+    "original": "[one-tenth]",
+    "offset": 893,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "lue per share (the “Common Stock”) at the rate of [one-tenth] of a share of Common Stock for each one share of the Subject Preferred Stock, "
+  },
+  {
+    "paragraph": 18,
+    "anchor": "f2cd6b97-ff45-5704-835f-79f71dc89870",
+    "original": "[5A.1]",
+    "offset": 1060,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ther provided in, Article Fourth, Part B, Section [5A.1] of the Restated Certificate (a “Special Mandatory Conversion”). "
+  },
+  {
+    "paragraph": 19,
+    "anchor": "241a1628-bfec-528c-80ac-2394d0183f0b",
+    "original": "[___]",
+    "offset": 75,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "Conversion, all rights with respect to the Series [___] Preferred Stock converted pursuant to such Special Mandatory Conversion, including t",
+    "replacement": "A"
+  },
+  {
+    "paragraph": 21,
+    "anchor": "e0017f44-2655-59b0-a741-a961d3c74224",
+    "original": "[___]",
+    "offset": 55,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "condition to any transfer of a Purchaser’s Series [___] Preferred Stock (or Common Stock issued upon conversion thereof pursuant to Article ",
+    "replacement": "A"
+  },
+  {
+    "paragraph": 21,
+    "anchor": "e0017f44-2655-59b0-a741-a961d3c74224",
+    "original": "[__]",
+    "offset": 250,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": " the transferee must agree to receive such Series [__] Preferred Stock subject to the provisions and upon the conditions specified in this A",
+    "replacement": "A"
+  },
+  {
+    "paragraph": 23,
+    "anchor": "a78d0f04-a7ad-58c5-bd27-88437038ca1c",
+    "original": "[, including interest]",
+    "offset": 419,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "convertible securities of the Company to Purchaser[, including interest], or by any combination of such methods."
+  },
+  {
+    "paragraph": 25,
+    "anchor": "523ae7b3-1b1b-5f90-8f15-d58321766ab2",
+    "original": "[simple agreements for future equity and/or convertible notes]",
+    "offset": 79,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "his Agreement, each Purchaser holding one or more [simple agreements for future equity and/or convertible notes] issued by the Company prior"
+  },
+  {
+    "paragraph": 28,
+    "anchor": "2622fc2b-c1e6-5e17-bc84-18679fda8d26",
+    "original": "[___]",
+    "offset": 187,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "haser convert into the number of shares of Series [___] Preferred Stock set forth opposite such Purchaser’s name under the column heading “C"
+  },
+  {
+    "paragraph": 30,
+    "anchor": "415990c3-cecb-5fea-95c1-361281df5256",
+    "original": "[The Company and its Affiliates and agents shall be entitled to deduct and withh",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[The Company and its Affiliates and agents shall be entitled to deduct and withhold from t"
+  },
+  {
+    "paragraph": 31,
+    "anchor": "192d5e57-8bfb-59c7-8e16-525e3b80244f",
+    "original": "[, on behalf of themselves and all holders of Convertible Securities,]",
+    "offset": 74,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "chaser holding a Convertible Security hereby agree[, on behalf of themselves and all holders of Convertible Securities,] that [such/all] Con"
+  },
+  {
+    "paragraph": 31,
+    "anchor": "192d5e57-8bfb-59c7-8e16-525e3b80244f",
+    "original": "[such/all]",
+    "offset": 150,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " and all holders of Convertible Securities,] that [such/all] Convertible Securities hereby are and will be deemed for all purposes to have b"
+  },
+  {
+    "paragraph": 31,
+    "anchor": "192d5e57-8bfb-59c7-8e16-525e3b80244f",
+    "original": "[___]",
+    "offset": 470,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "fix the conversion price (as defined therein) at $[___] per share, and, immediately upon the Initial Closing, all Convertible Securities sha"
+  },
+  {
+    "paragraph": 41,
+    "anchor": "75903018-f738-5ea0-b0e5-153fdd498b81",
+    "original": "[list the individual director names]",
+    "offset": 72,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "ment” means the agreement between the Company and [list the individual director names], in the form of Exhibit D attached to this Agreement."
+  },
+  {
+    "paragraph": 43,
+    "anchor": "c9588c33-f747-5a81-ba22-30eff5a4a1c7",
+    "original": "[and certain other stockholders of the Company]",
+    "offset": 87,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "he agreement among the Company and the Purchasers [and certain other stockholders of the Company] dated as of the date of the Initial Closin"
+  },
+  {
+    "paragraph": 45,
+    "anchor": "39380e4d-fa60-5e46-8f27-a816c2a0352a",
+    "original": "[(i)]",
+    "offset": 26,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "“Knowledge Parties” means [(i)] the Officers [and (ii) solely for purposes of Section 2.8, [specify]]."
+  },
+  {
+    "paragraph": 45,
+    "anchor": "39380e4d-fa60-5e46-8f27-a816c2a0352a",
+    "original": "[and (ii) solely for purposes of Section 2.8, [specify]].",
+    "offset": 45,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "“Knowledge Parties” means [(i)] the Officers [and (ii) solely for purposes of Section 2.8, [specify]]."
+  },
+  {
+    "paragraph": 45,
+    "anchor": "39380e4d-fa60-5e46-8f27-a816c2a0352a",
+    "original": "[specify]",
+    "offset": 91,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "ers [and (ii) solely for purposes of Section 2.8, [specify]]."
+  },
+  {
+    "paragraph": 46,
+    "anchor": "eb59da23-a276-57d3-9350-8f1ca5ee5a4f",
+    "original": "[name the applicable Purchasers]",
+    "offset": 71,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "tter” means the agreement between the Company and [name the applicable Purchasers], in substantially the form of Exhibit F attached to this "
+  },
+  {
+    "paragraph": 50,
+    "anchor": "749d2f83-190f-583d-8035-640f8d230008",
+    "original": "[and the Company has timely delivered the Tranche Closing Notice]",
+    "offset": 200,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "een satisfied on or before the Determination Date [and the Company has timely delivered the Tranche Closing Notice], or (ii) one day after t"
+  },
+  {
+    "paragraph": 52,
+    "anchor": "cc8b83b4-060e-530b-9d6b-f23bdacd5a01",
+    "original": "[a majority]",
+    "offset": 48,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "“Requisite Purchasers” means Purchasers holding [a majority] of the Shares issued pursuant to this Agreement. "
+  },
+  {
+    "paragraph": 56,
+    "anchor": "29e6fd0c-e3a0-5bbe-b1ba-9282c22bcb6c",
+    "original": "[(x)]",
+    "offset": 84,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "the earlier to occur of: (i) the determination by [(x)] the Board of Directors, which determination shall include the approval by [a majorit"
+  },
+  {
+    "paragraph": 56,
+    "anchor": "29e6fd0c-e3a0-5bbe-b1ba-9282c22bcb6c",
+    "original": "[a majority]",
+    "offset": 164,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "which determination shall include the approval by [a majority] of the Preferred Directors (as defined in the Restated Certificate) then serv"
+  },
+  {
+    "paragraph": 56,
+    "anchor": "29e6fd0c-e3a0-5bbe-b1ba-9282c22bcb6c",
+    "original": "[and (y) the Requisite Purchasers]",
+    "offset": 259,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "efined in the Restated Certificate) then serving, [and (y) the Requisite Purchasers] of the achievement of the Milestones; and (ii) the writ"
+  },
+  {
+    "paragraph": 57,
+    "anchor": "ad11346a-04c7-5baf-8fab-a4a715b5841d",
+    "original": "[a date that is no earlier than [10] business days and no later than [20] busine",
+    "offset": 29,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "“Tranche Closing Date” means [a date that is no earlier than [10] business days and no later than [20] business days fo"
+  },
+  {
+    "paragraph": 57,
+    "anchor": "ad11346a-04c7-5baf-8fab-a4a715b5841d",
+    "original": "[10]",
+    "offset": 61,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "osing Date” means [a date that is no earlier than [10] business days and no later than [20] business days following delivery of the Tranche "
+  },
+  {
+    "paragraph": 57,
+    "anchor": "ad11346a-04c7-5baf-8fab-a4a715b5841d",
+    "original": "[20]",
+    "offset": 98,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "earlier than [10] business days and no later than [20] business days following delivery of the Tranche Closing Notice to the Purchasers]."
+  },
+  {
+    "paragraph": 58,
+    "anchor": "521a8b87-a987-5af2-a8e8-36d45708b3a0",
+    "original": "[s]",
+    "offset": 108,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "rs’ Rights Agreement, the Management Rights Letter[s], the Right of First Refusal and Co-Sale Agreement, the Voting Agreement and [list any "
+  },
+  {
+    "paragraph": 58,
+    "anchor": "521a8b87-a987-5af2-a8e8-36d45708b3a0",
+    "original": "[list any other agreements, instruments or documents entered into in connection with this Agreement, such as the Indemnification Agreement and new side letters]",
+    "offset": 188,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "l and Co-Sale Agreement, the Voting Agreement and [list any other agreements, instruments or documents entered into in connection with this "
+  },
+  {
+    "paragraph": 61,
+    "anchor": "fd51aca7-42e4-56e1-b76a-15e3cefd1cbc",
+    "original": "[Initial]",
+    "offset": 329,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "tions are true and complete as of the date of the [Initial][applicable] Closing, except as otherwise indicated. The Disclosure Schedule shal"
+  },
+  {
+    "paragraph": 61,
+    "anchor": "fd51aca7-42e4-56e1-b76a-15e3cefd1cbc",
+    "original": "[applicable]",
+    "offset": 338,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " true and complete as of the date of the [Initial][applicable] Closing, except as otherwise indicated. The Disclosure Schedule shall be arra"
+  },
+  {
+    "paragraph": 62,
+    "anchor": "8bf2a3b3-e8e6-5082-a223-76edd9ab92f8",
+    "original": "[, 2.21, 2.22, 2.23, 2.24]",
+    "offset": 106,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "her than those in Sections 2.2, 2.3, 2.4, 2.5, 2.6[, 2.21, 2.22, 2.23, 2.24] and 2.33 [and the second to last sentence of Section 2.25]), th"
+  },
+  {
+    "paragraph": 62,
+    "anchor": "8bf2a3b3-e8e6-5082-a223-76edd9ab92f8",
+    "original": "[and the second to last sentence of Section 2.25]",
+    "offset": 142,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " 2.4, 2.5, 2.6[, 2.21, 2.22, 2.23, 2.24] and 2.33 [and the second to last sentence of Section 2.25]), the term the “Company” shall include a"
+  },
+  {
+    "paragraph": 67,
+    "anchor": "564fa38c-9306-5a28-9e77-af7c2707ca00",
+    "original": "[Initial]",
+    "offset": 73,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "of the Company consists, immediately prior to the [Initial] Closing, of:"
+  },
+  {
+    "paragraph": 68,
+    "anchor": "1587d6ec-81c8-5a99-803e-baef16cfe091",
+    "original": "[__________]",
+    "offset": 0,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "[__________] shares of common stock, $[____] par value per share (the “Common Stock”), [__"
+  },
+  {
+    "paragraph": 68,
+    "anchor": "1587d6ec-81c8-5a99-803e-baef16cfe091",
+    "original": "[____]",
+    "offset": 38,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "common_par",
+    "context": "[__________] shares of common stock, $[____] par value per share (the “Common Stock”), [_________] shares of which are issued an",
+    "replacement": "0.00001"
+  },
+  {
+    "paragraph": 68,
+    "anchor": "1587d6ec-81c8-5a99-803e-baef16cfe091",
+    "original": "[_________]",
+    "offset": 87,
+    "disposition": "CALCULATED",
+    "fact": "common_outstanding",
+    "context": "$[____] par value per share (the “Common Stock”), [_________] shares of which are issued and outstanding. ",
+    "replacement": "9,000,000"
+  },
+  {
+    "paragraph": 69,
+    "anchor": "e7fc3bd2-7662-5403-b9a8-7ac5e008688d",
+    "original": "[__________]",
+    "offset": 0,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "[__________] shares of preferred stock, $[____] par value per share (the “Preferred Stock”"
+  },
+  {
+    "paragraph": 69,
+    "anchor": "e7fc3bd2-7662-5403-b9a8-7ac5e008688d",
+    "original": "[____]",
+    "offset": 41,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "[__________] shares of preferred stock, $[____] par value per share (the “Preferred Stock”), of which [__________] shares have been"
+  },
+  {
+    "paragraph": 69,
+    "anchor": "e7fc3bd2-7662-5403-b9a8-7ac5e008688d",
+    "original": "[__________]",
+    "offset": 102,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "value per share (the “Preferred Stock”), of which [__________] shares have been designated Series [___] Preferred Stock, none of which are i"
+  },
+  {
+    "paragraph": 69,
+    "anchor": "e7fc3bd2-7662-5403-b9a8-7ac5e008688d",
+    "original": "[___]",
+    "offset": 150,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "h [__________] shares have been designated Series [___] Preferred Stock, none of which are issued and outstanding. The rights, privileges an",
+    "replacement": "A"
+  },
+  {
+    "paragraph": 69,
+    "anchor": "e7fc3bd2-7662-5403-b9a8-7ac5e008688d",
+    "original": "[The Company has issued Convertible Securities that will convert into an aggrega",
+    "offset": 389,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "he Delaware General Corporation Law (the “DGCL”). [The Company has issued Convertible Securities that will convert into an aggregate of [___"
+  },
+  {
+    "paragraph": 69,
+    "anchor": "e7fc3bd2-7662-5403-b9a8-7ac5e008688d",
+    "original": "[___]",
+    "offset": 475,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "Securities that will convert into an aggregate of [___] shares of Series [___] Preferred Stock as of the [Initial] Closing as set forth unde"
+  },
+  {
+    "paragraph": 69,
+    "anchor": "e7fc3bd2-7662-5403-b9a8-7ac5e008688d",
+    "original": "[___]",
+    "offset": 498,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "nvert into an aggregate of [___] shares of Series [___] Preferred Stock as of the [Initial] Closing as set forth under the column heading “C"
+  },
+  {
+    "paragraph": 69,
+    "anchor": "e7fc3bd2-7662-5403-b9a8-7ac5e008688d",
+    "original": "[Initial]",
+    "offset": 530,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " shares of Series [___] Preferred Stock as of the [Initial] Closing as set forth under the column heading “Convertible Security Shares” on E"
+  },
+  {
+    "paragraph": 69,
+    "anchor": "e7fc3bd2-7662-5403-b9a8-7ac5e008688d",
+    "original": "[Initial]",
+    "offset": 720,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " Stock outstanding as of immediately prior to the [Initial] Closing will be convertible into one share of Common Stock as of immediately aft"
+  },
+  {
+    "paragraph": 69,
+    "anchor": "e7fc3bd2-7662-5403-b9a8-7ac5e008688d",
+    "original": "[Initial]",
+    "offset": 817,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "share of Common Stock as of immediately after the [Initial] Closing."
+  },
+  {
+    "paragraph": 71,
+    "anchor": "230675b5-e18e-55d2-8dfc-27b3b1ef1e7e",
+    "original": "[__________]",
+    "offset": 25,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "plan_reserve",
+    "context": "The Company has reserved [__________] shares of Common Stock for issuance to officers, directors, employees and con",
+    "replacement": "1,500,000"
+  },
+  {
+    "paragraph": 71,
+    "anchor": "230675b5-e18e-55d2-8dfc-27b3b1ef1e7e",
+    "original": "[insert Plan Year and Name]",
+    "offset": 155,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "plan_name",
+    "context": "es and consultants of the Company pursuant to its [insert Plan Year and Name] Plan duly adopted by the Board of Directors and approved by th",
+    "replacement": "Helioform 2026 Equity Incentive"
+  },
+  {
+    "paragraph": 71,
+    "anchor": "230675b5-e18e-55d2-8dfc-27b3b1ef1e7e",
+    "original": "[__________]",
+    "offset": 333,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "n”). Of such reserved shares of Common Stock, (i) [__________] shares have been issued pursuant to restricted stock purchase agreements and/"
+  },
+  {
+    "paragraph": 71,
+    "anchor": "230675b5-e18e-55d2-8dfc-27b3b1ef1e7e",
+    "original": "[__________]",
+    "offset": 563,
+    "disposition": "CALCULATED",
+    "fact": "options_outstanding",
+    "context": "ection 2.2(a)(i) above), (ii) options to purchase [__________] shares have been granted and are currently outstanding, and (iii) [__________",
+    "replacement": "80,000"
+  },
+  {
+    "paragraph": 71,
+    "anchor": "230675b5-e18e-55d2-8dfc-27b3b1ef1e7e",
+    "original": "[__________]",
+    "offset": 642,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": " granted and are currently outstanding, and (iii) [__________] shares of Common Stock remain available for issuance to officers, directors, "
+  },
+  {
+    "paragraph": 72,
+    "anchor": "f1b94764-6b1a-59bc-a791-eb2deba5d0e8",
+    "original": "[Section 2.2(c) of the Disclosure Schedule sets forth the summary capitalization",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Section 2.2(c) of the Disclosure Schedule sets forth the summary capitalization of the Co"
+  },
+  {
+    "paragraph": 72,
+    "anchor": "f1b94764-6b1a-59bc-a791-eb2deba5d0e8",
+    "original": "[Initial]",
+    "offset": 122,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "lization of the Company immediately following the [Initial] Closing including the aggregate number of shares of, or issuable pursuant to, ea"
+  },
+  {
+    "paragraph": 73,
+    "anchor": "980c8c92-cf6f-5a7c-8c6d-07f647b33a6f",
+    "original": "[monthly]",
+    "offset": 222,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "employee_frequency",
+    "context": "mary vesting schedule either (x) as to employees, [monthly] over four years with a one-year cliff, or (y) as to consultants, [monthly] over ",
+    "replacement": "monthly"
+  },
+  {
+    "paragraph": 73,
+    "anchor": "980c8c92-cf6f-5a7c-8c6d-07f647b33a6f",
+    "original": "[monthly]",
+    "offset": 297,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " with a one-year cliff, or (y) as to consultants, [monthly] over [___] months. (ii) Except as described in Section 2.2(d)(ii) of the Disclos"
+  },
+  {
+    "paragraph": 73,
+    "anchor": "980c8c92-cf6f-5a7c-8c6d-07f647b33a6f",
+    "original": "[___]",
+    "offset": 312,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "r cliff, or (y) as to consultants, [monthly] over [___] months. (ii) Except as described in Section 2.2(d)(ii) of the Disclosure Schedule, n"
+  },
+  {
+    "paragraph": 78,
+    "anchor": "241d4c4a-b0fd-5cb5-a536-32c632058c9c",
+    "original": "[applicable]",
+    "offset": 208,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "action Agreements, and to issue the Shares at the [applicable] Closing and the Common Stock issuable upon conversion of the Shares, has been"
+  },
+  {
+    "paragraph": 78,
+    "anchor": "241d4c4a-b0fd-5cb5-a536-32c632058c9c",
+    "original": "[ or will be taken prior to the [applicable] Closing]. All action on the part of",
+    "offset": 304,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "able upon conversion of the Shares, has been taken[ or will be taken prior to the [applicable] Closing]. All action on the part of the offic"
+  },
+  {
+    "paragraph": 78,
+    "anchor": "241d4c4a-b0fd-5cb5-a536-32c632058c9c",
+    "original": "[applicable]",
+    "offset": 336,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "es, has been taken[ or will be taken prior to the [applicable] Closing]. All action on the part of the officers of the Company necessary for"
+  },
+  {
+    "paragraph": 78,
+    "anchor": "241d4c4a-b0fd-5cb5-a536-32c632058c9c",
+    "original": "[applicable]",
+    "offset": 594,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " Transaction Agreements to be performed as of the [applicable] Closing, and the issuance and delivery of the Shares has been taken[ or will "
+  },
+  {
+    "paragraph": 78,
+    "anchor": "241d4c4a-b0fd-5cb5-a536-32c632058c9c",
+    "original": "[ or will be taken prior to the [applicable] Closing]. The Transaction Agreement",
+    "offset": 674,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "issuance and delivery of the Shares has been taken[ or will be taken prior to the [applicable] Closing]. The Transaction Agreements, when ex"
+  },
+  {
+    "paragraph": 78,
+    "anchor": "241d4c4a-b0fd-5cb5-a536-32c632058c9c",
+    "original": "[applicable]",
+    "offset": 706,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "res has been taken[ or will be taken prior to the [applicable] Closing]. The Transaction Agreements, when executed and delivered by the Comp"
+  },
+  {
+    "paragraph": 82,
+    "anchor": "24cc9b27-cba3-5bce-a950-1afe06b4de51",
+    "original": "[(i) the filing of the Restated Certificate, which will have been filed as of th",
+    "offset": 413,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "ctions contemplated by this Agreement, except for [(i) the filing of the Restated Certificate, which will have been filed as of the [Initial"
+  },
+  {
+    "paragraph": 82,
+    "anchor": "24cc9b27-cba3-5bce-a950-1afe06b4de51",
+    "original": "[Initial]",
+    "offset": 495,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "Certificate, which will have been filed as of the [Initial] Closing, and (ii)] filings pursuant to applicable securities laws, which have be"
+  },
+  {
+    "paragraph": 87,
+    "anchor": "beb4334a-4834-55f0-b7ac-7662b26e63cb",
+    "original": "[with respect to patents and trademarks]",
+    "offset": 277,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "representation is made to the Company’s knowledge [with respect to patents and trademarks]. "
+  },
+  {
+    "paragraph": 88,
+    "anchor": "b89730a7-208e-5f47-839f-aa71da8476a5",
+    "original": "[with respect to patents and trademarks]",
+    "offset": 257,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "representation is made to the Company’s knowledge [with respect to patents and trademarks]. "
+  },
+  {
+    "paragraph": 92,
+    "anchor": "489e5ce5-4426-5779-9d39-4790492bc2cc",
+    "original": "[, which products and cloud services are not incorporated into the Company’s products or services]",
+    "offset": 179,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "clusively licensed to Company under standard terms[, which products and cloud services are not incorporated into the Company’s products or s"
+  },
+  {
+    "paragraph": 93,
+    "anchor": "9eaef77e-1a0b-51b4-bcf3-eee7462969c1",
+    "original": "[, except as would not reasonably be expected to result in a Material Adverse Effect]",
+    "offset": 240,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "tial or a trade secret. To the Company’s knowledge[, except as would not reasonably be expected to result in a Material Adverse Effect], the"
+  },
+  {
+    "paragraph": 94,
+    "anchor": "a6142f75-fede-56af-8ece-37562621a8e5",
+    "original": "[material]",
+    "offset": 784,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ompany who was involved in the development of any [material] Intellectual Property Rights for the Company or that are otherwise owned or pur"
+  },
+  {
+    "paragraph": 94,
+    "anchor": "a6142f75-fede-56af-8ece-37562621a8e5",
+    "original": "[substantially]",
+    "offset": 1425,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " Property Rights developed by or for the Company, [substantially] in the form or forms made available to the Purchasers or their respective "
+  },
+  {
+    "paragraph": 95,
+    "anchor": "6da683c5-896c-5428-af43-aa32088b7a99",
+    "original": "[material]",
+    "offset": 1283,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "nd notice delivery conditions). The Company is in [material] compliance with all licenses for Open Source Software that it embeds, links to,"
+  },
+  {
+    "paragraph": 97,
+    "anchor": "4491cb3b-4d2e-58e4-b256-6bccc079784b",
+    "original": "[Generative AI. (i) The Company uses all Generative AI Tools (as defined below),",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Generative AI. (i) The Company uses all Generative AI Tools (as defined below), and devel"
+  },
+  {
+    "paragraph": 97,
+    "anchor": "4491cb3b-4d2e-58e4-b256-6bccc079784b",
+    "original": "[material]",
+    "offset": 144,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "its own artificial intelligence technologies,  in [material] compliance with the applicable license terms, consents, agreements and laws. (i"
+  },
+  {
+    "paragraph": 102,
+    "anchor": "cb7b20be-671c-5696-9708-47fe4b15e61a",
+    "original": "[__________]",
+    "offset": 285,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "se) of, or payments to, the Company in excess of $[__________] (other than employment agreements and offer letters); (ii) other than pursuan"
+  },
+  {
+    "paragraph": 102,
+    "anchor": "cb7b20be-671c-5696-9708-47fe4b15e61a",
+    "original": "[2.8(f) and/or 2.8(j)]",
+    "offset": 422,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "uant to any university licenses listed in Section [2.8(f) and/or 2.8(j)] of the Disclosure Schedule, the grant of rights to manufacture, pro"
+  },
+  {
+    "paragraph": 103,
+    "anchor": "c4c45077-7098-5898-aa3f-b7ad2e1c17e9",
+    "original": "[__________]",
+    "offset": 271,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "d any other liabilities individually in excess of [__________] or in excess of [__________] in the aggregate, (iii) made any loans or advanc"
+  },
+  {
+    "paragraph": 103,
+    "anchor": "c4c45077-7098-5898-aa3f-b7ad2e1c17e9",
+    "original": "[__________]",
+    "offset": 300,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "idually in excess of [__________] or in excess of [__________] in the aggregate, (iii) made any loans or advances to any Person, other than "
+  },
+  {
+    "paragraph": 107,
+    "anchor": "6a607736-bc4b-5427-a824-dfde91005b0c",
+    "original": "[or consultants]",
+    "offset": 467,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "of the Company’s directors, officers or employees [or consultants], or any members of their immediate families, or any Affiliate of the fore"
+  },
+  {
+    "paragraph": 107,
+    "anchor": "6a607736-bc4b-5427-a824-dfde91005b0c",
+    "original": "[material]",
+    "offset": 1370,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "h the Company; or (iii) financial interest in any [material] contract with the Company. "
+  },
+  {
+    "paragraph": 112,
+    "anchor": "f6820530-17ee-5cf8-a0ea-4f74bf8aa905",
+    "original": "[Financial Statements",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Financial Statements"
+  },
+  {
+    "paragraph": 113,
+    "anchor": "25cdd113-2f73-56a8-9af2-3965312e8e41",
+    "original": "[The Company has delivered to each Purchaser its [unaudited] [audited] financial",
+    "offset": 16,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": ";] Liabilities. [The Company has delivered to each Purchaser its [unaudited] [audited] financial statement"
+  },
+  {
+    "paragraph": 113,
+    "anchor": "25cdd113-2f73-56a8-9af2-3965312e8e41",
+    "original": "[unaudited]",
+    "offset": 65,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " [The Company has delivered to each Purchaser its [unaudited] [audited] financial statements (including balance sheet, income statement and "
+  },
+  {
+    "paragraph": 113,
+    "anchor": "25cdd113-2f73-56a8-9af2-3965312e8e41",
+    "original": "[audited]",
+    "offset": 77,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "y has delivered to each Purchaser its [unaudited] [audited] financial statements (including balance sheet, income statement and statement of"
+  },
+  {
+    "paragraph": 113,
+    "anchor": "25cdd113-2f73-56a8-9af2-3965312e8e41",
+    "original": "[_______ __]",
+    "offset": 216,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "f cash flows) as of and for the fiscal year ended [_______ __], 20[_] [and its unaudited financial statements (including balance sheet, inco"
+  },
+  {
+    "paragraph": 113,
+    "anchor": "25cdd113-2f73-56a8-9af2-3965312e8e41",
+    "original": "[_]",
+    "offset": 232,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": " of and for the fiscal year ended [_______ __], 20[_] [and its unaudited financial statements (including balance sheet, income statement and"
+  },
+  {
+    "paragraph": 113,
+    "anchor": "25cdd113-2f73-56a8-9af2-3965312e8e41",
+    "original": "[and its unaudited financial statements (including balance sheet, income stateme",
+    "offset": 236,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "and for the fiscal year ended [_______ __], 20[_] [and its unaudited financial statements (including balance sheet, income statement and sta"
+  },
+  {
+    "paragraph": 113,
+    "anchor": "25cdd113-2f73-56a8-9af2-3965312e8e41",
+    "original": "[_______ __]",
+    "offset": 354,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "come statement and statement of cash flows) as of [_______ __], 20[_] (the “Balance Sheet Date”) and for the [_____]-month period ended on t"
+  },
+  {
+    "paragraph": 113,
+    "anchor": "25cdd113-2f73-56a8-9af2-3965312e8e41",
+    "original": "[_]",
+    "offset": 370,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "nd statement of cash flows) as of [_______ __], 20[_] (the “Balance Sheet Date”) and for the [_____]-month period ended on the Balance Sheet"
+  },
+  {
+    "paragraph": 113,
+    "anchor": "25cdd113-2f73-56a8-9af2-3965312e8e41",
+    "original": "[_____]",
+    "offset": 413,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "__], 20[_] (the “Balance Sheet Date”) and for the [_____]-month period ended on the Balance Sheet Date] (collectively, the “Financial Statem"
+  },
+  {
+    "paragraph": 113,
+    "anchor": "25cdd113-2f73-56a8-9af2-3965312e8e41",
+    "original": "[, except that the unaudited Financial Statements may not contain all footnotes required by GAAP]",
+    "offset": 641,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " consistent basis throughout the periods indicated[, except that the unaudited Financial Statements may not contain all footnotes required b"
+  },
+  {
+    "paragraph": 113,
+    "anchor": "25cdd113-2f73-56a8-9af2-3965312e8e41",
+    "original": "[The]",
+    "offset": 1073,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "pt as set forth in the Financial Statements, the] [The] Company has no material liabilities or obligations, contingent or otherwise, other t"
+  },
+  {
+    "paragraph": 113,
+    "anchor": "25cdd113-2f73-56a8-9af2-3965312e8e41",
+    "original": "[the Balance Sheet Date]",
+    "offset": 1241,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " in the ordinary course of business subsequent to [the Balance Sheet Date]; (ii) obligations under contracts and commitments incurred in the"
+  },
+  {
+    "paragraph": 113,
+    "anchor": "25cdd113-2f73-56a8-9af2-3965312e8e41",
+    "original": "[the Financial Statements]",
+    "offset": 1462,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "nature not required under GAAP to be reflected in [the Financial Statements] [financial statements], which, in all such cases, individually "
+  },
+  {
+    "paragraph": 113,
+    "anchor": "25cdd113-2f73-56a8-9af2-3965312e8e41",
+    "original": "[financial statements]",
+    "offset": 1489,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "AAP to be reflected in [the Financial Statements] [financial statements], which, in all such cases, individually and in the aggregate would "
+  },
+  {
+    "paragraph": 115,
+    "anchor": "eb522058-b260-5ae4-b5c5-d13c1cf8954c",
+    "original": "[Balance Sheet Date]",
+    "offset": 12,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": ". Since the [Balance Sheet Date], there has not been:"
+  },
+  {
+    "paragraph": 116,
+    "anchor": "8786879a-45f1-5ead-bdc0-3c9b5a69ec17",
+    "original": "[ from that reflected in the Financial Statements]",
+    "offset": 94,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "cial condition or operating results of the Company[ from that reflected in the Financial Statements], except changes in the ordinary course "
+  },
+  {
+    "paragraph": 132,
+    "anchor": "2e921c75-897a-58b4-900a-994655afa198",
+    "original": "[To the Company’s knowledge,]",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "[To the Company’s knowledge,] none of its employees is obligated under any contract (inclu"
+  },
+  {
+    "paragraph": 132,
+    "anchor": "2e921c75-897a-58b4-900a-994655afa198",
+    "original": "[, to the Company’s knowledge,]",
+    "offset": 650,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ed and as presently proposed to be conducted, will[, to the Company’s knowledge,] conflict with or result in a breach of the terms, conditio"
+  },
+  {
+    "paragraph": 138,
+    "anchor": "4d8668a9-5ec4-5b22-b3fe-3c7e3efcec0c",
+    "original": "[The Company is not bound by or subject to (and none of its assets or properties",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[The Company is not bound by or subject to (and none of its assets or properties is bound "
+  },
+  {
+    "paragraph": 139,
+    "anchor": "7f74bcd2-948f-5399-b836-6b74b5844061",
+    "original": "[To the Company’s knowledge, none of the Officers or directors of the Company ha",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[To the Company’s knowledge, none of the Officers or directors of the Company has been (i)"
+  },
+  {
+    "paragraph": 141,
+    "anchor": "53319c1d-e39e-5cb3-88fe-285b627aed25",
+    "original": "[income or other material]",
+    "offset": 15,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": ". There are no [income or other material] taxes due and payable by the Company that have not been timely "
+  },
+  {
+    "paragraph": 148,
+    "anchor": "d781de93-a855-56e9-a29b-febb4b2b351f",
+    "original": "[Real Property Holding Corporation",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Real Property Holding Corporation"
+  },
+  {
+    "paragraph": 150,
+    "anchor": "7f4be383-aafe-507e-a425-0254ad182aa7",
+    "original": "[Environmental and Safety Laws",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Environmental and Safety Laws"
+  },
+  {
+    "paragraph": 151,
+    "anchor": "68a36d2b-e887-5ac5-96c4-f7aed0ed50ad",
+    "original": "[to the best of its knowledge]",
+    "offset": 79,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "bly be expected to have a Material Adverse Effect [to the best of its knowledge] (a) the Company is and has been in compliance with all Envi"
+  },
+  {
+    "paragraph": 151,
+    "anchor": "68a36d2b-e887-5ac5-96c4-f7aed0ed50ad",
+    "original": "[to the Company’s knowledge]",
+    "offset": 218,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ironmental Laws; (b) there has been no release or [to the Company’s knowledge] threatened release of any pollutant, contaminant or toxic or "
+  },
+  {
+    "paragraph": 152,
+    "anchor": "e3ddff31-ab34-5d62-bee3-e0cfd7cf4f73",
+    "original": "[Qualified Small Business Stock",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Qualified Small Business Stock"
+  },
+  {
+    "paragraph": 153,
+    "anchor": "662e23d3-0288-563c-8f9b-74b63e4c01c0",
+    "original": "[Initial]",
+    "offset": 38,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": ". As of and immediately following the [Initial] Closing: (i) the Company will be an eligible corporation as defined in Section 1"
+  },
+  {
+    "paragraph": 153,
+    "anchor": "662e23d3-0288-563c-8f9b-74b63e4c01c0",
+    "original": "[Initial]",
+    "offset": 295,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "c)(3)(B) during the one-year period preceding the [Initial] Closing, except for purchases that are disregarded for such purposes under Treas"
+  },
+  {
+    "paragraph": 153,
+    "anchor": "662e23d3-0288-563c-8f9b-74b63e4c01c0",
+    "original": "[Initial]",
+    "offset": 558,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "no time between its incorporation and through the [Initial] Closing have exceeded $75 million, taking into account the assets of any corpora"
+  },
+  {
+    "paragraph": 154,
+    "anchor": "764292df-58b6-5eb1-8050-000820b01a2f",
+    "original": "[Small Business Concern",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Small Business Concern"
+  },
+  {
+    "paragraph": 155,
+    "anchor": "f2a9ea44-c3e5-538d-be81-09d968b1a898",
+    "original": "[“small business concern”]",
+    "offset": 150,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " of the Code of Federal Regulations (“CFR”)) is a [“small business concern”][“smaller business”] within the meaning of the Small Business In"
+  },
+  {
+    "paragraph": 155,
+    "anchor": "f2a9ea44-c3e5-538d-be81-09d968b1a898",
+    "original": "[“smaller business”]",
+    "offset": 176,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "gulations (“CFR”)) is a [“small business concern”][“smaller business”] within the meaning of the Small Business Investment Act of 1958, as a"
+  },
+  {
+    "paragraph": 155,
+    "anchor": "f2a9ea44-c3e5-538d-be81-09d968b1a898",
+    "original": "[Section 121.301 of Title 13 of the CFR]",
+    "offset": 355,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "the regulations promulgated thereunder, including [Section 121.301 of Title 13 of the CFR][Section 107.710 of Title 13 of the CFR]. The info"
+  },
+  {
+    "paragraph": 155,
+    "anchor": "f2a9ea44-c3e5-538d-be81-09d968b1a898",
+    "original": "[Section 107.710 of Title 13 of the CFR]",
+    "offset": 395,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "including [Section 121.301 of Title 13 of the CFR][Section 107.710 of Title 13 of the CFR]. The information delivered to each Purchaser that"
+  },
+  {
+    "paragraph": 156,
+    "anchor": "b59ab8ff-4072-58ff-9f2d-c622bf6a3b6c",
+    "original": "[Foreign Corrupt Practices Act",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Foreign Corrupt Practices Act"
+  },
+  {
+    "paragraph": 157,
+    "anchor": "d2ef51f7-4d73-5ed6-9ce8-d4cb3a667b94",
+    "original": "[The Company represents that it has maintained, and has caused its subsidiaries ",
+    "offset": 1460,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "pplicable Anti-Corruption Law (as defined below). [The Company represents that it has maintained, and has caused its subsidiaries to maintai"
+  },
+  {
+    "paragraph": 157,
+    "anchor": "d2ef51f7-4d73-5ed6-9ce8-d4cb3a667b94",
+    "original": "[and written policies]",
+    "offset": 1643,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " systems, purchasing systems and billing systems) [and written policies] reasonably designed to ensure compliance with the FCPA or any other"
+  },
+  {
+    "paragraph": 157,
+    "anchor": "d2ef51f7-4d73-5ed6-9ce8-d4cb3a667b94",
+    "original": "[, to the Company’s knowledge,]",
+    "offset": 2029,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ions of funds and assets.] Neither the Company nor[, to the Company’s knowledge,] any of its officers, directors, or employees, are the subj"
+  },
+  {
+    "paragraph": 160,
+    "anchor": "414336d7-806e-5068-a564-e41c576f2e77",
+    "original": "[to the Company’s knowledge,]",
+    "offset": 327,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "al Information”), by or on behalf of the Company, [to the Company’s knowledge,] the Company is and has at all times been in compliance in al"
+  },
+  {
+    "paragraph": 162,
+    "anchor": "75425da1-93b9-5933-b4c9-d0250b3712d3",
+    "original": "[To the Company’s knowledge, there has been no material unlawful, accidental or ",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[To the Company’s knowledge, there has been no material unlawful, accidental or unauthoriz"
+  },
+  {
+    "paragraph": 162,
+    "anchor": "75425da1-93b9-5933-b4c9-d0250b3712d3",
+    "original": "[where Privacy Requirements obligate the Company to notify government authorities, affected individuals or other parties of such occurrence]",
+    "offset": 241,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "nformation in the Company’s possession or control [where Privacy Requirements obligate the Company to notify government authorities, affecte"
+  },
+  {
+    "paragraph": 163,
+    "anchor": "9a6b560c-f0d3-5ab9-960c-063ce863b963",
+    "original": "[HIPAA. To the extent the Company creates, receives, maintains or transmits prot",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[HIPAA. To the extent the Company creates, receives, maintains or transmits protected heal"
+  },
+  {
+    "paragraph": 164,
+    "anchor": "83fbb53c-9484-5244-a131-3a4220ac7c6b",
+    "original": "[Export Control Laws",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Export Control Laws"
+  },
+  {
+    "paragraph": 165,
+    "anchor": "805a0662-fd15-5b12-8374-282488d84f62",
+    "original": "[material/required]",
+    "offset": 562,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "g the foregoing: (a) the Company has obtained all [material/required] export licenses and other approvals and timely filed any other [materi"
+  },
+  {
+    "paragraph": 165,
+    "anchor": "805a0662-fd15-5b12-8374-282488d84f62",
+    "original": "[material/required]",
+    "offset": 645,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "es and other approvals and timely filed any other [material/required] filings to the extent required pursuant to Export Control Laws; (b) th"
+  },
+  {
+    "paragraph": 165,
+    "anchor": "805a0662-fd15-5b12-8374-282488d84f62",
+    "original": "[to the Company’s knowledge,]",
+    "offset": 1035,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "pany with respect to Export Control Laws; and (d) [to the Company’s knowledge,] there are no actions, conditions, or circumstances pertainin"
+  },
+  {
+    "paragraph": 166,
+    "anchor": "9cc11f11-71b6-5c79-ba18-30a2799f75f7",
+    "original": "[Healthcare Laws",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Healthcare Laws"
+  },
+  {
+    "paragraph": 169,
+    "anchor": "adb42332-b3c7-5fc5-9af9-4cbae1cafabe",
+    "original": "[The Company has no current intention of engaging in such activities in the future.]",
+    "offset": 673,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "” of U.S. citizens within the meaning of the DPA. [The Company has no current intention of engaging in such activities in the future.]"
+  },
+  {
+    "paragraph": 170,
+    "anchor": "0672b5e6-4b47-5780-b1ba-82f8bd1176b7",
+    "original": "[Preclinical Development and Clinical Trials. The preclinical studies and clinic",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Preclinical Development and Clinical Trials. The preclinical studies and clinical trials,"
+  },
+  {
+    "paragraph": 170,
+    "anchor": "0672b5e6-4b47-5780-b1ba-82f8bd1176b7",
+    "original": "[312, and 812]",
+    "offset": 325,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " Cosmetic Act and 21 C.F.R. parts 50, 54, 56, 58, [312, and 812]. To the extent applicable, the descriptions of, protocols for, and data and"
+  },
+  {
+    "paragraph": 171,
+    "anchor": "ca652a03-e4ae-53a2-8cd1-870abad9abc5",
+    "original": "[FDA Approvals",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[FDA Approvals"
+  },
+  {
+    "paragraph": 172,
+    "anchor": "c14742a7-8142-5ec8-9615-c88bc046223f",
+    "original": "[as now conducted]",
+    "offset": 254,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ory authorities necessary to conduct its business [as now conducted] as required by the FDA or any other federal, state or foreign agencies "
+  },
+  {
+    "paragraph": 172,
+    "anchor": "c14742a7-8142-5ec8-9615-c88bc046223f",
+    "original": "[drugs, pharmaceuticals, medical devices or biohazardous materials]",
+    "offset": 383,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "n agencies or bodies engaged in the regulation of [drugs, pharmaceuticals, medical devices or biohazardous materials]. (b) The Company has n"
+  },
+  {
+    "paragraph": 174,
+    "anchor": "f9052263-c486-5d45-8629-1e7c33cd22e3",
+    "original": "[Since April 24, 2019]",
+    "offset": 6,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": ". (a) [Since April 24, 2019], the Company and its subsidiaries have complied [in all material re"
+  },
+  {
+    "paragraph": 174,
+    "anchor": "f9052263-c486-5d45-8629-1e7c33cd22e3",
+    "original": "[in all material respects]",
+    "offset": 77,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "], the Company and its subsidiaries have complied [in all material respects] with applicable laws and regulations pertaining to trade and ec"
+  },
+  {
+    "paragraph": 174,
+    "anchor": "f9052263-c486-5d45-8629-1e7c33cd22e3",
+    "original": "[, European Union, or United Kingdom]",
+    "offset": 217,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "onomic sanctions administered by the United States[, European Union, or United Kingdom] (collectively, “Sanctions”). (b) None of the Company"
+  },
+  {
+    "paragraph": 174,
+    "anchor": "f9052263-c486-5d45-8629-1e7c33cd22e3",
+    "original": "[, European Union, or United Kingdom]",
+    "offset": 786,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ned parties list administered by the United States[, European Union, or United Kingdom], including, without limitation, the U.S. Department "
+  },
+  {
+    "paragraph": 174,
+    "anchor": "f9052263-c486-5d45-8629-1e7c33cd22e3",
+    "original": "[and ]",
+    "offset": 1018,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ked Persons List, Foreign Sanctions Evaders List, [and ]Sectoral Sanctions Identification List[, the Consolidated List of Persons, Groups, a"
+  },
+  {
+    "paragraph": 174,
+    "anchor": "f9052263-c486-5d45-8629-1e7c33cd22e3",
+    "original": "[, the Consolidated List of Persons, Groups, and Entities Subject to EU Financial Sanctions, and the UK’s Consolidated Sanctions List]",
+    "offset": 1062,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "List, [and ]Sectoral Sanctions Identification List[, the Consolidated List of Persons, Groups, and Entities Subject to EU Financial Sanction"
+  },
+  {
+    "paragraph": 174,
+    "anchor": "f9052263-c486-5d45-8629-1e7c33cd22e3",
+    "original": "[Since April 24, 2019]",
+    "offset": 1530,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "licable Sanctions (each, “Sanctioned Party”). (c) [Since April 24, 2019], none of the Company, its subsidiaries, or any of their respective "
+  },
+  {
+    "paragraph": 174,
+    "anchor": "f9052263-c486-5d45-8629-1e7c33cd22e3",
+    "original": "[or, [to the Company’s knowledge,] other relevant] government agency regarding a",
+    "offset": 1864,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "submitted a voluntary self-disclosure to any U.S. [or, [to the Company’s knowledge,] other relevant] government agency regarding actual or p"
+  },
+  {
+    "paragraph": 174,
+    "anchor": "f9052263-c486-5d45-8629-1e7c33cd22e3",
+    "original": "[to the Company’s knowledge,]",
+    "offset": 1869,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "tted a voluntary self-disclosure to any U.S. [or, [to the Company’s knowledge,] other relevant] government agency regarding actual or potent"
+  },
+  {
+    "paragraph": 175,
+    "anchor": "2597320c-f63c-5e86-a885-d9be47973645",
+    "original": "[FCC Regulation and Compliance",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[FCC Regulation and Compliance"
+  },
+  {
+    "paragraph": 176,
+    "anchor": "5c6f5418-54d0-54cb-9c34-221eeda1e125",
+    "original": "[as now conducted]",
+    "offset": 223,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ory authorities necessary to conduct its business [as now conducted] as required by the Federal Communications Commission (“FCC”) or any oth"
+  },
+  {
+    "paragraph": 176,
+    "anchor": "5c6f5418-54d0-54cb-9c34-221eeda1e125",
+    "original": "[communications, media, equipment manufacturers, and technology companies]",
+    "offset": 381,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "n agencies or bodies engaged in the regulation of [communications, media, equipment manufacturers, and technology companies]. (b) Neither th"
+  },
+  {
+    "paragraph": 178,
+    "anchor": "6776ac90-78e9-5b28-b0fa-db5c42841707",
+    "original": "[(c) The Company is not, and does not intend to become, a person that directly o",
+    "offset": 379,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": " concern” that engages in any “covered activity.” [(c) The Company is not, and does not intend to become, a person that directly or indirect"
+  },
+  {
+    "paragraph": 180,
+    "anchor": "b5ed209e-68f7-5e8d-ab60-f053352c9395",
+    "original": "[The Company maintains policies and procedures reasonably designed to promote compliance with the DSP.]",
+    "offset": 386,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "d in the DSP, except in compliance with the DSP.  [The Company maintains policies and procedures reasonably designed to promote compliance w"
+  },
+  {
+    "paragraph": 192,
+    "anchor": "0bc09344-c0e3-5f35-b68e-1249db3a5caf",
+    "original": "[The Purchaser acknowledges that the Company filed a registration statement for ",
+    "offset": 1389,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "der no obligation and may not be able to satisfy. [The Purchaser acknowledges that the Company filed a registration statement for a public o"
+  },
+  {
+    "paragraph": 192,
+    "anchor": "0bc09344-c0e3-5f35-b68e-1249db3a5caf",
+    "original": "[_____ __, 20_]",
+    "offset": 1538,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "f its Common Stock, which was withdrawn effective [_____ __, 20_]. The Purchaser understands that this offering is not intended to be part o"
+  },
+  {
+    "paragraph": 204,
+    "anchor": "f771aa27-d77c-5fde-8623-67cb682087be",
+    "original": "[CFIUS Foreign Person Status",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[CFIUS Foreign Person Status"
+  },
+  {
+    "paragraph": 205,
+    "anchor": "1cc838c7-f418-50f8-8748-22eb4854859f",
+    "original": "[Except for Purchasers indicated as Known Foreign Purchasers on Exhibit A,]",
+    "offset": 2,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": ". [Except for Purchasers indicated as Known Foreign Purchasers on Exhibit A,] The Purchaser "
+  },
+  {
+    "paragraph": 214,
+    "anchor": "6bde95c9-3204-5dbf-ad44-bfec0fae692d",
+    "original": "[Not a Person of a Country of Concern",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Not a Person of a Country of Concern"
+  },
+  {
+    "paragraph": 216,
+    "anchor": "5839a661-d32d-542b-91bb-2457359e8368",
+    "original": "[Data Security Program",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Data Security Program"
+  },
+  {
+    "paragraph": 219,
+    "anchor": "59ecf0eb-5ac7-5caa-82ba-bfeaf755bc95",
+    "original": "[Initial]",
+    "offset": 62,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "tions of each Purchaser to purchase Shares at the [Initial] Closing [or any subsequent Closing] are subject to the fulfillment, on or before"
+  },
+  {
+    "paragraph": 219,
+    "anchor": "59ecf0eb-5ac7-5caa-82ba-bfeaf755bc95",
+    "original": "[or any subsequent Closing]",
+    "offset": 80,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "haser to purchase Shares at the [Initial] Closing [or any subsequent Closing] are subject to the fulfillment, on or before the [Initial/appl"
+  },
+  {
+    "paragraph": 219,
+    "anchor": "59ecf0eb-5ac7-5caa-82ba-bfeaf755bc95",
+    "original": "[Initial/applicable]",
+    "offset": 157,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " are subject to the fulfillment, on or before the [Initial/applicable] Closing, of each of the following conditions, unless otherwise waived"
+  },
+  {
+    "paragraph": 219,
+    "anchor": "59ecf0eb-5ac7-5caa-82ba-bfeaf755bc95",
+    "original": "[at least [___]%/a majority] of the Shares in such Closing, in their sole discre",
+    "offset": 273,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": " unless otherwise waived by Purchasers purchasing [at least [___]%/a majority] of the Shares in such Closing, in their sole discretion:"
+  },
+  {
+    "paragraph": 219,
+    "anchor": "59ecf0eb-5ac7-5caa-82ba-bfeaf755bc95",
+    "original": "[___]",
+    "offset": 283,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "herwise waived by Purchasers purchasing [at least [___]%/a majority] of the Shares in such Closing, in their sole discretion:"
+  },
+  {
+    "paragraph": 221,
+    "anchor": "38b56d19-8f6b-5490-884d-dc194ba6920f",
+    "original": "[Initial]",
+    "offset": 168,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "all be true and correct in all respects as of the [Initial] Closing [and, as to any subsequent Closing, in all material respects as of such "
+  },
+  {
+    "paragraph": 221,
+    "anchor": "38b56d19-8f6b-5490-884d-dc194ba6920f",
+    "original": "[and, as to any subsequent Closing, in all material respects as of such subsequent Closing]",
+    "offset": 186,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "rrect in all respects as of the [Initial] Closing [and, as to any subsequent Closing, in all material respects as of such subsequent Closing"
+  },
+  {
+    "paragraph": 223,
+    "anchor": "fbf665c7-5975-5e1f-9b5e-fea884a8a057",
+    "original": "[Initial]",
+    "offset": 234,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "h by the Company in all respects on or before the [Initial] Closing [and, as to any subsequent Closing, in all material respects on or befor"
+  },
+  {
+    "paragraph": 223,
+    "anchor": "fbf665c7-5975-5e1f-9b5e-fea884a8a057",
+    "original": "[and, as to any subsequent Closing, in all material respects on or before such subsequent Closing]",
+    "offset": 252,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "n all respects on or before the [Initial] Closing [and, as to any subsequent Closing, in all material respects on or before such subsequent "
+  },
+  {
+    "paragraph": 225,
+    "anchor": "c75df545-cbf9-5a70-bc30-c25dc5658e13",
+    "original": "[Initial/applicable]",
+    "offset": 97,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "he Company shall deliver to the Purchasers at the [Initial/applicable] Closing a certificate certifying that the conditions specified in Sec"
+  },
+  {
+    "paragraph": 227,
+    "anchor": "f62fb6a5-11c9-59b4-933c-4d7a50f721aa",
+    "original": "[applicable/Initial]",
+    "offset": 123,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ederal and state securities commissions after the [applicable/Initial] Closing, all authorizations, approvals or permits, if any, of any gov"
+  },
+  {
+    "paragraph": 228,
+    "anchor": "b1b2bf24-60bd-5615-a37e-02ac971c0555",
+    "original": "[Opinion of Company Counsel",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Opinion of Company Counsel"
+  },
+  {
+    "paragraph": 229,
+    "anchor": "c8792f71-325b-5dcd-be3e-99c5e47bcd63",
+    "original": "[___________]",
+    "offset": 42,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": ". The Purchasers shall have received from [___________], counsel for the Company, an opinion, dated as of the [Initial] Closing, in "
+  },
+  {
+    "paragraph": 229,
+    "anchor": "c8792f71-325b-5dcd-be3e-99c5e47bcd63",
+    "original": "[Initial]",
+    "offset": 110,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "nsel for the Company, an opinion, dated as of the [Initial] Closing, in substantially the form of Exhibit I attached to this Agreement.]"
+  },
+  {
+    "paragraph": 230,
+    "anchor": "21e7b0ea-f633-5833-83a7-9a7522185f8c",
+    "original": "[Board of Directors",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Board of Directors"
+  },
+  {
+    "paragraph": 231,
+    "anchor": "a48dab1e-ee19-51ad-8929-5a1858a5508e",
+    "original": "[Initial]",
+    "offset": 12,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": ". As of the [Initial] Closing, the authorized size of the Board of Directors shall be [______], and th"
+  },
+  {
+    "paragraph": 231,
+    "anchor": "a48dab1e-ee19-51ad-8929-5a1858a5508e",
+    "original": "[______]",
+    "offset": 86,
+    "disposition": "CALCULATED",
+    "fact": "board_size",
+    "context": "uthorized size of the Board of Directors shall be [______], and the Board of Directors shall be comprised of [_________________].]",
+    "replacement": "4"
+  },
+  {
+    "paragraph": 231,
+    "anchor": "a48dab1e-ee19-51ad-8929-5a1858a5508e",
+    "original": "[_________________]",
+    "offset": 145,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": " and the Board of Directors shall be comprised of [_________________].]"
+  },
+  {
+    "paragraph": 235,
+    "anchor": "c7fa9df5-a345-5e1a-a8c4-52c39073fb8f",
+    "original": "[and the other stockholders of the Company named as parties thereto]",
+    "offset": 137,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "to excuse such Purchaser’s performance hereunder) [and the other stockholders of the Company named as parties thereto] shall have executed a"
+  },
+  {
+    "paragraph": 241,
+    "anchor": "9371a1c3-06a7-5013-8ac4-0911310e3d94",
+    "original": "[Initial]",
+    "offset": 115,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "Secretary of State of Delaware on or prior to the [Initial] Closing, which shall continue to be in full force and effect as of the [Initial]"
+  },
+  {
+    "paragraph": 241,
+    "anchor": "9371a1c3-06a7-5013-8ac4-0911310e3d94",
+    "original": "[Initial]",
+    "offset": 196,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "continue to be in full force and effect as of the [Initial] Closing."
+  },
+  {
+    "paragraph": 243,
+    "anchor": "58dd1e45-dfe5-55e6-869f-65253a8347f1",
+    "original": "[Initial]",
+    "offset": 77,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "any shall have delivered to the Purchasers at the [Initial] Closing a certificate certifying (i) the Certificate of Incorporation and Bylaws"
+  },
+  {
+    "paragraph": 243,
+    "anchor": "58dd1e45-dfe5-55e6-869f-65253a8347f1",
+    "original": "[Initial]",
+    "offset": 203,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ion and Bylaws of the Company as in effect at the [Initial] Closing; (ii) resolutions of the Board of Directors approving the Restated Certi"
+  },
+  {
+    "paragraph": 245,
+    "anchor": "9f3c8b22-1642-56d9-b789-9e6d31946f26",
+    "original": "[Initial]",
+    "offset": 94,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "nection with the transactions contemplated at the [Initial] Closing and all documents incidental thereto shall be reasonably satisfactory in"
+  },
+  {
+    "paragraph": 246,
+    "anchor": "7e750d61-1592-5459-ad5f-d1197baf1fe9",
+    "original": "[Minimum Number of Shares at [Initial] Closing",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Minimum Number of Shares at [Initial] Closing"
+  },
+  {
+    "paragraph": 246,
+    "anchor": "7e750d61-1592-5459-ad5f-d1197baf1fe9",
+    "original": "[Initial]",
+    "offset": 29,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "[Minimum Number of Shares at [Initial] Closing"
+  },
+  {
+    "paragraph": 247,
+    "anchor": "2106aa94-1309-5b05-ab7f-2c7ccc3ef4ae",
+    "original": "[_________]",
+    "offset": 15,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": ". A minimum of [_________] Shares must be sold at the [Initial] Closing.] "
+  },
+  {
+    "paragraph": 247,
+    "anchor": "2106aa94-1309-5b05-ab7f-2c7ccc3ef4ae",
+    "original": "[Initial]",
+    "offset": 54,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "minimum of [_________] Shares must be sold at the [Initial] Closing.] "
+  },
+  {
+    "paragraph": 248,
+    "anchor": "23fb6fa0-2012-5b7b-9a03-40228b5accbe",
+    "original": "[Management Rights",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Management Rights"
+  },
+  {
+    "paragraph": 250,
+    "anchor": "cdfc5091-2313-5ec7-a327-da975ebf1ac3",
+    "original": "[SBA Matters",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[SBA Matters"
+  },
+  {
+    "paragraph": 253,
+    "anchor": "7cff7e95-789f-541a-bdc3-664c3f31ffb1",
+    "original": "[Initial]",
+    "offset": 73,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "e Company to sell Shares to the Purchasers at the [Initial] Closing or any subsequent Closing are subject to the fulfillment, on or before t"
+  },
+  {
+    "paragraph": 266,
+    "anchor": "3855468b-667b-5b00-adda-1f3acdbbc4d5",
+    "original": "[Minimum Number of Shares at [Initial] Closing",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Minimum Number of Shares at [Initial] Closing"
+  },
+  {
+    "paragraph": 266,
+    "anchor": "3855468b-667b-5b00-adda-1f3acdbbc4d5",
+    "original": "[Initial]",
+    "offset": 29,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "[Minimum Number of Shares at [Initial] Closing"
+  },
+  {
+    "paragraph": 267,
+    "anchor": "2242e2fd-f567-50fb-b09e-837916e3ae36",
+    "original": "[_______]",
+    "offset": 15,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": ". A minimum of [_______] Shares must be sold at the [Initial] Closing.]"
+  },
+  {
+    "paragraph": 267,
+    "anchor": "2242e2fd-f567-50fb-b09e-837916e3ae36",
+    "original": "[Initial]",
+    "offset": 52,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "A minimum of [_______] Shares must be sold at the [Initial] Closing.]"
+  },
+  {
+    "paragraph": 282,
+    "anchor": "902d0adf-4b8a-5f58-b4af-0ade7376023f",
+    "original": "[Company Counsel Name and Address]",
+    "offset": 1122,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "hall not constitute notice) shall also be sent to [Company Counsel Name and Address]. If notice is given to any Purchaser, a copy (which cop"
+  },
+  {
+    "paragraph": 287,
+    "anchor": "b175d0b8-1318-5946-a75e-e32b48246a05",
+    "original": "[_______]",
+    "offset": 179,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "any shall pay the reasonable fees and expenses of [_______], the counsel for [name of lead Purchaser], in an amount not to exceed, in the ag"
+  },
+  {
+    "paragraph": 287,
+    "anchor": "b175d0b8-1318-5946-a75e-e32b48246a05",
+    "original": "[name of lead Purchaser]",
+    "offset": 206,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "lead",
+    "context": "e fees and expenses of [_______], the counsel for [name of lead Purchaser], in an amount not to exceed, in the aggregate, $[________]; provi",
+    "replacement": "Alderline Capital"
+  },
+  {
+    "paragraph": 287,
+    "anchor": "b175d0b8-1318-5946-a75e-e32b48246a05",
+    "original": "[________]",
+    "offset": 279,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "], in an amount not to exceed, in the aggregate, $[________]; provided, however, that notwithstanding the foregoing [name of lead Purchaser]"
+  },
+  {
+    "paragraph": 287,
+    "anchor": "b175d0b8-1318-5946-a75e-e32b48246a05",
+    "original": "[name of lead Purchaser]",
+    "offset": 345,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "lead",
+    "context": "ided, however, that notwithstanding the foregoing [name of lead Purchaser] may pay such amount directly to [name of lead Purchaser’s counsel",
+    "replacement": "Alderline Capital"
+  },
+  {
+    "paragraph": 287,
+    "anchor": "b175d0b8-1318-5946-a75e-e32b48246a05",
+    "original": "[name of lead Purchaser’s counsel]",
+    "offset": 402,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "f lead Purchaser] may pay such amount directly to [name of lead Purchaser’s counsel] at the Initial Closing and such amount shall be deducte"
+  },
+  {
+    "paragraph": 287,
+    "anchor": "b175d0b8-1318-5946-a75e-e32b48246a05",
+    "original": "[name of lead Purchaser]",
+    "offset": 520,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "lead",
+    "context": "mount shall be deducted from and credited against [name of lead Purchaser]’s purchase price and deemed paid directly to the Company and then",
+    "replacement": "Alderline Capital"
+  },
+  {
+    "paragraph": 287,
+    "anchor": "b175d0b8-1318-5946-a75e-e32b48246a05",
+    "original": "[name of lead Purchaser’s counsel]",
+    "offset": 631,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "ectly to the Company and then further remitted to [name of lead Purchaser’s counsel]."
+  },
+  {
+    "paragraph": 289,
+    "anchor": "f9766ffb-bdee-52cc-b28e-dbb2beca0de0",
+    "original": "[If any action at law or in equity (including, arbitration) is necessary to enfo",
+    "offset": 2,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": ". [If any action at law or in equity (including, arbitration) is necessary to enforce or int"
+  },
+  {
+    "paragraph": 289,
+    "anchor": "f9766ffb-bdee-52cc-b28e-dbb2beca0de0",
+    "original": "[Each party will bear its own costs in respect of any disputes arising under this Agreement.]",
+    "offset": 321,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ther relief to which such party may be entitled.] [Each party will bear its own costs in respect of any disputes arising under this Agreemen"
+  },
+  {
+    "paragraph": 291,
+    "anchor": "0003c19c-0008-5182-85e8-e1c16c714e23",
+    "original": "[(i)]",
+    "offset": 177,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " only with the written consent of the Company and [(i)] the holders of at least [specify percentage] of the then-outstanding Shares[, or (ii"
+  },
+  {
+    "paragraph": 291,
+    "anchor": "0003c19c-0008-5182-85e8-e1c16c714e23",
+    "original": "[specify percentage]",
+    "offset": 207,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": " of the Company and [(i)] the holders of at least [specify percentage] of the then-outstanding Shares[, or (ii) for an amendment, terminatio"
+  },
+  {
+    "paragraph": 291,
+    "anchor": "0003c19c-0008-5182-85e8-e1c16c714e23",
+    "original": "[, or (ii) for an amendment, termination or waiver effected prior to the Initial",
+    "offset": 258,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "specify percentage] of the then-outstanding Shares[, or (ii) for an amendment, termination or waiver effected prior to the Initial Closing, "
+  },
+  {
+    "paragraph": 291,
+    "anchor": "0003c19c-0008-5182-85e8-e1c16c714e23",
+    "original": "[specify percentage]",
+    "offset": 381,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "Initial Closing, Purchasers obligated to purchase [specify percentage] of the Shares to be issued at the Initial Closing][; provided, howeve"
+  },
+  {
+    "paragraph": 291,
+    "anchor": "0003c19c-0008-5182-85e8-e1c16c714e23",
+    "original": "[; provided, however, that any provision of this Agreement may be waived by any waiving party on such party’s own behalf, without the consent of any other party]",
+    "offset": 452,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "of the Shares to be issued at the Initial Closing][; provided, however, that any provision of this Agreement may be waived by any waiving pa"
+  },
+  {
+    "paragraph": 291,
+    "anchor": "0003c19c-0008-5182-85e8-e1c16c714e23",
+    "original": "[(i)]",
+    "offset": 838,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "rchaser shall be effective against such Purchaser [(i)] unless such amendment, termination, or waiver applies to all Purchasers in the same "
+  },
+  {
+    "paragraph": 291,
+    "anchor": "0003c19c-0008-5182-85e8-e1c16c714e23",
+    "original": "[ or (ii) if it increases the number of Shares such Purchaser is required to purchase in any Tranche Closing]",
+    "offset": 935,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "iver applies to all Purchasers in the same fashion[ or (ii) if it increases the number of Shares such Purchaser is required to purchase in a"
+  },
+  {
+    "paragraph": 298,
+    "anchor": "1035b14d-45a8-5614-af7e-5a16e88af7cf",
+    "original": "[Corporate Securities Law",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Corporate Securities Law"
+  },
+  {
+    "paragraph": 300,
+    "anchor": "a1797afd-2032-5c81-90c6-57e3c51cd441",
+    "original": "[Termination of Closing Obligations",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Termination of Closing Obligations"
+  },
+  {
+    "paragraph": 301,
+    "anchor": "84c373d7-7562-5d4c-b8db-4f5b6a82c3b1",
+    "original": "[Initial]",
+    "offset": 83,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ight to terminate its obligations to complete the [Initial] Closing if prior to the occurrence thereof, any of the following occurs, and suc"
+  },
+  {
+    "paragraph": 307,
+    "anchor": "347a78c8-7644-5fb2-bdb5-da48f22455db",
+    "original": "[Alternative 1: Except as (i) otherwise provided in this Agreement, or (ii) any ",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Alternative 1: Except as (i) otherwise provided in this Agreement, or (ii) any disputes, "
+  },
+  {
+    "paragraph": 307,
+    "anchor": "347a78c8-7644-5fb2-bdb5-da48f22455db",
+    "original": "[location]",
+    "offset": 968,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "is Agreement. The arbitration shall take place in [location], pursuant to the JAMS Comprehensive Arbitration Rules and Procedures [and in ac"
+  },
+  {
+    "paragraph": 307,
+    "anchor": "347a78c8-7644-5fb2-bdb5-da48f22455db",
+    "original": "[and in accordance with the Expedited Procedures in those rules]",
+    "offset": 1048,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "MS Comprehensive Arbitration Rules and Procedures [and in accordance with the Expedited Procedures in those rules] [or pursuant to JAMS’ Str"
+  },
+  {
+    "paragraph": 307,
+    "anchor": "347a78c8-7644-5fb2-bdb5-da48f22455db",
+    "original": "[or pursuant to JAMS’ Streamlined Arbitration Rules and Procedures]",
+    "offset": 1113,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "nce with the Expedited Procedures in those rules] [or pursuant to JAMS’ Streamlined Arbitration Rules and Procedures]; provided, however, th"
+  },
+  {
+    "paragraph": 307,
+    "anchor": "347a78c8-7644-5fb2-bdb5-da48f22455db",
+    "original": "[state]",
+    "offset": 1596,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "sitions shall be conducted in accordance with the [state] Code of Civil Procedure, the arbitrator shall be required to provide in writing to"
+  },
+  {
+    "paragraph": 309,
+    "anchor": "417f8cee-5019-5d83-a35f-f94a65656c4c",
+    "original": "[Alternative 2: The parties (i) hereby irrevocably and unconditionally submit to",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Alternative 2: The parties (i) hereby irrevocably and unconditionally submit to the juris"
+  },
+  {
+    "paragraph": 309,
+    "anchor": "417f8cee-5019-5d83-a35f-f94a65656c4c",
+    "original": "[state]",
+    "offset": 121,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "submit to the jurisdiction of the state courts of [state] and to the jurisdiction of the United States District Court for the District of [j"
+  },
+  {
+    "paragraph": 309,
+    "anchor": "417f8cee-5019-5d83-a35f-f94a65656c4c",
+    "original": "[judicial district]",
+    "offset": 209,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " United States District Court for the District of [judicial district] for the purpose of any suit, action or other proceeding arising out of"
+  },
+  {
+    "paragraph": 309,
+    "anchor": "417f8cee-5019-5d83-a35f-f94a65656c4c",
+    "original": "[state]",
+    "offset": 468,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "upon this Agreement except in the state courts of [state] or the United States District Court for the District of [judicial district], and ("
+  },
+  {
+    "paragraph": 309,
+    "anchor": "417f8cee-5019-5d83-a35f-f94a65656c4c",
+    "original": "[judicial district]",
+    "offset": 532,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": " United States District Court for the District of [judicial district], and (iii) hereby waive, and agree not to assert, by way of motion, as"
+  },
+  {
+    "paragraph": 310,
+    "anchor": "da1c0be0-c332-5486-a4a2-00d6344cb1a7",
+    "original": "[_____]",
+    "offset": 151,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "ht in the U.S. District Court for the District of [_____] or any state court of [state] having subject matter jurisdiction. "
+  },
+  {
+    "paragraph": 310,
+    "anchor": "da1c0be0-c332-5486-a4a2-00d6344cb1a7",
+    "original": "[state]",
+    "offset": 181,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "for the District of [_____] or any state court of [state] having subject matter jurisdiction. "
+  },
+  {
+    "paragraph": 312,
+    "anchor": "840f1ed6-8cd6-589d-973a-0898b1df1269",
+    "original": "[No Commitment for Additional Financing",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[No Commitment for Additional Financing"
+  },
+  {
+    "paragraph": 313,
+    "anchor": "2cfedef6-90e4-574a-b5c4-401985b4b6a7",
+    "original": "[(including, without limitation, as provided for any Tranche Closing)]",
+    "offset": 273,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "an the purchase of the Shares as set forth herein [(including, without limitation, as provided for any Tranche Closing)] and subject to the "
+  },
+  {
+    "paragraph": 313,
+    "anchor": "2cfedef6-90e4-574a-b5c4-401985b4b6a7",
+    "original": "[(including, without limitation, as provided for any Tranche Closing)]",
+    "offset": 498,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "ther than as expressly provided in this Agreement [(including, without limitation, as provided for any Tranche Closing)], (i) no statements,"
+  },
+  {
+    "paragraph": 313,
+    "anchor": "2cfedef6-90e4-574a-b5c4-401985b4b6a7",
+    "original": "[other than as may be required pursuant to any Tranche Closing]",
+    "offset": 1459,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "y other financing of or investment in the Company [other than as may be required pursuant to any Tranche Closing] and shall have no obligati"
+  },
+  {
+    "paragraph": 313,
+    "anchor": "2cfedef6-90e4-574a-b5c4-401985b4b6a7",
+    "original": "[Notwithstanding anything to the contrary in this Section 6.17, nothing in this ",
+    "offset": 1652,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "ng any financing, investment or other assistance. [Notwithstanding anything to the contrary in this Section 6.17, nothing in this Section 6."
+  },
+  {
+    "paragraph": 314,
+    "anchor": "56894114-77c3-57c2-9874-e497986fabee",
+    "original": "[Waiver of Conflicts",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[Waiver of Conflicts"
+  },
+  {
+    "paragraph": 315,
+    "anchor": "186690ec-4c6e-5b75-b634-c3897c01f8c2",
+    "original": "[insert name of Company counsel]",
+    "offset": 49,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": ". Each party to this Agreement acknowledges that [insert name of Company counsel], counsel for the Company, may have in the past performed,"
+  },
+  {
+    "paragraph": 315,
+    "anchor": "186690ec-4c6e-5b75-b634-c3897c01f8c2",
+    "original": "[insert name of Company counsel]",
+    "offset": 597,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": " information relevant to this disclosure, and (b) [insert name of Company counsel] represents only the Company with respect to the Agreement"
+  },
+  {
+    "paragraph": 315,
+    "anchor": "186690ec-4c6e-5b75-b634-c3897c01f8c2",
+    "original": "[insert name of Company counsel]",
+    "offset": 772,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "hereby. The Company gives its informed consent to [insert name of Company counsel]’s existing and/or future representation of such Purchaser"
+  },
+  {
+    "paragraph": 315,
+    "anchor": "186690ec-4c6e-5b75-b634-c3897c01f8c2",
+    "original": "[insert name of Company counsel]",
+    "offset": 971,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "nd such Purchasers give their informed consent to [insert name of Company counsel]’s representation of the Company in connection with this A"
+  },
+  {
+    "paragraph": 316,
+    "anchor": "b10135d8-4fe0-558a-893d-977f311a9694",
+    "original": "[Signature Page Follows]",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "[Signature Page Follows]"
+  },
+  {
+    "paragraph": 318,
+    "anchor": "dfdb2f96-0b9a-521c-af30-f17fc040fc2a",
+    "original": "[___]",
+    "offset": 58,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "SS WHEREOF, the parties have executed this Series [___] Preferred Stock Purchase Agreement as of the date first written above.",
+    "replacement": "A"
+  },
+  {
+    "paragraph": 319,
+    "anchor": "5ec8263b-634f-5d4b-b053-301374267667",
+    "original": "[Insert Company Name]",
+    "offset": 9,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "company",
+    "context": "COMPANY:\t[Insert Company Name]",
+    "replacement": "Helioform Technologies, Inc."
+  },
+  {
+    "paragraph": 327,
+    "anchor": "0f055c6a-b267-5539-81cc-c872b0a1fdd1",
+    "original": "[Insert Investor Name]",
+    "offset": 11,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "lead",
+    "context": "PURCHASER:\t[Insert Investor Name]",
+    "replacement": "Alderline Capital"
+  },
+  {
+    "paragraph": 344,
+    "anchor": "d32450bd-d12d-55ee-ba95-c7242ec7aed9",
+    "original": "",
+    "offset": 0,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "lead",
+    "context": "",
+    "replacement": "Alderline Capital"
+  },
+  {
+    "paragraph": 345,
+    "anchor": "55a2bae4-7ee5-5541-b33a-f94e832babd6",
+    "original": "",
+    "offset": 0,
+    "disposition": "OPEN_ITEM",
+    "fact": "invested in convertible securities ($)",
+    "context": ""
+  },
+  {
+    "paragraph": 346,
+    "anchor": "b730194e-34cc-59b8-af7e-9de482150fce",
+    "original": "",
+    "offset": 0,
+    "disposition": "OPEN_ITEM",
+    "fact": "convertible security shares",
+    "context": ""
+  },
+  {
+    "paragraph": 347,
+    "anchor": "cf00670f-d73c-5e3c-82ab-ede13f43f17c",
+    "original": "",
+    "offset": 0,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "lead_cash",
+    "context": "",
+    "replacement": "$12,000,000"
+  },
+  {
+    "paragraph": 348,
+    "anchor": "073b97c5-8626-5c7b-b324-c748e9f54457",
+    "original": "",
+    "offset": 0,
+    "disposition": "OPEN_ITEM",
+    "fact": "shares purchased by cash",
+    "context": ""
+  },
+  {
+    "paragraph": 349,
+    "anchor": "13953171-7e78-51c6-b527-2199fb97ca01",
+    "original": "",
+    "offset": 0,
+    "disposition": "OPEN_ITEM",
+    "fact": "total shares",
+    "context": ""
+  },
+  {
+    "paragraph": 352,
+    "anchor": "3c116eb7-fc91-5d5f-8c8d-96a6488a5679",
+    "original": "[[Alternative if there is a mandatory tranche closing:",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[[Alternative if there is a mandatory tranche closing:"
+  },
+  {
+    "paragraph": 352,
+    "anchor": "3c116eb7-fc91-5d5f-8c8d-96a6488a5679",
+    "original": "[Alternative if there is a mandatory tranche closing:",
+    "offset": 1,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[[Alternative if there is a mandatory tranche closing:"
+  },
+  {
+    "paragraph": 358,
+    "anchor": "30ebd940-fb93-54d5-97b9-c73f7817aa05",
+    "original": "[Initial]",
+    "offset": 16,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "Total Shares at [Initial] Closing"
+  },
+  {
+    "paragraph": 386,
+    "anchor": "b6954c72-c102-5e55-9285-bed92c1cdefb",
+    "original": "[This Disclosure Schedule is made and given pursuant to Section 2 of the Series ",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional block",
+    "context": "[This Disclosure Schedule is made and given pursuant to Section 2 of the Series [___] Pref"
+  },
+  {
+    "paragraph": 386,
+    "anchor": "b6954c72-c102-5e55-9285-bed92c1cdefb",
+    "original": "[___]",
+    "offset": 80,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "ade and given pursuant to Section 2 of the Series [___] Preferred Stock Purchase Agreement, dated as of [date] (the “Agreement”), by and amo",
+    "replacement": "A"
+  },
+  {
+    "paragraph": 386,
+    "anchor": "b6954c72-c102-5e55-9285-bed92c1cdefb",
+    "original": "[date]",
+    "offset": 134,
+    "disposition": "OPEN_ITEM",
+    "fact": "",
+    "context": "] Preferred Stock Purchase Agreement, dated as of [date] (the “Agreement”), by and among [Company name] (the “Company”) and the Purchasers l"
+  },
+  {
+    "paragraph": 386,
+    "anchor": "b6954c72-c102-5e55-9285-bed92c1cdefb",
+    "original": "[Company name]",
+    "offset": 173,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "company",
+    "context": "ated as of [date] (the “Agreement”), by and among [Company name] (the “Company”) and the Purchasers listed on Exhibit A attached thereto. Al",
+    "replacement": "Helioform Technologies, Inc."
+  },
+  {
+    "paragraph": 389,
+    "anchor": "d11a2ccc-5033-569a-90bd-c7295b9d0c66",
+    "original": "[FORM OF INDEMNIFICATION AGREEMENT]",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "[FORM OF INDEMNIFICATION AGREEMENT]"
+  },
+  {
+    "paragraph": 395,
+    "anchor": "85133374-85fe-533e-9970-6ceea9f96377",
+    "original": "[FORM OF MANAGEMENT RIGHTS LETTER]",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "[FORM OF MANAGEMENT RIGHTS LETTER]"
+  },
+  {
+    "paragraph": 407,
+    "anchor": "7f864dae-829d-5a38-b5d3-33bdf3f0f1bf",
+    "original": "[FORM OF LEGAL OPINION]",
+    "offset": 0,
+    "disposition": "INTENTIONALLY_UNCHANGED",
+    "fact": "optional language; counsel election",
+    "context": "[FORM OF LEGAL OPINION]"
+  }
+]

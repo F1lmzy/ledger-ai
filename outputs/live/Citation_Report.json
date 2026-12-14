@@ -1,0 +1,1252 @@
+[
+  {
+    "paragraph": 4,
+    "anchor": "1df0f34a-ae26-5821-be88-16a8297a8e5d",
+    "original": "[___]",
+    "offset": 12,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "THIS SERIES [___] PREFERRED STOCK PURCHASE AGREEMENT (this “Agreement”), is made as of [________], 20[",
+    "replacement": "A",
+    "comment": "Helioform - Series A Term Sheet.pdf · p.1 · native: “Securities: Series A Preferred Stock” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "Securities: Series A Preferred Stock",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 174,
+          "char_end": 210,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 9,
+    "anchor": "8913f1c6-00f9-5914-a9bb-f7a851584d09",
+    "original": "[___]",
+    "offset": 229,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "as defined below) that number of shares of Series [___] Preferred Stock, $[__] par value per share (the “Series [___] Preferred Stock”), set",
+    "replacement": "A",
+    "comment": "Helioform - Series A Term Sheet.pdf · p.1 · native: “Securities: Series A Preferred Stock” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "Securities: Series A Preferred Stock",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 174,
+          "char_end": 210,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 9,
+    "anchor": "8913f1c6-00f9-5914-a9bb-f7a851584d09",
+    "original": "[___]",
+    "offset": 291,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "red Stock, $[__] par value per share (the “Series [___] Preferred Stock”), set forth opposite each Purchaser’s name on Exhibit A [with respe",
+    "replacement": "A",
+    "comment": "Helioform - Series A Term Sheet.pdf · p.1 · native: “Securities: Series A Preferred Stock” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "Securities: Series A Preferred Stock",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 174,
+          "char_end": 210,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 9,
+    "anchor": "8913f1c6-00f9-5914-a9bb-f7a851584d09",
+    "original": "[___]",
+    "offset": 950,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": " Closing (as defined below). The shares of Series [___] Preferred Stock issued to the Purchasers pursuant to this Agreement shall be referre",
+    "replacement": "A",
+    "comment": "Helioform - Series A Term Sheet.pdf · p.1 · native: “Securities: Series A Preferred Stock” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "Securities: Series A Preferred Stock",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 174,
+          "char_end": 210,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 12,
+    "anchor": "88746184-9c76-5c30-9248-3471bbe88e7d",
+    "original": "[___]",
+    "offset": 432,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "ecapitalization affecting such shares)] of Series [___] Preferred Stock (the “Additional Shares”), to one or more purchasers (the “Additiona",
+    "replacement": "A",
+    "comment": "Helioform - Series A Term Sheet.pdf · p.1 · native: “Securities: Series A Preferred Stock” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "Securities: Series A Preferred Stock",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 174,
+          "char_end": 210,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 19,
+    "anchor": "241a1628-bfec-528c-80ac-2394d0183f0b",
+    "original": "[___]",
+    "offset": 75,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "Conversion, all rights with respect to the Series [___] Preferred Stock converted pursuant to such Special Mandatory Conversion, including t",
+    "replacement": "A",
+    "comment": "Helioform - Series A Term Sheet.pdf · p.1 · native: “Securities: Series A Preferred Stock” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "Securities: Series A Preferred Stock",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 174,
+          "char_end": 210,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 21,
+    "anchor": "e0017f44-2655-59b0-a741-a961d3c74224",
+    "original": "[___]",
+    "offset": 55,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "condition to any transfer of a Purchaser’s Series [___] Preferred Stock (or Common Stock issued upon conversion thereof pursuant to Article ",
+    "replacement": "A",
+    "comment": "Helioform - Series A Term Sheet.pdf · p.1 · native: “Securities: Series A Preferred Stock” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "Securities: Series A Preferred Stock",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 174,
+          "char_end": 210,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 21,
+    "anchor": "e0017f44-2655-59b0-a741-a961d3c74224",
+    "original": "[__]",
+    "offset": 250,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": " the transferee must agree to receive such Series [__] Preferred Stock subject to the provisions and upon the conditions specified in this A",
+    "replacement": "A",
+    "comment": "Helioform - Series A Term Sheet.pdf · p.1 · native: “Securities: Series A Preferred Stock” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "Securities: Series A Preferred Stock",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 174,
+          "char_end": 210,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 68,
+    "anchor": "1587d6ec-81c8-5a99-803e-baef16cfe091",
+    "original": "[____]",
+    "offset": 38,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "common_par",
+    "context": "[__________] shares of common stock, $[____] par value per share (the “Common Stock”), [_________] shares of which are issued an",
+    "replacement": "0.00001",
+    "comment": "Current charter; confirm unchanged in the Restated Certificate.\nHelioform Certificate of Incorporation.pdf · p.1 · native: “Common Stock” and have a par value of $0.00001 per share” [f813f434-c109-5a8e-9c44-cd4e43fa7797]",
+    "citations": [
+      {
+        "span_id": "f813f434-c109-5a8e-9c44-cd4e43fa7797",
+        "verbatim_quote": "Common Stock” and have a par value of $0.00001 per share",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Certificate of Incorporation.pdf",
+        "version": "26dfc6e3-5680-45eb-a7b9-8ae74ec84ac5",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 772,
+          "char_end": 828,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/26dfc6e3-5680-45eb-a7b9-8ae74ec84ac5/spans/f813f434-c109-5a8e-9c44-cd4e43fa7797",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 68,
+    "anchor": "1587d6ec-81c8-5a99-803e-baef16cfe091",
+    "original": "[_________]",
+    "offset": 87,
+    "disposition": "CALCULATED",
+    "fact": "common_outstanding",
+    "context": "$[____] par value per share (the “Common Stock”), [_________] shares of which are issued and outstanding. ",
+    "replacement": "9,000,000",
+    "comment": "Workbook snapshot only. Confirm intervening issuances and obtain fully executed founder records.\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!B15 =SUM(B4:B14): “9000000” [03f141e3-e3b8-5cc8-9bfa-cf4e283e079f]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!B4: “4000000” [36a5157b-174f-57e2-a66e-2c7a668aa11a]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!B5: “2000000” [95afd866-6037-5149-bee7-e2b0b33d31f7]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!B6: “1500000” [d91ae53b-2d18-5d6c-9b18-35e1060123d7]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!B7: “1500000” [f262dad1-9334-505f-afef-793f975abe28]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!B8: “0” [7a46c1c3-4589-56b0-8da6-c60141efd52d]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!B9: “0” [cb90d847-07f3-53fd-81b6-6f70e57ea866]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!B10: “0” [0f383e77-cc81-590c-b214-8c3c011583ae]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!B11: “0” [02dfce0e-54a0-5fc6-841b-43a8885aebc5]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!B12: “0” [a0edac16-cc22-5d30-9fc8-1ffda8b7823e]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!B13: “0” [a6841b0e-8516-511c-85a2-d6776ed04eee]",
+    "citations": [
+      {
+        "span_id": "03f141e3-e3b8-5cc8-9bfa-cf4e283e079f",
+        "verbatim_quote": "9000000",
+        "citation_kind": "CALCULATED_LINEAGE",
+        "formula_cell_ref": "Summary!B15",
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "B15",
+          "formula": "=SUM(B4:B14)",
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "9000000"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/03f141e3-e3b8-5cc8-9bfa-cf4e283e079f",
+        "mode": "xlsx_calc_uno",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "36a5157b-174f-57e2-a66e-2c7a668aa11a",
+        "verbatim_quote": "4000000",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "B4",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "4000000"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/36a5157b-174f-57e2-a66e-2c7a668aa11a",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "95afd866-6037-5149-bee7-e2b0b33d31f7",
+        "verbatim_quote": "2000000",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "B5",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "2000000"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/95afd866-6037-5149-bee7-e2b0b33d31f7",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "d91ae53b-2d18-5d6c-9b18-35e1060123d7",
+        "verbatim_quote": "1500000",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "B6",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "1500000"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/d91ae53b-2d18-5d6c-9b18-35e1060123d7",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "f262dad1-9334-505f-afef-793f975abe28",
+        "verbatim_quote": "1500000",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "B7",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "1500000"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/f262dad1-9334-505f-afef-793f975abe28",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "7a46c1c3-4589-56b0-8da6-c60141efd52d",
+        "verbatim_quote": "0",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "B8",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "0"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/7a46c1c3-4589-56b0-8da6-c60141efd52d",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "cb90d847-07f3-53fd-81b6-6f70e57ea866",
+        "verbatim_quote": "0",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "B9",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "0"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/cb90d847-07f3-53fd-81b6-6f70e57ea866",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "0f383e77-cc81-590c-b214-8c3c011583ae",
+        "verbatim_quote": "0",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "B10",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "0"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/0f383e77-cc81-590c-b214-8c3c011583ae",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "02dfce0e-54a0-5fc6-841b-43a8885aebc5",
+        "verbatim_quote": "0",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "B11",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "0"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/02dfce0e-54a0-5fc6-841b-43a8885aebc5",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "a0edac16-cc22-5d30-9fc8-1ffda8b7823e",
+        "verbatim_quote": "0",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "B12",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "0"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/a0edac16-cc22-5d30-9fc8-1ffda8b7823e",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "a6841b0e-8516-511c-85a2-d6776ed04eee",
+        "verbatim_quote": "0",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "B13",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "0"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/a6841b0e-8516-511c-85a2-d6776ed04eee",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 69,
+    "anchor": "e7fc3bd2-7662-5403-b9a8-7ac5e008688d",
+    "original": "[___]",
+    "offset": 150,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "h [__________] shares have been designated Series [___] Preferred Stock, none of which are issued and outstanding. The rights, privileges an",
+    "replacement": "A",
+    "comment": "Helioform - Series A Term Sheet.pdf · p.1 · native: “Securities: Series A Preferred Stock” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "Securities: Series A Preferred Stock",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 174,
+          "char_end": 210,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 71,
+    "anchor": "230675b5-e18e-55d2-8dfc-27b3b1ef1e7e",
+    "original": "[__________]",
+    "offset": 25,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "plan_reserve",
+    "context": "The Company has reserved [__________] shares of Common Stock for issuance to officers, directors, employees and con",
+    "replacement": "1,500,000",
+    "comment": "Existing plan ceiling, before any financing increase. Confirm amendments and the closing bring-down.\nHelioform Technologies, Inc. - Helioform 2026 Equity Incentive Plan.pdf · p.5 · native: “maximum aggregate number of Shares that may be issued under the Plan is 1,500,000 Shares” [eeeb8cee-040a-5359-b37e-b0d9eff5ba52]",
+    "citations": [
+      {
+        "span_id": "eeeb8cee-040a-5359-b37e-b0d9eff5ba52",
+        "verbatim_quote": "maximum aggregate number of Shares that may be issued under the Plan is 1,500,000 Shares",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies, Inc. - Helioform 2026 Equity Incentive Plan.pdf",
+        "version": "2d289fc9-d8db-4226-9c10-d67216662cf5",
+        "locator": {
+          "kind": "pdf",
+          "page": 5,
+          "char_start": 1781,
+          "char_end": 1869,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/2d289fc9-d8db-4226-9c10-d67216662cf5/spans/eeeb8cee-040a-5359-b37e-b0d9eff5ba52",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 71,
+    "anchor": "230675b5-e18e-55d2-8dfc-27b3b1ef1e7e",
+    "original": "[insert Plan Year and Name]",
+    "offset": 155,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "plan_name",
+    "context": "es and consultants of the Company pursuant to its [insert Plan Year and Name] Plan duly adopted by the Board of Directors and approved by th",
+    "replacement": "Helioform 2026 Equity Incentive",
+    "comment": "Helioform Technologies, Inc. - Helioform 2026 Equity Incentive Plan.pdf · p.1 · native: “Helioform 2026 Equity Incentive Plan” [3694b810-588c-5320-8998-5f3fd5533d92]\nHelioform Technologies, Inc. - Helioform 2026 Equity Incentive Plan.pdf · p.5 · native: “Helioform 2026 Equity Incentive Plan” [eeeb8cee-040a-5359-b37e-b0d9eff5ba52]\nHelioform Technologies, Inc. - Helioform 2026 Equity Incentive Plan.pdf · p.18 · native: “Helioform 2026 Equity Incentive Plan” [f57081cf-0f76-55b3-b5f3-e4693083da38]",
+    "citations": [
+      {
+        "span_id": "3694b810-588c-5320-8998-5f3fd5533d92",
+        "verbatim_quote": "Helioform 2026 Equity Incentive Plan",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies, Inc. - Helioform 2026 Equity Incentive Plan.pdf",
+        "version": "2d289fc9-d8db-4226-9c10-d67216662cf5",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 112,
+          "char_end": 148,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/2d289fc9-d8db-4226-9c10-d67216662cf5/spans/3694b810-588c-5320-8998-5f3fd5533d92",
+        "mode": "native",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "eeeb8cee-040a-5359-b37e-b0d9eff5ba52",
+        "verbatim_quote": "Helioform 2026 Equity Incentive Plan",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies, Inc. - Helioform 2026 Equity Incentive Plan.pdf",
+        "version": "2d289fc9-d8db-4226-9c10-d67216662cf5",
+        "locator": {
+          "kind": "pdf",
+          "page": 5,
+          "char_start": 120,
+          "char_end": 156,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/2d289fc9-d8db-4226-9c10-d67216662cf5/spans/eeeb8cee-040a-5359-b37e-b0d9eff5ba52",
+        "mode": "native",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "f57081cf-0f76-55b3-b5f3-e4693083da38",
+        "verbatim_quote": "Helioform 2026 Equity Incentive Plan",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies, Inc. - Helioform 2026 Equity Incentive Plan.pdf",
+        "version": "2d289fc9-d8db-4226-9c10-d67216662cf5",
+        "locator": {
+          "kind": "pdf",
+          "page": 18,
+          "char_start": 11,
+          "char_end": 47,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/2d289fc9-d8db-4226-9c10-d67216662cf5/spans/f57081cf-0f76-55b3-b5f3-e4693083da38",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 71,
+    "anchor": "230675b5-e18e-55d2-8dfc-27b3b1ef1e7e",
+    "original": "[__________]",
+    "offset": 563,
+    "disposition": "CALCULATED",
+    "fact": "options_outstanding",
+    "context": "ection 2.2(a)(i) above), (ii) options to purchase [__________] shares have been granted and are currently outstanding, and (iii) [__________",
+    "replacement": "80,000",
+    "comment": "Workbook aggregate only. Reconcile individual awards to the board consent before signing.\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!C15 =SUM(C4:C14): “80000” [583c0fdf-7d6f-5933-81d7-5939ca6eccde]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!C4: “0” [670e2d56-2067-51d3-b367-9d0082c2949b]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!C5: “0” [f3463673-ab84-500e-803e-70620db5dc30]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!C6: “0” [784f6f7c-dd81-54c5-bd87-2b8db88d5a37]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!C7: “0” [fee7256e-84e4-5538-a39b-4cb9f2b0e9d2]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!C8: “15000” [378264e7-f774-58c7-ab06-a35efa840195]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!C9: “25000” [ad718820-0c75-5d3e-a265-64c7fe98a176]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!C10: “40000” [de6bd935-7ed0-525b-9252-2c0684e61fd9]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!C11: “0” [9ff59ef3-3510-5476-8ee0-89205886d6c4]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!C12: “0” [67f19a52-2de6-5ad0-b1c9-743bc291b529]\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!C13: “0” [f1b94e45-002c-5714-9539-4d53022b1e7f]",
+    "citations": [
+      {
+        "span_id": "583c0fdf-7d6f-5933-81d7-5939ca6eccde",
+        "verbatim_quote": "80000",
+        "citation_kind": "CALCULATED_LINEAGE",
+        "formula_cell_ref": "Summary!C15",
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "C15",
+          "formula": "=SUM(C4:C14)",
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "80000"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/583c0fdf-7d6f-5933-81d7-5939ca6eccde",
+        "mode": "xlsx_calc_uno",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "670e2d56-2067-51d3-b367-9d0082c2949b",
+        "verbatim_quote": "0",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "C4",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "0"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/670e2d56-2067-51d3-b367-9d0082c2949b",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "f3463673-ab84-500e-803e-70620db5dc30",
+        "verbatim_quote": "0",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "C5",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "0"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/f3463673-ab84-500e-803e-70620db5dc30",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "784f6f7c-dd81-54c5-bd87-2b8db88d5a37",
+        "verbatim_quote": "0",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "C6",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "0"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/784f6f7c-dd81-54c5-bd87-2b8db88d5a37",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "fee7256e-84e4-5538-a39b-4cb9f2b0e9d2",
+        "verbatim_quote": "0",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "C7",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "0"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/fee7256e-84e4-5538-a39b-4cb9f2b0e9d2",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "378264e7-f774-58c7-ab06-a35efa840195",
+        "verbatim_quote": "15000",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "C8",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "15000"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/378264e7-f774-58c7-ab06-a35efa840195",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "ad718820-0c75-5d3e-a265-64c7fe98a176",
+        "verbatim_quote": "25000",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "C9",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "25000"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/ad718820-0c75-5d3e-a265-64c7fe98a176",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "de6bd935-7ed0-525b-9252-2c0684e61fd9",
+        "verbatim_quote": "40000",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "C10",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "40000"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/de6bd935-7ed0-525b-9252-2c0684e61fd9",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "9ff59ef3-3510-5476-8ee0-89205886d6c4",
+        "verbatim_quote": "0",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "C11",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "0"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/9ff59ef3-3510-5476-8ee0-89205886d6c4",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "67f19a52-2de6-5ad0-b1c9-743bc291b529",
+        "verbatim_quote": "0",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "C12",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "0"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/67f19a52-2de6-5ad0-b1c9-743bc291b529",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      },
+      {
+        "span_id": "f1b94e45-002c-5714-9539-4d53022b1e7f",
+        "verbatim_quote": "0",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
+        "version": "4a76eba5-1d02-468a-8ef9-aac1b1bf7b77",
+        "locator": {
+          "kind": "xlsx",
+          "sheet": "Summary",
+          "cell_ref": "C13",
+          "formula": null,
+          "number_format": "_(* #,##0_);_(* \\(#,##0\\);_(* \"-\"??_);_(@_)",
+          "cached_value": "0"
+        },
+        "url": "/api/sources/4a76eba5-1d02-468a-8ef9-aac1b1bf7b77/spans/f1b94e45-002c-5714-9539-4d53022b1e7f",
+        "mode": "ooxml_lxml",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 73,
+    "anchor": "980c8c92-cf6f-5a7c-8c6d-07f647b33a6f",
+    "original": "[monthly]",
+    "offset": 222,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "employee_frequency",
+    "context": "mary vesting schedule either (x) as to employees, [monthly] over four years with a one-year cliff, or (y) as to consultants, [monthly] over ",
+    "replacement": "monthly",
+    "comment": "Proposed employee schedule. Confirm existing exceptions on the Disclosure Schedule.\nHelioform - Series A Term Sheet.pdf · p.2 · granite_docling_ocr: “Employees: 4-year monthly vesting with 1-year cliff” [36429371-eaf5-5b7c-a02e-8d073ca6b702]",
+    "citations": [
+      {
+        "span_id": "36429371-eaf5-5b7c-a02e-8d073ca6b702",
+        "verbatim_quote": "Employees: 4-year monthly vesting with 1-year cliff",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 2,
+          "char_start": 1763,
+          "char_end": 1814,
+          "doclang_tag": "text",
+          "crop_blob_sha256": "6c00d9bfc5033eed05798ce8bb737298531050c6c82b27c4b9e17fa57963b962"
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/36429371-eaf5-5b7c-a02e-8d073ca6b702",
+        "mode": "granite_docling_ocr",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 231,
+    "anchor": "a48dab1e-ee19-51ad-8929-5a1858a5508e",
+    "original": "[______]",
+    "offset": 86,
+    "disposition": "CALCULATED",
+    "fact": "board_size",
+    "context": "uthorized size of the Board of Directors shall be [______], and the Board of Directors shall be comprised of [_________________].]",
+    "replacement": "4",
+    "comment": "Count the designated director roles; exclude the observer.\nHelioform - Series A Term Sheet.pdf · p.2 · granite_docling_ocr: “One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.” [6ab6d23c-d7ff-5d8e-bfaa-da3f1e3d78a3]",
+    "citations": [
+      {
+        "span_id": "6ab6d23c-d7ff-5d8e-bfaa-da3f1e3d78a3",
+        "verbatim_quote": "One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 2,
+          "char_start": 1195,
+          "char_end": 1474,
+          "doclang_tag": "text",
+          "crop_blob_sha256": "af5158d9931e89c4eb75d964c5f09ef6acb85e9ad8adbe6aa4ff2828b5f42f31"
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/6ab6d23c-d7ff-5d8e-bfaa-da3f1e3d78a3",
+        "mode": "granite_docling_ocr",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 287,
+    "anchor": "b175d0b8-1318-5946-a75e-e32b48246a05",
+    "original": "[name of lead Purchaser]",
+    "offset": 206,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "lead",
+    "context": "e fees and expenses of [_______], the counsel for [name of lead Purchaser], in an amount not to exceed, in the aggregate, $[________]; provi",
+    "replacement": "Alderline Capital",
+    "comment": "Lead purchaser only; confirm the exact signing vehicle and add separate blocks for other purchasers.\nHelioform - Series A Term Sheet.pdf · p.1 · native: “$12 million from Alderline Capital (“Lead Investor” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "$12 million from Alderline Capital (“Lead Investor",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 260,
+          "char_end": 310,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 287,
+    "anchor": "b175d0b8-1318-5946-a75e-e32b48246a05",
+    "original": "[name of lead Purchaser]",
+    "offset": 345,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "lead",
+    "context": "ided, however, that notwithstanding the foregoing [name of lead Purchaser] may pay such amount directly to [name of lead Purchaser’s counsel",
+    "replacement": "Alderline Capital",
+    "comment": "Lead purchaser only; confirm the exact signing vehicle and add separate blocks for other purchasers.\nHelioform - Series A Term Sheet.pdf · p.1 · native: “$12 million from Alderline Capital (“Lead Investor” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "$12 million from Alderline Capital (“Lead Investor",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 260,
+          "char_end": 310,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 287,
+    "anchor": "b175d0b8-1318-5946-a75e-e32b48246a05",
+    "original": "[name of lead Purchaser]",
+    "offset": 520,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "lead",
+    "context": "mount shall be deducted from and credited against [name of lead Purchaser]’s purchase price and deemed paid directly to the Company and then",
+    "replacement": "Alderline Capital",
+    "comment": "Lead purchaser only; confirm the exact signing vehicle and add separate blocks for other purchasers.\nHelioform - Series A Term Sheet.pdf · p.1 · native: “$12 million from Alderline Capital (“Lead Investor” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "$12 million from Alderline Capital (“Lead Investor",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 260,
+          "char_end": 310,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 318,
+    "anchor": "dfdb2f96-0b9a-521c-af30-f17fc040fc2a",
+    "original": "[___]",
+    "offset": 58,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "SS WHEREOF, the parties have executed this Series [___] Preferred Stock Purchase Agreement as of the date first written above.",
+    "replacement": "A",
+    "comment": "Helioform - Series A Term Sheet.pdf · p.1 · native: “Securities: Series A Preferred Stock” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "Securities: Series A Preferred Stock",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 174,
+          "char_end": 210,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 319,
+    "anchor": "5ec8263b-634f-5d4b-b053-301374267667",
+    "original": "[Insert Company Name]",
+    "offset": 9,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "company",
+    "context": "COMPANY:\t[Insert Company Name]",
+    "replacement": "Helioform Technologies, Inc.",
+    "comment": "Company identity\nHelioform - Series A Term Sheet.pdf · p.1 · native: “Company: Helioform Technologies, Inc., a Delaware corporation” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "Company: Helioform Technologies, Inc., a Delaware corporation",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 95,
+          "char_end": 156,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 327,
+    "anchor": "0f055c6a-b267-5539-81cc-c872b0a1fdd1",
+    "original": "[Insert Investor Name]",
+    "offset": 11,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "lead",
+    "context": "PURCHASER:\t[Insert Investor Name]",
+    "replacement": "Alderline Capital",
+    "comment": "Lead purchaser only; confirm the exact signing vehicle and add separate blocks for other purchasers.\nHelioform - Series A Term Sheet.pdf · p.1 · native: “$12 million from Alderline Capital (“Lead Investor” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "$12 million from Alderline Capital (“Lead Investor",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 260,
+          "char_end": 310,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 344,
+    "anchor": "d32450bd-d12d-55ee-ba95-c7242ec7aed9",
+    "original": "",
+    "offset": 0,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "lead",
+    "context": "",
+    "replacement": "Alderline Capital",
+    "comment": "Lead purchaser only; confirm the exact signing vehicle and add separate blocks for other purchasers.\nHelioform - Series A Term Sheet.pdf · p.1 · native: “$12 million from Alderline Capital (“Lead Investor” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "$12 million from Alderline Capital (“Lead Investor",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 260,
+          "char_end": 310,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 347,
+    "anchor": "cf00670f-d73c-5e3c-82ab-ede13f43f17c",
+    "original": "",
+    "offset": 0,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "lead_cash",
+    "context": "",
+    "replacement": "$12,000,000",
+    "comment": "Proposed lead cash commitment; confirm execution and wire instructions.\nHelioform - Series A Term Sheet.pdf · p.1 · native: “$12 million from Alderline Capital (“Lead Investor” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "$12 million from Alderline Capital (“Lead Investor",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 260,
+          "char_end": 310,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 386,
+    "anchor": "b6954c72-c102-5e55-9285-bed92c1cdefb",
+    "original": "[___]",
+    "offset": 80,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "series",
+    "context": "ade and given pursuant to Section 2 of the Series [___] Preferred Stock Purchase Agreement, dated as of [date] (the “Agreement”), by and amo",
+    "replacement": "A",
+    "comment": "Helioform - Series A Term Sheet.pdf · p.1 · native: “Securities: Series A Preferred Stock” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "Securities: Series A Preferred Stock",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 174,
+          "char_end": 210,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  },
+  {
+    "paragraph": 386,
+    "anchor": "b6954c72-c102-5e55-9285-bed92c1cdefb",
+    "original": "[Company name]",
+    "offset": 173,
+    "disposition": "FILLED_FROM_SOURCE",
+    "fact": "company",
+    "context": "ated as of [date] (the “Agreement”), by and among [Company name] (the “Company”) and the Purchasers listed on Exhibit A attached thereto. Al",
+    "replacement": "Helioform Technologies, Inc.",
+    "comment": "Company identity\nHelioform - Series A Term Sheet.pdf · p.1 · native: “Company: Helioform Technologies, Inc., a Delaware corporation” [5a08264a-6a8f-5530-8377-0fc4739ef8df]",
+    "citations": [
+      {
+        "span_id": "5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "verbatim_quote": "Company: Helioform Technologies, Inc., a Delaware corporation",
+        "citation_kind": "VERBATIM",
+        "formula_cell_ref": null,
+        "filename": "Helioform - Series A Term Sheet.pdf",
+        "version": "a9bdfba0-b8ea-4912-b0e0-feecee74060e",
+        "locator": {
+          "kind": "pdf",
+          "page": 1,
+          "char_start": 95,
+          "char_end": 156,
+          "doclang_tag": null,
+          "crop_blob_sha256": null
+        },
+        "url": "/api/sources/a9bdfba0-b8ea-4912-b0e0-feecee74060e/spans/5a08264a-6a8f-5530-8377-0fc4739ef8df",
+        "mode": "native",
+        "verified_against_image": false
+      }
+    ]
+  }
+]

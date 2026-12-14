@@ -1,0 +1,103 @@
+{
+  "generated_at": "2026-12-14T13:58:06.435734+00:00",
+  "scope": "Artifact comparison only",
+  "checks": [
+    {
+      "name": "Same 38 original files",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Same page raster",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Separate replay and live OCR",
+      "status": "PASS",
+      "detail": [
+        {
+          "backend": "replay",
+          "image_sha256": "47471d0356d4db367f9dfb3d33e151609bd26cacd0941cf7adff225bdfa1029a",
+          "doclang_sha256": "44d3b755b4eefb9957ecc3d144033092b4cefc5abba7b552532578388ac18188"
+        },
+        {
+          "backend": "vllm",
+          "image_sha256": "47471d0356d4db367f9dfb3d33e151609bd26cacd0941cf7adff225bdfa1029a",
+          "doclang_sha256": "f155bcdae51d28197dcd24182f596bcd0ce500010eef6e952fb2c5a08fe5f98d"
+        }
+      ]
+    },
+    {
+      "name": "Live model review",
+      "status": "PASS",
+      "detail": "deepseek/deepseek-chat"
+    },
+    {
+      "name": "major_investor_threshold",
+      "status": "PASS",
+      "detail": [
+        "2000000",
+        "2000000"
+      ]
+    },
+    {
+      "name": "no_shop",
+      "status": "PASS",
+      "detail": [
+        "45 days",
+        "45 days"
+      ]
+    },
+    {
+      "name": "board_size",
+      "status": "PASS",
+      "detail": [
+        "4",
+        "4"
+      ]
+    },
+    {
+      "name": "employee_frequency",
+      "status": "PASS",
+      "detail": [
+        "monthly",
+        "monthly"
+      ]
+    },
+    {
+      "name": "fees",
+      "status": "PASS",
+      "detail": [
+        "company pays lead investor's reasonable legal fees.",
+        "company pays lead investor's reasonable legal fees."
+      ]
+    },
+    {
+      "name": "observer",
+      "status": "PASS",
+      "detail": [
+        "the lead investor shall have the right to designate a board observer, in addition to the preferred director.",
+        "the lead investor shall have the right to designate a board observer, in addition to the preferred director."
+      ]
+    },
+    {
+      "name": "founder_vesting",
+      "status": "PASS",
+      "detail": [
+        "25% of the founders' shares shall be subject to vesting monthly over 4 years, starting on the date of the initial closing.",
+        "25% of the founders' shares shall be subject to vesting monthly over 4 years, starting on the date of the initial closing."
+      ]
+    },
+    {
+      "name": "Both pricing sensitivities",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "Accepted draft text",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}
