@@ -135,6 +135,13 @@ def create_app(services=None, *, state=None):
             ],
         )
 
+    @app.get("/api/matters/{mid}/closing-issues")
+    async def closing_issues(mid: UUID):
+        from backend.core.ledger.report import report
+        require(db.matters, mid)
+        return Response(report(db, mid), media_type="text/markdown",
+                        headers={"Content-Disposition": "attachment; filename=Closing_Issues_List.md"})
+
     @app.get("/api/matters/{mid}/ledger")
     async def ledger(mid: UUID) -> a.MatterLedgerResponse:
         return require(db.ledgers, mid)
@@ -177,10 +184,17 @@ def create_app(services=None, *, state=None):
         )
 
     @app.get("/api/sources/{vid}/spans/{sid}")
-    async def span(vid: UUID, sid: UUID) -> a.SpanDetailResponse:
+    async def span(vid: UUID, sid: UUID, quote: str = "") -> a.SpanDetailResponse:
         item = require(db.index, vid)
         for s in item.spans:
             if s.id == sid:
+                if quote:
+                    from backend.core.evidence import align_quote, _location
+                    offsets = align_quote(s.text, quote)
+                    if not offsets:
+                        raise HTTPException(422, "Quotation not found")
+                    loc = _location(s,*offsets)["locator"]
+                    s = d.SourceSpan.model_validate({**s.model_dump(), "locator":loc})
                 crop = getattr(s.locator, "crop_blob_sha256", None)
                 crop_url = (
                     await svc.blobs.presign_get(crop) if svc.blobs and crop else None

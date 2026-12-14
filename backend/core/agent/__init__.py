@@ -235,9 +235,14 @@ class DraftingAgent:
                 return reject("SUBSTRING_NOT_FOUND")
             if isinstance(q, t.FlagOpenItemInput):
                 return None
-            if c.has_prior_revisions or c.anchor.context.has_prior_revisions:
+            if (c.has_prior_revisions or c.anchor.context.has_prior_revisions) and not getattr(self, "range_protection", False):
                 return reject("PROTECTED_REVISION")
             if q.is_assumption:
+                from backend.core.word.engine import locate
+                if len(list(locate(c.accepted_text,q))) != 1 or not q.replacement_text.strip():
+                    return reject("SUBSTRING_NOT_FOUND")
+                if sum(p.accepted_text.count(q.expected_substring) for p in self.research.target.clauses)!=1:
+                    return reject("MISSING_CITATION")
                 allowed = self.assumptions.get(q.expected_substring)
                 return (
                     None
@@ -247,18 +252,56 @@ class DraftingAgent:
         if not q.citations or not self.gate:
             return reject("MISSING_CITATION")
         conflicts = self.blocked_evidence()
+        dependencies = self.calculation_inputs(q)
+        if dependencies is None:
+            return reject("DECIMAL_MISMATCH")
         for ref in q.citations:
             span = self.research.spans.get(ref.span_id)
-            if not span or ref.span_id in conflicts or not ref.verbatim_quote.strip():
+            dependency = ref.span_id in dependencies
+            if not span or (ref.span_id in conflicts and not dependency) or not ref.verbatim_quote.strip():
                 return reject("QUOTE_MISMATCH")
             result = self.gate.verify_citation(ref, span)
             if not result.allowed:
                 return result
+        from backend.core.evidence.claims import supports
+        formulas = [r for r in q.citations if r.citation_kind == "CALCULATED_LINEAGE"]
+        pairs = [(r.verbatim_quote, self.research.spans[r.span_id].text) for r in formulas or q.citations]
+        if isinstance(q, t.ProposeExcelInputInput) and not supports(q.new_value, pairs):
+            return reject("QUOTE_MISMATCH")
         if isinstance(q, t.ProposeClauseRedlineInput):
-            result = self.gate.verify_redline_citations(q, self.research.spans)
-            if not result.allowed:
-                return result
+            from backend.core.word.engine import locate
+            offsets = list(locate(c.accepted_text, q))
+            if len(offsets) != 1:
+                return reject("SUBSTRING_NOT_FOUND")
+            pos = offsets[0]
+            before = c.accepted_text[max(0, pos-56):pos]
+            after = c.accepted_text[pos+len(q.expected_substring):][:25]
+            if not supports(q.replacement_text, pairs, before + q.expected_substring + after, before, after):
+                return reject("QUOTE_MISMATCH")
+        elif not isinstance(q, t.ProposeExcelInputInput) and not supports(q.replacement_text, pairs, q.context):
+            return reject("QUOTE_MISMATCH")
         return None
+
+    def calculation_inputs(self, q):
+        # Reconciled aggregates can reference disputed row assignments. The
+        # assignment itself cannot be used as independent evidence of a grant.
+        links = self.ledger.evidence_links
+        formulas = set()
+        cited = {r.span_id for r in q.citations}
+        for ref in q.citations:
+            span = self.research.spans.get(ref.span_id)
+            if span and getattr(span.locator, "formula", None):
+                if ref.citation_kind != "CALCULATED_LINEAGE":
+                    return None
+                formulas.add(span.id)
+        inputs = set()
+        for sid in formulas:
+            facts = {l.fact_id for l in links if l.relationship == "SUPPORTS" and l.span_id == sid}
+            deps = {l.span_id for l in links if l.fact_id in facts and l.relationship == "DEPENDS_ON"}
+            if not deps or not deps <= cited:
+                return None
+            inputs.update(deps)
+        return inputs
 
     def blocked_evidence(self):
         # Closing a ticket alone is not approval to cite either side.
@@ -349,6 +392,8 @@ class DraftingAgent:
         if isinstance(q, t.FlagOpenItemInput):
             issue(self.ledger, IssueType.OPEN_ITEM, comment, anchor_id=q.anchor_id)
         result = await self.commit(q, comment)
+        if result.allowed and isinstance(q,t.ProposeExcelInputInput) and hasattr(self,"books"):
+            self.books[q.document_id] = await self.commit.read_head()
         if result.error_code == "PROTECTED_REVISION" and isinstance(
             q, t.ProposeClauseRedlineInput
         ):
@@ -401,7 +446,18 @@ class DraftingAgent:
             return f"Agent Open Item: {q.missing_fact_key}: {q.explanation}. Request: {q.requested_doc}"
         if getattr(q, "is_assumption", False):
             return f"Agent Assumption: {q.reason}"
-        return "\n".join(
-            f"{self.research.sources[c.span_id].filename} [{c.span_id}] {c.verbatim_quote}"
-            for c in q.citations
-        )
+        return "\n".join(self.reference(c) for c in q.citations)
+
+    def reference(self, ref):
+        span = self.research.spans[ref.span_id]
+        doc = self.research.sources[ref.span_id]
+        loc = span.locator
+        if loc.kind == "pdf":
+            verified = self.gate.verify_citation(ref, span)
+            page = verified.details.get("locator", {}).get("page", loc.page)
+            where = f"p.{page} · {span.extraction_mode}"
+        elif loc.kind == "xlsx":
+            where = f"{loc.sheet}!{loc.cell_ref} {loc.formula or ''}".strip()
+        else:
+            where = f"{loc.section_path} ¶{loc.para_id}"
+        return f"{doc.filename} · {where}: “{ref.verbatim_quote}” [{span.id}]"

@@ -1,0 +1,396 @@
+"""Clause-level decisions, not document regeneration. Inventory every bracket start."""
+
+import re
+from collections import defaultdict
+from decimal import Decimal
+
+from backend.core.word.batch import EmptyCell
+from packages.contracts import tools as t
+
+SLOT = re.compile(r"\[[^\[\]\n]{0,160}\]")
+MATERIAL = re.compile(
+    r"_|^(\[)?(?:insert|specify|list|name|date|price|amount|company name|state|jurisdiction)\b",
+    re.I,
+)
+SHADOW = re.compile(
+    r"convert into (?:the number of |an aggregate of )?shares of Series\s*$|Convertible Securities.{0,70}shares of Series\s*$",
+    re.I,
+)
+LABELS = {
+    "company": "Company identity",
+    "lead": "Lead purchaser only; confirm the exact signing vehicle and add separate blocks for other purchasers.",
+    "lead_cash": "Proposed lead cash commitment; confirm execution and wire instructions.",
+    "plan_reserve": "Existing plan ceiling, before any financing increase. Confirm amendments and the closing bring-down.",
+    "options_outstanding": "Workbook aggregate only. Reconcile individual awards to the board consent before signing.",
+    "common_outstanding": "Workbook snapshot only. Confirm intervening issuances and obtain fully executed founder records.",
+    "common_par": "Current charter; confirm unchanged in the Restated Certificate.",
+    "employee_frequency": "Proposed employee schedule. Confirm existing exceptions on the Disclosure Schedule.",
+    "board_size": "Count the designated director roles; exclude the observer.",
+}
+
+
+def key_for(text, m):
+    left = text[: m.start()].casefold()
+    right = text[m.end() :].casefold()
+    slot = m[0].casefold()
+    if re.search(r"series\s*$", left) and "_" in slot:
+        if (
+            SHADOW.search(left)
+            or "being issued" in right[:55]
+            or "convert into" in left[-110:]
+        ):
+            return None
+        return "series"
+    if slot in ("[company name]", "[insert company name]"):
+        return "company"
+    if slot in ("[name of lead purchaser]", "[insert investor name]"):
+        return "lead"
+    if "plan year and name" in slot:
+        return "plan_name"
+    if "common stock, $" in left[-20:] and "par value" in right[:20]:
+        return "common_par"
+    if (
+        "shares of which are issued and outstanding" in right[:55]
+        and "common stock" in left
+    ):
+        return "common_outstanding"
+    if left.endswith("has reserved ") and "stock plan" in right:
+        return "plan_reserve"
+    if left.endswith("options to purchase ") and "shares have been granted" in right:
+        return "options_outstanding"
+    if slot == "[monthly]" and left.endswith("employees, "):
+        return "employee_frequency"
+    if "authorized size of the board of directors shall be" in left[-60:]:
+        return "board_size"
+    if "additional closings" in text.casefold() and "days" in slot:
+        return "additional_closing_days"
+
+
+def unresolved(text, slots):
+    lower = text.casefold()
+    rules = (
+        ("made as of" in lower or "dated as of [date]" in lower or "effective as of" in lower,
+         "Execution date", "Obtain the agreed signing date. A source document date does not establish execution."),
+        ("purchase price of" in lower and "per share" in lower,
+         "Issue prices", "Confirm round size, closing capitalization, Preferred par and shadow-series designation. Reconcile SAFE principal before calculating either price. Confirm that the definition of Shares also covers the conversion series."),
+        ("additional closings" in lower,
+         "Additional closings", "Confirm the share ceiling after pricing and require Company and lead approval, not a generic holder percentage."),
+        ("preferred stock" in lower and "par value" in lower,
+         "Preferred authorization", "Obtain the Restated Certificate, series designations and conversion schedule; the current common-only charter does not establish these."),
+        ("common stock" in lower and "par value" in lower,
+         "Common authorization", "Confirm the immediately pre-closing authorized count under the Restated Certificate; do not carry forward the old charter automatically."),
+        ("stock plan" in lower and "has reserved" in lower,
+         "Plan reconciliation", "Obtain exercise history, promised grants and amended reserve. Unused capacity is not proof of uncommitted availability. Check each award against the board consent, not just the aggregate."),
+        ("board of directors shall" in lower or "individual director" in lower,
+         "Director designations", "Obtain final appointments and indemnity parties. Board seats are not evidence of names."),
+        ("reasonable fees" in lower,
+         "Expense cap", "Confirm the firm, cap and payment mechanics in writing. A floated cap is not an agreed limit."),
+        ("convertible" in lower,
+         "Conversion", "Reconcile each instrument, conversion price, holder consent and signature status against the closing schedule; confirm shadow-series terms."),
+        ("vesting" in lower,
+         "Vesting exceptions", "Confirm consultant terms and schedule pre-existing acceleration rights. Check founder amendments and director approval."),
+        ("amended, terminated or waived" in lower,
+         "Waiver thresholds", "Confirm amendment and waiver thresholds before and after closing. Charter protective votes are not SPA amendment votes."),
+        ("tranche" in lower,
+         "Tranche alternative", "Confirm whether a mandatory tranche was negotiated. If not, remove the optional block and reconcile Milestones, Outside Date and all dependent references."),
+        ("minimum of" in lower,
+         "Minimum closing", "Confirm whether a minimum applies. A proposed investment does not establish a closing condition."),
+        ("financial statements" in lower,
+         "Financial records", "Obtain financials and confirm the reporting period, audit status and disclosure exceptions."),
+        ("in excess" in lower,
+         "Disclosure thresholds", "Agree materiality thresholds and reconcile the disclosure schedule before making this representation."),
+        ("dispute" in lower or "[state]" in lower,
+         "Venue", "Select litigation or arbitration and agree the forum. Governing law alone does not establish venue."),
+        ("name of company counsel" in lower,
+         "Conflict waiver", "Confirm the firm and obtain informed consent before electing the waiver."),
+        ("withdrawn effective" in lower,
+         "Registration history", "Verify whether the Company withdrew a registration statement. If not, remove the optional representation."),
+    )
+    for matched, title, note in rules:
+        if matched:
+            return title, note
+    return "Counsel selection", "Confirm " + ", ".join(dict.fromkeys(slots))[
+        :90
+    ] + " against the operative record for “" + text.strip()[:90] + "…”."
+
+
+class Plan:
+    def __init__(self, agent, target):
+        self.agent, self.target = agent, target
+        self.rows, self.pending = [], []
+        self.links = defaultdict(list)
+        for l in agent.ledger.evidence_links:
+            self.links[l.fact_id].append(l)
+        self.facts = {f.fact_key: f for f in agent.ledger.facts}
+        self.notes = defaultdict(list)
+        self.rejected = []
+
+    def get(self, key):
+        f = self.facts.get(key)
+        if not f or f.status not in ("verified", "calculated"):
+            return None
+        refs = []
+        for link in self.links[f.id]:
+            if link.relationship not in ("SUPPORTS", "DEPENDS_ON") or any(
+                r.span_id == link.span_id for r in refs
+            ):
+                continue
+            s = self.agent.research.spans.get(link.span_id)
+            if not s:
+                return None
+            loc = s.locator
+            formula = getattr(loc, "formula", None)
+            refs.append(
+                t.CitationRef(
+                    span_id=s.id,
+                    verbatim_quote=link.metadata_json.get("quote") or s.text,
+                    formula_cell_ref=f"{loc.sheet}!{loc.cell_ref}" if formula else None,
+                    citation_kind="CALCULATED_LINEAGE" if formula else "VERBATIM",
+                )
+            )
+        if refs:
+            value = str(f.normalized_value)
+            if key in (
+                "common_outstanding",
+                "options_outstanding",
+                "plan_reserve",
+                "lead_cash",
+            ):
+                value = f"{Decimal(value):,.0f}"
+            if key == "lead_cash":
+                value = "$" + value
+            return value, refs
+
+    def row(self, i, c, token, offset, status, key=""):
+        row = dict(
+            paragraph=i + 1,
+            anchor=str(c.anchor.id),
+            original=token,
+            offset=offset,
+            disposition=status,
+            fact=key,
+            context=c.accepted_text[max(0, offset - 50) : offset + 90],
+        )
+        self.rows.append(row)
+        return row
+
+    def propose(self, i, c, m, key, resolved):
+        value, refs = resolved
+        text = c.accepted_text
+        q = t.ProposeClauseRedlineInput(
+            anchor_id=c.anchor.id,
+            expected_substring=m[0],
+            replacement_text=value,
+            prefix_ctx=text[max(0, m.start() - 56) : m.start()],
+            suffix_ctx=text[m.end() : m.end() + 38],
+            reason=(
+                "Counsel-authorized value for " + m[0] + ": " + value
+                if key == "assumption"
+                else LABELS.get(key, "Match the governing source.")
+            ),
+            citations=refs,
+            is_assumption=key == "assumption",
+        )
+        row = self.row(i, c, m[0], m.start(), "OPEN_ITEM", key)
+        self.queue(q, row, self.agent.verify(q))
+
+    def queue(self, q, row, failure):
+        if failure:
+            self.rejected.append(
+                dict(
+                    paragraph=row["paragraph"],
+                    proposed=q.replacement_text,
+                    code=failure.error_code,
+                    reason=failure.message,
+                )
+            )
+            return
+        message = self.agent.comment(q)
+        if label := LABELS.get(row["fact"]):
+            message = label + "\n" + message
+        self.pending.append((q, message, row))
+
+    def schedule(self, i, c):
+        # Only the first ordinary cash row, not the optional tranche or non-signing schedules.
+        labels = [
+            "name and address of purchaser",
+            "invested in convertible securities ($)",
+            "convertible security shares",
+            "total cash purchase price ($)",
+            "shares purchased by cash",
+            "total shares",
+        ]
+        prior = self.target.clauses[i - 6 : i]
+        if [" ".join(p.accepted_text.lower().split()) for p in prior] != labels:
+            return
+        group = self.target.clauses[i : i + 6]
+        if len(group) != 6 or any(p.accepted_text for p in group):
+            return
+        self.notes[i - 6].append(
+            (
+                "Exhibit A",
+                "Confirm legal names, addresses and signing holders. Add separate SAFE rows and allocate shares only after resolving the conversion schedule.",
+                ["lead", "lead_cash", "additional_limit"],
+            )
+        )
+        for n, p in enumerate(group):
+            key = {0: "lead", 3: "lead_cash"}.get(n)
+            row = self.row(i + n, p, "", 0, "OPEN_ITEM", key or labels[n])
+            if key and (result := self.get(key)):
+                q = EmptyCell(p.anchor.id, *result, "lead investor" if key == "lead" else "lead investment")
+                self.queue(q, row, self.agent.verify(q))
+
+    def resolve(self, text, m):
+        key = key_for(text, m)
+        if key and key in self.facts:
+            return key, self.get(key)
+        if not key and MATERIAL.search(m[0]) and "security" not in self.facts:
+            if result := self.agent.literal(text, m):
+                return "literal", result
+        if m[0] in self.agent.assumptions:
+            # Literal assumption keys are safe only when unique across the target.
+            occurrences = sum(p.accepted_text.count(m[0]) for p in self.target.clauses)
+            if occurrences == 1:
+                return "assumption", (str(self.agent.assumptions[m[0]]), [])
+        return key, None
+
+    def decide_slot(self, i, c, m):
+        key, resolved = self.resolve(c.accepted_text, m)
+        if resolved:
+            previous = len(self.pending)
+            self.propose(i, c, m, key, resolved)
+            return len(self.pending) == previous
+        if MATERIAL.search(m[0]):
+            self.row(i, c, m[0], m.start(), "OPEN_ITEM", key or "")
+            return True
+        self.row(
+            i,
+            c,
+            m[0],
+            m.start(),
+            "INTENTIONALLY_UNCHANGED",
+            "optional language; counsel election",
+        )
+        return False
+
+    def references(self, fact):
+        for link in self.links[fact.id]:
+            if link.relationship not in ("SUPPORTS", "CONTRADICTS"):
+                continue
+            span = self.agent.research.spans.get(link.span_id)
+            quote = link.metadata_json.get("quote") or link.metadata_json.get("value")
+            if not span or not quote:
+                continue
+            ref = t.CitationRef(span_id=span.id, verbatim_quote=quote)
+            if self.agent.gate.verify_citation(ref, span).allowed:
+                yield self.agent.reference(ref)
+
+    def instruction(self, i, text, slots):
+        title, note = unresolved(text, slots)
+        if title == "Conversion":
+            for f in self.facts.values():
+                if f.fact_key.startswith("safe:") and f.status == "conflicting":
+                    note += (
+                        f" Resolve {f.fact_key[5:]} principal: "
+                        + " vs ".join(f.metadata_json["values"])
+                        + "."
+                    )
+                    note += "".join("\n" + source for source in self.references(f))
+        self.notes[i].append((title, note, NOTE_KEYS.get(title, [])))
+
+    def inventory(self):
+        for i, c in enumerate(self.target.clauses):
+            text = c.accepted_text
+            if not text:
+                self.schedule(i, c)
+                continue
+            self.prior(i, c)
+            if c.has_agent_revisions or any(
+                x["author"] == "ledger-ai" for x in c.comments
+            ):
+                self.row(
+                    i, c, text[:90], 0, "INTENTIONALLY_UNCHANGED", "previously reviewed"
+                )
+                continue
+            unresolved_slots = []
+            matches = {m.start(): m for m in SLOT.finditer(text)}
+            for start in re.finditer(r"\[", text):
+                m = matches.get(start.start())
+                if not m:
+                    self.row(
+                        i,
+                        c,
+                        text[start.start() : start.start() + 80],
+                        start.start(),
+                        "INTENTIONALLY_UNCHANGED",
+                        "optional block",
+                    )
+                    continue
+                if self.decide_slot(i, c, m):
+                    unresolved_slots.append(m[0])
+            if unresolved_slots:
+                self.instruction(i, text, unresolved_slots)
+            if "Tranche Closing Condition” means" in text:
+                self.notes[i].append(
+                    (
+                        "Cascade review",
+                        "A strike of the tranche alternative affects the closing mechanics, default remedy, termination, defined terms and Exhibit A. Review them together.",
+                        [],
+                    )
+                )
+        self.add_notes()
+
+    def prior(self, i, c):
+        if not c.has_prior_revisions:
+            return
+        self.row(
+            i,
+            c,
+            c.accepted_text[:120],
+            0,
+            "CONFLICT_REQUIRES_COUNSEL",
+            "prior revision",
+        )
+        if not re.search(r"additional closings?", c.accepted_text, re.I):
+            return
+        f = self.facts.get("additional_closing_days")
+        if not f or f.status != "conflicting":
+            return
+        for ref in self.references(f):
+            note = (
+                f"Preserve counsel’s window pending instructions. Reconcile with {ref}"
+            )
+            self.notes[i].append(("Protected revision", note, []))
+
+    def add_notes(self):
+        for i, entries in self.notes.items():
+            c = self.target.clauses[i]
+            if any(x["author"] == "ledger-ai" for x in c.comments):
+                continue
+            lines = []
+            for title, note, keys in entries:
+                lines.append(title + ": " + note)
+                for key in keys:
+                    if (f := self.facts.get(key)) and f.status in ("verified", "calculated"):
+                        if ref := next(self.references(f), None):
+                            lines.append(ref)
+            q = t.FlagOpenItemInput(
+                anchor_id=c.anchor.id,
+                expected_substring=c.accepted_text,
+                missing_fact_key=entries[0][0],
+                explanation="\n".join(lines),
+                requested_doc="Counsel confirmation",
+            )
+            self.pending.append((q, "Agent Open Item · " + q.explanation, None))
+
+
+NOTE_KEYS = {
+    "Issue prices": ["post_money", "pool_percent", "conversion"],
+    "Plan reconciliation": ["pool_percent"],
+    "Common authorization": ["authorized_common_current"],
+    "Expense cap": ["fees"],
+    "Vesting exceptions": ["founder_vesting"],
+    "Additional closings": ["additional_limit"],
+    "Director designations": ["board", "observer"],
+    "Conversion": ["conversion"],
+}

@@ -75,7 +75,7 @@ class State:
         ]
 
     def refresh(self, mid):
-        items = self.current(mid)
+        items = [x for x in self.current(mid) if not x.document.role.startswith("export_")]
         expected = self.matters[mid].metadata_json.get("expected_sources", [])
         ledger = build_ledger(mid, items, expected)
         generated = {i.id for i in ledger.issues}
@@ -117,6 +117,43 @@ class State:
         if self.services.blobs:
             return await self.services.blobs.get_bytes(version.blob_sha256)
         return self.data[version.blob_sha256]
+
+    async def publish(self, run, before, after, metadata=None):
+        """Under the matter lock: stage all fallible work before switching HEAD."""
+        from packages.contracts.tools import GateDecision
+
+        old = self.docs[run.target_document_id]
+        parent = self.versions[old.head_version_id]
+        if sha256(before).hexdigest() != parent.blob_sha256:
+            return GateDecision(allowed=False, error_code="ANCHOR_STALE_CONFLICT",
+                                message="The document changed while drafting.")
+        digest = sha256(after).hexdigest()
+        doc = old.model_copy(deep=True)
+        doc.head_version_id = uuid4()
+        version = d.DocumentVersion(
+            id=doc.head_version_id, document_id=doc.id, parent_version_id=parent.id,
+            version_num=1 + max(v.version_num for v in self.versions.values()
+                                if v.document_id == doc.id),
+            blob_sha256=digest, created_at=now(), op_batch_id=run.workflow_id,
+            metadata_json=metadata or {},
+        )
+        item = await self.services.ingest(doc, after)
+        if self.services.blobs:
+            await self.services.blobs.put_bytes(after, content_type=doc.mime_type)
+        else:
+            self.data[digest] = after
+
+        self.versions[version.id] = version
+        self.index[version.id] = item
+        self.docs[doc.id] = doc
+        try:
+            self.refresh(doc.matter_id)
+        except Exception:
+            self.docs[doc.id] = old
+            del self.index[version.id], self.versions[version.id]
+            raise
+        return GateDecision(allowed=True, message="Committed new canonical version",
+                            details={"version_id": str(version.id)})
 
     async def save(self, mid, filename, role, mime, data, parent=None):
         digest = sha256(data).hexdigest()
@@ -167,7 +204,7 @@ class State:
             self.index[version.id] = item
             self.versions[version.id] = version
             try:
-                if not parent:
+                if not parent and not role.startswith("export_"):
                     self.refresh(mid)
             except Exception:
                 self.docs.pop(doc.id, None)
