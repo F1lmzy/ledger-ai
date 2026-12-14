@@ -1,0 +1,6 @@
+pydantic>=2.9,<3
+lxml>=5.3
+pdfplumber>=0.11.5,<0.12
+pypdfium2>=4.30,<6
+docling-core>=2.110,<3
+Pillow>=11
