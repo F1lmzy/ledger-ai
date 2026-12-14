@@ -45,7 +45,44 @@ eval-docker:
 benchmark benchmark-live:
 	$(COMPOSE) build api
 	mkdir -p outputs
-	$(COMPOSE) run --rm --no-deps -e BLOB_ROOT= -e OCR_LIVE_PAGE_BUDGET="$(OCR_LIVE_PAGE_BUDGET)" -e EVAL_MODE=$(if $(filter benchmark-live,$@),live,offline) -v "$$(pwd)/evals:/app/evals:ro" -v "$$(pwd)/outputs:/app/outputs" -v "$$(pwd)/AGENT-DEV-DOCS:/app/AGENT-DEV-DOCS:ro" api sh -ec "python -m evals.benchmark && chown -R $$(id -u):$$(id -g) /app/outputs"
+	$(COMPOSE) run --rm --no-deps -e USE_DURABLE_WORKFLOWS=0 -e BLOB_ROOT= -e OCR_LIVE_PAGE_BUDGET="$(OCR_LIVE_PAGE_BUDGET)" -e EVAL_MODE=$(if $(filter benchmark-live,$@),live,offline) -v "$$(pwd)/evals:/app/evals:ro" -v "$$(pwd)/outputs:/app/outputs" -v "$$(pwd)/AGENT-DEV-DOCS:/app/AGENT-DEV-DOCS:ro" api sh -ec "python -m evals.benchmark && chown -R $$(id -u):$$(id -g) /app/outputs"
+
+RECOVERY_ENV = $(foreach file,$(wildcard .env .env.recovery.local),--env-file $(file))
+RECOVERY_COMPOSE = PG_PORT=15432 API_PORT=18000 TEMPORAL_PORT=17233 TEMPORAL_UI_PORT=18233 OFFICE_PORT=18082 RECOVERY_TEST=1 $(COMPOSE) $(RECOVERY_ENV) -p ledger-recovery
+.PHONY: migrate benchmark-recovery test-concurrency eval-reliability test-editor test-dispatch test-lifecycle recovery-editor-config
+
+recovery-editor-config:
+	$(RECOVERY_COMPOSE) up -d --no-deps api
+
+migrate:
+	$(COMPOSE) run --rm migrate
+
+benchmark-recovery:
+	$(PYTHON) -m evals.recovery
+
+test-concurrency:
+	$(RECOVERY_COMPOSE) up -d --build api peer
+	$(PYTHON) -m evals.concurrency
+
+test-dispatch:
+	$(RECOVERY_COMPOSE) up -d --build api worker
+	$(PYTHON) -m evals.dispatch
+
+test-lifecycle:
+	$(RECOVERY_COMPOSE) up -d --build api worker
+	mkdir -p outputs/reliability
+	$(RECOVERY_COMPOSE) run --rm --no-deps -v "$$(pwd)/evals:/app/evals:ro" api python -m evals.lifecycle > outputs/reliability/Lifecycle_Report.json
+
+test-editor:
+	$(RECOVERY_COMPOSE) up -d --build api onlyoffice
+	cd frontend && API_PROXY=http://127.0.0.1:18000 NATIVE_EDITOR=1 npx playwright test tests/native.spec.ts
+
+eval-reliability:
+	$(MAKE) benchmark-recovery
+	$(MAKE) test-concurrency
+	$(MAKE) test-lifecycle
+	$(MAKE) test-dispatch
+	$(MAKE) test-editor
 
 check-cf:
 	cd $(CF) && npm ci && npx tsc && npx wrangler deploy --dry-run
