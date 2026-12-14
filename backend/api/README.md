@@ -1,4 +1,8 @@
-# Agent 5 — offline API and drafting activities
+# Ledger API
+
+For the durable application use `make up` at the repository root. Compose mounts the integrated API via `backend.workflows.server:app`. Refer to [Phase 2](../../docs/phase-2.md) for the database, worker, editor and recovery model. The standalone preview below intentionally uses memory.
+
+## Offline API and drafting activities
 
 From the repository root, with Python 3.11+:
 

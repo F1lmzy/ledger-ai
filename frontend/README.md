@@ -19,7 +19,7 @@ the workbench loads its editor script.
 3. Select a reference in review or Deal integrity to inspect its evidence.
    When metadata lacks a version ID the workbench searches current inventory
    heads. Historical versions need an explicit metadata_json.version_id.
-4. Edit branch requests a signed ONLYOFFICE configuration. Branch saves are
+4. **Edit in ONLYOFFICE** opens a draft. **View in ONLYOFFICE** opens sources and exports read-only. Branch saves are
    not canonical HEAD changes. Back to review returns to structured text.
    ONLYOFFICE Docs CE is AGPL-3.0. Review commercial licensing for enterprise use.
 

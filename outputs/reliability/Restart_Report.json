@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "services": [
+    "api",
+    "onlyoffice",
+    "peer",
+    "postgres",
+    "temporal",
+    "worker"
+  ],
+  "seconds_to_reopen": 11.023223733529449,
+  "citation_lookups": 32,
+  "identical_word": true,
+  "identical_pdf": true,
+  "head": "24703e46-da20-4a7c-a491-739ce75dffff"
+}

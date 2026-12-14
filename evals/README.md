@@ -1,5 +1,7 @@
 # Ledger evaluation runner
 
+Use `make eval-docker` for the 30 original cases and `make eval-reliability` for the separate PostgreSQL, worker, multi-session and native editor scenarios. These use different environments. The latter deliberately stops services in the `ledger-recovery` Compose project. Refer to [setup and limitations](../docs/phase-2.md).
+
 From the merged repository root, use Agent 1's Makefile:
 ```sh
 make eval
@@ -31,6 +33,4 @@ blocked == 0. Rerun any case with `python -m pytest -v` followed by its selector
   OCR_VLLM_BASE_URL) and a synthetic injection check (litellm, LLM_MODEL,
   LLM_API_KEY). Only use approved endpoints for benchmark material.
 
-The included report was generated in a temporary integration tree combining
-the Agent 1–5 backend snapshots and this runner. This isolated branch does
-not contain those test suites. To reproduce after merge, rerun make eval.
+The offline Docker report is in `evals/latest_results.json`. Recovery artifacts are in `outputs/reliability/`.

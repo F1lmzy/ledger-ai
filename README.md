@@ -8,7 +8,17 @@
 2. Use **Add sources** for the term sheet and all 36 files inside `Series A Data Room`. Multiple selections queue while earlier files index. Check the Files tab for upload failures.
 3. Select the draft, choose **Full review**, and run. Use **Changes & comments** for the annotated paragraphs. Hover over revisions for the author. Follow a numbered reference to a source, cell or highlighted PDF passage. Compare original records in Integrity and Issues.
 4. Download the Word redline, closing issues list and PDF. The PDF keeps saved Word REF field results to avoid cross-reference renumbering in Writer. It renders the proposed accepted text, **including prior counsel insertions**, not the revision markup. It neither accepts revisions in Word nor resolves open issues.
-5. Keep the downloads. The application index, matters and review decisions are process-local. Restarting the API loses those sessions, even if the content-addressed blobs survive. Do not enable the incomplete durable section handler.
+5. Reopen the matter from **Recent matters**, or bookmark its URL. **Activity** reconnects to running work and offers cancel, retry, inputs and results. **History** lists immutable versions and review branches.
+
+## Durable local application
+
+Compose runs PostgreSQL, the API, a Temporal development server and a separate drafting worker by default. Use **Run** on the canonical target. Close the browser at any time after uploads finish. Restart the worker with `docker compose restart worker`; do not start a second run to recover. The worker retries interrupted activities, including a committed publication whose acknowledgement was lost. A material input change stops publication: inspect the new evidence before retrying. Keep the PostgreSQL, Temporal and blob volumes together. **Do not use `down -v` to restart.** There is no automatic import of old in-memory sessions.
+
+1. For structured edits, open **History → Counsel amendment**. Specify a unique exact passage and its replacement. The compiler preserves existing protected revisions. A concurrent change may require **Keep current** or **Re-draft clause**.
+2. For native review, choose **Edit in ONLYOFFICE** on the draft toolbar. Save in ONLYOFFICE and choose **Back to review**. Wait for the callback in History. Force-save and closing can create separate immutable snapshots.
+3. Select a pending version. **Compare with canonical** before promoting, reconciling text or rejecting. Check fields and formatting in the native downloads. Human edits need evidence review. If an editor changes existing comments, prefer text-only reconciliation. Export uses the displayed version.
+
+[Architecture and operations](docs/phase-2.md) · [Measured recovery and limitations](outputs/reliability/Reliability_Summary.md) · [Recovered Word](outputs/reliability/recovered/Helioform_SPA_Redlined.docx) · [PDF](outputs/reliability/recovered/Helioform_SPA.pdf)
 
 For the supplied transaction, the result is a **review draft, not a signature copy**. The negotiated economics belong in the pricing analysis, not all in the body of an SPA. The optional NVCA provisions, blank execution terms and missing ancillary instruments need legal review.
 
@@ -24,6 +34,11 @@ Resolve the 90/120-day window, the competing Foxglove amounts and the reversed i
 
 | Command | Result |
 |---|---|
+| `make benchmark-recovery` | Two 38-document API matters, two worker SIGKILLs, restart checks and semantic comparison. Writes `outputs/reliability/`. |
+| `make test-concurrency` | Two API processes against shared PostgreSQL, disjoint and overlapping Word edits, replay and stale evidence. |
+| `make test-lifecycle` / `make test-dispatch` | Publication rollback, duplicate callbacks, branch promotion and decision persistence / Temporal outage, cancellation and retry. |
+| `make test-editor` | Real Chromium + ONLYOFFICE SPA save, reconciliation, refresh and PDF. |
+| `make eval-reliability` | Runs the five isolated recovery checks above. Install the host prerequisites in [the operations guide](docs/phase-2.md) first. |
 | `make benchmark` | Builds the API image and drives all 38 files through an isolated FastAPI client, including actual Calc/Writer and source navigation. Writes `outputs/`. |
 | `make eval-docker` | Full 30-case offline suite, including a new isolated job, test database, Temporal and LibreOffice. Writes `evals/latest_results.json`. A failure **or block** returns nonzero. |
 | `make eval` | Host equivalent using `.venv`; requires LibreOffice/PyUNO, test PostgreSQL and Temporal. Missing prerequisites are not a green run. |
@@ -32,7 +47,7 @@ Resolve the 90/120-day window, the competing Foxglove amounts and the reversed i
 | `.venv/bin/python -m evals.compare` | Compare existing offline and mixed packages without new inference. Saves `evals/benchmark_comparison.json`. |
 | `make eval-live` | Host suite with additional live probes. Export model and OCR settings first. Writes `evals/latest_live_results.json` separately. |
 
-The benchmark needs the original folder, not a ZIP. Expect roughly 2–6 minutes locally for the offline data room, depending on CPU and competing jobs. The test runner makes a new temporary directory, so stale artifacts cannot satisfy the later cases. E13–14 exercise the storage/workflow components, **not** process recovery of a UI session.
+The benchmark needs the original folder, not a ZIP. Expect roughly 2–6 minutes locally for the offline data room, depending on CPU and competing jobs. The test runner makes a new temporary directory, so stale artifacts cannot satisfy the later cases. E13–14 remain the fast component checks. The separate reliability suite exercises real service boundaries and restarts.
 
 ### Live settings
 
@@ -46,7 +61,14 @@ Replay keys are SHA-256 of the rendered PNG at the default 160 DPI. The term-she
 
 ```mermaid
 flowchart LR
-    UI[React review + PDF.js] --> API[FastAPI / local matter lock]
+    UI[React review + PDF.js] --> API[FastAPI]
+    API --> PG[(PostgreSQL: workspace + queued runs)]
+    PG --> D[Dispatcher → Temporal → worker]
+    D --> L
+    UI --> O[ONLYOFFICE]
+    O --> B2[Signed save → branch → human review]
+    B2 --> V
+    V --> PG
     API --> I[Code: validate and index immutable uploads]
     I --> P[Native PDF or DocLang replay]
     I --> M[Model: Granite OCR]
@@ -72,10 +94,10 @@ flowchart LR
 - `backend/core/ledger/{financing,report}.py` extract evidenced financing terms and compute **illustrative** post-money cap scenarios. Confirm signed principal, pool definitions, current holdings, round size and rounding before pricing. The calculator deliberately does not solve arbitrary discount/MFN instruments.
 - `backend/core/agent/{pipeline,plan}.py` inventory bracket starts, counsel revisions and the ordinary purchase schedule. Some rows describe outer optional blocks rather than discrete blanks. Counts are dispositions, not proof every legal election was made. Unpriced conversion shares and unknown signers remain unresolved. No destructive tranche deletion is inferred from silence.
 - `backend/core/evidence/claims.py` validates scalar equivalence, some legal roles and contiguous names. This is not a general entailment or execution-status oracle. Unrecognized language, conflicting roles, stale snapshots and similarly named entities require counsel. Only unambiguous, explicitly authorized literal placeholders may be assumed.
-- `outputs/Run_Summary.json`, `Draft_Coverage.json`, `Citation_Report.json` and `Deal_Integrity_Report.json` record review context. Span URLs resolve in the originating session; use filenames, quotations and locators outside it. Document hashes identify the originals.
+- `outputs/Run_Summary.json`, `Draft_Coverage.json`, `Citation_Report.json` and `Deal_Integrity_Report.json` record review context. Durable matter URLs resolve against immutable versions. The isolated Phase 1 benchmark still uses temporary IDs. Document hashes identify the originals.
 
 ## Scope and next work
 
-The workbench projects text, not Word pagination. Use native Word to review layout, formatting, fields, cross-references and counsel comments. ONLYOFFICE branch editing needs a separately configured reachable callback and save adapter; it is not required for the structured review and download path. ONLYOFFICE CE has AGPL licensing implications. PDF-to-Word is best effort; consult the conversion loss manifest.
+The workbench projects text, not Word pagination. Use native Word to review layout, formatting, fields, cross-references and counsel comments. Compose routes callbacks and downloads over its internal network. Set ONLYOFFICE_PUBLIC_URL for non-default browser addresses. ONLYOFFICE CE has AGPL licensing implications. PDF-to-Word is best effort; consult the conversion loss manifest.
 
-Next: persist matter/version/evidence and issue relationships transactionally in PostgreSQL, wire the Temporal section handler to the verified batch boundary with idempotent recovery, then add clause-level concurrency and branch merge tests. Harden authentication, retention, provider privacy and observability before production use.
+This is a local development system, not a multi-tenant service. Harden authentication, authorization, retention, provider privacy and observability before production use.

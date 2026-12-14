@@ -1,0 +1,17 @@
+{
+  "matching": {
+    "accepted": true,
+    "rejected": true,
+    "changes": true,
+    "comments": true,
+    "citations": true,
+    "operations": true,
+    "issues": true,
+    "facts": true
+  },
+  "decisions": 292,
+  "lost": 0,
+  "extra": 0,
+  "citations": 48,
+  "accepted_sha256": "c0ad7dd6f32e84e6185e17a32bc8829b5b75c2baede1573b09cd57a589098205"
+}

@@ -1,0 +1,40 @@
+{
+  "run": {
+    "id": "7e0f5b56-3ec2-436e-a0fb-d315d6dd6222",
+    "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+    "target_document_id": "10173522-27b9-4f22-90f3-7aa2c4fe7c29",
+    "workflow_id": "7e0f5b56-3ec2-436e-a0fb-d315d6dd6222",
+    "status": "COMPLETED",
+    "current_phase": "Requires counsel review",
+    "progress_json": {
+      "edits": 26,
+      "coverage": {
+        "OPEN_ITEM": 58,
+        "CALCULATED": 3,
+        "FILLED_FROM_SOURCE": 23,
+        "INTENTIONALLY_UNCHANGED": 205,
+        "CONFLICT_REQUIRES_COUNSEL": 3
+      },
+      "rejected": 0,
+      "verified": 58,
+      "decisions": 292,
+      "paragraphs": 407,
+      "version_id": "8999dd88-fd07-4730-9354-bf6e41402e5e",
+      "open_comments": 32
+    },
+    "error_message": null,
+    "created_at": "2026-12-14T16:05:48.641470Z",
+    "updated_at": "2026-12-14T16:06:23.790487Z"
+  },
+  "metrics": {
+    "mid": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+    "did": "10173522-27b9-4f22-90f3-7aa2c4fe7c29",
+    "ingestion": 308.0787466708571,
+    "resumed_after": 19,
+    "reopen": 0.04772385489195585,
+    "draft": 35.35903317946941,
+    "events": 68,
+    "review": 0.2414833577349782,
+    "pdf": 4.123171863146126
+  }
+}

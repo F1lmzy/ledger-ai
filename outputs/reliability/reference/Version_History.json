@@ -1,0 +1,29 @@
+{
+  "head": "8999dd88-fd07-4730-9354-bf6e41402e5e",
+  "versions": [
+    {
+      "id": "00f82fdb-cfc1-4185-a558-f0f98b0cefd2",
+      "document_id": "10173522-27b9-4f22-90f3-7aa2c4fe7c29",
+      "parent_version_id": null,
+      "blob_sha256": "3ceedb532bb3a0a92d9db7607c487ad90726a6a3bc1b3ab613cc915edca7568d",
+      "version_num": 1,
+      "op_batch_id": "ddcfbc05-650f-4063-9c6d-56c0338b2e13",
+      "created_at": "2026-12-14T15:31:39.593344+00:00",
+      "origin": "upload",
+      "decision": null
+    },
+    {
+      "id": "8999dd88-fd07-4730-9354-bf6e41402e5e",
+      "document_id": "10173522-27b9-4f22-90f3-7aa2c4fe7c29",
+      "parent_version_id": "00f82fdb-cfc1-4185-a558-f0f98b0cefd2",
+      "blob_sha256": "30ed89a129c5a70ab9177f8d9ea16a8614422ce7d1b7cde3015a2cd4d6b138ab",
+      "version_num": 2,
+      "op_batch_id": "7e0f5b56-3ec2-436e-a0fb-d315d6dd6222",
+      "created_at": "2026-12-14T16:06:19.257769+00:00",
+      "origin": "agent",
+      "decision": null
+    }
+  ],
+  "reviews": [],
+  "dependencies": "94adb56ac17da481c2d9e2f6364a53b3b2faaddae83a42a2f1a7fa96894f769f"
+}

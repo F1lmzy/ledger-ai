@@ -1,0 +1,4050 @@
+{
+  "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+  "facts": [
+    {
+      "id": "42994c88-f48e-556f-84b3-3b766869b31b",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "additional_closing_days",
+      "normalized_value": null,
+      "display_value": null,
+      "unit": null,
+      "status": "conflicting",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "90",
+          "120"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "0535e76b-bba7-5521-adf5-14e03e8fb2a5",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "company",
+      "normalized_value": "Helioform Technologies, Inc.",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "Helioform Technologies, Inc."
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "0a97e9e2-2412-5460-8e89-4b73d03302c3",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "jurisdiction",
+      "normalized_value": "Delaware",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "Delaware"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "6b28050d-ad39-579c-a38c-96c4be495630",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "security",
+      "normalized_value": "Series A Preferred Stock",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "Series A Preferred Stock"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "b95c96bb-5659-5119-b4d3-993854f01afb",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "series",
+      "normalized_value": "A",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "A"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "838cb63f-f9e3-5432-b199-bdfcc4db89fe",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "lead",
+      "normalized_value": "Alderline Capital",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "Alderline Capital"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "ea5c6d81-ef86-5c99-9d97-92446cf22327",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "lead_cash",
+      "normalized_value": "12000000",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "12000000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "5693e909-eaf8-5354-ad41-ef75a1dd1485",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "additional_limit",
+      "normalized_value": "4000000",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "4000000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "f0dbf23c-3ce4-5a94-b6e8-9ae3c53aed23",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "post_money",
+      "normalized_value": "96000000",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "96000000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "70be12e8-3a17-587b-a86d-9e40f111ce62",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "pool_percent",
+      "normalized_value": "15%",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "15%"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "e62ed60a-5c83-5ac7-bdc7-00da2472ec10",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "conversion",
+      "normalized_value": "will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "f5921b8a-0fbc-56fd-ae78-ffb4b2cee070",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "major_investor_threshold",
+      "normalized_value": "2000000",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "2000000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "ad90fd97-307b-5103-b974-0e7d1e9a0c1a",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "fees",
+      "normalized_value": "Company pays Lead Investor’s reasonable legal fees.",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "Company pays Lead Investor’s reasonable legal fees."
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "82d0256a-85c2-5f3a-a498-2cff20eb0cbd",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "board",
+      "normalized_value": "One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor."
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "b034bfb2-464f-5a69-a3b8-0c78243c7e7c",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "board_size",
+      "normalized_value": "4",
+      "display_value": null,
+      "unit": null,
+      "status": "calculated",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "4"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "29cf1fc1-d36e-5baf-8b21-781995718db3",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "observer",
+      "normalized_value": "The Lead Investor shall have the right to designate a Board observer, in addition to the Preferred Director.",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "The Lead Investor shall have the right to designate a Board observer, in addition to the Preferred Director."
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "dbe0c3a9-03b9-54ad-8494-e329656bab10",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "employee_frequency",
+      "normalized_value": "monthly",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "monthly"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "3a5d1b96-48c0-51b4-a08e-61194e9420ab",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "founder_vesting",
+      "normalized_value": "25% of the Founders’ shares shall be subject to vesting monthly over 4 years, starting on the date of the initial closing.",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "25% of the Founders’ shares shall be subject to vesting monthly over 4 years, starting on the date of the initial closing."
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "86c4c528-3b8a-5ede-8837-25ee20be2094",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "no_shop",
+      "normalized_value": "45 days",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "45 days"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "f653c31e-73ee-5d2b-913f-e3b6b1e35844",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "authorized_common_current",
+      "normalized_value": "12000000",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "12000000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "f345faa6-8806-5d90-808a-19152f83d960",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "common_par",
+      "normalized_value": "0.00001",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "0.00001"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "1a855ec3-5248-5307-80ec-40bfd3aa4d21",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "common_outstanding",
+      "normalized_value": "9000000",
+      "display_value": null,
+      "unit": null,
+      "status": "calculated",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "9000000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "4a6f8245-88e9-59d0-bb83-491ff5675c7c",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "options_outstanding",
+      "normalized_value": "80000",
+      "display_value": null,
+      "unit": null,
+      "status": "calculated",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "80000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "a4832625-79dc-5db7-a793-b51d2a0fd65c",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "safe:Ridge Fund II, LP",
+      "normalized_value": "250000",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "250000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "9bbeef77-5bb3-5a2d-b493-c68ce2ba4a69",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "safe:Felix Brennan",
+      "normalized_value": "150000",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "150000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "e6f0cf1b-ded1-5065-91c8-8443d65df13e",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "safe:Foxglove Ventures, LLC",
+      "normalized_value": null,
+      "display_value": null,
+      "unit": null,
+      "status": "conflicting",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "250000",
+          "300000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "30b27750-1ec5-5584-bdf7-d29da715cf0f",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "safe_schedule",
+      "normalized_value": "650000",
+      "display_value": null,
+      "unit": null,
+      "status": "calculated",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "650000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "c5c97f63-5695-559d-b277-a1d8088e222b",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "common_plus_options",
+      "normalized_value": "9080000",
+      "display_value": null,
+      "unit": null,
+      "status": "calculated",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "9080000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "61b2a13e-5da0-5c6c-8554-355633fe8b6c",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "plan_name",
+      "normalized_value": "Helioform 2026 Equity Incentive",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "Helioform 2026 Equity Incentive"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "59818829-14f7-5e58-843b-6043278b2e87",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "plan_reserve",
+      "normalized_value": "1500000",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "1500000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "d19d26a2-32de-5196-a748-b4c3cb3196e2",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "grant:Grace Holland",
+      "normalized_value": "40000",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "40000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "063ffafa-8668-5ad2-90a6-3f9ca712a2e5",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "grant:Mei Chen",
+      "normalized_value": "25000",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "25000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "8af769d8-943d-588b-87fe-48ad68ec9382",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "grant:Sam Ruiz",
+      "normalized_value": "15000",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "15000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "2c87438a-6c36-5f94-8f97-b18d42f0ff42",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "cap:Felix Brennan",
+      "normalized_value": "20000000",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "20000000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "43191072-b0af-5517-9c64-63a0fa479fab",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "cap:Foxglove Ventures, LLC",
+      "normalized_value": "20000000",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "20000000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "f601ec40-730d-555b-b8ce-7ca7d6392823",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "cap:Ridge Fund II, LP",
+      "normalized_value": "20000000",
+      "display_value": null,
+      "unit": null,
+      "status": "verified",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "20000000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "bb121b19-4c85-5238-828a-d80596e7ca07",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "position:Sam Ruiz:options:0",
+      "normalized_value": null,
+      "display_value": null,
+      "unit": null,
+      "status": "conflicting",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "15000",
+          "25000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "d7d8a3a4-52a7-53d5-9be8-f60dd0acdc82",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "fact_key": "position:Mei Chen:options:1",
+      "normalized_value": null,
+      "display_value": null,
+      "unit": null,
+      "status": "conflicting",
+      "as_of": null,
+      "metadata_json": {
+        "values": [
+          "25000",
+          "15000"
+        ]
+      },
+      "created_at": null,
+      "updated_at": null
+    }
+  ],
+  "evidence_links": [
+    {
+      "fact_id": "42994c88-f48e-556f-84b3-3b766869b31b",
+      "span_id": "33156657-107e-5b44-b97e-f0c1e590ac7d",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "90",
+        "quote": "90) days",
+        "version_id": "8999dd88-fd07-4730-9354-bf6e41402e5e"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "42994c88-f48e-556f-84b3-3b766869b31b",
+      "span_id": "d3378b29-538b-537c-bd18-91858d26eca3",
+      "relationship": "CONTRADICTS",
+      "metadata_json": {
+        "value": "120",
+        "quote": "120 days",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "0535e76b-bba7-5521-adf5-14e03e8fb2a5",
+      "span_id": "d3378b29-538b-537c-bd18-91858d26eca3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "Helioform Technologies, Inc.",
+        "quote": "Company: Helioform Technologies, Inc., a Delaware corporation",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "0a97e9e2-2412-5460-8e89-4b73d03302c3",
+      "span_id": "d3378b29-538b-537c-bd18-91858d26eca3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "Delaware",
+        "quote": "Company: Helioform Technologies, Inc., a Delaware corporation",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "6b28050d-ad39-579c-a38c-96c4be495630",
+      "span_id": "d3378b29-538b-537c-bd18-91858d26eca3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "Series A Preferred Stock",
+        "quote": "Securities: Series A Preferred Stock",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "b95c96bb-5659-5119-b4d3-993854f01afb",
+      "span_id": "d3378b29-538b-537c-bd18-91858d26eca3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "A",
+        "quote": "Securities: Series A Preferred Stock",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "838cb63f-f9e3-5432-b199-bdfcc4db89fe",
+      "span_id": "d3378b29-538b-537c-bd18-91858d26eca3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "Alderline Capital",
+        "quote": "$12 million from Alderline Capital (“Lead Investor",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "ea5c6d81-ef86-5c99-9d97-92446cf22327",
+      "span_id": "d3378b29-538b-537c-bd18-91858d26eca3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "12000000",
+        "quote": "$12 million from Alderline Capital (“Lead Investor",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "5693e909-eaf8-5354-ad41-ef75a1dd1485",
+      "span_id": "d3378b29-538b-537c-bd18-91858d26eca3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "4000000",
+        "quote": "Up to $4 million from other investors",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "f0dbf23c-3ce4-5a94-b6e8-9ae3c53aed23",
+      "span_id": "d3378b29-538b-537c-bd18-91858d26eca3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "96000000",
+        "quote": "$96 million post-money valuation",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "70be12e8-3a17-587b-a86d-9e40f111ce62",
+      "span_id": "d3378b29-538b-537c-bd18-91858d26eca3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "15%",
+        "quote": "available option pool equal to 15% of the post-Closing fully-diluted capitalization",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "e62ed60a-5c83-5ac7-bdc7-00da2472ec10",
+      "span_id": "d3378b29-538b-537c-bd18-91858d26eca3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference",
+        "quote": "will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "f5921b8a-0fbc-56fd-ae78-ffb4b2cee070",
+      "span_id": "78c29464-b7d9-5bea-b8d4-b3138f8e39ef",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "2000000",
+        "quote": "Investors who purchase at least $2 million in Series",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "ad90fd97-307b-5103-b974-0e7d1e9a0c1a",
+      "span_id": "310b79a3-dbc9-5480-bb9d-5354f9714337",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "Company pays Lead Investor’s reasonable legal fees.",
+        "quote": "Company pays Lead Investor’s reasonable legal fees.",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "82d0256a-85c2-5f3a-a498-2cff20eb0cbd",
+      "span_id": "729246e3-dc05-58b8-b865-e8f1c4b02035",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.",
+        "quote": "One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "b034bfb2-464f-5a69-a3b8-0c78243c7e7c",
+      "span_id": "729246e3-dc05-58b8-b865-e8f1c4b02035",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "4",
+        "quote": "One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "b034bfb2-464f-5a69-a3b8-0c78243c7e7c",
+      "span_id": "729246e3-dc05-58b8-b865-e8f1c4b02035",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "29cf1fc1-d36e-5baf-8b21-781995718db3",
+      "span_id": "e3d8fe08-b236-5b5b-b646-35e2b1a371ec",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "The Lead Investor shall have the right to designate a Board observer, in addition to the Preferred Director.",
+        "quote": "The Lead Investor shall have the right to designate a Board observer, in addition to the Preferred Director.",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "dbe0c3a9-03b9-54ad-8494-e329656bab10",
+      "span_id": "d0470bd0-a283-5cf5-8bc6-b7badcb47ee4",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "monthly",
+        "quote": "Employees: 4-year monthly vesting with 1-year cliff",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "3a5d1b96-48c0-51b4-a08e-61194e9420ab",
+      "span_id": "d0470bd0-a283-5cf5-8bc6-b7badcb47ee4",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "25% of the Founders’ shares shall be subject to vesting monthly over 4 years, starting on the date of the initial closing.",
+        "quote": "Founders: 25% of the Founders’ shares shall be subject to vesting monthly over 4 years, starting on the date of the initial closing.",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "86c4c528-3b8a-5ede-8837-25ee20be2094",
+      "span_id": "e83c34a2-bbad-5543-87c9-58aefe355681",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "45 days",
+        "quote": "For 45 days, the Company will not solicit",
+        "version_id": "0350dc29-29f1-4f31-9f1f-acb5e3c421ac"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "f653c31e-73ee-5d2b-913f-e3b6b1e35844",
+      "span_id": "f84e7987-d23e-5536-b847-c118925bb867",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "12000000",
+        "quote": "12,000,000 shares of capital stock all of which shall be designated “Common Stock”",
+        "version_id": "33888ae9-1ccc-4dd7-934d-4550bbc1384a"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "f345faa6-8806-5d90-808a-19152f83d960",
+      "span_id": "f84e7987-d23e-5536-b847-c118925bb867",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "0.00001",
+        "quote": "Common Stock” and have a par value of $0.00001 per share",
+        "version_id": "33888ae9-1ccc-4dd7-934d-4550bbc1384a"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "1a855ec3-5248-5307-80ec-40bfd3aa4d21",
+      "span_id": "29048c55-6652-5ef5-83f3-e26e4b3af64d",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "9000000",
+        "quote": "9000000",
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "1a855ec3-5248-5307-80ec-40bfd3aa4d21",
+      "span_id": "7314f77e-9f3c-5e5b-99df-edcd8ab2643c",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "1a855ec3-5248-5307-80ec-40bfd3aa4d21",
+      "span_id": "91e579e4-4376-57d6-baa5-3415ccdea65d",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "1a855ec3-5248-5307-80ec-40bfd3aa4d21",
+      "span_id": "801e3411-e00c-5da3-b62a-eae09d6dfdf4",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "1a855ec3-5248-5307-80ec-40bfd3aa4d21",
+      "span_id": "4ee0b2bf-0b25-5f79-a915-5e00f6c63ec9",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "1a855ec3-5248-5307-80ec-40bfd3aa4d21",
+      "span_id": "cd57fe19-b28a-52e0-9a60-1f51f11ceaf7",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "1a855ec3-5248-5307-80ec-40bfd3aa4d21",
+      "span_id": "c64d9be2-01a1-5271-812a-44d10ce58a77",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "1a855ec3-5248-5307-80ec-40bfd3aa4d21",
+      "span_id": "8a2eb2c2-6bb9-5e58-8bc0-f997601a857d",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "1a855ec3-5248-5307-80ec-40bfd3aa4d21",
+      "span_id": "13890e91-df1a-5c6d-872c-17877a1cb472",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "1a855ec3-5248-5307-80ec-40bfd3aa4d21",
+      "span_id": "1d6a17b1-9292-5d76-b544-5e319de639f8",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "1a855ec3-5248-5307-80ec-40bfd3aa4d21",
+      "span_id": "bb40747e-46f8-5960-8382-8c94eb0e36cc",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "4a6f8245-88e9-59d0-bb83-491ff5675c7c",
+      "span_id": "a13483e4-3233-5778-9eb5-0f72f412f07e",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "80000",
+        "quote": "80000",
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "4a6f8245-88e9-59d0-bb83-491ff5675c7c",
+      "span_id": "33e47eab-3450-5f00-874a-185303129e09",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "4a6f8245-88e9-59d0-bb83-491ff5675c7c",
+      "span_id": "944d634d-bb82-57a6-a63a-3f1ceeed2343",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "4a6f8245-88e9-59d0-bb83-491ff5675c7c",
+      "span_id": "d2ea55c5-a44d-5764-b853-5e7abba793bb",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "4a6f8245-88e9-59d0-bb83-491ff5675c7c",
+      "span_id": "e66c899c-8b69-5296-b21c-976d3c7520ab",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "4a6f8245-88e9-59d0-bb83-491ff5675c7c",
+      "span_id": "5b631d44-b6cb-513a-91a3-a221d024ae19",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "4a6f8245-88e9-59d0-bb83-491ff5675c7c",
+      "span_id": "a776de1b-7350-5e8f-965d-12ed40755358",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "4a6f8245-88e9-59d0-bb83-491ff5675c7c",
+      "span_id": "42fd02f1-4533-5f4c-9e02-d09e8e596e14",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "4a6f8245-88e9-59d0-bb83-491ff5675c7c",
+      "span_id": "966e8dbc-a4b4-5299-b34a-bfb1edc07139",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "4a6f8245-88e9-59d0-bb83-491ff5675c7c",
+      "span_id": "7a7336ae-2137-57ba-9c46-6c8b0e136b30",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "4a6f8245-88e9-59d0-bb83-491ff5675c7c",
+      "span_id": "46b42e4d-f9b5-5c01-9e56-30e4b6025a10",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "a4832625-79dc-5db7-a793-b51d2a0fd65c",
+      "span_id": "6cbf790a-86ef-5318-8348-bc63b56cff43",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "250000",
+        "quote": "250000",
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "a4832625-79dc-5db7-a793-b51d2a0fd65c",
+      "span_id": "988b0b25-d1f1-5eb7-9f75-b6b30a022a38",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "250000",
+        "quote": "payment by Ridge Fund II, LP (the “Investor”) of $250,000",
+        "version_id": "b117fa7b-f16e-4eb1-bc9e-0dd4e8b51517"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "9bbeef77-5bb3-5a2d-b493-c68ce2ba4a69",
+      "span_id": "2ab339ac-88c2-5efc-8bb7-f324e6088f67",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "150000",
+        "quote": "150000",
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "9bbeef77-5bb3-5a2d-b493-c68ce2ba4a69",
+      "span_id": "3549210b-985d-51ad-afe0-12ce4b184449",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "150000",
+        "quote": "payment by Felix Brennan (the “Investor”) of $150,000",
+        "version_id": "9eef6d2b-f06a-4d5c-a4d0-7db2317bc38b"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "e6f0cf1b-ded1-5065-91c8-8443d65df13e",
+      "span_id": "dcfb1b5b-342a-524f-9a37-f7cdae3cda0f",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "250000",
+        "quote": "250000",
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "e6f0cf1b-ded1-5065-91c8-8443d65df13e",
+      "span_id": "50c826e7-5d99-5906-a525-08298476eeac",
+      "relationship": "CONTRADICTS",
+      "metadata_json": {
+        "value": "300000",
+        "quote": "payment by Foxglove Ventures, LLC (the “Investor”) of $300,000",
+        "version_id": "f75c5a81-b71a-4ee1-8be1-3ce743674847"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "30b27750-1ec5-5584-bdf7-d29da715cf0f",
+      "span_id": "429d9483-883c-56df-a940-5a76ef0b01e3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "650000",
+        "quote": "650000",
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "30b27750-1ec5-5584-bdf7-d29da715cf0f",
+      "span_id": "6cbf790a-86ef-5318-8348-bc63b56cff43",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "30b27750-1ec5-5584-bdf7-d29da715cf0f",
+      "span_id": "2ab339ac-88c2-5efc-8bb7-f324e6088f67",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "30b27750-1ec5-5584-bdf7-d29da715cf0f",
+      "span_id": "dcfb1b5b-342a-524f-9a37-f7cdae3cda0f",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "c5c97f63-5695-559d-b277-a1d8088e222b",
+      "span_id": "b468d35d-5673-521b-9a2c-9871bd72ba10",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "9080000",
+        "quote": "9080000",
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "c5c97f63-5695-559d-b277-a1d8088e222b",
+      "span_id": "de2d0758-1289-5496-81d9-03bf0e91d28a",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "c5c97f63-5695-559d-b277-a1d8088e222b",
+      "span_id": "08dd4cc0-2c2d-52b3-8ce6-c8fe541c8e98",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "c5c97f63-5695-559d-b277-a1d8088e222b",
+      "span_id": "508dbe80-92e2-5361-b260-ae76305d8eef",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "c5c97f63-5695-559d-b277-a1d8088e222b",
+      "span_id": "ec922398-6027-51af-a8d6-d15f0035b981",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "c5c97f63-5695-559d-b277-a1d8088e222b",
+      "span_id": "e7f79579-1a3f-5f56-af2e-bd59b8695de1",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "c5c97f63-5695-559d-b277-a1d8088e222b",
+      "span_id": "6f2a0c41-172b-5ddf-9d71-a56f8948ecb4",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "c5c97f63-5695-559d-b277-a1d8088e222b",
+      "span_id": "195622a3-f23d-5055-a307-935e0a5a5783",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "c5c97f63-5695-559d-b277-a1d8088e222b",
+      "span_id": "486f38c5-990c-5193-b820-eeeb8bcda28f",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "c5c97f63-5695-559d-b277-a1d8088e222b",
+      "span_id": "09f02574-638c-54bf-ad01-8cd963f929d6",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "c5c97f63-5695-559d-b277-a1d8088e222b",
+      "span_id": "a1f4b8fb-fb44-5371-9d27-597ead2d2f16",
+      "relationship": "DEPENDS_ON",
+      "metadata_json": {
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "61b2a13e-5da0-5c6c-8554-355633fe8b6c",
+      "span_id": "68b764e2-0d7a-55f2-be6a-a78fc6fb3cc1",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "Helioform 2026 Equity Incentive",
+        "quote": "Helioform 2026 Equity Incentive Plan",
+        "version_id": "0c6e8898-ae17-435e-9e55-4229023b178a"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "61b2a13e-5da0-5c6c-8554-355633fe8b6c",
+      "span_id": "85fc5e21-d2ca-5038-80e3-35f5071dffe3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "Helioform 2026 Equity Incentive",
+        "quote": "Helioform 2026 Equity Incentive Plan",
+        "version_id": "0c6e8898-ae17-435e-9e55-4229023b178a"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "61b2a13e-5da0-5c6c-8554-355633fe8b6c",
+      "span_id": "05dfe7a9-fb63-57bb-9b81-cad51714c136",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "Helioform 2026 Equity Incentive",
+        "quote": "Helioform 2026 Equity Incentive Plan",
+        "version_id": "0c6e8898-ae17-435e-9e55-4229023b178a"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "59818829-14f7-5e58-843b-6043278b2e87",
+      "span_id": "85fc5e21-d2ca-5038-80e3-35f5071dffe3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "1500000",
+        "quote": "maximum aggregate number of Shares that may be issued under the Plan is 1,500,000 Shares",
+        "version_id": "0c6e8898-ae17-435e-9e55-4229023b178a"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "d19d26a2-32de-5196-a748-b4c3cb3196e2",
+      "span_id": "6371fc0f-7e84-5906-a8f8-72b6571a363e",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "40000",
+        "quote": "Total Number of Shares: 40,000",
+        "version_id": "a11c0b47-7995-4499-8f92-dd8f9ec282c9"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "063ffafa-8668-5ad2-90a6-3f9ca712a2e5",
+      "span_id": "0bdf1f76-d66e-549b-aac4-6d3f024941e3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "25000",
+        "quote": "Total Number of Shares: 25,000",
+        "version_id": "6770ed1e-10ad-4937-bfb4-8b8f0f3b8f16"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "8af769d8-943d-588b-87fe-48ad68ec9382",
+      "span_id": "e499be84-a08b-5ae9-99c5-6a1e074fd0bc",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "15000",
+        "quote": "Total Number of Shares: 15,000",
+        "version_id": "53728397-2d2a-425a-8f65-4dfd7bf293ed"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "2c87438a-6c36-5f94-8f97-b18d42f0ff42",
+      "span_id": "3549210b-985d-51ad-afe0-12ce4b184449",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "20000000",
+        "quote": "“Post-Money Valuation Cap” is $20,000,000",
+        "version_id": "9eef6d2b-f06a-4d5c-a4d0-7db2317bc38b"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "43191072-b0af-5517-9c64-63a0fa479fab",
+      "span_id": "50c826e7-5d99-5906-a525-08298476eeac",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "20000000",
+        "quote": "“Post-Money Valuation Cap” is $20,000,000",
+        "version_id": "f75c5a81-b71a-4ee1-8be1-3ce743674847"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "f601ec40-730d-555b-b8ce-7ca7d6392823",
+      "span_id": "988b0b25-d1f1-5eb7-9f75-b6b30a022a38",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "20000000",
+        "quote": "“Post-Money Valuation Cap” is $20,000,000",
+        "version_id": "b117fa7b-f16e-4eb1-bc9e-0dd4e8b51517"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "bb121b19-4c85-5238-828a-d80596e7ca07",
+      "span_id": "5b631d44-b6cb-513a-91a3-a221d024ae19",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "15000",
+        "quote": "",
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "bb121b19-4c85-5238-828a-d80596e7ca07",
+      "span_id": "a8d06378-5c1d-5a5b-921c-2b257190c86b",
+      "relationship": "CONTRADICTS",
+      "metadata_json": {
+        "value": "25000",
+        "quote": "",
+        "version_id": "eba7a0ca-2938-4400-88a6-72d8dc9a0f39"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "bb121b19-4c85-5238-828a-d80596e7ca07",
+      "span_id": "e499be84-a08b-5ae9-99c5-6a1e074fd0bc",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "15000",
+        "quote": "Total Number of Shares: 15,000",
+        "version_id": "53728397-2d2a-425a-8f65-4dfd7bf293ed"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "d7d8a3a4-52a7-53d5-9be8-f60dd0acdc82",
+      "span_id": "a776de1b-7350-5e8f-965d-12ed40755358",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "25000",
+        "quote": "",
+        "version_id": "f33a0915-6dc6-4846-bd01-88a02ae21220"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "d7d8a3a4-52a7-53d5-9be8-f60dd0acdc82",
+      "span_id": "a8d06378-5c1d-5a5b-921c-2b257190c86b",
+      "relationship": "CONTRADICTS",
+      "metadata_json": {
+        "value": "15000",
+        "quote": "",
+        "version_id": "eba7a0ca-2938-4400-88a6-72d8dc9a0f39"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "d7d8a3a4-52a7-53d5-9be8-f60dd0acdc82",
+      "span_id": "0bdf1f76-d66e-549b-aac4-6d3f024941e3",
+      "relationship": "SUPPORTS",
+      "metadata_json": {
+        "value": "25000",
+        "quote": "Total Number of Shares: 25,000",
+        "version_id": "6770ed1e-10ad-4937-bfb4-8b8f0f3b8f16"
+      },
+      "created_at": null
+    },
+    {
+      "fact_id": "b95c96bb-5659-5119-b4d3-993854f01afb",
+      "span_id": "e197fb86-19c0-5bbc-bad3-6e0969ce3b06",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "b95c96bb-5659-5119-b4d3-993854f01afb",
+      "span_id": "5ace4a17-aea1-5122-a040-65b90c30a4a1",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "b95c96bb-5659-5119-b4d3-993854f01afb",
+      "span_id": "5ace4a17-aea1-5122-a040-65b90c30a4a1",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "b95c96bb-5659-5119-b4d3-993854f01afb",
+      "span_id": "5ace4a17-aea1-5122-a040-65b90c30a4a1",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "b95c96bb-5659-5119-b4d3-993854f01afb",
+      "span_id": "33156657-107e-5b44-b97e-f0c1e590ac7d",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "b95c96bb-5659-5119-b4d3-993854f01afb",
+      "span_id": "415b3223-48dd-5a7f-b2bc-f41bfc7d5ed5",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "b95c96bb-5659-5119-b4d3-993854f01afb",
+      "span_id": "8407ebea-31af-5223-87e1-d8bd82e9fe4c",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "b95c96bb-5659-5119-b4d3-993854f01afb",
+      "span_id": "8407ebea-31af-5223-87e1-d8bd82e9fe4c",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "f345faa6-8806-5d90-808a-19152f83d960",
+      "span_id": "40b9dea7-6d54-5eeb-b9ee-83dc8117602d",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "1a855ec3-5248-5307-80ec-40bfd3aa4d21",
+      "span_id": "40b9dea7-6d54-5eeb-b9ee-83dc8117602d",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "b95c96bb-5659-5119-b4d3-993854f01afb",
+      "span_id": "23b329c1-bc58-5aaa-86ba-00991d4a27bb",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "59818829-14f7-5e58-843b-6043278b2e87",
+      "span_id": "45af078d-8068-5214-b81c-ce85ba415189",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "61b2a13e-5da0-5c6c-8554-355633fe8b6c",
+      "span_id": "45af078d-8068-5214-b81c-ce85ba415189",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "4a6f8245-88e9-59d0-bb83-491ff5675c7c",
+      "span_id": "45af078d-8068-5214-b81c-ce85ba415189",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "dbe0c3a9-03b9-54ad-8494-e329656bab10",
+      "span_id": "df87b2b3-896b-5be7-b386-28bb877638a1",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "b034bfb2-464f-5a69-a3b8-0c78243c7e7c",
+      "span_id": "b4e36e8d-c692-5ca4-9493-6a5448affe56",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "838cb63f-f9e3-5432-b199-bdfcc4db89fe",
+      "span_id": "f38af05c-f6e3-5ce3-93a3-66cbe3d54253",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "838cb63f-f9e3-5432-b199-bdfcc4db89fe",
+      "span_id": "f38af05c-f6e3-5ce3-93a3-66cbe3d54253",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "838cb63f-f9e3-5432-b199-bdfcc4db89fe",
+      "span_id": "f38af05c-f6e3-5ce3-93a3-66cbe3d54253",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "b95c96bb-5659-5119-b4d3-993854f01afb",
+      "span_id": "f672e856-6723-5d7a-8a6c-d5cb28861209",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "0535e76b-bba7-5521-adf5-14e03e8fb2a5",
+      "span_id": "4dac6ddf-94aa-5318-984b-d8147d298924",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "838cb63f-f9e3-5432-b199-bdfcc4db89fe",
+      "span_id": "08aa3630-db0f-56d9-bef0-a2e9e7a20917",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "838cb63f-f9e3-5432-b199-bdfcc4db89fe",
+      "span_id": "f7550b1f-e7e9-5bf0-8cf5-0bf1be2c81c8",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "ea5c6d81-ef86-5c99-9d97-92446cf22327",
+      "span_id": "da740d5d-aa7c-57d4-b59e-dc7eaa5a0c9f",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "b95c96bb-5659-5119-b4d3-993854f01afb",
+      "span_id": "4041ee7c-c3ef-5848-b20e-587e152230c0",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    },
+    {
+      "fact_id": "0535e76b-bba7-5521-adf5-14e03e8fb2a5",
+      "span_id": "4041ee7c-c3ef-5848-b20e-587e152230c0",
+      "relationship": "USED_IN",
+      "metadata_json": {},
+      "created_at": null
+    }
+  ],
+  "issues": [
+    {
+      "id": "8472f6b7-6af1-5f3f-9c55-7b7b93bd9113",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "PROTECTED_REVISION",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": "071b47d2-3341-52d2-92e4-9b22d0f4b78e",
+      "fact_id": null,
+      "description": "Prior counsel revision: SERIES A PREFERRED STOCK PURCHASE AGREEMENT",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "89e0a837-1a8f-5465-900a-ef0b17e1549d",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "PROTECTED_REVISION",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": "92c2111e-9b6d-58c5-bf60-f450350497ba",
+      "fact_id": null,
+      "description": "Prior counsel revision: THIS SERIES A PREFERRED STOCK PURCHASE AGREEMENT (this “Agreement”), is made as of [________], 20[__], by and among Helioform Tech",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "b99d8f90-882f-5d0e-ab37-3c2d539ecc78",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "PROTECTED_REVISION",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": "c7a3d62e-140c-5cb4-a438-eb62e035cd54",
+      "fact_id": null,
+      "description": "Prior counsel revision: [Additional Closings. After the Initial Closing and on or before the date that is ninety (90) days after the Initial Closing, the ",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "e53ccf64-1e08-5878-bb99-a99975295892",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform - Series A Term Sheet.pdf: unexecuted, missing company signature, missing counterparty signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "18659eeb-7fa7-5a39-9e49-e4d4311f7396",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Board Consent - May 13, 2026 (Option Grants).pdf: [Year]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "e824fb60-a1ff-5347-866b-9a7444e20cbb",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Board Consent - May 13, 2026 (SAFE Approval).pdf · EXHIBIT A: unexecuted, missing company signature, missing counterparty signature, [Investor Name], [_____________], [Date of Safe]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "f4a3782f-c886-5544-b4d5-bbe643745193",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Bylaws.pdf: [Secretary Name]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "75243d7a-b3b6-5267-a8a6-6a2789e6689d",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf: partially_executed, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "1f665288-986c-54e3-8f3e-c230537bb14c",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf · EXHIBIT A: unexecuted, missing counterparty signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "1d84934c-e590-5cee-a5c9-bf843485024c",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf · EXHIBIT B: unexecuted, missing counterparty signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "8098f2e5-d75e-5f9e-9185-9c3bcb9ad138",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf · Form 15620 (p.19): blank_form_exhibit, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "fbdb3af8-c1a1-5371-92be-f44b74ec5130",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf · EXHIBIT D: blank_form_exhibit, missing company signature, missing counterparty signature, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "2019f26f-1789-51dc-8fa6-932ceca081d2",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf · RECEIPT: unexecuted, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "00ac2a50-b21b-549b-bdfc-efce99dd5c4e",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf · RECEIPT AND CONSENT: partially_executed",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "2310f52f-58dc-5896-aeba-dce9e8dc111a",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Ethan Wright).pdf: partially_executed, missing company signature, [Vesting Commencement Date], [Monthly Vesting Day]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "199a9631-8234-59e4-9228-2ee142e798c2",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Ethan Wright).pdf · EXHIBIT A: unexecuted, missing counterparty signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "856bf3fa-4d76-54c6-845c-ba552425cd39",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Ethan Wright).pdf · EXHIBIT B: unexecuted, missing counterparty signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "ed6c739a-20b4-5881-8171-0b89be0ad472",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Ethan Wright).pdf · Form 15620 (p.19): blank_form_exhibit, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "3ffd68cd-b2ef-5048-a061-99e07914a227",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Ethan Wright).pdf · EXHIBIT D: blank_form_exhibit, missing company signature, missing counterparty signature, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "4845c978-e143-5a96-adfa-5529c00e08fe",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Ethan Wright).pdf · RECEIPT: unexecuted, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "af8f766f-e364-5e8e-9c7e-a89ae9b43445",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Ethan Wright).pdf · RECEIPT AND CONSENT: partially_executed",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "327b0310-8fd8-55fc-9611-57515c5067e3",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Lena Park).pdf: partially_executed, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "221288f3-8de3-5f0e-8589-1d7fcc712eab",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Lena Park).pdf · EXHIBIT A: unexecuted, missing counterparty signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "dad6979b-3612-5c5c-9153-7bbab406f6d3",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Lena Park).pdf · EXHIBIT B: unexecuted, missing counterparty signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "30d3d494-a359-5c78-9e81-10c8b1cb487a",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Lena Park).pdf · Form 15620 (p.20): blank_form_exhibit, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "a543d5bf-cfab-587b-b6c7-584701810f4e",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Lena Park).pdf · EXHIBIT D: blank_form_exhibit, missing company signature, missing counterparty signature, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "363eca9b-a03a-55b4-b68f-39a344f22920",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Lena Park).pdf · RECEIPT: unexecuted, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "c0081371-337b-5a43-87c7-3da9739dfc0a",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Lena Park).pdf · RECEIPT AND CONSENT: partially_executed",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "dfc34ce5-9d64-5164-a3a3-9a4157312aaf",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Maya Castillo).pdf: partially_executed, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "a9c33598-2378-5fd2-9b83-a03ed99d78fd",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Maya Castillo).pdf · EXHIBIT A: unexecuted, missing counterparty signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "d11c3a05-30e6-5a05-8dbf-979949a53b37",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Maya Castillo).pdf · EXHIBIT B: unexecuted, missing counterparty signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "5832a1a8-fcc9-549c-87e4-254168fe9350",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Maya Castillo).pdf · Form 15620 (p.20): blank_form_exhibit, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "3209f1b2-0bce-554d-a418-342691afa3c3",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Maya Castillo).pdf · EXHIBIT D: blank_form_exhibit, missing company signature, missing counterparty signature, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "df0e325b-049d-5f95-a7ad-29b400385193",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Maya Castillo).pdf · RECEIPT: unexecuted, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "a455be4c-4d37-5534-8f54-5fc26ec46c5a",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Maya Castillo).pdf · RECEIPT AND CONSENT: partially_executed",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "3f28d820-df10-58a6-841e-03ec6563c04e",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Daniel Okafor).pdf: partially_executed, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "347d4aba-9247-5eb4-9a02-63601a6c66af",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Ethan Wright).pdf: partially_executed, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "1749358c-2417-567d-a106-b73087112bc4",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Lena Park).pdf: partially_executed, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "8a18798c-e54c-589a-b8aa-3d45ec3d33ca",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Maya Castillo).pdf: partially_executed, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "b34d3a3b-3232-5bd0-bea0-6e2875cd1d85",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Indemnification Agreement (Daniel Okafor).pdf: partially_executed, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "6663e68f-e3c2-5ab3-9350-ce2eb0c1e876",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Indemnification Agreement (Ethan Wright).pdf: partially_executed, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "c52960c4-a13b-5459-a4fe-c00f81fa738d",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Indemnification Agreement (Lena Park) (2).pdf: partially_executed, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "5d44bc26-cf1b-585f-9b69-740e080a1d3b",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Indemnification Agreement (Lena Park).pdf: partially_executed, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "992ecc14-fecb-5820-b593-2bde64508688",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Indemnification Agreement (Maya Castillo) (2).pdf: partially_executed, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "46e24a62-b940-5a48-a796-7c656918660b",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Indemnification Agreement (Maya Castillo).pdf: partially_executed, missing company signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "2affc6c0-5391-585a-beea-00d83aac8efc",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Initial Board Consent.pdf · EXHIBIT A: blank_form_exhibit, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "36fe9e80-1b4d-58ec-aea9-4b84151b2619",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Initial Board Consent.pdf · EXHIBIT C: blank_form_exhibit, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "dfa556c2-817f-5d38-90b5-c10c6a8b681d",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Initial Board Consent.pdf · EXHIBIT D: blank_form_exhibit, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "3e3aa872-9f08-587a-a29d-0a43f7a7e938",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Initial Board Consent.pdf · EXHIBIT E: blank_form_exhibit, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "fb557c46-3a47-512e-b43a-05891363c380",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Initial Board Consent.pdf · EXHIBIT F: blank_form_exhibit, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "772fae3b-4a0d-5b76-b641-85bf777a41d2",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Initial Board Consent.pdf · EXHIBIT G: blank_form_exhibit, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "05e37147-5e81-58e8-ba24-f277409100ed",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Initial Stockholder Consent.pdf: partially_executed",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "69ede62e-7116-51fe-be40-76d99959b3c6",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Initial Stockholder Consent.pdf · EXHIBIT A: blank_form_exhibit, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "de2720c1-f9db-5e7a-944a-9d1217c604df",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Helioform Technologies, Inc. - Initial Stockholder Consent.pdf · EXHIBIT B: blank_form_exhibit, blank form exhibit",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "feee106f-d990-5f40-a1f0-80f3ab0fbf49",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Offer Letter - Grace Holland.pdf: [Year]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "16424a3c-66e9-5b93-a481-a8472c6c89ee",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Offer Letter - Mei Chen.pdf: [Year]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "6ec317bc-fbb7-5d1f-bbfb-a77617c5162e",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Offer Letter - Sam Ruiz.pdf: [Year]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "90715672-09c6-53d0-b445-66602b5ffeaf",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Option Agreement - Grace Holland.pdf · EXHIBIT A: unexecuted, missing company signature, missing counterparty signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "befbd8b3-9013-58ed-9973-593cf981fd48",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Option Agreement - Mei Chen.pdf · EXHIBIT A: unexecuted, missing company signature, missing counterparty signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "f4176ccb-cd19-5ce3-ae9c-10f6400bd0d6",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "EXECUTION_DEFECT",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Option Agreement - Sam Ruiz.pdf · EXHIBIT A: unexecuted, missing company signature, missing counterparty signature",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "029eda1f-9330-5f9c-986e-2f289b158592",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "CROSS_DOCUMENT_CONFLICT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": "42994c88-f48e-556f-84b3-3b766869b31b",
+      "description": "additional_closing_days: 90 vs 120",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "57b621b1-afc9-5e0c-8070-cc1492ef9fab",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "CROSS_DOCUMENT_CONFLICT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": "e6f0cf1b-ded1-5065-91c8-8443d65df13e",
+      "description": "safe:Foxglove Ventures, LLC: 250000 vs 300000",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "3d57cfc7-a0e6-5996-8d46-1d008195ccbd",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "ROW_RECONCILIATION_MISMATCH",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": "bb121b19-4c85-5238-828a-d80596e7ca07",
+      "description": "position:Sam Ruiz:options:0: 15000 vs 25000",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "71ef34c2-7edb-5ab0-bd98-9d02121cc25c",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "ROW_RECONCILIATION_MISMATCH",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": "d7d8a3a4-52a7-53d5-9be8-f60dd0acdc82",
+      "description": "position:Mei Chen:options:1: 25000 vs 15000",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "7b94995c-8814-55a4-9dab-790a8613d8d8",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "CROSS_DOCUMENT_CONFLICT",
+      "severity": "BLOCKING",
+      "state": "OPEN",
+      "anchor_id": null,
+      "fact_id": null,
+      "description": "Vesting acceleration differs after a change of control. Schedule exceptions to §2.2(d) and check approvals. termination only: Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf, Helioform Technologies, Inc. - Common Stock Purchase Agreement (Ethan Wright).pdf; Good Reason resignation also covered: Helioform Technologies, Inc. - Common Stock Purchase Agreement (Lena Park).pdf, Helioform Technologies, Inc. - Common Stock Purchase Agreement (Maya Castillo).pdf",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "6ccd357c-5a90-599a-8452-3a408e74e190",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "92c2111e-9b6d-58c5-bf60-f450350497ba",
+      "fact_id": null,
+      "description": "Agent Open Item · Execution date: Obtain the agreed signing date. A source document date does not establish execution.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "253901e6-fd3e-5559-99bc-9d2d4b90a27b",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "ec702496-dfc7-5ce4-ab88-ae6c23106514",
+      "fact_id": null,
+      "description": "Agent Open Item · Issue prices: Confirm round size, closing capitalization, Preferred par and shadow-series designation. Reconcile SAFE principal before calculating either price. Confirm that the definition of Shares also covers the conversion series.\nHelioform - Series A Term Sheet.pdf · p.1 · native: “$96 million post-money valuation” [d3378b29-538b-537c-bd18-91858d26eca3]\nHelioform - Series A Term Sheet.pdf · p.1 · native: “available option pool equal to 15% of the post-Closing fully-diluted capitalization” [d3378b29-538b-537c-bd18-91858d26eca3]\nHelioform - Series A Term Sheet.pdf · p.1 · native: “will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference” [d3378b29-538b-537c-bd18-91858d26eca3]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "95272a96-702e-5d21-92e9-b8264e410d92",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "c7a3d62e-140c-5cb4-a438-eb62e035cd54",
+      "fact_id": null,
+      "description": "Agent Open Item · Protected revision: Preserve counsel’s window pending instructions. Reconcile with Helioform - Series A Term Sheet.pdf · p.1 · native: “120 days” [d3378b29-538b-537c-bd18-91858d26eca3]\nAdditional closings: Confirm the share ceiling after pricing and require Company and lead approval, not a generic holder percentage.\nHelioform - Series A Term Sheet.pdf · p.1 · native: “Up to $4 million from other investors” [d3378b29-538b-537c-bd18-91858d26eca3]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "94152db6-4e25-5886-b577-16bb62a0f516",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "1353be00-c6dd-5027-8536-6f56d96a833d",
+      "fact_id": null,
+      "description": "Agent Open Item · Tranche alternative: Confirm whether a mandatory tranche was negotiated. If not, remove the optional block and reconcile Milestones, Outside Date and all dependent references.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "aab30737-1e2f-5b2d-a2a0-983cd9b7016d",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "f213e662-f621-559f-aca8-a228cd1fa2b4",
+      "fact_id": null,
+      "description": "Agent Open Item · Conversion: Reconcile each instrument, conversion price, holder consent and signature status against the closing schedule; confirm shadow-series terms. Resolve Foxglove Ventures, LLC principal: 250000 vs 300000.\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!G13: “250000” [dcfb1b5b-342a-524f-9a37-f7cdae3cda0f]\nSAFE - Foxglove Ventures, LLC.pdf · p.1 · native: “payment by Foxglove Ventures, LLC (the “Investor”) of $300,000” [50c826e7-5d99-5906-a525-08298476eeac]\nHelioform - Series A Term Sheet.pdf · p.1 · native: “will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference” [d3378b29-538b-537c-bd18-91858d26eca3]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "11284715-4459-5a81-ab65-acad7c281c5d",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "43585180-a44d-55f3-9fe1-7f4a9438b94a",
+      "fact_id": null,
+      "description": "Agent Open Item · Conversion: Reconcile each instrument, conversion price, holder consent and signature status against the closing schedule; confirm shadow-series terms. Resolve Foxglove Ventures, LLC principal: 250000 vs 300000.\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!G13: “250000” [dcfb1b5b-342a-524f-9a37-f7cdae3cda0f]\nSAFE - Foxglove Ventures, LLC.pdf · p.1 · native: “payment by Foxglove Ventures, LLC (the “Investor”) of $300,000” [50c826e7-5d99-5906-a525-08298476eeac]\nHelioform - Series A Term Sheet.pdf · p.1 · native: “will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference” [d3378b29-538b-537c-bd18-91858d26eca3]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "46708f77-bc0a-5311-9589-7e0ae0d786ed",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "5248e5cd-7d2a-562a-b34c-7a01cd92417c",
+      "fact_id": null,
+      "description": "Agent Open Item · Director designations: Obtain final appointments and indemnity parties. Board seats are not evidence of names.\nHelioform - Series A Term Sheet.pdf · p.2 · replay: “One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.” [729246e3-dc05-58b8-b865-e8f1c4b02035]\nHelioform - Series A Term Sheet.pdf · p.2 · replay: “The Lead Investor shall have the right to designate a Board observer, in addition to the Preferred Director.” [e3d8fe08-b236-5b5b-b646-35e2b1a371ec]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "d2487a8a-9136-5f3b-b3ad-eb6e29232220",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "e0548feb-5e9d-547e-8964-f949b48d9938",
+      "fact_id": null,
+      "description": "Agent Open Item · Counsel selection: Confirm [specify] against the operative record for ““Knowledge Parties” means [(i)] the Officers [and (ii) solely for purposes of Section 2.8,…”.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "bfdb9cb3-5bb3-5c4e-bea3-d26872de8058",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "44a27435-e18a-5265-9428-51731d73051b",
+      "fact_id": null,
+      "description": "Agent Open Item · Counsel selection: Confirm [name the applicable Purchasers] against the operative record for ““Management Rights Letter” means the agreement between the Company and [name the applicabl…”.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "c6ce1cbe-e68c-5b0b-bb9d-9d336cffd63f",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "b2626c17-31f5-5ea1-a63c-0779b7f0a3e4",
+      "fact_id": null,
+      "description": "Agent Open Item · Cascade review: A strike of the tranche alternative affects the closing mechanics, default remedy, termination, defined terms and Exhibit A. Review them together.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "599e38e4-806f-5d94-a6a6-94839247f26b",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "0e332732-583d-50b9-aaa1-3435b6ccbc75",
+      "fact_id": null,
+      "description": "Agent Open Item · Counsel selection: Confirm [list any other agreements, instruments or documents entered into in connection with this  against the operative record for ““Transaction Agreements” means this Agreement, the Investors’ Rights Agreement, the Manage…”.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "8076e8ce-1310-5b2b-84ba-2adc05ae4406",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "d4bc2a40-96dc-57b6-975b-60ba8dda0975",
+      "fact_id": null,
+      "description": "Agent Open Item · Common authorization: Confirm the immediately pre-closing authorized count under the Restated Certificate; do not carry forward the old charter automatically.\nHelioform Certificate of Incorporation.pdf · p.1 · native: “12,000,000 shares of capital stock all of which shall be designated “Common Stock”” [f84e7987-d23e-5536-b847-c118925bb867]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "e094c5c4-a8aa-510c-85ad-809594768ce9",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "5246d370-e52f-5473-b871-4a104d6b16f0",
+      "fact_id": null,
+      "description": "Agent Open Item · Preferred authorization: Obtain the Restated Certificate, series designations and conversion schedule; the current common-only charter does not establish these.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "b9d2c879-1aae-5467-a24b-7420cfbe3949",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "bf15a538-b98f-5230-acb9-00aca5943999",
+      "fact_id": null,
+      "description": "Agent Open Item · Plan reconciliation: Obtain exercise history, promised grants and amended reserve. Unused capacity is not proof of uncommitted availability. Check each award against the board consent, not just the aggregate.\nHelioform - Series A Term Sheet.pdf · p.1 · native: “available option pool equal to 15% of the post-Closing fully-diluted capitalization” [d3378b29-538b-537c-bd18-91858d26eca3]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "c3747a6f-6186-5cc8-8d70-6a436d089f31",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "3ec01318-904a-59a4-ab28-9d9212047df1",
+      "fact_id": null,
+      "description": "Agent Open Item · Vesting exceptions: Confirm consultant terms and schedule pre-existing acceleration rights. Check founder amendments and director approval.\nHelioform - Series A Term Sheet.pdf · p.2 · replay: “Founders: 25% of the Founders’ shares shall be subject to vesting monthly over 4 years, starting on the date of the initial closing.” [d0470bd0-a283-5cf5-8bc6-b7badcb47ee4]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "fd95a05c-fbc0-50a8-9ee5-f52da676afae",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "31440b78-1c4e-5a49-99fd-08687ea52c72",
+      "fact_id": null,
+      "description": "Agent Open Item · Disclosure thresholds: Agree materiality thresholds and reconcile the disclosure schedule before making this representation.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "b3abf76a-b004-53df-a0ea-f710df2b524b",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "1853293c-d4b5-5cd4-9386-c9029c6496f2",
+      "fact_id": null,
+      "description": "Agent Open Item · Disclosure thresholds: Agree materiality thresholds and reconcile the disclosure schedule before making this representation.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "d2759e72-c5da-510e-a88f-9364fd2bfa24",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "4d526eff-9c84-50fe-89d9-891b3332df58",
+      "fact_id": null,
+      "description": "Agent Open Item · Financial records: Obtain financials and confirm the reporting period, audit status and disclosure exceptions.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "48152793-992f-54d1-9ca1-b0c040f56677",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "3a6fb62e-52ec-5486-8570-e4f9fa29c481",
+      "fact_id": null,
+      "description": "Agent Open Item · Registration history: Verify whether the Company withdrew a registration statement. If not, remove the optional representation.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "09e0a3ca-7d2f-5d12-bf0f-6b236d101c40",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "c56314c3-c328-596f-9372-f81fd4ca64e9",
+      "fact_id": null,
+      "description": "Agent Open Item · Counsel selection: Confirm [___] against the operative record for “. The obligations of each Purchaser to purchase Shares at the [Initial] Closing [or any su…”.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "6e69c4f2-cbea-541e-8243-83b0b5ca83fc",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "11f598eb-6617-5109-a321-f2a61e5f57ea",
+      "fact_id": null,
+      "description": "Agent Open Item · Counsel selection: Confirm [___________] against the operative record for “. The Purchasers shall have received from [___________], counsel for the Company, an opini…”.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "540ecdce-1af9-5d7e-b3e3-331581c0ec9c",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "3bc59ddd-dd9a-5d6a-8251-93068d4f8613",
+      "fact_id": null,
+      "description": "Agent Open Item · Director designations: Obtain final appointments and indemnity parties. Board seats are not evidence of names.\nHelioform - Series A Term Sheet.pdf · p.2 · replay: “One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.” [729246e3-dc05-58b8-b865-e8f1c4b02035]\nHelioform - Series A Term Sheet.pdf · p.2 · replay: “The Lead Investor shall have the right to designate a Board observer, in addition to the Preferred Director.” [e3d8fe08-b236-5b5b-b646-35e2b1a371ec]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "5bae181d-05bd-5e3c-a3d5-fbb8e4c2f38e",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "8ac84694-c210-52e4-8842-59f70184c07c",
+      "fact_id": null,
+      "description": "Agent Open Item · Minimum closing: Confirm whether a minimum applies. A proposed investment does not establish a closing condition.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "8e238712-de92-51d8-88b5-8586738dddfa",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "b340651c-2b7c-5bb7-a387-8951ce00de77",
+      "fact_id": null,
+      "description": "Agent Open Item · Minimum closing: Confirm whether a minimum applies. A proposed investment does not establish a closing condition.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "0e811222-8e08-552c-b985-f994443400ad",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "a0486ac0-8daa-5eda-bcab-b04343e8b080",
+      "fact_id": null,
+      "description": "Agent Open Item · Expense cap: Confirm the firm, cap and payment mechanics in writing. A floated cap is not an agreed limit.\nHelioform - Series A Term Sheet.pdf · p.2 · replay: “Company pays Lead Investor’s reasonable legal fees.” [310b79a3-dbc9-5480-bb9d-5354f9714337]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "40ca7652-e400-572e-bd6d-df4dcc59917d",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "fffdcbcb-7ab0-5a61-98db-c7936bb326be",
+      "fact_id": null,
+      "description": "Agent Open Item · Waiver thresholds: Confirm amendment and waiver thresholds before and after closing. Charter protective votes are not SPA amendment votes.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "9245d14d-13e2-5633-ac88-c5309edc0379",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "7da5567a-3c24-5981-9922-20049806b31a",
+      "fact_id": null,
+      "description": "Agent Open Item · Venue: Select litigation or arbitration and agree the forum. Governing law alone does not establish venue.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "dc5cb765-6ab6-5e2d-92a0-a68a5d64d10e",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "caccd958-c92b-5a99-8487-ab96dcb00ade",
+      "fact_id": null,
+      "description": "Agent Open Item · Venue: Select litigation or arbitration and agree the forum. Governing law alone does not establish venue.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "cc623af4-d742-50cb-87d0-9d48ead64ad9",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "b7dda846-3e17-5546-95c5-050a65dc7b6e",
+      "fact_id": null,
+      "description": "Agent Open Item · Venue: Select litigation or arbitration and agree the forum. Governing law alone does not establish venue.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "57ae6f65-d0da-5b54-8ef3-5544f03d8659",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "ca9e7c1d-56c6-5104-8147-5cfaf4e145fa",
+      "fact_id": null,
+      "description": "Agent Open Item · Conflict waiver: Confirm the firm and obtain informed consent before electing the waiver.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "6eff5075-59ba-5987-8c55-56dae6d2e334",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "07918e73-0a56-5dd9-a9d1-f19a3a0c7212",
+      "fact_id": null,
+      "description": "Agent Open Item · Exhibit A: Confirm legal names, addresses and signing holders. Add separate SAFE rows and allocate shares only after resolving the conversion schedule.\nHelioform - Series A Term Sheet.pdf · p.1 · native: “$12 million from Alderline Capital (“Lead Investor” [d3378b29-538b-537c-bd18-91858d26eca3]\nHelioform - Series A Term Sheet.pdf · p.1 · native: “$12 million from Alderline Capital (“Lead Investor” [d3378b29-538b-537c-bd18-91858d26eca3]\nHelioform - Series A Term Sheet.pdf · p.1 · native: “Up to $4 million from other investors” [d3378b29-538b-537c-bd18-91858d26eca3]",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "da01b6f8-f67b-5ca8-9836-544ca74ed533",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "0f9f3b4e-d320-520a-9035-7777cd37ebd5",
+      "fact_id": null,
+      "description": "Agent Open Item · Execution date: Obtain the agreed signing date. A source document date does not establish execution.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    }
+  ],
+  "family_deltas": [
+    {
+      "family_id": "00270dc9-6440-51a2-9cc4-46e90bd9f535",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "template_label": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf",
+      "similarity_threshold": 0.95,
+      "baseline_fields": {
+        "Email": "do@helioform.com",
+        "Instructions": "Please do not fill in any blanks other than the signature line. The purpose of this",
+        "Dated": "April 6, 2026 PURCHASER:",
+        "parties": [
+          ", and Daniel Okafor ",
+          "CHNOLOGIES, INC. I, ____________________, spouse of Daniel Okafor"
+        ],
+        "counts": [
+          "1,500,000 shares"
+        ],
+        "dates": [
+          "April 6, 2026"
+        ],
+        "vesting": [
+          " (a) Repurchase Option; Vesting",
+          " (iii) 100% of the Shares shall initially be subject to the Repurchase Option (the “Vesting Shares”)",
+          " 1/4th of the Vesting Shares shall be released from the Repurchase Option on the 12-month anniversary of April 6, 2026, and an additional 1/48th of the Vesting Shares shal",
+          "l be released from the Repurchase Option on the 1st day of each month thereafter, until all Vesting Shares are released from the Repurchase Option; provided, however, that such scheduled releases from the Repurchase Option shall immediately cease as",
+          "n connection with or following the consummation of a Change of Control (as defined below), then the vesting of the Unvested Shares shall accelerate such that the Repurchase Option in Section 3 shall lapse as to 100% of the Unvested Shares"
+        ],
+        "acceleration": [
+          "nsummation of a Change of Control (as defined below), then the vesting of the Unvested Shares shall accelerate such that the Repurchase Option in Section 3 shall lapse as to 100% of the Unvested Shares"
+        ]
+      },
+      "rows": [
+        {
+          "document_id": "5677464e-092f-44b7-8c26-d500a7a0530f",
+          "filename": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf",
+          "fields": {
+            "Email": "do@helioform.com",
+            "Instructions": "Please do not fill in any blanks other than the signature line. The purpose of this",
+            "Dated": "April 6, 2026 PURCHASER:",
+            "parties": [
+              ", and Daniel Okafor ",
+              "CHNOLOGIES, INC. I, ____________________, spouse of Daniel Okafor"
+            ],
+            "counts": [
+              "1,500,000 shares"
+            ],
+            "dates": [
+              "April 6, 2026"
+            ],
+            "vesting": [
+              " (a) Repurchase Option; Vesting",
+              " (iii) 100% of the Shares shall initially be subject to the Repurchase Option (the “Vesting Shares”)",
+              " 1/4th of the Vesting Shares shall be released from the Repurchase Option on the 12-month anniversary of April 6, 2026, and an additional 1/48th of the Vesting Shares shal",
+              "l be released from the Repurchase Option on the 1st day of each month thereafter, until all Vesting Shares are released from the Repurchase Option; provided, however, that such scheduled releases from the Repurchase Option shall immediately cease as",
+              "n connection with or following the consummation of a Change of Control (as defined below), then the vesting of the Unvested Shares shall accelerate such that the Repurchase Option in Section 3 shall lapse as to 100% of the Unvested Shares"
+            ],
+            "acceleration": [
+              "nsummation of a Change of Control (as defined below), then the vesting of the Unvested Shares shall accelerate such that the Repurchase Option in Section 3 shall lapse as to 100% of the Unvested Shares"
+            ]
+          },
+          "execution_audit": {
+            "status": "partially_executed",
+            "has_company_signature": false,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              13
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": []
+        },
+        {
+          "document_id": "b2ceadcb-c88c-4bdd-8fe0-6f635b3f7fa7",
+          "filename": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Ethan Wright).pdf",
+          "fields": {
+            "Email": "ew@helioform.com",
+            "Instructions": "Please do not fill in any blanks other than the signature line. The purpose of this",
+            "Dated": "April 6, 2026 PURCHASER:",
+            "parties": [
+              ", and Ethan Wright ",
+              "ECHNOLOGIES, INC. I, ____________________, spouse of Ethan Wright"
+            ],
+            "counts": [
+              "1,500,000 shares"
+            ],
+            "dates": [
+              "April 6, 2026"
+            ],
+            "vesting": [
+              " (a) Repurchase Option; Vesting",
+              " (iii) 100% of the Shares shall initially be subject to the Repurchase Option (the “Vesting Shares”)",
+              " 1/4th of the Vesting Shares shall be released from the Repurchase Option on the 12-month anniversary of [Vesting Commencement Date], and an additional 1/48th of the Vesti",
+              "ng Shares shall be released from the Repurchase Option on the [Monthly Vesting Day] day of each month thereafter, until all Vesting Shares are released from the Repurchase Option; provided, however, that such scheduled releases ",
+              "n connection with or following the consummation of a Change of Control (as defined below), then the vesting of the Unvested Shares shall accelerate such that the Repurchase Option in Section 3 shall lapse as to 100% of the Unvested Shares"
+            ],
+            "acceleration": [
+              "nsummation of a Change of Control (as defined below), then the vesting of the Unvested Shares shall accelerate such that the Repurchase Option in Section 3 shall lapse as to 100% of the Unvested Shares"
+            ]
+          },
+          "execution_audit": {
+            "status": "partially_executed",
+            "has_company_signature": false,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [
+              "[Vesting Commencement Date]",
+              "[Monthly Vesting Day]"
+            ],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              13
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "Email",
+            "parties",
+            "vesting",
+            "execution_audit"
+          ]
+        },
+        {
+          "document_id": "cd1c6f7e-c7e8-432c-bb76-a98e76243e75",
+          "filename": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Lena Park).pdf",
+          "fields": {
+            "below are satisfied": "(1) a reduction of Purchaser’s then current base salary by 10% or more",
+            "Email": "lp@helioform.com",
+            "Instructions": "Please do not fill in any blanks other than the signature line. The purpose of this",
+            "Dated": "April 6, 2026 PURCHASER:",
+            "parties": [
+              ", and Lena Park ",
+              "M TECHNOLOGIES, INC. I, ____________________, spouse of Lena Park"
+            ],
+            "counts": [
+              "2,000,000 shares"
+            ],
+            "dates": [
+              "April 6, 2026"
+            ],
+            "vesting": [
+              " (a) Repurchase Option; Vesting",
+              " (iii) 100% of the Shares shall initially be subject to the Repurchase Option (the “Vesting Shares”)",
+              " 1/4th of the Vesting Shares shall be released from the Repurchase Option on the 12-month anniversary of April 6, 2026, and an additional 1/48th of the Vesting Shares shal",
+              "l be released from the Repurchase Option on the 1st day of each month thereafter, until all Vesting Shares are released from the Repurchase Option; provided, however, that such scheduled releases from the Repurchase Option shall immediately cease as",
+              "n connection with or following the consummation of a Change of Control (as defined below), then the vesting of the Unvested Shares shall accelerate such that the Repurchase Option in Section 3 shall lapse as to 100% of the Unvested Shares",
+              "mployment to such acquirer in connection with such asset sale transaction, then any acceleration of vesting that would otherwise occur upon Purchaser’s termination shall occur immediately prior to, and contingent upon, the consummation of such asset sale tr",
+              "30 days during which it may remedy the Good Reason condition and not be required to provide for the vesting acceleration described herein as a result of such proposed resignation",
+              "essor, as appropriate) in connection with or following the consummation of a Change of Control, the vesting of any Unvested Shares shall accelerate such that the Repurchase Option shall lapse to the same extent as if Purchaser had been terminated without Ca"
+            ],
+            "acceleration": [
+              "nsummation of a Change of Control (as defined below), then the vesting of the Unvested Shares shall accelerate such that the Repurchase Option in Section 3 shall lapse as to 100% of the Unvested Shares",
+              " transfers his employment to such acquirer in connection with such asset sale transaction, then any acceleration of vesting that would otherwise occur upon Purchaser’s termination shall occur immediately prior to, and contingent upon, the consummation of such asset sale transaction",
+              "during which it may remedy the Good Reason condition and not be required to provide for the vesting acceleration described herein as a result of such proposed resignation",
+              "with or following the consummation of a Change of Control, the vesting of any Unvested Shares shall accelerate such that the Repurchase Option shall lapse to the same extent as if Purchaser had been terminated without Cause as described above"
+            ]
+          },
+          "execution_audit": {
+            "status": "partially_executed",
+            "has_company_signature": false,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              14
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "Email",
+            "acceleration",
+            "below are satisfied",
+            "counts",
+            "parties",
+            "vesting",
+            "execution_audit"
+          ]
+        },
+        {
+          "document_id": "0cdfad4c-5868-4afc-9b64-bf1085d467c2",
+          "filename": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Maya Castillo).pdf",
+          "fields": {
+            "below are satisfied": "(1) a reduction of Purchaser’s then current base salary by 10% or more",
+            "Email": "mc@helioform.com",
+            "Instructions": "Please do not fill in any blanks other than the signature line. The purpose of this",
+            "Dated": "April 6, 2026 PURCHASER:",
+            "parties": [
+              ", and Maya Castillo ",
+              "CHNOLOGIES, INC. I, ____________________, spouse of Maya Castillo"
+            ],
+            "counts": [
+              "4,000,000 shares"
+            ],
+            "dates": [
+              "April 6, 2026"
+            ],
+            "vesting": [
+              " (a) Repurchase Option; Vesting",
+              " (iii) 100% of the Shares shall initially be subject to the Repurchase Option (the “Vesting Shares”)",
+              " 1/4th of the Vesting Shares shall be released from the Repurchase Option on the 12-month anniversary of April 6, 2026, and an additional 1/48th of the Vesting Shares shal",
+              "l be released from the Repurchase Option on the 1st day of each month thereafter, until all Vesting Shares are released from the Repurchase Option; provided, however, that such scheduled releases from the Repurchase Option shall immediately cease as",
+              "n connection with or following the consummation of a Change of Control (as defined below), then the vesting of the Unvested Shares shall accelerate such that the Repurchase Option in Section 3 shall lapse as to 100% of the Unvested Shares",
+              "mployment to such acquirer in connection with such asset sale transaction, then any acceleration of vesting that would otherwise occur upon Purchaser’s termination shall occur immediately prior to, and contingent upon, the consummation of such asset sale tr",
+              "30 days during which it may remedy the Good Reason condition and not be required to provide for the vesting acceleration described herein as a result of such proposed resignation",
+              "essor, as appropriate) in connection with or following the consummation of a Change of Control, the vesting of any Unvested Shares shall accelerate such that the Repurchase Option shall lapse to the same extent as if Purchaser had been terminated without Ca"
+            ],
+            "acceleration": [
+              "nsummation of a Change of Control (as defined below), then the vesting of the Unvested Shares shall accelerate such that the Repurchase Option in Section 3 shall lapse as to 100% of the Unvested Shares",
+              " transfers his employment to such acquirer in connection with such asset sale transaction, then any acceleration of vesting that would otherwise occur upon Purchaser’s termination shall occur immediately prior to, and contingent upon, the consummation of such asset sale transaction",
+              "during which it may remedy the Good Reason condition and not be required to provide for the vesting acceleration described herein as a result of such proposed resignation",
+              "with or following the consummation of a Change of Control, the vesting of any Unvested Shares shall accelerate such that the Repurchase Option shall lapse to the same extent as if Purchaser had been terminated without Cause as described above"
+            ]
+          },
+          "execution_audit": {
+            "status": "partially_executed",
+            "has_company_signature": false,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              14
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "Email",
+            "acceleration",
+            "below are satisfied",
+            "counts",
+            "parties",
+            "vesting",
+            "execution_audit"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "a418a193-e99c-50a7-b01b-1c3ac8422977",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "template_label": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Daniel Okafor).pdf",
+      "similarity_threshold": 0.95,
+      "baseline_fields": {
+        "Effective Date": "(A) has been created by me or on my behalf; (B) (x) is “moral rights,” “artist’s rights,” “droit moral,” or the like (“Moral Rights”) in",
+        "IP": "(1) was otherwise authored, discovered, developed, conceived, or proceedings, as well as executing and delivering to the Company any",
+        "By": "/s/ Daniel Okafor",
+        "Name": "Daniel Okafor",
+        "Email": "do@helioform.com",
+        "Date": "April 6, 2026",
+        "dates": [
+          "April 6, 2026"
+        ]
+      },
+      "rows": [
+        {
+          "document_id": "d0b328ce-55fe-43eb-9781-0a6ee2fe5652",
+          "filename": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Daniel Okafor).pdf",
+          "fields": {
+            "Effective Date": "(A) has been created by me or on my behalf; (B) (x) is “moral rights,” “artist’s rights,” “droit moral,” or the like (“Moral Rights”) in",
+            "IP": "(1) was otherwise authored, discovered, developed, conceived, or proceedings, as well as executing and delivering to the Company any",
+            "By": "/s/ Daniel Okafor",
+            "Name": "Daniel Okafor",
+            "Email": "do@helioform.com",
+            "Date": "April 6, 2026",
+            "dates": [
+              "April 6, 2026"
+            ]
+          },
+          "execution_audit": {
+            "status": "partially_executed",
+            "has_company_signature": false,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              5
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": []
+        },
+        {
+          "document_id": "776b6047-5244-4953-bcb3-841c53c57675",
+          "filename": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Lena Park).pdf",
+          "fields": {
+            "Effective Date": "(A) has been created by me or on my behalf; (B) (x) is “moral rights,” “artist’s rights,” “droit moral,” or the like (“Moral Rights”) in",
+            "IP": "(1) was otherwise authored, discovered, developed, conceived, or proceedings, as well as executing and delivering to the Company any",
+            "By": "/s/ Lena Park",
+            "Name": "Lena Park",
+            "Email": "lp@helioform.com",
+            "Date": "April 6, 2026",
+            "dates": [
+              "April 6, 2026"
+            ]
+          },
+          "execution_audit": {
+            "status": "partially_executed",
+            "has_company_signature": false,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              5
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "By",
+            "Email",
+            "Name"
+          ]
+        },
+        {
+          "document_id": "588bcf42-ebfe-48ef-b09e-f62e3f72ea7c",
+          "filename": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Maya Castillo).pdf",
+          "fields": {
+            "Effective Date": "(A) has been created by me or on my behalf; (B) (x) is “moral rights,” “artist’s rights,” “droit moral,” or the like (“Moral Rights”) in",
+            "IP": "(1) was otherwise authored, discovered, developed, conceived, or proceedings, as well as executing and delivering to the Company any",
+            "By": "/s/ Maya Castillo",
+            "Name": "Maya Castillo",
+            "Email": "mc@helioform.com",
+            "Date": "April 6, 2026",
+            "dates": [
+              "April 6, 2026"
+            ]
+          },
+          "execution_audit": {
+            "status": "partially_executed",
+            "has_company_signature": false,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              5
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "By",
+            "Email",
+            "Name"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "248810d2-8fb2-5cee-be2a-502232c81c9a",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "template_label": "Helioform Technologies, Inc. - Indemnification Agreement (Daniel Okafor).pdf",
+      "similarity_threshold": 0.95,
+      "baseline_fields": {
+        "the election of the Board": "(i) by a majority vote of the disinterested directors, even though less",
+        "Name": "Daniel Okafor",
+        "Address": "61 Congress Ave",
+        "Email": "do@helioform.com",
+        "dates": [
+          "April 6, 2026"
+        ]
+      },
+      "rows": [
+        {
+          "document_id": "8976e94e-3ae6-435f-9213-2359038eed42",
+          "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Daniel Okafor).pdf",
+          "fields": {
+            "the election of the Board": "(i) by a majority vote of the disinterested directors, even though less",
+            "Name": "Daniel Okafor",
+            "Address": "61 Congress Ave",
+            "Email": "do@helioform.com",
+            "dates": [
+              "April 6, 2026"
+            ]
+          },
+          "execution_audit": {
+            "status": "partially_executed",
+            "has_company_signature": false,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              15
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": []
+        },
+        {
+          "document_id": "61feab9e-d9fc-49a4-a015-07f3f097ff91",
+          "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Ethan Wright).pdf",
+          "fields": {
+            "the election of the Board": "(i) by a majority vote of the disinterested directors, even though less",
+            "Name": "Ethan Wright",
+            "Address": "1915 Solano Ave.",
+            "Email": "ew@helioform.com",
+            "dates": [
+              "April 6, 2026"
+            ]
+          },
+          "execution_audit": {
+            "status": "partially_executed",
+            "has_company_signature": false,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              15
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "Address",
+            "Email",
+            "Name"
+          ]
+        },
+        {
+          "document_id": "2c329692-7eb9-4988-9e9c-6c68c9c7788a",
+          "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Lena Park) (2).pdf",
+          "fields": {
+            "the election of the Board": "(i) by a majority vote of the disinterested directors, even though less",
+            "Name": "Lena Park",
+            "Address": "318 Alma Ave",
+            "Email": "lp@helioform.com",
+            "dates": [
+              "April 6, 2026"
+            ]
+          },
+          "execution_audit": {
+            "status": "partially_executed",
+            "has_company_signature": false,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              15
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "Address",
+            "Email",
+            "Name"
+          ]
+        },
+        {
+          "document_id": "818da7a0-3852-4b1f-bfa1-d5000a17f0e5",
+          "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Lena Park).pdf",
+          "fields": {
+            "the election of the Board": "(i) by a majority vote of the disinterested directors, even though less",
+            "Name": "Lena Park",
+            "Address": "318 Alma Ave",
+            "Email": "lp@helioform.com",
+            "dates": [
+              "April 6, 2026"
+            ]
+          },
+          "execution_audit": {
+            "status": "partially_executed",
+            "has_company_signature": false,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              15
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "Address",
+            "Email",
+            "Name"
+          ]
+        },
+        {
+          "document_id": "e75ca3f2-3700-4d91-9fb3-3f1d6c68ad8f",
+          "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Maya Castillo) (2).pdf",
+          "fields": {
+            "the election of the Board": "(i) by a majority vote of the disinterested directors, even though less",
+            "Name": "Maya Castillo",
+            "Address": "742 Valencia Street",
+            "Email": "mc@helioform.com",
+            "dates": [
+              "April 6, 2026"
+            ]
+          },
+          "execution_audit": {
+            "status": "partially_executed",
+            "has_company_signature": false,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              15
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "Address",
+            "Email",
+            "Name"
+          ]
+        },
+        {
+          "document_id": "3a70424a-e25a-431f-802a-b80a0d237091",
+          "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Maya Castillo).pdf",
+          "fields": {
+            "the election of the Board": "(i) by a majority vote of the disinterested directors, even though less",
+            "Name": "Maya Castillo",
+            "Address": "742 Valencia Street",
+            "Email": "mc@helioform.com",
+            "dates": [
+              "April 6, 2026"
+            ]
+          },
+          "execution_audit": {
+            "status": "partially_executed",
+            "has_company_signature": false,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              15
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "Address",
+            "Email",
+            "Name"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "ad1ccc7a-f2f9-5e2e-81dc-810bbc213824",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "template_label": "Helioform Technologies, Inc. - Section 83(b) Election Form - Daniel Okafor.pdf",
+      "similarity_threshold": 0.95,
+      "baseline_fields": {
+        "counts": [
+          "1,000 shares"
+        ],
+        "dates": [
+          "May 31, 2025",
+          "April 1, 2027"
+        ]
+      },
+      "rows": [
+        {
+          "document_id": "8b2b1ef2-8c37-44a7-9829-d732ec73475f",
+          "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Daniel Okafor.pdf",
+          "fields": {
+            "counts": [
+              "1,000 shares"
+            ],
+            "dates": [
+              "May 31, 2025",
+              "April 1, 2027"
+            ]
+          },
+          "execution_audit": {
+            "status": "fully_executed",
+            "has_company_signature": true,
+            "has_counterparty_signature": null,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              1
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": []
+        },
+        {
+          "document_id": "ee2bc774-0131-4ff9-b5cc-d07b9f1b4967",
+          "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Ethan Wright.pdf",
+          "fields": {
+            "counts": [
+              "1,000 shares"
+            ],
+            "dates": [
+              "May 31, 2025",
+              "April 1, 2027"
+            ]
+          },
+          "execution_audit": {
+            "status": "fully_executed",
+            "has_company_signature": true,
+            "has_counterparty_signature": null,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              1
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": []
+        },
+        {
+          "document_id": "73f925db-c39d-4c63-a68d-63e4fe6cba15",
+          "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Lena Park.pdf",
+          "fields": {
+            "counts": [
+              "1,000 shares"
+            ],
+            "dates": [
+              "May 31, 2025",
+              "April 1, 2027"
+            ]
+          },
+          "execution_audit": {
+            "status": "fully_executed",
+            "has_company_signature": true,
+            "has_counterparty_signature": null,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              1
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": []
+        },
+        {
+          "document_id": "db6b6575-35a4-4ec1-b0ed-cfecc3b7901f",
+          "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Maya Castillo.pdf",
+          "fields": {
+            "counts": [
+              "1,000 shares"
+            ],
+            "dates": [
+              "May 31, 2025",
+              "April 1, 2027"
+            ]
+          },
+          "execution_audit": {
+            "status": "fully_executed",
+            "has_company_signature": true,
+            "has_counterparty_signature": null,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              1
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": []
+        }
+      ]
+    },
+    {
+      "family_id": "93625ef2-7756-512c-bc49-c7cdba9a855b",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "template_label": "Offer Letter - Grace Holland.pdf",
+      "similarity_threshold": 0.95,
+      "baseline_fields": {
+        "Anticipated Start Date": "May 11, 2026",
+        "Attachment A": "Confidential Information and Invention Assignment Agreement",
+        "counts": [
+          "40,000 shares"
+        ],
+        "dates": [
+          "May 4, 2026",
+          "May 5, 2026",
+          "May 11, 2026"
+        ],
+        "vesting": [
+          " The Equity Award will vest and become exercisable (as applicable) over four (4)years at the rate of 25% of the total number of Equity Award shares on the 1year anniversary of y",
+          "ch monthly anniversary thereafter, subject to your continuous service with the Company through each vesting date"
+        ]
+      },
+      "rows": [
+        {
+          "document_id": "9e782edc-c5d2-441a-aae2-8d6a82fff3f1",
+          "filename": "Offer Letter - Grace Holland.pdf",
+          "fields": {
+            "Anticipated Start Date": "May 11, 2026",
+            "Attachment A": "Confidential Information and Invention Assignment Agreement",
+            "counts": [
+              "40,000 shares"
+            ],
+            "dates": [
+              "May 4, 2026",
+              "May 5, 2026",
+              "May 11, 2026"
+            ],
+            "vesting": [
+              " The Equity Award will vest and become exercisable (as applicable) over four (4)years at the rate of 25% of the total number of Equity Award shares on the 1year anniversary of y",
+              "ch monthly anniversary thereafter, subject to your continuous service with the Company through each vesting date"
+            ]
+          },
+          "execution_audit": {
+            "status": "fully_executed",
+            "has_company_signature": true,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [
+              "[Year]"
+            ],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              4
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": []
+        },
+        {
+          "document_id": "175a7d9d-e653-4755-9e34-e0f49a2302e5",
+          "filename": "Offer Letter - Mei Chen.pdf",
+          "fields": {
+            "Anticipated Start Date": "May 11, 2026",
+            "Attachment A": "Confidential Information and Invention Assignment Agreement",
+            "counts": [
+              "25,000 shares"
+            ],
+            "dates": [
+              "May 4, 2026",
+              "May 5, 2026",
+              "May 11, 2026"
+            ],
+            "vesting": [
+              " The Equity Award will vest and become exercisable (as applicable) over four (4)years at the rate of 25% of the total number of Equity Award shares on the 1year anniversary of y",
+              "ch monthly anniversary thereafter, subject to your continuous service with the Company through each vesting date"
+            ]
+          },
+          "execution_audit": {
+            "status": "fully_executed",
+            "has_company_signature": true,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [
+              "[Year]"
+            ],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              4
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "counts"
+          ]
+        },
+        {
+          "document_id": "fcc42816-b8d8-4a16-844e-75bafc053e1d",
+          "filename": "Offer Letter - Sam Ruiz.pdf",
+          "fields": {
+            "Anticipated Start Date": "May 11, 2026",
+            "Attachment A": "Confidential Information and Invention Assignment Agreement",
+            "counts": [
+              "15,000 shares"
+            ],
+            "dates": [
+              "May 4, 2026",
+              "May 5, 2026",
+              "May 11, 2026"
+            ],
+            "vesting": [
+              " The Equity Award will vest and become exercisable (as applicable) over four (4)years at the rate of 25% of the total number of Equity Award shares on the 1year anniversary of y",
+              "ch monthly anniversary thereafter, subject to your continuous service with the Company through each vesting date"
+            ]
+          },
+          "execution_audit": {
+            "status": "fully_executed",
+            "has_company_signature": true,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [
+              "[Year]"
+            ],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              4
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "counts"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "dcd486b1-7a69-52e5-95cf-c1dcc55278e2",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "template_label": "Option Agreement - Grace Holland.pdf",
+      "similarity_threshold": 0.95,
+      "baseline_fields": {
+        "Date of Grant": "May 13, 2026",
+        "Exercise Price Per Share": "USD$$0.00003",
+        "Total Number of Shares": "40,000",
+        "Total Exercise Price": "USD$1.20",
+        "Type of Option": "40,000 Shares Incentive Stock Option",
+        "Expiration Date": "May 13, 2036",
+        "Schedule": "terminate (and provided that no vesting shall occur",
+        "Termination Period": "You may exercise this Option for 3months after the",
+        "Transferability": "You may not transfer this Option except as set forth in",
+        "By": "/s/ Maya Castillo",
+        "Name": "Maya Castillo",
+        "Title": "CEO",
+        "Securities Law Notice": "Unless otherwise noted, neither the Company nor the Shares are",
+        "parties": [
+          ", hereby grants to the person ",
+          ", and ____________________ ",
+          " I, ____________________, spouse of ____________________ "
+        ],
+        "counts": [
+          "40,000 Shares"
+        ],
+        "dates": [
+          "May 13, 2026",
+          "May 13, 2036"
+        ],
+        "vesting": [
+          "0,000 Shares Incentive Stock Option 0Shares Nonstatutory Stock Option Expiration Date: May 13, 2036 Vesting Commencement May 13, 2026 Date: Vesting/Exercise So long as your Continuous Service Status does not Schedule: terminate (and provided that no vesting",
+          "therwise determined by the Company in its sole discretion), the Shares underlying this Option shall vest and become exercisable in accordance with the following schedule: 25%of the Total Number of Shares shall vest and become exercisable on the 12–month ",
+          "anniversary of the Vesting Commencement Date and 1/48thof the Total Number of Shares shall vest and become exercisableon the sameday ofeach month thereafter (and if there is no corresponding day, the last day of the month)",
+          " In addition, you agree and acknowledge that your rights to any Shares underlying this Option will vest only as you provide services to the Company over time, that the grant of this Option is not as consideration for services you rendered to the Company",
+          " This Option shall be exercisable during its term in accordance with the Vesting/Exercise Schedule set out in the Notice, with the provisions of Section7(c) of the Plan, and as follows: (a) Right to Exercise",
+          " (ii) As a condition to the grant, vesting and exercise of this Option and as further set forth in Section 9 of the Plan, Optionee hereby agrees to make adequate provision for the satisfaction",
+          ", required deductions, or other payments, if any (“Tax-Related Items”), which arise upon the grant, vesting or exercise of this Option, ownership or disposition of Shares, receipt of dividends, if any, or otherwise in connection with this Option or the Shar",
+          "as but not limited to personal income tax returns or reporting statements in relation to the grant, vesting or exercise of this Option, the holding of Shares or any bank or brokerage account, the subsequent sale of Shares, and the receipt of any dividends",
+          "t the Applicable Laws of the country in which Optionee is residing or working at the time of grant, vesting, and/or exercise of this Option (including any rules or regulations governing securities, foreign exchange, tax, labor or other matters) may restrict",
+          "licable Laws of the country in which Optionee is residing or working at the time of grant, holding, vesting, and exercise of the Option or the ownership or sale of Shares received pursuant to the Option (including any rules or regulations governing securiti"
+        ]
+      },
+      "rows": [
+        {
+          "document_id": "c0a783fa-3217-4f7c-8bb3-330685002473",
+          "filename": "Option Agreement - Grace Holland.pdf",
+          "fields": {
+            "Date of Grant": "May 13, 2026",
+            "Exercise Price Per Share": "USD$$0.00003",
+            "Total Number of Shares": "40,000",
+            "Total Exercise Price": "USD$1.20",
+            "Type of Option": "40,000 Shares Incentive Stock Option",
+            "Expiration Date": "May 13, 2036",
+            "Schedule": "terminate (and provided that no vesting shall occur",
+            "Termination Period": "You may exercise this Option for 3months after the",
+            "Transferability": "You may not transfer this Option except as set forth in",
+            "By": "/s/ Maya Castillo",
+            "Name": "Maya Castillo",
+            "Title": "CEO",
+            "Securities Law Notice": "Unless otherwise noted, neither the Company nor the Shares are",
+            "parties": [
+              ", hereby grants to the person ",
+              ", and ____________________ ",
+              " I, ____________________, spouse of ____________________ "
+            ],
+            "counts": [
+              "40,000 Shares"
+            ],
+            "dates": [
+              "May 13, 2026",
+              "May 13, 2036"
+            ],
+            "vesting": [
+              "0,000 Shares Incentive Stock Option 0Shares Nonstatutory Stock Option Expiration Date: May 13, 2036 Vesting Commencement May 13, 2026 Date: Vesting/Exercise So long as your Continuous Service Status does not Schedule: terminate (and provided that no vesting",
+              "therwise determined by the Company in its sole discretion), the Shares underlying this Option shall vest and become exercisable in accordance with the following schedule: 25%of the Total Number of Shares shall vest and become exercisable on the 12–month ",
+              "anniversary of the Vesting Commencement Date and 1/48thof the Total Number of Shares shall vest and become exercisableon the sameday ofeach month thereafter (and if there is no corresponding day, the last day of the month)",
+              " In addition, you agree and acknowledge that your rights to any Shares underlying this Option will vest only as you provide services to the Company over time, that the grant of this Option is not as consideration for services you rendered to the Company",
+              " This Option shall be exercisable during its term in accordance with the Vesting/Exercise Schedule set out in the Notice, with the provisions of Section7(c) of the Plan, and as follows: (a) Right to Exercise",
+              " (ii) As a condition to the grant, vesting and exercise of this Option and as further set forth in Section 9 of the Plan, Optionee hereby agrees to make adequate provision for the satisfaction",
+              ", required deductions, or other payments, if any (“Tax-Related Items”), which arise upon the grant, vesting or exercise of this Option, ownership or disposition of Shares, receipt of dividends, if any, or otherwise in connection with this Option or the Shar",
+              "as but not limited to personal income tax returns or reporting statements in relation to the grant, vesting or exercise of this Option, the holding of Shares or any bank or brokerage account, the subsequent sale of Shares, and the receipt of any dividends",
+              "t the Applicable Laws of the country in which Optionee is residing or working at the time of grant, vesting, and/or exercise of this Option (including any rules or regulations governing securities, foreign exchange, tax, labor or other matters) may restrict",
+              "licable Laws of the country in which Optionee is residing or working at the time of grant, holding, vesting, and exercise of the Option or the ownership or sale of Shares received pursuant to the Option (including any rules or regulations governing securiti"
+            ]
+          },
+          "execution_audit": {
+            "status": "fully_executed",
+            "has_company_signature": true,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              3
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": []
+        },
+        {
+          "document_id": "3e955c0c-ccbf-4c31-b553-1f9a64350b19",
+          "filename": "Option Agreement - Mei Chen.pdf",
+          "fields": {
+            "Date of Grant": "May 13, 2026",
+            "Exercise Price Per Share": "USD$$0.00003",
+            "Total Number of Shares": "25,000",
+            "Total Exercise Price": "USD$0.75",
+            "Type of Option": "25,000 Shares Incentive Stock Option",
+            "Expiration Date": "May 13, 2036",
+            "Schedule": "terminate (and provided that no vesting shall occur",
+            "Termination Period": "You may exercise this Option for 3months after the",
+            "Transferability": "You may not transfer this Option except as set forth in",
+            "By": "/s/ Maya Castillo",
+            "Name": "Maya Castillo",
+            "Title": "CEO",
+            "Securities Law Notice": "Unless otherwise noted, neither the Company nor the Shares are",
+            "parties": [
+              ", hereby grants to the person ",
+              ", and ____________________ ",
+              " I, ____________________, spouse of ____________________ "
+            ],
+            "counts": [
+              "25,000 Shares"
+            ],
+            "dates": [
+              "May 13, 2026",
+              "May 13, 2036"
+            ],
+            "vesting": [
+              "5,000 Shares Incentive Stock Option 0Shares Nonstatutory Stock Option Expiration Date: May 13, 2036 Vesting Commencement May 13, 2026 Date: Vesting/Exercise So long as your Continuous Service Status does not Schedule: terminate (and provided that no vesting",
+              "therwise determined by the Company in its sole discretion), the Shares underlying this Option shall vest and become exercisable in accordance with the following schedule: 25%of the Total Number of Shares shall vest and become exercisable on the 12–month ",
+              "anniversary of the Vesting Commencement Date and 1/48thof the Total Number of Shares shall vest and become exercisableon the sameday ofeach month thereafter (and if there is no corresponding day, the last day of the month)",
+              " In addition, you agree and acknowledge that your rights to any Shares underlying this Option will vest only as you provide services to the Company over time, that the grant of this Option is not as consideration for services you rendered to the Company",
+              " This Option shall be exercisable during its term in accordance with the Vesting/Exercise Schedule set out in the Notice, with the provisions of Section7(c) of the Plan, and as follows: (a) Right to Exercise",
+              " (ii) As a condition to the grant, vesting and exercise of this Option and as further set forth in Section 9 of the Plan, Optionee hereby agrees to make adequate provision for the satisfaction",
+              ", required deductions, or other payments, if any (“Tax-Related Items”), which arise upon the grant, vesting or exercise of this Option, ownership or disposition of Shares, receipt of dividends, if any, or otherwise in connection with this Option or the Shar",
+              "as but not limited to personal income tax returns or reporting statements in relation to the grant, vesting or exercise of this Option, the holding of Shares or any bank or brokerage account, the subsequent sale of Shares, and the receipt of any dividends",
+              "t the Applicable Laws of the country in which Optionee is residing or working at the time of grant, vesting, and/or exercise of this Option (including any rules or regulations governing securities, foreign exchange, tax, labor or other matters) may restrict",
+              "licable Laws of the country in which Optionee is residing or working at the time of grant, holding, vesting, and exercise of the Option or the ownership or sale of Shares received pursuant to the Option (including any rules or regulations governing securiti"
+            ]
+          },
+          "execution_audit": {
+            "status": "fully_executed",
+            "has_company_signature": true,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              3
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "Total Exercise Price",
+            "Total Number of Shares",
+            "Type of Option",
+            "counts",
+            "vesting"
+          ]
+        },
+        {
+          "document_id": "414bb50d-3097-4cfe-bebd-2833d731c9ba",
+          "filename": "Option Agreement - Sam Ruiz.pdf",
+          "fields": {
+            "Date of Grant": "May 13, 2026",
+            "Exercise Price Per Share": "USD$$0.00003",
+            "Total Number of Shares": "15,000",
+            "Total Exercise Price": "USD$0.45",
+            "Type of Option": "15,000 Shares Incentive Stock Option",
+            "Expiration Date": "May 13, 2036",
+            "Schedule": "terminate (and provided that no vesting shall occur",
+            "Termination Period": "You may exercise this Option for 3months after the",
+            "Transferability": "You may not transfer this Option except as set forth in",
+            "By": "/s/ Maya Castillo",
+            "Name": "Maya Castillo",
+            "Title": "CEO",
+            "Securities Law Notice": "Unless otherwise noted, neither the Company nor the Shares are",
+            "parties": [
+              ", hereby grants to the person ",
+              ", and ____________________ ",
+              " I, ____________________, spouse of ____________________ "
+            ],
+            "counts": [
+              "15,000 Shares"
+            ],
+            "dates": [
+              "May 13, 2026",
+              "May 13, 2036"
+            ],
+            "vesting": [
+              "5,000 Shares Incentive Stock Option 0Shares Nonstatutory Stock Option Expiration Date: May 13, 2036 Vesting Commencement May 13, 2026 Date: Vesting/Exercise So long as your Continuous Service Status does not Schedule: terminate (and provided that no vesting",
+              "therwise determined by the Company in its sole discretion), the Shares underlying this Option shall vest and become exercisable in accordance with the following schedule: 25%of the Total Number of Shares shall vest and become exercisable on the 12–month ",
+              "anniversary of the Vesting Commencement Date and 1/48thof the Total Number of Shares shall vest and become exercisableon the sameday ofeach month thereafter (and if there is no corresponding day, the last day of the month)",
+              " In addition, you agree and acknowledge that your rights to any Shares underlying this Option will vest only as you provide services to the Company over time, that the grant of this Option is not as consideration for services you rendered to the Company",
+              " This Option shall be exercisable during its term in accordance with the Vesting/Exercise Schedule set out in the Notice, with the provisions of Section7(c) of the Plan, and as follows: (a) Right to Exercise",
+              " (ii) As a condition to the grant, vesting and exercise of this Option and as further set forth in Section 9 of the Plan, Optionee hereby agrees to make adequate provision for the satisfaction",
+              ", required deductions, or other payments, if any (“Tax-Related Items”), which arise upon the grant, vesting or exercise of this Option, ownership or disposition of Shares, receipt of dividends, if any, or otherwise in connection with this Option or the Shar",
+              "as but not limited to personal income tax returns or reporting statements in relation to the grant, vesting or exercise of this Option, the holding of Shares or any bank or brokerage account, the subsequent sale of Shares, and the receipt of any dividends",
+              "t the Applicable Laws of the country in which Optionee is residing or working at the time of grant, vesting, and/or exercise of this Option (including any rules or regulations governing securities, foreign exchange, tax, labor or other matters) may restrict",
+              "licable Laws of the country in which Optionee is residing or working at the time of grant, holding, vesting, and exercise of the Option or the ownership or sale of Shares received pursuant to the Option (including any rules or regulations governing securiti"
+            ]
+          },
+          "execution_audit": {
+            "status": "fully_executed",
+            "has_company_signature": true,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              3
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "Total Exercise Price",
+            "Total Number of Shares",
+            "Type of Option",
+            "counts",
+            "vesting"
+          ]
+        }
+      ]
+    },
+    {
+      "family_id": "0d291a27-13bf-5935-b7e6-7440f8c4dec1",
+      "matter_id": "572eb866-6814-4d62-93a2-3d4f0b467b1d",
+      "template_label": "SAFE - Felix Brennan.pdf",
+      "similarity_threshold": 0.95,
+      "baseline_fields": {
+        "but not limited to": "(i) other Safes; (ii) convertible promissory notes and other convertible debt instruments; and (iii)",
+        "Name": "Maya Castillo",
+        "Title": "CEO",
+        "Email": "felix@brennan.info",
+        "dates": [
+          "May 13, 2026"
+        ],
+        "acceleration": [
+          "ate any material judgment, statute, rule or regulation applicable to the Company; (ii)result in the acceleration of any material debt or contract to which the Company is a party or by which it is bound; or (iii)result in the creation or imposition of any lien on any property, asset or revenue of the Company or "
+        ]
+      },
+      "rows": [
+        {
+          "document_id": "4138d358-b036-4573-b1e8-d6eaa95dee23",
+          "filename": "SAFE - Felix Brennan.pdf",
+          "fields": {
+            "but not limited to": "(i) other Safes; (ii) convertible promissory notes and other convertible debt instruments; and (iii)",
+            "Name": "Maya Castillo",
+            "Title": "CEO",
+            "Email": "felix@brennan.info",
+            "dates": [
+              "May 13, 2026"
+            ],
+            "acceleration": [
+              "ate any material judgment, statute, rule or regulation applicable to the Company; (ii)result in the acceleration of any material debt or contract to which the Company is a party or by which it is bound; or (iii)result in the creation or imposition of any lien on any property, asset or revenue of the Company or "
+            ]
+          },
+          "execution_audit": {
+            "status": "fully_executed",
+            "has_company_signature": true,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              7
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": []
+        },
+        {
+          "document_id": "5b3007c8-531e-46e7-adf4-4aa61a49259a",
+          "filename": "SAFE - Foxglove Ventures, LLC.pdf",
+          "fields": {
+            "but not limited to": "(i) other Safes; (ii) convertible promissory notes and other convertible debt instruments; and (iii)",
+            "Name": "Owen Marsh",
+            "Title": "Manager",
+            "Email": "omarsh@foxglove.vc",
+            "dates": [
+              "May 13, 2026"
+            ],
+            "acceleration": [
+              "ate any material judgment, statute, rule or regulation applicable to the Company; (ii)result in the acceleration of any material debt or contract to which the Company is a party or by which it is bound; or (iii)result in the creation or imposition of any lien on any property, asset or revenue of the Company or "
+            ]
+          },
+          "execution_audit": {
+            "status": "fully_executed",
+            "has_company_signature": true,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              7
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "Email",
+            "Name",
+            "Title"
+          ]
+        },
+        {
+          "document_id": "a6b953e4-1f1a-450e-a147-bdc198f28e8d",
+          "filename": "SAFE - Ridge Fund II, LP.pdf",
+          "fields": {
+            "but not limited to": "(i) other Safes; (ii) convertible promissory notes and other convertible debt instruments; and (iii)",
+            "Name": "Maya Castillo",
+            "Title": "Managing Partner",
+            "Email": "dana@ridgefund.com",
+            "dates": [
+              "May 13, 2026"
+            ],
+            "acceleration": [
+              "ate any material judgment, statute, rule or regulation applicable to the Company; (ii)result in the acceleration of any material debt or contract to which the Company is a party or by which it is bound; or (iii)result in the creation or imposition of any lien on any property, asset or revenue of the Company or "
+            ]
+          },
+          "execution_audit": {
+            "status": "fully_executed",
+            "has_company_signature": true,
+            "has_counterparty_signature": true,
+            "unfilled_brackets": [],
+            "is_blank_form_exhibit": false,
+            "signature_pages": [
+              7
+            ],
+            "notes": null
+          },
+          "differs_from_baseline": [
+            "Email",
+            "Title"
+          ]
+        }
+      ]
+    }
+  ]
+}
