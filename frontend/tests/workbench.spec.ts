@@ -13,6 +13,13 @@ test("review a cited redline, resolve a conflict, follow the run and open a bran
     role: "target_docx",
     execution_audit: { status: "not_applicable" },
   };
+  const source = {
+    ...draft,
+    id: "source",
+    head_version_id: "v2",
+    filename: "Terms.pdf",
+    role: "source_pdf",
+  };
   const issue = {
     id: "i",
     state: "OPEN",
@@ -26,7 +33,10 @@ test("review a cited redline, resolve a conflict, follow the run and open a bran
     r.fulfill({
       contentType: "text/javascript",
       body: `window.DocsAPI={DocEditor:class {
- constructor(id,cfg){document.getElementById(id).textContent=cfg.token}
+ constructor(id,cfg){
+   document.getElementById(id).textContent=cfg.token;
+   cfg.events.onDocumentReady();
+ }
  destroyEditor(){}
  }}`,
     }),
@@ -41,7 +51,7 @@ test("review a cited redline, resolve a conflict, follow the run and open a bran
       case "matters/m/inventory":
         return send({
           matter: { name: "Series A" },
-          documents: uploaded ? [draft] : [],
+          documents: uploaded ? [draft, source] : [],
           missing_sources: [],
         });
       case "matters/m/upload-url":
@@ -68,6 +78,12 @@ test("review a cited redline, resolve a conflict, follow the run and open a bran
           }],
           evidence_links: [],
           family_deltas: [],
+        });
+      case "documents/source/versions/v2/review":
+        return send({
+          document: source,
+          version: { id: "v2", document_id: "source", version_num: 1 },
+          clauses: [],
         });
       case "documents/draft/versions/v1/review":
         return send({
@@ -121,6 +137,19 @@ test("review a cited redline, resolve a conflict, follow the run and open a bran
           body: 'id: 1\nevent: run.completed\ndata: {"id":1,"event_type":"run.completed","redacted_payload_json":{}}\n\n',
         });
       case "editor/config":
+        if (req.postDataJSON().document_id === "source") {
+          expect(req.postDataJSON()).toEqual({
+            document_id: "source",
+            version_id: "v2",
+            mode: "view",
+          });
+          return route.fulfill({ status: 503 });
+        }
+        expect(req.postDataJSON()).toEqual({
+          document_id: "draft",
+          version_id: "v1",
+          mode: "edit",
+        });
         return send({
           config: {},
           token: "Signed branch",
@@ -166,10 +195,17 @@ test("review a cited redline, resolve a conflict, follow the run and open a bran
   });
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await expect(page.getByText("run.completed")).toBeVisible();
-  await page.getByText("Edit branch").click();
+  await page.getByRole("button", { name: "Edit in ONLYOFFICE" }).click();
   await expect(page.getByText("Signed branch")).toBeVisible();
+  await expect(page.getByText("Opening ONLYOFFICE…")).toBeHidden();
   await page.getByText("Back to review").click();
   await expect(page.locator("ins")).toHaveText("120 days");
+
+  await page.getByLabel("Document", { exact: true }).selectOption("source");
+  await page.getByRole("button", { name: "View in ONLYOFFICE" }).click();
+  await expect(page.getByRole("alert")).toContainText("ONLYOFFICE unavailable");
+  await page.getByText("Return to review").click();
+  await expect(page.getByLabel("Document", { exact: true })).toHaveValue("source");
 });
 
 test("accepts more uploads while a scanned PDF is processing", async ({

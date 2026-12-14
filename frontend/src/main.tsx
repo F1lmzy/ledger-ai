@@ -17,7 +17,8 @@ import type * as C from "../../packages/contracts/ts/contracts";
 import { api, lookup, upload } from "./api";
 import { Paper, Facts, Issues } from "./Drawer";
 import { Source } from "./Source";
-import { Editor } from "./Editor";
+import { Editor, type OfficeSession } from "./Editor";
+import { ReviewHistory, type History } from "./History";
 import { active, useTimeline } from "./Timeline";
 import "./style.css";
 
@@ -32,6 +33,22 @@ function Home() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
+  const [recent, list] = useState<
+    {
+      id: string;
+      name: string;
+      active: number;
+      documents: number;
+      updated_at: string;
+    }[]
+  >([]);
+  useEffect(() => {
+    api<typeof recent>("matters")
+      .then((rows) => {
+        if (Array.isArray(rows)) list(rows);
+      })
+      .catch(() => setError("Matter list unavailable. Refresh to retry."));
+  }, []);
   return (
     <main className="home">
       <nav>
@@ -94,6 +111,20 @@ function Home() {
           >
             {open ? "Create a new matter" : "Open an existing matter"}
           </button>
+          {recent.length > 0 && (
+            <div className="max-h-60 overflow-auto">
+              <h2>Recent matters</h2>
+              {recent.map((m) => (
+                <article key={m.id}>
+                  <a href={"?matter=" + m.id}>{m.name}</a>
+                  <small>
+                    {m.documents} files · {m.active} active ·{" "}
+                    {new Date(m.updated_at).toLocaleString()}
+                  </small>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
         <aside>
           <Scale size={42} strokeWidth={1.3} />
@@ -105,7 +136,7 @@ function Home() {
             <b>02</b> Upload supporting documents.
           </p>
           <p>
-            <b>03</b> Review changes against cited evidence.
+            <b>03</b> Review citations and edit your draft in ONLYOFFICE.
           </p>
         </aside>
       </div>
@@ -168,25 +199,35 @@ const tabs = {
   Issues: TriangleAlert,
   Activity: Activity,
   Files: Files,
+  History: BookOpen,
 };
 type Tab = keyof typeof tabs | "Citation";
 function Workspace({ mid }: { mid: string }) {
   const base = "matters/" + encodeURIComponent(mid);
   const [inventory, setInventory] = useState<C.MatterInventoryResponse>();
   const [ledger, setLedger] = useState<C.MatterLedgerResponse>();
-  const [selected, select] = useState("");
+  const params = new URLSearchParams(location.search);
+  const [selected, select] = useState(params.get("doc") ?? "");
+  const [pinned, pin] = useState(params.get("version") ?? "");
+  const [history, setHistory] = useState<History>();
+  const [runs, setRuns] = useState<
+    (C.WorkflowRun & { base_version?: string })[]
+  >([]);
   const docs = inventory?.documents ?? [];
   const document =
     docs.find((d) => d.id === selected) ??
     docs.find((d) => d.role.startsWith("target_")) ??
     docs[0];
   const id = document?.id;
-  const version = document?.head_version_id;
+  const version = pinned || document?.head_version_id;
   const [review, setReview] = useState<C.DocumentReviewResponse>();
-  const [branch, setBranch] = useState<C.DocumentVersion>();
+  const [office, setOffice] = useState<OfficeSession>();
   const [source, setSource] = useState<C.SpanDetailResponse>();
   const [output, setOutput] = useState<C.ExportDocumentResponse>();
-  const [tab, setTab] = useState<Tab>("Integrity");
+  const initialTab = params.get("tab");
+  const [tab, setTab] = useState<Tab>(
+    initialTab && initialTab in tabs ? (initialTab as Tab) : "Integrity",
+  );
   const [focus, setFocus] = useState("");
   const [run, setRun] = useState<C.WorkflowRun | null>(null);
   const [mode, setMode] = useState("full");
@@ -200,9 +241,54 @@ function Workspace({ mid }: { mid: string }) {
   const refresh = useCallback(() => bump((r) => r + 1), []);
   const { events, message } = useTimeline(run, setRun, refresh);
   const target = document?.role.startsWith("target_");
-  const uploadsLocked = busy || !!branch || !!active(run);
+  const uploadsLocked = busy || !!office || !!active(run);
   const working = busy || pending.length > 0;
   const locked = uploadsLocked || pending.length > 0;
+
+  useEffect(() => {
+    const query = new URLSearchParams({ matter: mid, tab });
+    if (id) query.set("doc", id);
+    if (pinned) query.set("version", pinned);
+    if (run) query.set("run", run.id);
+    window.history.replaceState(null, "", "?" + query);
+  }, [mid, id, pinned, tab, run?.id]);
+
+  const initialRun = useRef(params.get("run"));
+  useEffect(() => {
+    const ctrl = new AbortController();
+    api<C.WorkflowRun[]>(base + "/runs", undefined, ctrl.signal)
+      .then((rows) => {
+        if (!Array.isArray(rows)) return;
+        setRuns(rows);
+        setRun(
+          (prev) =>
+            prev ??
+            rows.find((r) => r.id === initialRun.current) ??
+            rows[0] ??
+            null,
+        );
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [base, revision]);
+
+  useEffect(() => {
+    setHistory(undefined);
+    if (!id) return;
+    const ctrl = new AbortController();
+    const load = () =>
+      api<History>("documents/" + id + "/history", undefined, ctrl.signal)
+        .then((h) => {
+          if (h?.versions) setHistory(h);
+        })
+        .catch(() => {});
+    void load();
+    const timer = tab === "History" ? setInterval(load, 5000) : undefined;
+    return () => {
+      ctrl.abort();
+      clearInterval(timer);
+    };
+  }, [id, revision, tab]);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -260,7 +346,7 @@ function Workspace({ mid }: { mid: string }) {
     workers.current++;
     try {
       const result = await upload(mid, file, draft);
-      if (file === latestDraft.current) select(result.document.id);
+      if (file === latestDraft.current) choose(result.document.id);
       refresh();
     } catch (err) {
       const message = file.name + ": " + err;
@@ -302,11 +388,13 @@ function Workspace({ mid }: { mid: string }) {
       });
   }
   function close() {
-    setBranch(undefined);
+    setOffice(undefined);
+    setTab("History");
     refresh();
   }
   const choose = (next: string) => {
     select(next);
+    pin("");
     setOutput(undefined);
   };
   const format = document?.role.endsWith("pdf") ? "docx" : "pdf";
@@ -323,6 +411,14 @@ function Workspace({ mid }: { mid: string }) {
       drawer.current?.scrollIntoView({ block: "nearest" });
   }, [tab, focus]);
   const current = review?.version.id === version ? review : undefined;
+  const baseVersion = runs.find((r) => r.id === run?.id)?.base_version;
+  const runAction = (verb: string) =>
+    run &&
+    act(
+      async () =>
+        setRun(await api<C.WorkflowRun>("runs/" + run.id + "/" + verb, {})),
+      true,
+    );
   return (
     <main className="workspace">
       <nav>
@@ -355,7 +451,7 @@ function Workspace({ mid }: { mid: string }) {
         </select>
         <button
           className="primary"
-          disabled={!target || locked}
+          disabled={!target || locked || !!pinned}
           onClick={() =>
             act(async () => {
               const response = await api<C.RunResponse>(base + "/runs", {
@@ -371,23 +467,49 @@ function Workspace({ mid }: { mid: string }) {
           {active(run) ? run?.status : "Run"}
         </button>
       </nav>
-      {active(run) && <header>{run?.current_phase || "Starting draft…"}</header>}
-      {run?.status === "FAILED" && <header role="alert">{run.error_message || "Draft failed"}</header>}
-      {run?.status === "COMPLETED" && run.progress_json?.edits !== undefined && (
+      {pinned && (
         <header>
-          <strong>Requires counsel review</strong>
-          <span>{String(run.progress_json.edits)} edits · {String(run.progress_json.open_comments)} open comments · {String(run.progress_json.rejected)} rejected</span>
-          <button onClick={() => setTab("Issues")}>
-            {ledger?.issues.filter(i => i.state === "OPEN" && i.severity === "BLOCKING").length ?? 0} blocking issues
-          </button>
-          <a href={"/api/" + base + "/closing-issues"} download>Closing issues list</a>
+          Historical or branch version · v{current?.version.version_num}{" "}
+          <button onClick={() => pin("")}>Return to canonical</button>
         </header>
       )}
+      {history && history.head !== document?.head_version_id && (
+        <header>
+          Another session updated the draft.{" "}
+          <button onClick={refresh}>Load changes</button>
+        </header>
+      )}
+      {active(run) && (
+        <header>{run?.current_phase || "Starting draft…"}</header>
+      )}
+      {run?.status === "FAILED" && (
+        <header role="alert">{run.error_message || "Draft failed"}</header>
+      )}
+      {run?.status === "COMPLETED" &&
+        run.progress_json?.edits !== undefined && (
+          <header>
+            <strong>Requires counsel review</strong>
+            <span>
+              {String(run.progress_json.edits)} edits ·{" "}
+              {String(run.progress_json.open_comments)} open comments ·{" "}
+              {String(run.progress_json.rejected)} rejected
+            </span>
+            <button onClick={() => setTab("Issues")}>
+              {ledger?.issues.filter(
+                (i) => i.state === "OPEN" && i.severity === "BLOCKING",
+              ).length ?? 0}{" "}
+              blocking issues
+            </button>
+            <a href={"/api/" + base + "/closing-issues"} download>
+              Closing issues list
+            </a>
+          </header>
+        )}
       {pending.length > 0 && (
         <header role="status">
           Uploading and indexing {pending[0].name}
-          {pending.length > 1 && ` and ${pending.length - 1} more`}… Keep this tab
-          open. You can add more files during OCR.
+          {pending.length > 1 && ` and ${pending.length - 1} more`}… Keep this
+          tab open. You can add more files during OCR.
         </header>
       )}
       {error && (
@@ -405,7 +527,7 @@ function Workspace({ mid }: { mid: string }) {
               className="flex-1 min-w-32"
               aria-label="Document"
               value={id ?? ""}
-              disabled={!id || !!branch || working}
+              disabled={!id || !!office || working}
               onChange={(e) => choose(e.target.value)}
             >
               {!id && <option>Documents</option>}
@@ -415,23 +537,47 @@ function Workspace({ mid }: { mid: string }) {
                 </option>
               ))}
             </select>
-            {branch ? (
-              <button onClick={close}>Back to review</button>
+            {office ? (
+              <>
+                <span>
+                  ONLYOFFICE ·{" "}
+                  {office.mode === "edit"
+                    ? "Saves to a review branch"
+                    : "Read-only"}
+                </span>
+                <button onClick={close}>Back to review</button>
+              </>
             ) : (
               <>
                 {current?.download_url && (
-                  <a href={current.download_url} download={current.document.filename}>Download</a>
-                )}
-                {target && current && (
-                  <button
-                    disabled={locked}
-                    onClick={() => setBranch(current.version)}
+                  <a
+                    href={current.download_url}
+                    download={current.document.filename}
                   >
-                    <PanelsTopLeft /> Edit branch
+                    Download
+                  </a>
+                )}
+                {id && version && (
+                  <button
+                    className="primary"
+                    disabled={working || (target && locked)}
+                    onClick={() =>
+                      setOffice({
+                        document_id: id,
+                        version_id: version,
+                        mode: target ? "edit" : "view",
+                      })
+                    }
+                  >
+                    <PanelsTopLeft />
+                    {target ? "Edit in ONLYOFFICE" : "View in ONLYOFFICE"}
                   </button>
                 )}
                 {version && (
-                  <button disabled={working} onClick={() => act(exportDocument)}>
+                  <button
+                    disabled={working}
+                    onClick={() => act(exportDocument)}
+                  >
                     Export {format.toUpperCase()}
                   </button>
                 )}
@@ -440,12 +586,8 @@ function Workspace({ mid }: { mid: string }) {
           </div>
           {output && <ExportResult output={output} />}
           <div className="scroll">
-            {branch ? (
-              <Editor
-                document_id={branch.document_id}
-                version_id={branch.id}
-                close={close}
-              />
+            {office ? (
+              <Editor session={office} close={close} />
             ) : current ? (
               <Paper
                 review={current}
@@ -512,9 +654,78 @@ function Workspace({ mid }: { mid: string }) {
                 focus={focus}
               />
             )}
+            {tab === "History" &&
+              (history && current && version ? (
+                <ReviewHistory
+                  key={version}
+                  version={version}
+                  history={history}
+                  choose={pin}
+                  refresh={refresh}
+                  clauses={target ? current.clauses : []}
+                />
+              ) : (
+                <p>History unavailable. Refresh to retry.</p>
+              ))}
             {tab === "Activity" && (
               <>
                 <h2>{run?.status ?? "No runs this session"}</h2>
+                {runs.length > 0 && (
+                  <select
+                    className="w-full"
+                    value={run?.id}
+                    onChange={(e) =>
+                      setRun(runs.find((r) => r.id === e.target.value) ?? null)
+                    }
+                  >
+                    {runs.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {new Date(r.created_at).toLocaleString()} · {r.status}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                {run && (
+                  <>
+                    {active(run) && (
+                      <button onClick={() => runAction("cancel")}>
+                        Cancel run
+                      </button>
+                    )}
+                    {["FAILED", "CANCELLED"].includes(run.status) && (
+                      <button onClick={() => runAction("retry")}>
+                        Retry with latest inputs
+                      </button>
+                    )}
+                    <article>
+                      <a href={"/api/runs/" + run.id + "/report"} download>
+                        Download run snapshot
+                      </a>
+                      {baseVersion && (
+                        <button
+                          className="link"
+                          onClick={() => {
+                            choose(run.target_document_id ?? "");
+                            pin(baseVersion);
+                          }}
+                        >
+                          Review input
+                        </button>
+                      )}
+                      {typeof run.progress_json?.version_id === "string" && (
+                        <button
+                          className="link"
+                          onClick={() => {
+                            choose(run.target_document_id ?? "");
+                            pin(String(run.progress_json.version_id));
+                          }}
+                        >
+                          Review result
+                        </button>
+                      )}
+                    </article>
+                  </>
+                )}
                 <p>{message || run?.error_message || run?.current_phase}</p>
                 {events.map((e) => (
                   <article key={e.id}>
@@ -541,7 +752,7 @@ function Workspace({ mid }: { mid: string }) {
                     <small>{d.role.replace("_", " ")}</small>
                     <button
                       className="link"
-                      disabled={working || !!branch}
+                      disabled={working || !!office}
                       onClick={() => choose(d.id)}
                     >
                       {d.filename}

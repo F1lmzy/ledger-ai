@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
-import type { EditorConfigResponse } from "../../packages/contracts/ts/contracts";
+import type {
+  EditorConfigRequest,
+  EditorConfigResponse,
+} from "../../packages/contracts/ts/contracts";
+
+export type OfficeSession = Required<
+  Pick<EditorConfigRequest, "document_id" | "version_id" | "mode">
+>;
 
 type EditorInstance = { destroyEditor(): void };
 declare global {
@@ -29,47 +36,51 @@ function loadOffice(server: string) {
 }
 
 export function Editor({
-  document_id,
-  version_id,
+  session,
   close,
 }: {
-  document_id: string;
-  version_id: string;
+  session: OfficeSession;
   close: () => void;
 }) {
-  const [error, setError] = useState(false);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">(
+    "loading",
+  );
   useEffect(() => {
     let stopped = false;
     let instance: EditorInstance | undefined;
     async function open() {
       const { config, document_server_url, token } =
-        await api<EditorConfigResponse>("editor/config", {
-          document_id,
-          version_id,
-          mode: "edit",
-        });
+        await api<EditorConfigResponse>("editor/config", session);
       if (stopped) return;
       await loadOffice(document_server_url);
       if (!stopped)
         instance = new window.DocsAPI!.DocEditor("office", {
           ...config,
           token,
-          events: { onError: () => setError(true) },
+          events: {
+            onDocumentReady: () => setStatus("ready"),
+            onError: () => setStatus("error"),
+          },
         });
     }
     open().catch(() => {
-      if (!stopped) setError(true);
+      if (!stopped) setStatus("error");
     });
     return () => {
       stopped = true;
       instance?.destroyEditor();
     };
-  }, [document_id, version_id]);
+  }, [session]);
   return (
-    <div className="h-full bg-white">
-      {error && (
-        <div className="p-6">
-          Branch editor unavailable.{" "}
+    <div className="relative h-full bg-white">
+      {status === "loading" && (
+        <div className="absolute top-0 z-10 pointer-events-none" role="status">
+          Opening ONLYOFFICE…
+        </div>
+      )}
+      {status === "error" && (
+        <div role="alert">
+          ONLYOFFICE unavailable.{" "}
           <button onClick={close}>Return to review</button>
         </div>
       )}

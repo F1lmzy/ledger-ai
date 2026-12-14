@@ -20,7 +20,7 @@ export async function api<T>(
     throw new Error(
       typeof error?.detail === "string"
         ? error.detail
-        : error?.message || "Request failed (" + response.status + ")",
+        : error?.detail?.message || error?.message || "Request failed (" + response.status + ")",
     );
   }
   return response.json();
