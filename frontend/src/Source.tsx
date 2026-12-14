@@ -89,6 +89,7 @@ export function Source({ detail }: { detail: SpanDetailResponse }) {
           {l.section_path} · ¶ {l.para_id}
         </p>
       )}
+      <small>Extraction: {span.extraction_mode}</small>
       <blockquote>{span.text}</blockquote>
       {url && (
         <a href={url} target="_blank" rel="noreferrer">

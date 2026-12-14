@@ -283,14 +283,14 @@ function Workspace({ mid }: { mid: string }) {
     }
   }
   const request = useRef(0);
-  function jump(span: string) {
+  function jump(span: string, quote?: string, versionHint?: string) {
     const token = ++request.current;
     const hint = ledger?.evidence_links.find((l) => l.span_id === span)
       ?.metadata_json.version_id;
     setSource(undefined);
     setTab("Citation");
     setError("");
-    lookup(span, docs, hint)
+    lookup(span, docs, versionHint ?? hint, quote)
       .then((detail) => {
         if (token === request.current) setSource(detail);
       })
@@ -371,6 +371,18 @@ function Workspace({ mid }: { mid: string }) {
           {active(run) ? run?.status : "Run"}
         </button>
       </nav>
+      {active(run) && <header>{run?.current_phase || "Starting draft…"}</header>}
+      {run?.status === "FAILED" && <header role="alert">{run.error_message || "Draft failed"}</header>}
+      {run?.status === "COMPLETED" && run.progress_json?.edits !== undefined && (
+        <header>
+          <strong>Requires counsel review</strong>
+          <span>{String(run.progress_json.edits)} edits · {String(run.progress_json.open_comments)} open comments · {String(run.progress_json.rejected)} rejected</span>
+          <button onClick={() => setTab("Issues")}>
+            {ledger?.issues.filter(i => i.state === "OPEN" && i.severity === "BLOCKING").length ?? 0} blocking issues
+          </button>
+          <a href={"/api/" + base + "/closing-issues"} download>Closing issues list</a>
+        </header>
+      )}
       {pending.length > 0 && (
         <header role="status">
           Uploading and indexing {pending[0].name}
@@ -408,7 +420,7 @@ function Workspace({ mid }: { mid: string }) {
             ) : (
               <>
                 {current?.download_url && (
-                  <a href={current.download_url}>Download</a>
+                  <a href={current.download_url} download={current.document.filename}>Download</a>
                 )}
                 {target && current && (
                   <button

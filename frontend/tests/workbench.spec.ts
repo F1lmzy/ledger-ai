@@ -59,7 +59,13 @@ test("review a cited redline, resolve a conflict, follow the run and open a bran
       case "matters/m/ledger":
         return send({
           issues: [issue],
-          facts: [],
+          facts: [{
+            id: "closing",
+            fact_key: "additional_closing_days",
+            status: "conflicting",
+            normalized_value: null,
+            metadata_json: { values: ["90", "120"] },
+          }],
           evidence_links: [],
           family_deltas: [],
         });
@@ -137,6 +143,8 @@ test("review a cited redline, resolve a conflict, follow the run and open a bran
       buffer: Buffer.from("test"),
     });
   await expect(page.locator("del")).toHaveText("90 days");
+  await page.getByRole("button", { name: "Integrity" }).click();
+  await expect(page.getByText("90 vs 120")).toBeVisible();
   await page.getByText("[1]").click();
   const canvas = page.locator("canvas[data-rendered=true]");
   await expect(canvas).toBeVisible();

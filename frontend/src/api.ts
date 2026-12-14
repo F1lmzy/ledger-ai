@@ -126,6 +126,7 @@ export async function lookup(
   id: string,
   docs: C.DocumentRecord[],
   hint?: unknown,
+  quote?: string,
 ) {
   const versions = new Set([hint, ...docs.map((d) => d.head_version_id)]);
   for (const version of versions) {
@@ -134,7 +135,7 @@ export async function lookup(
       "/api/sources/" +
         encodeURIComponent(version) +
         "/spans/" +
-        encodeURIComponent(id),
+        encodeURIComponent(id) + (quote ? "?quote=" + encodeURIComponent(quote) : ""),
     );
     if (res.status === 404) continue;
     if (!res.ok) throw Error("Source unavailable (" + res.status + ")");
