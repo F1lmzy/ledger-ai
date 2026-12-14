@@ -1,0 +1,6740 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "agent_tools": [
+    {
+      "function": {
+        "description": "List all documents ingested into the matter with roles, families, and execution audit metadata.",
+        "name": "list_documents",
+        "parameters": {
+          "$defs": {
+            "DocumentRole": {
+              "enum": [
+                "target_docx",
+                "target_xlsx",
+                "source_pdf",
+                "source_docx",
+                "source_xlsx",
+                "export_pdf",
+                "export_docx",
+                "other"
+              ],
+              "title": "DocumentRole",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "matter_id": {
+              "format": "uuid",
+              "title": "Matter Id",
+              "type": "string"
+            },
+            "role": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/DocumentRole"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            }
+          },
+          "required": [
+            "matter_id"
+          ],
+          "title": "ListDocumentsInput",
+          "type": "object"
+        }
+      },
+      "type": "function"
+    },
+    {
+      "function": {
+        "description": "Search indexed source spans across the matter corpus using exact/trigram text matching and filters.",
+        "name": "search_evidence",
+        "parameters": {
+          "$defs": {
+            "DocumentRole": {
+              "enum": [
+                "target_docx",
+                "target_xlsx",
+                "source_pdf",
+                "source_docx",
+                "source_xlsx",
+                "export_pdf",
+                "export_docx",
+                "other"
+              ],
+              "title": "DocumentRole",
+              "type": "string"
+            },
+            "SearchEvidenceFilters": {
+              "additionalProperties": false,
+              "properties": {
+                "document_ids": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Document Ids"
+                },
+                "family_id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Family Id"
+                },
+                "kinds": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "$ref": "#/$defs/SpanKind"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Kinds"
+                },
+                "page": {
+                  "anyOf": [
+                    {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Page"
+                },
+                "roles": {
+                  "anyOf": [
+                    {
+                      "items": {
+                        "$ref": "#/$defs/DocumentRole"
+                      },
+                      "type": "array"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Roles"
+                }
+              },
+              "title": "SearchEvidenceFilters",
+              "type": "object"
+            },
+            "SpanKind": {
+              "enum": [
+                "pdf_native_text",
+                "pdf_ocr_text",
+                "pdf_ocr_table",
+                "docx_paragraph",
+                "docx_table_cell",
+                "docx_comment",
+                "docx_revision",
+                "xlsx_cell",
+                "xlsx_range"
+              ],
+              "title": "SpanKind",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "filters": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/SearchEvidenceFilters"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "limit": {
+              "default": 10,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            },
+            "query": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "title": "Query",
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "title": "SearchEvidenceInput",
+          "type": "object"
+        }
+      },
+      "type": "function"
+    },
+    {
+      "function": {
+        "description": "Fetch a single immutable source span with full verbatim text, OCR/native mode, and bounding box locator.",
+        "name": "get_span",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "span_id": {
+              "format": "uuid",
+              "title": "Span Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "span_id"
+          ],
+          "title": "GetSpanInput",
+          "type": "object"
+        }
+      },
+      "type": "function"
+    },
+    {
+      "function": {
+        "description": "Fetch a target DOCX paragraph by stable anchor_id in accepted, rejected, or raw_revisions view.",
+        "name": "get_clause",
+        "parameters": {
+          "$defs": {
+            "ClauseView": {
+              "enum": [
+                "accepted",
+                "rejected",
+                "raw_revisions"
+              ],
+              "title": "ClauseView",
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "anchor_id": {
+              "format": "uuid",
+              "title": "Anchor Id",
+              "type": "string"
+            },
+            "view": {
+              "$ref": "#/$defs/ClauseView",
+              "default": "accepted"
+            }
+          },
+          "required": [
+            "anchor_id"
+          ],
+          "title": "GetClauseInput",
+          "type": "object"
+        }
+      },
+      "type": "function"
+    },
+    {
+      "function": {
+        "description": "Read recalculated values, formulas, and number formats from a range in an Excel workbook.",
+        "name": "get_workbook_range",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "document_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Document Id"
+            },
+            "range": {
+              "minLength": 1,
+              "title": "Range",
+              "type": "string"
+            },
+            "sheet": {
+              "minLength": 1,
+              "title": "Sheet",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sheet",
+            "range"
+          ],
+          "title": "GetWorkbookRangeInput",
+          "type": "object"
+        }
+      },
+      "type": "function"
+    },
+    {
+      "function": {
+        "description": "Find all clauses defining or referencing a capitalized defined term in the target DOCX.",
+        "name": "get_defined_term_usages",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "document_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Document Id"
+            },
+            "term": {
+              "minLength": 1,
+              "title": "Term",
+              "type": "string"
+            }
+          },
+          "required": [
+            "term"
+          ],
+          "title": "GetDefinedTermUsagesInput",
+          "type": "object"
+        }
+      },
+      "type": "function"
+    },
+    {
+      "function": {
+        "description": "Retrieve the structural delta table comparing near-duplicate agreements in a document family.",
+        "name": "get_family_delta_table",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "family_id": {
+              "minLength": 1,
+              "title": "Family Id",
+              "type": "string"
+            },
+            "matter_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Matter Id"
+            }
+          },
+          "required": [
+            "family_id"
+          ],
+          "title": "GetFamilyDeltaTableInput",
+          "type": "object"
+        }
+      },
+      "type": "function"
+    },
+    {
+      "function": {
+        "description": "Propose a narrowly scoped OOXML tracked-change redline backed by verified verbatim or calculated citations.",
+        "name": "propose_clause_redline",
+        "parameters": {
+          "$defs": {
+            "CitationRef": {
+              "additionalProperties": false,
+              "description": "Exact verbatim or calculated lineage reference attached to a proposed mutation.",
+              "properties": {
+                "citation_kind": {
+                  "default": "VERBATIM",
+                  "enum": [
+                    "VERBATIM",
+                    "CALCULATED_LINEAGE"
+                  ],
+                  "title": "Citation Kind",
+                  "type": "string"
+                },
+                "formula_cell_ref": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Formula Cell Ref"
+                },
+                "span_id": {
+                  "format": "uuid",
+                  "title": "Span Id",
+                  "type": "string"
+                },
+                "verbatim_quote": {
+                  "minLength": 1,
+                  "title": "Verbatim Quote",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "span_id",
+                "verbatim_quote"
+              ],
+              "title": "CitationRef",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "anchor_id": {
+              "format": "uuid",
+              "title": "Anchor Id",
+              "type": "string"
+            },
+            "citations": {
+              "items": {
+                "$ref": "#/$defs/CitationRef"
+              },
+              "title": "Citations",
+              "type": "array"
+            },
+            "expected_substring": {
+              "minLength": 1,
+              "title": "Expected Substring",
+              "type": "string"
+            },
+            "is_assumption": {
+              "default": false,
+              "title": "Is Assumption",
+              "type": "boolean"
+            },
+            "prefix_ctx": {
+              "default": "",
+              "title": "Prefix Ctx",
+              "type": "string"
+            },
+            "reason": {
+              "minLength": 1,
+              "title": "Reason",
+              "type": "string"
+            },
+            "replacement_text": {
+              "title": "Replacement Text",
+              "type": "string"
+            },
+            "suffix_ctx": {
+              "default": "",
+              "title": "Suffix Ctx",
+              "type": "string"
+            }
+          },
+          "required": [
+            "anchor_id",
+            "expected_substring",
+            "replacement_text",
+            "reason"
+          ],
+          "title": "ProposeClauseRedlineInput",
+          "type": "object"
+        }
+      },
+      "type": "function"
+    },
+    {
+      "function": {
+        "description": "Propose a mutation to a non-formula input cell in an Excel workbook backed by verified citations.",
+        "name": "propose_excel_input",
+        "parameters": {
+          "$defs": {
+            "CitationRef": {
+              "additionalProperties": false,
+              "description": "Exact verbatim or calculated lineage reference attached to a proposed mutation.",
+              "properties": {
+                "citation_kind": {
+                  "default": "VERBATIM",
+                  "enum": [
+                    "VERBATIM",
+                    "CALCULATED_LINEAGE"
+                  ],
+                  "title": "Citation Kind",
+                  "type": "string"
+                },
+                "formula_cell_ref": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "default": null,
+                  "title": "Formula Cell Ref"
+                },
+                "span_id": {
+                  "format": "uuid",
+                  "title": "Span Id",
+                  "type": "string"
+                },
+                "verbatim_quote": {
+                  "minLength": 1,
+                  "title": "Verbatim Quote",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "span_id",
+                "verbatim_quote"
+              ],
+              "title": "CitationRef",
+              "type": "object"
+            }
+          },
+          "additionalProperties": false,
+          "properties": {
+            "cell_ref": {
+              "pattern": "^[A-Z]{1,3}[1-9][0-9]*$",
+              "title": "Cell Ref",
+              "type": "string"
+            },
+            "citations": {
+              "items": {
+                "$ref": "#/$defs/CitationRef"
+              },
+              "minItems": 1,
+              "title": "Citations",
+              "type": "array"
+            },
+            "document_id": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            },
+            "expected_old_value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Expected Old Value"
+            },
+            "new_value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "title": "New Value"
+            },
+            "sheet": {
+              "minLength": 1,
+              "title": "Sheet",
+              "type": "string"
+            }
+          },
+          "required": [
+            "document_id",
+            "sheet",
+            "cell_ref",
+            "new_value",
+            "citations"
+          ],
+          "title": "ProposeExcelInputInput",
+          "type": "object"
+        }
+      },
+      "type": "function"
+    },
+    {
+      "function": {
+        "description": "Leave an unsupported bracketed slot unchanged and attach an Agent Open Item comment explaining what is missing.",
+        "name": "flag_open_item",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "anchor_id": {
+              "format": "uuid",
+              "title": "Anchor Id",
+              "type": "string"
+            },
+            "expected_substring": {
+              "minLength": 1,
+              "title": "Expected Substring",
+              "type": "string"
+            },
+            "explanation": {
+              "minLength": 1,
+              "title": "Explanation",
+              "type": "string"
+            },
+            "missing_fact_key": {
+              "minLength": 1,
+              "title": "Missing Fact Key",
+              "type": "string"
+            },
+            "requested_doc": {
+              "minLength": 1,
+              "title": "Requested Doc",
+              "type": "string"
+            }
+          },
+          "required": [
+            "anchor_id",
+            "expected_substring",
+            "missing_fact_key",
+            "explanation",
+            "requested_doc"
+          ],
+          "title": "FlagOpenItemInput",
+          "type": "object"
+        }
+      },
+      "type": "function"
+    },
+    {
+      "function": {
+        "description": "Log a blocking cross-document contradiction or protected prior-author revision conflict in the Deal Integrity Ledger.",
+        "name": "log_conflict",
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "anchor_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Anchor Id"
+            },
+            "explanation": {
+              "minLength": 1,
+              "title": "Explanation",
+              "type": "string"
+            },
+            "fact_key": {
+              "minLength": 1,
+              "title": "Fact Key",
+              "type": "string"
+            },
+            "proposed_resolution": {
+              "minLength": 1,
+              "title": "Proposed Resolution",
+              "type": "string"
+            },
+            "source_a_span_id": {
+              "format": "uuid",
+              "title": "Source A Span Id",
+              "type": "string"
+            },
+            "source_b_span_id": {
+              "format": "uuid",
+              "title": "Source B Span Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "fact_key",
+            "source_a_span_id",
+            "source_b_span_id",
+            "explanation",
+            "proposed_resolution"
+          ],
+          "title": "LogConflictInput",
+          "type": "object"
+        }
+      },
+      "type": "function"
+    }
+  ],
+  "api_models": {
+    "ClauseReviewItem": {
+      "$defs": {
+        "AnchorContextFingerprint": {
+          "description": "Context fingerprint used alongside w14:paraId for OCC rebasing.",
+          "properties": {
+            "defined_terms_introduced": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Defined Terms Introduced",
+              "type": "array"
+            },
+            "has_prior_revisions": {
+              "default": false,
+              "title": "Has Prior Revisions",
+              "type": "boolean"
+            },
+            "heading_path": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Heading Path",
+              "type": "array"
+            },
+            "next_para_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Next Para Sha256"
+            },
+            "prev_para_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Prev Para Sha256"
+            },
+            "prior_authors": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Prior Authors",
+              "type": "array"
+            }
+          },
+          "title": "AnchorContextFingerprint",
+          "type": "object"
+        },
+        "ClauseAnchor": {
+          "properties": {
+            "context": {
+              "$ref": "#/$defs/AnchorContextFingerprint"
+            },
+            "created_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Created At"
+            },
+            "document_id": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "para_id": {
+              "title": "Para Id",
+              "type": "string"
+            },
+            "part": {
+              "default": "word/document.xml",
+              "title": "Part",
+              "type": "string"
+            },
+            "section_path": {
+              "default": "",
+              "title": "Section Path",
+              "type": "string"
+            },
+            "text_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Text Sha256",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "document_id",
+            "para_id",
+            "text_sha256"
+          ],
+          "title": "ClauseAnchor",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "accepted_text": {
+          "title": "Accepted Text",
+          "type": "string"
+        },
+        "anchor": {
+          "$ref": "#/$defs/ClauseAnchor"
+        },
+        "cited_span_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Cited Span Ids",
+          "type": "array"
+        },
+        "comments": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Comments",
+          "type": "array"
+        },
+        "has_agent_revisions": {
+          "default": false,
+          "title": "Has Agent Revisions",
+          "type": "boolean"
+        },
+        "has_prior_revisions": {
+          "default": false,
+          "title": "Has Prior Revisions",
+          "type": "boolean"
+        },
+        "linked_issue_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Linked Issue Ids",
+          "type": "array"
+        },
+        "raw_html": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Html"
+        },
+        "rejected_text": {
+          "title": "Rejected Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "anchor",
+        "accepted_text",
+        "rejected_text"
+      ],
+      "title": "ClauseReviewItem",
+      "type": "object"
+    },
+    "CreateMatterRequest": {
+      "properties": {
+        "metadata_json": {
+          "additionalProperties": true,
+          "title": "Metadata Json",
+          "type": "object"
+        },
+        "name": {
+          "maxLength": 255,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "CreateMatterRequest",
+      "type": "object"
+    },
+    "DocumentReviewResponse": {
+      "$defs": {
+        "AnchorContextFingerprint": {
+          "description": "Context fingerprint used alongside w14:paraId for OCC rebasing.",
+          "properties": {
+            "defined_terms_introduced": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Defined Terms Introduced",
+              "type": "array"
+            },
+            "has_prior_revisions": {
+              "default": false,
+              "title": "Has Prior Revisions",
+              "type": "boolean"
+            },
+            "heading_path": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Heading Path",
+              "type": "array"
+            },
+            "next_para_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Next Para Sha256"
+            },
+            "prev_para_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Prev Para Sha256"
+            },
+            "prior_authors": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Prior Authors",
+              "type": "array"
+            }
+          },
+          "title": "AnchorContextFingerprint",
+          "type": "object"
+        },
+        "ClauseAnchor": {
+          "properties": {
+            "context": {
+              "$ref": "#/$defs/AnchorContextFingerprint"
+            },
+            "created_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Created At"
+            },
+            "document_id": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "para_id": {
+              "title": "Para Id",
+              "type": "string"
+            },
+            "part": {
+              "default": "word/document.xml",
+              "title": "Part",
+              "type": "string"
+            },
+            "section_path": {
+              "default": "",
+              "title": "Section Path",
+              "type": "string"
+            },
+            "text_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Text Sha256",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "document_id",
+            "para_id",
+            "text_sha256"
+          ],
+          "title": "ClauseAnchor",
+          "type": "object"
+        },
+        "ClauseReviewItem": {
+          "properties": {
+            "accepted_text": {
+              "title": "Accepted Text",
+              "type": "string"
+            },
+            "anchor": {
+              "$ref": "#/$defs/ClauseAnchor"
+            },
+            "cited_span_ids": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "title": "Cited Span Ids",
+              "type": "array"
+            },
+            "comments": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Comments",
+              "type": "array"
+            },
+            "has_agent_revisions": {
+              "default": false,
+              "title": "Has Agent Revisions",
+              "type": "boolean"
+            },
+            "has_prior_revisions": {
+              "default": false,
+              "title": "Has Prior Revisions",
+              "type": "boolean"
+            },
+            "linked_issue_ids": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "title": "Linked Issue Ids",
+              "type": "array"
+            },
+            "raw_html": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Raw Html"
+            },
+            "rejected_text": {
+              "title": "Rejected Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "anchor",
+            "accepted_text",
+            "rejected_text"
+          ],
+          "title": "ClauseReviewItem",
+          "type": "object"
+        },
+        "DocumentRecord": {
+          "properties": {
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "execution_audit": {
+              "$ref": "#/$defs/ExecutionAudit"
+            },
+            "family_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Family Id"
+            },
+            "filename": {
+              "title": "Filename",
+              "type": "string"
+            },
+            "head_version_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Head Version Id"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "matter_id": {
+              "format": "uuid",
+              "title": "Matter Id",
+              "type": "string"
+            },
+            "mime_type": {
+              "default": "application/octet-stream",
+              "title": "Mime Type",
+              "type": "string"
+            },
+            "original_blob_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Original Blob Sha256",
+              "type": "string"
+            },
+            "role": {
+              "$ref": "#/$defs/DocumentRole"
+            }
+          },
+          "required": [
+            "id",
+            "matter_id",
+            "filename",
+            "role",
+            "original_blob_sha256",
+            "created_at"
+          ],
+          "title": "DocumentRecord",
+          "type": "object"
+        },
+        "DocumentRole": {
+          "enum": [
+            "target_docx",
+            "target_xlsx",
+            "source_pdf",
+            "source_docx",
+            "source_xlsx",
+            "export_pdf",
+            "export_docx",
+            "other"
+          ],
+          "title": "DocumentRole",
+          "type": "string"
+        },
+        "DocumentVersion": {
+          "properties": {
+            "blob_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Blob Sha256",
+              "type": "string"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "document_id": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "metadata_json": {
+              "additionalProperties": true,
+              "title": "Metadata Json",
+              "type": "object"
+            },
+            "op_batch_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Op Batch Id"
+            },
+            "parent_version_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Parent Version Id"
+            },
+            "version_num": {
+              "minimum": 1,
+              "title": "Version Num",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "document_id",
+            "blob_sha256",
+            "version_num",
+            "created_at"
+          ],
+          "title": "DocumentVersion",
+          "type": "object"
+        },
+        "ExecutionAudit": {
+          "description": "Deterministic + LLM execution-status & blank-form audit per ingested document.",
+          "properties": {
+            "has_company_signature": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Has Company Signature"
+            },
+            "has_counterparty_signature": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Has Counterparty Signature"
+            },
+            "is_blank_form_exhibit": {
+              "default": false,
+              "title": "Is Blank Form Exhibit",
+              "type": "boolean"
+            },
+            "notes": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Notes"
+            },
+            "signature_pages": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Signature Pages",
+              "type": "array"
+            },
+            "status": {
+              "$ref": "#/$defs/ExecutionAuditStatus",
+              "default": "not_applicable"
+            },
+            "unfilled_brackets": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Unfilled Brackets",
+              "type": "array"
+            }
+          },
+          "title": "ExecutionAudit",
+          "type": "object"
+        },
+        "ExecutionAuditStatus": {
+          "enum": [
+            "fully_executed",
+            "partially_executed",
+            "unexecuted",
+            "blank_form_exhibit",
+            "not_applicable"
+          ],
+          "title": "ExecutionAuditStatus",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "clauses": {
+          "items": {
+            "$ref": "#/$defs/ClauseReviewItem"
+          },
+          "title": "Clauses",
+          "type": "array"
+        },
+        "document": {
+          "$ref": "#/$defs/DocumentRecord"
+        },
+        "download_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Download Url"
+        },
+        "version": {
+          "$ref": "#/$defs/DocumentVersion"
+        }
+      },
+      "required": [
+        "document",
+        "version"
+      ],
+      "title": "DocumentReviewResponse",
+      "type": "object"
+    },
+    "EditorCallbackRequest": {
+      "properties": {
+        "actions": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "changesurl": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Changesurl"
+        },
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "integer"
+        },
+        "token": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Token"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        },
+        "users": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Users",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "status"
+      ],
+      "title": "EditorCallbackRequest",
+      "type": "object"
+    },
+    "EditorCallbackResponse": {
+      "properties": {
+        "error": {
+          "default": 0,
+          "title": "Error",
+          "type": "integer"
+        }
+      },
+      "title": "EditorCallbackResponse",
+      "type": "object"
+    },
+    "EditorConfigRequest": {
+      "properties": {
+        "document_id": {
+          "format": "uuid",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "mode": {
+          "default": "view",
+          "enum": [
+            "edit",
+            "view"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "user_id": {
+          "default": "counsel-1",
+          "title": "User Id",
+          "type": "string"
+        },
+        "user_name": {
+          "default": "Deal Counsel",
+          "title": "User Name",
+          "type": "string"
+        },
+        "version_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version Id"
+        }
+      },
+      "required": [
+        "document_id"
+      ],
+      "title": "EditorConfigRequest",
+      "type": "object"
+    },
+    "EditorConfigResponse": {
+      "properties": {
+        "config": {
+          "additionalProperties": true,
+          "title": "Config",
+          "type": "object"
+        },
+        "document_server_url": {
+          "title": "Document Server Url",
+          "type": "string"
+        },
+        "token": {
+          "title": "Token",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_server_url",
+        "config",
+        "token"
+      ],
+      "title": "EditorConfigResponse",
+      "type": "object"
+    },
+    "ErrorResponse": {
+      "properties": {
+        "details": {
+          "additionalProperties": true,
+          "title": "Details",
+          "type": "object"
+        },
+        "error_code": {
+          "title": "Error Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "error_code",
+        "message"
+      ],
+      "title": "ErrorResponse",
+      "type": "object"
+    },
+    "ExportDocumentRequest": {
+      "$defs": {
+        "ExportFormat": {
+          "enum": [
+            "pdf",
+            "docx"
+          ],
+          "title": "ExportFormat",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "target_format": {
+          "$ref": "#/$defs/ExportFormat"
+        },
+        "version_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version Id"
+        }
+      },
+      "required": [
+        "target_format"
+      ],
+      "title": "ExportDocumentRequest",
+      "type": "object"
+    },
+    "ExportDocumentResponse": {
+      "$defs": {
+        "ConversionLossItem": {
+          "properties": {
+            "category": {
+              "title": "Category",
+              "type": "string"
+            },
+            "description": {
+              "title": "Description",
+              "type": "string"
+            },
+            "page": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Page"
+            },
+            "severity": {
+              "$ref": "#/$defs/IssueSeverity"
+            }
+          },
+          "required": [
+            "category",
+            "severity",
+            "description"
+          ],
+          "title": "ConversionLossItem",
+          "type": "object"
+        },
+        "ConversionReport": {
+          "description": "Fidelity Loss Manifest written as conversion_report.json (E11).",
+          "properties": {
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "engine": {
+              "title": "Engine",
+              "type": "string"
+            },
+            "losses": {
+              "items": {
+                "$ref": "#/$defs/ConversionLossItem"
+              },
+              "title": "Losses",
+              "type": "array"
+            },
+            "ocr_pages": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Ocr Pages",
+              "type": "array"
+            },
+            "output_blob_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Output Blob Sha256",
+              "type": "string"
+            },
+            "page_count": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Page Count"
+            },
+            "source_blob_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Source Blob Sha256",
+              "type": "string"
+            },
+            "source_format": {
+              "title": "Source Format",
+              "type": "string"
+            },
+            "target_format": {
+              "title": "Target Format",
+              "type": "string"
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "source_blob_sha256",
+            "output_blob_sha256",
+            "source_format",
+            "target_format",
+            "engine",
+            "created_at"
+          ],
+          "title": "ConversionReport",
+          "type": "object"
+        },
+        "ExportFormat": {
+          "enum": [
+            "pdf",
+            "docx"
+          ],
+          "title": "ExportFormat",
+          "type": "string"
+        },
+        "IssueSeverity": {
+          "enum": [
+            "BLOCKING",
+            "WARNING",
+            "INFO"
+          ],
+          "title": "IssueSeverity",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "blob_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Blob Sha256",
+          "type": "string"
+        },
+        "conversion_report": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ConversionReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "download_url": {
+          "title": "Download Url",
+          "type": "string"
+        },
+        "export_document_id": {
+          "format": "uuid",
+          "title": "Export Document Id",
+          "type": "string"
+        },
+        "target_format": {
+          "$ref": "#/$defs/ExportFormat"
+        }
+      },
+      "required": [
+        "export_document_id",
+        "blob_sha256",
+        "download_url",
+        "target_format"
+      ],
+      "title": "ExportDocumentResponse",
+      "type": "object"
+    },
+    "MatterInventoryResponse": {
+      "$defs": {
+        "DocumentRecord": {
+          "properties": {
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "execution_audit": {
+              "$ref": "#/$defs/ExecutionAudit"
+            },
+            "family_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Family Id"
+            },
+            "filename": {
+              "title": "Filename",
+              "type": "string"
+            },
+            "head_version_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Head Version Id"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "matter_id": {
+              "format": "uuid",
+              "title": "Matter Id",
+              "type": "string"
+            },
+            "mime_type": {
+              "default": "application/octet-stream",
+              "title": "Mime Type",
+              "type": "string"
+            },
+            "original_blob_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Original Blob Sha256",
+              "type": "string"
+            },
+            "role": {
+              "$ref": "#/$defs/DocumentRole"
+            }
+          },
+          "required": [
+            "id",
+            "matter_id",
+            "filename",
+            "role",
+            "original_blob_sha256",
+            "created_at"
+          ],
+          "title": "DocumentRecord",
+          "type": "object"
+        },
+        "DocumentRole": {
+          "enum": [
+            "target_docx",
+            "target_xlsx",
+            "source_pdf",
+            "source_docx",
+            "source_xlsx",
+            "export_pdf",
+            "export_docx",
+            "other"
+          ],
+          "title": "DocumentRole",
+          "type": "string"
+        },
+        "ExecutionAudit": {
+          "description": "Deterministic + LLM execution-status & blank-form audit per ingested document.",
+          "properties": {
+            "has_company_signature": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Has Company Signature"
+            },
+            "has_counterparty_signature": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Has Counterparty Signature"
+            },
+            "is_blank_form_exhibit": {
+              "default": false,
+              "title": "Is Blank Form Exhibit",
+              "type": "boolean"
+            },
+            "notes": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Notes"
+            },
+            "signature_pages": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Signature Pages",
+              "type": "array"
+            },
+            "status": {
+              "$ref": "#/$defs/ExecutionAuditStatus",
+              "default": "not_applicable"
+            },
+            "unfilled_brackets": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Unfilled Brackets",
+              "type": "array"
+            }
+          },
+          "title": "ExecutionAudit",
+          "type": "object"
+        },
+        "ExecutionAuditStatus": {
+          "enum": [
+            "fully_executed",
+            "partially_executed",
+            "unexecuted",
+            "blank_form_exhibit",
+            "not_applicable"
+          ],
+          "title": "ExecutionAuditStatus",
+          "type": "string"
+        },
+        "FamilyDeltaRow": {
+          "description": "Per-document structural delta within a high-similarity template family.",
+          "properties": {
+            "differs_from_baseline": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Differs From Baseline",
+              "type": "array"
+            },
+            "document_id": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            },
+            "execution_audit": {
+              "$ref": "#/$defs/ExecutionAudit"
+            },
+            "fields": {
+              "additionalProperties": true,
+              "title": "Fields",
+              "type": "object"
+            },
+            "filename": {
+              "title": "Filename",
+              "type": "string"
+            }
+          },
+          "required": [
+            "document_id",
+            "filename"
+          ],
+          "title": "FamilyDeltaRow",
+          "type": "object"
+        },
+        "FamilyDeltaTable": {
+          "properties": {
+            "baseline_fields": {
+              "additionalProperties": true,
+              "title": "Baseline Fields",
+              "type": "object"
+            },
+            "family_id": {
+              "title": "Family Id",
+              "type": "string"
+            },
+            "matter_id": {
+              "format": "uuid",
+              "title": "Matter Id",
+              "type": "string"
+            },
+            "rows": {
+              "items": {
+                "$ref": "#/$defs/FamilyDeltaRow"
+              },
+              "title": "Rows",
+              "type": "array"
+            },
+            "similarity_threshold": {
+              "default": 0.95,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Similarity Threshold",
+              "type": "number"
+            },
+            "template_label": {
+              "title": "Template Label",
+              "type": "string"
+            }
+          },
+          "required": [
+            "family_id",
+            "matter_id",
+            "template_label"
+          ],
+          "title": "FamilyDeltaTable",
+          "type": "object"
+        },
+        "Matter": {
+          "properties": {
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "metadata_json": {
+              "additionalProperties": true,
+              "title": "Metadata Json",
+              "type": "object"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "created_at"
+          ],
+          "title": "Matter",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "documents": {
+          "items": {
+            "$ref": "#/$defs/DocumentRecord"
+          },
+          "title": "Documents",
+          "type": "array"
+        },
+        "family_deltas": {
+          "items": {
+            "$ref": "#/$defs/FamilyDeltaTable"
+          },
+          "title": "Family Deltas",
+          "type": "array"
+        },
+        "matter": {
+          "$ref": "#/$defs/Matter"
+        },
+        "missing_sources": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Sources",
+          "type": "array"
+        }
+      },
+      "required": [
+        "matter"
+      ],
+      "title": "MatterInventoryResponse",
+      "type": "object"
+    },
+    "MatterLedgerResponse": {
+      "$defs": {
+        "DealFact": {
+          "properties": {
+            "as_of": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "As Of"
+            },
+            "created_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Created At"
+            },
+            "display_value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Display Value"
+            },
+            "fact_key": {
+              "title": "Fact Key",
+              "type": "string"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "matter_id": {
+              "format": "uuid",
+              "title": "Matter Id",
+              "type": "string"
+            },
+            "metadata_json": {
+              "additionalProperties": true,
+              "title": "Metadata Json",
+              "type": "object"
+            },
+            "normalized_value": {
+              "default": null,
+              "title": "Normalized Value"
+            },
+            "status": {
+              "$ref": "#/$defs/FactStatus"
+            },
+            "unit": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Unit"
+            },
+            "updated_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Updated At"
+            }
+          },
+          "required": [
+            "id",
+            "matter_id",
+            "fact_key",
+            "status"
+          ],
+          "title": "DealFact",
+          "type": "object"
+        },
+        "EvidenceLink": {
+          "properties": {
+            "created_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Created At"
+            },
+            "fact_id": {
+              "format": "uuid",
+              "title": "Fact Id",
+              "type": "string"
+            },
+            "metadata_json": {
+              "additionalProperties": true,
+              "title": "Metadata Json",
+              "type": "object"
+            },
+            "relationship": {
+              "$ref": "#/$defs/EvidenceRelationship"
+            },
+            "span_id": {
+              "format": "uuid",
+              "title": "Span Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "fact_id",
+            "span_id",
+            "relationship"
+          ],
+          "title": "EvidenceLink",
+          "type": "object"
+        },
+        "EvidenceRelationship": {
+          "enum": [
+            "SUPPORTS",
+            "CONTRADICTS",
+            "DEPENDS_ON",
+            "USED_IN"
+          ],
+          "title": "EvidenceRelationship",
+          "type": "string"
+        },
+        "ExecutionAudit": {
+          "description": "Deterministic + LLM execution-status & blank-form audit per ingested document.",
+          "properties": {
+            "has_company_signature": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Has Company Signature"
+            },
+            "has_counterparty_signature": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Has Counterparty Signature"
+            },
+            "is_blank_form_exhibit": {
+              "default": false,
+              "title": "Is Blank Form Exhibit",
+              "type": "boolean"
+            },
+            "notes": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Notes"
+            },
+            "signature_pages": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Signature Pages",
+              "type": "array"
+            },
+            "status": {
+              "$ref": "#/$defs/ExecutionAuditStatus",
+              "default": "not_applicable"
+            },
+            "unfilled_brackets": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Unfilled Brackets",
+              "type": "array"
+            }
+          },
+          "title": "ExecutionAudit",
+          "type": "object"
+        },
+        "ExecutionAuditStatus": {
+          "enum": [
+            "fully_executed",
+            "partially_executed",
+            "unexecuted",
+            "blank_form_exhibit",
+            "not_applicable"
+          ],
+          "title": "ExecutionAuditStatus",
+          "type": "string"
+        },
+        "FactStatus": {
+          "enum": [
+            "verified",
+            "calculated",
+            "conflicting",
+            "missing",
+            "assumption",
+            "execution_defect",
+            "out_of_scope"
+          ],
+          "title": "FactStatus",
+          "type": "string"
+        },
+        "FamilyDeltaRow": {
+          "description": "Per-document structural delta within a high-similarity template family.",
+          "properties": {
+            "differs_from_baseline": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Differs From Baseline",
+              "type": "array"
+            },
+            "document_id": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            },
+            "execution_audit": {
+              "$ref": "#/$defs/ExecutionAudit"
+            },
+            "fields": {
+              "additionalProperties": true,
+              "title": "Fields",
+              "type": "object"
+            },
+            "filename": {
+              "title": "Filename",
+              "type": "string"
+            }
+          },
+          "required": [
+            "document_id",
+            "filename"
+          ],
+          "title": "FamilyDeltaRow",
+          "type": "object"
+        },
+        "FamilyDeltaTable": {
+          "properties": {
+            "baseline_fields": {
+              "additionalProperties": true,
+              "title": "Baseline Fields",
+              "type": "object"
+            },
+            "family_id": {
+              "title": "Family Id",
+              "type": "string"
+            },
+            "matter_id": {
+              "format": "uuid",
+              "title": "Matter Id",
+              "type": "string"
+            },
+            "rows": {
+              "items": {
+                "$ref": "#/$defs/FamilyDeltaRow"
+              },
+              "title": "Rows",
+              "type": "array"
+            },
+            "similarity_threshold": {
+              "default": 0.95,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Similarity Threshold",
+              "type": "number"
+            },
+            "template_label": {
+              "title": "Template Label",
+              "type": "string"
+            }
+          },
+          "required": [
+            "family_id",
+            "matter_id",
+            "template_label"
+          ],
+          "title": "FamilyDeltaTable",
+          "type": "object"
+        },
+        "IssueSeverity": {
+          "enum": [
+            "BLOCKING",
+            "WARNING",
+            "INFO"
+          ],
+          "title": "IssueSeverity",
+          "type": "string"
+        },
+        "IssueState": {
+          "enum": [
+            "OPEN",
+            "RESOLVED",
+            "DISMISSED",
+            "DEFERRED"
+          ],
+          "title": "IssueState",
+          "type": "string"
+        },
+        "IssueType": {
+          "enum": [
+            "CROSS_DOCUMENT_CONFLICT",
+            "PROTECTED_REVISION",
+            "EXECUTION_DEFECT",
+            "SOURCE_MISSING",
+            "OPEN_ITEM",
+            "CASCADE_WARNING",
+            "ROW_RECONCILIATION_MISMATCH",
+            "FORMULA_ERROR",
+            "QUOTE_MISMATCH",
+            "PROMPT_INJECTION_BLOCKED"
+          ],
+          "title": "IssueType",
+          "type": "string"
+        },
+        "LedgerIssue": {
+          "properties": {
+            "anchor_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Anchor Id"
+            },
+            "created_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Created At"
+            },
+            "description": {
+              "title": "Description",
+              "type": "string"
+            },
+            "fact_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Fact Id"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "issue_type": {
+              "$ref": "#/$defs/IssueType"
+            },
+            "matter_id": {
+              "format": "uuid",
+              "title": "Matter Id",
+              "type": "string"
+            },
+            "resolution_json": {
+              "additionalProperties": true,
+              "title": "Resolution Json",
+              "type": "object"
+            },
+            "severity": {
+              "$ref": "#/$defs/IssueSeverity"
+            },
+            "state": {
+              "$ref": "#/$defs/IssueState",
+              "default": "OPEN"
+            },
+            "updated_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Updated At"
+            }
+          },
+          "required": [
+            "id",
+            "matter_id",
+            "issue_type",
+            "severity",
+            "description"
+          ],
+          "title": "LedgerIssue",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "evidence_links": {
+          "items": {
+            "$ref": "#/$defs/EvidenceLink"
+          },
+          "title": "Evidence Links",
+          "type": "array"
+        },
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/DealFact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "family_deltas": {
+          "items": {
+            "$ref": "#/$defs/FamilyDeltaTable"
+          },
+          "title": "Family Deltas",
+          "type": "array"
+        },
+        "issues": {
+          "items": {
+            "$ref": "#/$defs/LedgerIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "matter_id": {
+          "format": "uuid",
+          "title": "Matter Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "matter_id"
+      ],
+      "title": "MatterLedgerResponse",
+      "type": "object"
+    },
+    "MatterResponse": {
+      "$defs": {
+        "Matter": {
+          "properties": {
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "metadata_json": {
+              "additionalProperties": true,
+              "title": "Metadata Json",
+              "type": "object"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "name",
+            "created_at"
+          ],
+          "title": "Matter",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "matter": {
+          "$ref": "#/$defs/Matter"
+        }
+      },
+      "required": [
+        "matter"
+      ],
+      "title": "MatterResponse",
+      "type": "object"
+    },
+    "PresignedUploadRequest": {
+      "$defs": {
+        "DocumentRole": {
+          "enum": [
+            "target_docx",
+            "target_xlsx",
+            "source_pdf",
+            "source_docx",
+            "source_xlsx",
+            "export_pdf",
+            "export_docx",
+            "other"
+          ],
+          "title": "DocumentRole",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "byte_size": {
+          "minimum": 1,
+          "title": "Byte Size",
+          "type": "integer"
+        },
+        "content_type": {
+          "default": "application/octet-stream",
+          "title": "Content Type",
+          "type": "string"
+        },
+        "filename": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Filename",
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/DocumentRole"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "required": [
+        "filename",
+        "byte_size",
+        "role"
+      ],
+      "title": "PresignedUploadRequest",
+      "type": "object"
+    },
+    "PresignedUploadResponse": {
+      "properties": {
+        "expires_at": {
+          "format": "date-time",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "object_key": {
+          "title": "Object Key",
+          "type": "string"
+        },
+        "required_headers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Required Headers",
+          "type": "object"
+        },
+        "storage_uri": {
+          "title": "Storage Uri",
+          "type": "string"
+        },
+        "upload_url": {
+          "title": "Upload Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "upload_url",
+        "object_key",
+        "storage_uri",
+        "expires_at"
+      ],
+      "title": "PresignedUploadResponse",
+      "type": "object"
+    },
+    "RegisterUploadedDocumentRequest": {
+      "$defs": {
+        "DocumentRole": {
+          "enum": [
+            "target_docx",
+            "target_xlsx",
+            "source_pdf",
+            "source_docx",
+            "source_xlsx",
+            "export_pdf",
+            "export_docx",
+            "other"
+          ],
+          "title": "DocumentRole",
+          "type": "string"
+        }
+      },
+      "description": "Used after direct-to-R2 presigned PUT upload (or alongside multipart upload).",
+      "properties": {
+        "byte_size": {
+          "minimum": 1,
+          "title": "Byte Size",
+          "type": "integer"
+        },
+        "filename": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Filename",
+          "type": "string"
+        },
+        "mime_type": {
+          "default": "application/octet-stream",
+          "title": "Mime Type",
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/DocumentRole"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "storage_uri": {
+          "pattern": "^(r2|file)://.+",
+          "title": "Storage Uri",
+          "type": "string"
+        }
+      },
+      "required": [
+        "filename",
+        "role",
+        "storage_uri",
+        "sha256",
+        "byte_size"
+      ],
+      "title": "RegisterUploadedDocumentRequest",
+      "type": "object"
+    },
+    "ResolveIssueRequest": {
+      "$defs": {
+        "IssueState": {
+          "enum": [
+            "OPEN",
+            "RESOLVED",
+            "DISMISSED",
+            "DEFERRED"
+          ],
+          "title": "IssueState",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "authorize_assumption": {
+          "default": false,
+          "title": "Authorize Assumption",
+          "type": "boolean"
+        },
+        "resolution_note": {
+          "minLength": 1,
+          "title": "Resolution Note",
+          "type": "string"
+        },
+        "resolved_by": {
+          "default": "counsel",
+          "title": "Resolved By",
+          "type": "string"
+        },
+        "selected_value": {
+          "default": null,
+          "title": "Selected Value"
+        },
+        "state": {
+          "$ref": "#/$defs/IssueState",
+          "default": "RESOLVED"
+        }
+      },
+      "required": [
+        "resolution_note"
+      ],
+      "title": "ResolveIssueRequest",
+      "type": "object"
+    },
+    "ResolveIssueResponse": {
+      "$defs": {
+        "IssueSeverity": {
+          "enum": [
+            "BLOCKING",
+            "WARNING",
+            "INFO"
+          ],
+          "title": "IssueSeverity",
+          "type": "string"
+        },
+        "IssueState": {
+          "enum": [
+            "OPEN",
+            "RESOLVED",
+            "DISMISSED",
+            "DEFERRED"
+          ],
+          "title": "IssueState",
+          "type": "string"
+        },
+        "IssueType": {
+          "enum": [
+            "CROSS_DOCUMENT_CONFLICT",
+            "PROTECTED_REVISION",
+            "EXECUTION_DEFECT",
+            "SOURCE_MISSING",
+            "OPEN_ITEM",
+            "CASCADE_WARNING",
+            "ROW_RECONCILIATION_MISMATCH",
+            "FORMULA_ERROR",
+            "QUOTE_MISMATCH",
+            "PROMPT_INJECTION_BLOCKED"
+          ],
+          "title": "IssueType",
+          "type": "string"
+        },
+        "LedgerIssue": {
+          "properties": {
+            "anchor_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Anchor Id"
+            },
+            "created_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Created At"
+            },
+            "description": {
+              "title": "Description",
+              "type": "string"
+            },
+            "fact_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Fact Id"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "issue_type": {
+              "$ref": "#/$defs/IssueType"
+            },
+            "matter_id": {
+              "format": "uuid",
+              "title": "Matter Id",
+              "type": "string"
+            },
+            "resolution_json": {
+              "additionalProperties": true,
+              "title": "Resolution Json",
+              "type": "object"
+            },
+            "severity": {
+              "$ref": "#/$defs/IssueSeverity"
+            },
+            "state": {
+              "$ref": "#/$defs/IssueState",
+              "default": "OPEN"
+            },
+            "updated_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Updated At"
+            }
+          },
+          "required": [
+            "id",
+            "matter_id",
+            "issue_type",
+            "severity",
+            "description"
+          ],
+          "title": "LedgerIssue",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "issue": {
+          "$ref": "#/$defs/LedgerIssue"
+        }
+      },
+      "required": [
+        "issue"
+      ],
+      "title": "ResolveIssueResponse",
+      "type": "object"
+    },
+    "RunResponse": {
+      "$defs": {
+        "RunStatus": {
+          "enum": [
+            "QUEUED",
+            "RUNNING",
+            "PAUSED",
+            "COMPLETED",
+            "FAILED",
+            "CANCELLED"
+          ],
+          "title": "RunStatus",
+          "type": "string"
+        },
+        "WorkflowRun": {
+          "properties": {
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "current_phase": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Current Phase"
+            },
+            "error_message": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Error Message"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "matter_id": {
+              "format": "uuid",
+              "title": "Matter Id",
+              "type": "string"
+            },
+            "progress_json": {
+              "additionalProperties": true,
+              "title": "Progress Json",
+              "type": "object"
+            },
+            "status": {
+              "$ref": "#/$defs/RunStatus",
+              "default": "QUEUED"
+            },
+            "target_document_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Target Document Id"
+            },
+            "updated_at": {
+              "format": "date-time",
+              "title": "Updated At",
+              "type": "string"
+            },
+            "workflow_id": {
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "matter_id",
+            "workflow_id",
+            "created_at",
+            "updated_at"
+          ],
+          "title": "WorkflowRun",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "run": {
+          "$ref": "#/$defs/WorkflowRun"
+        }
+      },
+      "required": [
+        "run"
+      ],
+      "title": "RunResponse",
+      "type": "object"
+    },
+    "SSEEventEnvelope": {
+      "$defs": {
+        "EventType": {
+          "enum": [
+            "run.started",
+            "run.phase_changed",
+            "document.ingested",
+            "ocr.page_processed",
+            "ledger.updated",
+            "issue.logged",
+            "issue.resolved",
+            "edit.proposed",
+            "edit.rejected",
+            "edit.committed",
+            "edit.conflict",
+            "run.completed",
+            "run.failed"
+          ],
+          "title": "EventType",
+          "type": "string"
+        },
+        "RunEvent": {
+          "properties": {
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "event_type": {
+              "$ref": "#/$defs/EventType"
+            },
+            "id": {
+              "title": "Id",
+              "type": "integer"
+            },
+            "redacted_payload_json": {
+              "additionalProperties": true,
+              "title": "Redacted Payload Json",
+              "type": "object"
+            },
+            "workflow_id": {
+              "title": "Workflow Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "workflow_id",
+            "event_type",
+            "created_at"
+          ],
+          "title": "RunEvent",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/RunEvent"
+        },
+        "event": {
+          "title": "Event",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "event",
+        "data"
+      ],
+      "title": "SSEEventEnvelope",
+      "type": "object"
+    },
+    "SpanDetailResponse": {
+      "$defs": {
+        "DocxSpanLocator": {
+          "properties": {
+            "comment_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Comment Id"
+            },
+            "kind": {
+              "const": "docx",
+              "default": "docx",
+              "title": "Kind",
+              "type": "string"
+            },
+            "para_id": {
+              "title": "Para Id",
+              "type": "string"
+            },
+            "part": {
+              "default": "word/document.xml",
+              "title": "Part",
+              "type": "string"
+            },
+            "revision_author": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Revision Author"
+            },
+            "revision_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Revision Id"
+            },
+            "run_end": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Run End"
+            },
+            "run_start": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Run Start"
+            },
+            "section_path": {
+              "default": "",
+              "title": "Section Path",
+              "type": "string"
+            }
+          },
+          "required": [
+            "para_id"
+          ],
+          "title": "DocxSpanLocator",
+          "type": "object"
+        },
+        "ExtractionMode": {
+          "enum": [
+            "native",
+            "granite_docling_ocr",
+            "ooxml_lxml",
+            "xlsx_calc_uno",
+            "replay"
+          ],
+          "title": "ExtractionMode",
+          "type": "string"
+        },
+        "GridBoundingBox": {
+          "description": "Normalized 512x512 top-left DocLang bounding box emitted by granite-docling-v2-2b.",
+          "properties": {
+            "x0": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "X0",
+              "type": "number"
+            },
+            "x1": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "X1",
+              "type": "number"
+            },
+            "y0": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "Y0",
+              "type": "number"
+            },
+            "y1": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "Y1",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x0",
+            "y0",
+            "x1",
+            "y1"
+          ],
+          "title": "GridBoundingBox",
+          "type": "object"
+        },
+        "PdfBoundingBox": {
+          "description": "PDF point coordinates mapped from native pdfplumber or 512x512 DocLang grid.",
+          "properties": {
+            "grid_bbox": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/GridBoundingBox"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "page": {
+              "description": "1-based page index.",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            },
+            "page_height": {
+              "exclusiveMinimum": 0.0,
+              "title": "Page Height",
+              "type": "number"
+            },
+            "page_width": {
+              "exclusiveMinimum": 0.0,
+              "title": "Page Width",
+              "type": "number"
+            },
+            "rotation": {
+              "default": 0,
+              "description": "Page rotation in degrees (0, 90, 180, 270).",
+              "title": "Rotation",
+              "type": "integer"
+            },
+            "x0": {
+              "title": "X0",
+              "type": "number"
+            },
+            "x1": {
+              "title": "X1",
+              "type": "number"
+            },
+            "y0": {
+              "title": "Y0",
+              "type": "number"
+            },
+            "y1": {
+              "title": "Y1",
+              "type": "number"
+            }
+          },
+          "required": [
+            "page",
+            "x0",
+            "y0",
+            "x1",
+            "y1",
+            "page_width",
+            "page_height"
+          ],
+          "title": "PdfBoundingBox",
+          "type": "object"
+        },
+        "PdfSpanLocator": {
+          "properties": {
+            "bboxes": {
+              "items": {
+                "$ref": "#/$defs/PdfBoundingBox"
+              },
+              "title": "Bboxes",
+              "type": "array"
+            },
+            "char_end": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Char End"
+            },
+            "char_start": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Char Start"
+            },
+            "crop_blob_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Crop Blob Sha256"
+            },
+            "doclang_tag": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Doclang Tag"
+            },
+            "kind": {
+              "const": "pdf",
+              "default": "pdf",
+              "title": "Kind",
+              "type": "string"
+            },
+            "page": {
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "page"
+          ],
+          "title": "PdfSpanLocator",
+          "type": "object"
+        },
+        "SourceSpan": {
+          "properties": {
+            "confidence": {
+              "anyOf": [
+                {
+                  "maximum": 1.0,
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Confidence"
+            },
+            "created_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Created At"
+            },
+            "extraction_mode": {
+              "$ref": "#/$defs/ExtractionMode"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "kind": {
+              "$ref": "#/$defs/SpanKind"
+            },
+            "locator": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/PdfSpanLocator"
+                },
+                {
+                  "$ref": "#/$defs/DocxSpanLocator"
+                },
+                {
+                  "$ref": "#/$defs/XlsxSpanLocator"
+                }
+              ],
+              "title": "Locator"
+            },
+            "text": {
+              "title": "Text",
+              "type": "string"
+            },
+            "text_hash": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Text Hash",
+              "type": "string"
+            },
+            "verified_against_image": {
+              "default": false,
+              "title": "Verified Against Image",
+              "type": "boolean"
+            },
+            "version_id": {
+              "format": "uuid",
+              "title": "Version Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "version_id",
+            "kind",
+            "text",
+            "text_hash",
+            "locator",
+            "extraction_mode"
+          ],
+          "title": "SourceSpan",
+          "type": "object"
+        },
+        "SpanKind": {
+          "enum": [
+            "pdf_native_text",
+            "pdf_ocr_text",
+            "pdf_ocr_table",
+            "docx_paragraph",
+            "docx_table_cell",
+            "docx_comment",
+            "docx_revision",
+            "xlsx_cell",
+            "xlsx_range"
+          ],
+          "title": "SpanKind",
+          "type": "string"
+        },
+        "XlsxSpanLocator": {
+          "properties": {
+            "cached_value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Cached Value"
+            },
+            "cell_ref": {
+              "title": "Cell Ref",
+              "type": "string"
+            },
+            "formula": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Formula"
+            },
+            "kind": {
+              "const": "xlsx",
+              "default": "xlsx",
+              "title": "Kind",
+              "type": "string"
+            },
+            "number_format": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Number Format"
+            },
+            "sheet": {
+              "title": "Sheet",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sheet",
+            "cell_ref"
+          ],
+          "title": "XlsxSpanLocator",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "crop_image_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Crop Image Url"
+        },
+        "document_id": {
+          "format": "uuid",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "filename": {
+          "title": "Filename",
+          "type": "string"
+        },
+        "source_download_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Download Url"
+        },
+        "span": {
+          "$ref": "#/$defs/SourceSpan"
+        }
+      },
+      "required": [
+        "span",
+        "document_id",
+        "filename"
+      ],
+      "title": "SpanDetailResponse",
+      "type": "object"
+    },
+    "StartRunRequest": {
+      "properties": {
+        "authorized_assumptions": {
+          "additionalProperties": true,
+          "title": "Authorized Assumptions",
+          "type": "object"
+        },
+        "mode": {
+          "default": "full",
+          "enum": [
+            "full",
+            "audit_only",
+            "draft_only"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "target_document_id": {
+          "format": "uuid",
+          "title": "Target Document Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "target_document_id"
+      ],
+      "title": "StartRunRequest",
+      "type": "object"
+    },
+    "UploadDocumentResponse": {
+      "$defs": {
+        "DocumentRecord": {
+          "properties": {
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "execution_audit": {
+              "$ref": "#/$defs/ExecutionAudit"
+            },
+            "family_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Family Id"
+            },
+            "filename": {
+              "title": "Filename",
+              "type": "string"
+            },
+            "head_version_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Head Version Id"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "matter_id": {
+              "format": "uuid",
+              "title": "Matter Id",
+              "type": "string"
+            },
+            "mime_type": {
+              "default": "application/octet-stream",
+              "title": "Mime Type",
+              "type": "string"
+            },
+            "original_blob_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Original Blob Sha256",
+              "type": "string"
+            },
+            "role": {
+              "$ref": "#/$defs/DocumentRole"
+            }
+          },
+          "required": [
+            "id",
+            "matter_id",
+            "filename",
+            "role",
+            "original_blob_sha256",
+            "created_at"
+          ],
+          "title": "DocumentRecord",
+          "type": "object"
+        },
+        "DocumentRole": {
+          "enum": [
+            "target_docx",
+            "target_xlsx",
+            "source_pdf",
+            "source_docx",
+            "source_xlsx",
+            "export_pdf",
+            "export_docx",
+            "other"
+          ],
+          "title": "DocumentRole",
+          "type": "string"
+        },
+        "DocumentVersion": {
+          "properties": {
+            "blob_sha256": {
+              "pattern": "^[a-f0-9]{64}$",
+              "title": "Blob Sha256",
+              "type": "string"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "document_id": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            },
+            "id": {
+              "format": "uuid",
+              "title": "Id",
+              "type": "string"
+            },
+            "metadata_json": {
+              "additionalProperties": true,
+              "title": "Metadata Json",
+              "type": "object"
+            },
+            "op_batch_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Op Batch Id"
+            },
+            "parent_version_id": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Parent Version Id"
+            },
+            "version_num": {
+              "minimum": 1,
+              "title": "Version Num",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "document_id",
+            "blob_sha256",
+            "version_num",
+            "created_at"
+          ],
+          "title": "DocumentVersion",
+          "type": "object"
+        },
+        "ExecutionAudit": {
+          "description": "Deterministic + LLM execution-status & blank-form audit per ingested document.",
+          "properties": {
+            "has_company_signature": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Has Company Signature"
+            },
+            "has_counterparty_signature": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Has Counterparty Signature"
+            },
+            "is_blank_form_exhibit": {
+              "default": false,
+              "title": "Is Blank Form Exhibit",
+              "type": "boolean"
+            },
+            "notes": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Notes"
+            },
+            "signature_pages": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Signature Pages",
+              "type": "array"
+            },
+            "status": {
+              "$ref": "#/$defs/ExecutionAuditStatus",
+              "default": "not_applicable"
+            },
+            "unfilled_brackets": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Unfilled Brackets",
+              "type": "array"
+            }
+          },
+          "title": "ExecutionAudit",
+          "type": "object"
+        },
+        "ExecutionAuditStatus": {
+          "enum": [
+            "fully_executed",
+            "partially_executed",
+            "unexecuted",
+            "blank_form_exhibit",
+            "not_applicable"
+          ],
+          "title": "ExecutionAuditStatus",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "document": {
+          "$ref": "#/$defs/DocumentRecord"
+        },
+        "spans_indexed": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Spans Indexed",
+          "type": "integer"
+        },
+        "version": {
+          "$ref": "#/$defs/DocumentVersion"
+        }
+      },
+      "required": [
+        "document",
+        "version"
+      ],
+      "title": "UploadDocumentResponse",
+      "type": "object"
+    }
+  },
+  "domain_models": {
+    "AnchorContextFingerprint": {
+      "description": "Context fingerprint used alongside w14:paraId for OCC rebasing.",
+      "properties": {
+        "defined_terms_introduced": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Defined Terms Introduced",
+          "type": "array"
+        },
+        "has_prior_revisions": {
+          "default": false,
+          "title": "Has Prior Revisions",
+          "type": "boolean"
+        },
+        "heading_path": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Heading Path",
+          "type": "array"
+        },
+        "next_para_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Next Para Sha256"
+        },
+        "prev_para_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prev Para Sha256"
+        },
+        "prior_authors": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Prior Authors",
+          "type": "array"
+        }
+      },
+      "title": "AnchorContextFingerprint",
+      "type": "object"
+    },
+    "BlobRef": {
+      "properties": {
+        "byte_size": {
+          "minimum": 0,
+          "title": "Byte Size",
+          "type": "integer"
+        },
+        "content_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content Type"
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created At"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "storage_uri": {
+          "pattern": "^(r2|file)://.+",
+          "title": "Storage Uri",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sha256",
+        "storage_uri",
+        "byte_size"
+      ],
+      "title": "BlobRef",
+      "type": "object"
+    },
+    "CascadeReference": {
+      "properties": {
+        "anchor_id": {
+          "format": "uuid",
+          "title": "Anchor Id",
+          "type": "string"
+        },
+        "matched_term_or_ref": {
+          "title": "Matched Term Or Ref",
+          "type": "string"
+        },
+        "para_id": {
+          "title": "Para Id",
+          "type": "string"
+        },
+        "section_path": {
+          "title": "Section Path",
+          "type": "string"
+        },
+        "snippet": {
+          "title": "Snippet",
+          "type": "string"
+        }
+      },
+      "required": [
+        "anchor_id",
+        "para_id",
+        "section_path",
+        "matched_term_or_ref",
+        "snippet"
+      ],
+      "title": "CascadeReference",
+      "type": "object"
+    },
+    "CascadeWarning": {
+      "$defs": {
+        "CascadeReference": {
+          "properties": {
+            "anchor_id": {
+              "format": "uuid",
+              "title": "Anchor Id",
+              "type": "string"
+            },
+            "matched_term_or_ref": {
+              "title": "Matched Term Or Ref",
+              "type": "string"
+            },
+            "para_id": {
+              "title": "Para Id",
+              "type": "string"
+            },
+            "section_path": {
+              "title": "Section Path",
+              "type": "string"
+            },
+            "snippet": {
+              "title": "Snippet",
+              "type": "string"
+            }
+          },
+          "required": [
+            "anchor_id",
+            "para_id",
+            "section_path",
+            "matched_term_or_ref",
+            "snippet"
+          ],
+          "title": "CascadeReference",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "broken_section_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Broken Section Refs",
+          "type": "array"
+        },
+        "downstream_references": {
+          "items": {
+            "$ref": "#/$defs/CascadeReference"
+          },
+          "title": "Downstream References",
+          "type": "array"
+        },
+        "orphaned_terms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Orphaned Terms",
+          "type": "array"
+        },
+        "source_anchor_id": {
+          "format": "uuid",
+          "title": "Source Anchor Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_anchor_id"
+      ],
+      "title": "CascadeWarning",
+      "type": "object"
+    },
+    "ClauseAnchor": {
+      "$defs": {
+        "AnchorContextFingerprint": {
+          "description": "Context fingerprint used alongside w14:paraId for OCC rebasing.",
+          "properties": {
+            "defined_terms_introduced": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Defined Terms Introduced",
+              "type": "array"
+            },
+            "has_prior_revisions": {
+              "default": false,
+              "title": "Has Prior Revisions",
+              "type": "boolean"
+            },
+            "heading_path": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Heading Path",
+              "type": "array"
+            },
+            "next_para_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Next Para Sha256"
+            },
+            "prev_para_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Prev Para Sha256"
+            },
+            "prior_authors": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Prior Authors",
+              "type": "array"
+            }
+          },
+          "title": "AnchorContextFingerprint",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/AnchorContextFingerprint"
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created At"
+        },
+        "document_id": {
+          "format": "uuid",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "para_id": {
+          "title": "Para Id",
+          "type": "string"
+        },
+        "part": {
+          "default": "word/document.xml",
+          "title": "Part",
+          "type": "string"
+        },
+        "section_path": {
+          "default": "",
+          "title": "Section Path",
+          "type": "string"
+        },
+        "text_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Text Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "document_id",
+        "para_id",
+        "text_sha256"
+      ],
+      "title": "ClauseAnchor",
+      "type": "object"
+    },
+    "ConversionLossItem": {
+      "$defs": {
+        "IssueSeverity": {
+          "enum": [
+            "BLOCKING",
+            "WARNING",
+            "INFO"
+          ],
+          "title": "IssueSeverity",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "severity": {
+          "$ref": "#/$defs/IssueSeverity"
+        }
+      },
+      "required": [
+        "category",
+        "severity",
+        "description"
+      ],
+      "title": "ConversionLossItem",
+      "type": "object"
+    },
+    "ConversionReport": {
+      "$defs": {
+        "ConversionLossItem": {
+          "properties": {
+            "category": {
+              "title": "Category",
+              "type": "string"
+            },
+            "description": {
+              "title": "Description",
+              "type": "string"
+            },
+            "page": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Page"
+            },
+            "severity": {
+              "$ref": "#/$defs/IssueSeverity"
+            }
+          },
+          "required": [
+            "category",
+            "severity",
+            "description"
+          ],
+          "title": "ConversionLossItem",
+          "type": "object"
+        },
+        "IssueSeverity": {
+          "enum": [
+            "BLOCKING",
+            "WARNING",
+            "INFO"
+          ],
+          "title": "IssueSeverity",
+          "type": "string"
+        }
+      },
+      "description": "Fidelity Loss Manifest written as conversion_report.json (E11).",
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "engine": {
+          "title": "Engine",
+          "type": "string"
+        },
+        "losses": {
+          "items": {
+            "$ref": "#/$defs/ConversionLossItem"
+          },
+          "title": "Losses",
+          "type": "array"
+        },
+        "ocr_pages": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Ocr Pages",
+          "type": "array"
+        },
+        "output_blob_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Output Blob Sha256",
+          "type": "string"
+        },
+        "page_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page Count"
+        },
+        "source_blob_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Source Blob Sha256",
+          "type": "string"
+        },
+        "source_format": {
+          "title": "Source Format",
+          "type": "string"
+        },
+        "target_format": {
+          "title": "Target Format",
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "source_blob_sha256",
+        "output_blob_sha256",
+        "source_format",
+        "target_format",
+        "engine",
+        "created_at"
+      ],
+      "title": "ConversionReport",
+      "type": "object"
+    },
+    "DealFact": {
+      "$defs": {
+        "FactStatus": {
+          "enum": [
+            "verified",
+            "calculated",
+            "conflicting",
+            "missing",
+            "assumption",
+            "execution_defect",
+            "out_of_scope"
+          ],
+          "title": "FactStatus",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "as_of": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "As Of"
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created At"
+        },
+        "display_value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Display Value"
+        },
+        "fact_key": {
+          "title": "Fact Key",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "matter_id": {
+          "format": "uuid",
+          "title": "Matter Id",
+          "type": "string"
+        },
+        "metadata_json": {
+          "additionalProperties": true,
+          "title": "Metadata Json",
+          "type": "object"
+        },
+        "normalized_value": {
+          "default": null,
+          "title": "Normalized Value"
+        },
+        "status": {
+          "$ref": "#/$defs/FactStatus"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        }
+      },
+      "required": [
+        "id",
+        "matter_id",
+        "fact_key",
+        "status"
+      ],
+      "title": "DealFact",
+      "type": "object"
+    },
+    "DocumentRecord": {
+      "$defs": {
+        "DocumentRole": {
+          "enum": [
+            "target_docx",
+            "target_xlsx",
+            "source_pdf",
+            "source_docx",
+            "source_xlsx",
+            "export_pdf",
+            "export_docx",
+            "other"
+          ],
+          "title": "DocumentRole",
+          "type": "string"
+        },
+        "ExecutionAudit": {
+          "description": "Deterministic + LLM execution-status & blank-form audit per ingested document.",
+          "properties": {
+            "has_company_signature": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Has Company Signature"
+            },
+            "has_counterparty_signature": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Has Counterparty Signature"
+            },
+            "is_blank_form_exhibit": {
+              "default": false,
+              "title": "Is Blank Form Exhibit",
+              "type": "boolean"
+            },
+            "notes": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Notes"
+            },
+            "signature_pages": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Signature Pages",
+              "type": "array"
+            },
+            "status": {
+              "$ref": "#/$defs/ExecutionAuditStatus",
+              "default": "not_applicable"
+            },
+            "unfilled_brackets": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Unfilled Brackets",
+              "type": "array"
+            }
+          },
+          "title": "ExecutionAudit",
+          "type": "object"
+        },
+        "ExecutionAuditStatus": {
+          "enum": [
+            "fully_executed",
+            "partially_executed",
+            "unexecuted",
+            "blank_form_exhibit",
+            "not_applicable"
+          ],
+          "title": "ExecutionAuditStatus",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "execution_audit": {
+          "$ref": "#/$defs/ExecutionAudit"
+        },
+        "family_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family Id"
+        },
+        "filename": {
+          "title": "Filename",
+          "type": "string"
+        },
+        "head_version_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Head Version Id"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "matter_id": {
+          "format": "uuid",
+          "title": "Matter Id",
+          "type": "string"
+        },
+        "mime_type": {
+          "default": "application/octet-stream",
+          "title": "Mime Type",
+          "type": "string"
+        },
+        "original_blob_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Original Blob Sha256",
+          "type": "string"
+        },
+        "role": {
+          "$ref": "#/$defs/DocumentRole"
+        }
+      },
+      "required": [
+        "id",
+        "matter_id",
+        "filename",
+        "role",
+        "original_blob_sha256",
+        "created_at"
+      ],
+      "title": "DocumentRecord",
+      "type": "object"
+    },
+    "DocumentVersion": {
+      "properties": {
+        "blob_sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Blob Sha256",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "document_id": {
+          "format": "uuid",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "metadata_json": {
+          "additionalProperties": true,
+          "title": "Metadata Json",
+          "type": "object"
+        },
+        "op_batch_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Op Batch Id"
+        },
+        "parent_version_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Version Id"
+        },
+        "version_num": {
+          "minimum": 1,
+          "title": "Version Num",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "document_id",
+        "blob_sha256",
+        "version_num",
+        "created_at"
+      ],
+      "title": "DocumentVersion",
+      "type": "object"
+    },
+    "DocxSpanLocator": {
+      "properties": {
+        "comment_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Comment Id"
+        },
+        "kind": {
+          "const": "docx",
+          "default": "docx",
+          "title": "Kind",
+          "type": "string"
+        },
+        "para_id": {
+          "title": "Para Id",
+          "type": "string"
+        },
+        "part": {
+          "default": "word/document.xml",
+          "title": "Part",
+          "type": "string"
+        },
+        "revision_author": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision Author"
+        },
+        "revision_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision Id"
+        },
+        "run_end": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run End"
+        },
+        "run_start": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Run Start"
+        },
+        "section_path": {
+          "default": "",
+          "title": "Section Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "para_id"
+      ],
+      "title": "DocxSpanLocator",
+      "type": "object"
+    },
+    "EditLedgerEntry": {
+      "$defs": {
+        "EditStatus": {
+          "enum": [
+            "PENDING",
+            "COMMITTED",
+            "REJECTED",
+            "CONFLICT"
+          ],
+          "title": "EditStatus",
+          "type": "string"
+        },
+        "GateErrorCode": {
+          "enum": [
+            "QUOTE_MISMATCH",
+            "PROTECTED_REVISION",
+            "CASCADE_WARNING",
+            "ANCHOR_NOT_FOUND",
+            "ANCHOR_STALE_CONFLICT",
+            "SUBSTRING_NOT_FOUND",
+            "FORMULA_CELL_PROTECTED",
+            "FORMULA_EVAL_ERROR",
+            "DECIMAL_MISMATCH",
+            "MISSING_CITATION",
+            "PROMPT_INJECTION_DETECTED"
+          ],
+          "title": "GateErrorCode",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "anchor_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor Id"
+        },
+        "base_version_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base Version Id"
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created At"
+        },
+        "document_id": {
+          "format": "uuid",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GateErrorCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "idempotency_key": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "payload_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Payload Hash",
+          "type": "string"
+        },
+        "result_version_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Result Version Id"
+        },
+        "status": {
+          "$ref": "#/$defs/EditStatus"
+        },
+        "workflow_id": {
+          "title": "Workflow Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "workflow_id",
+        "document_id",
+        "payload_hash",
+        "status"
+      ],
+      "title": "EditLedgerEntry",
+      "type": "object"
+    },
+    "EvalCaseResult": {
+      "$defs": {
+        "EvalCaseStatus": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "BLOCKED",
+            "SKIPPED"
+          ],
+          "title": "EvalCaseStatus",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "case_id": {
+          "pattern": "^E\\d{2}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "details": {
+          "additionalProperties": true,
+          "title": "Details",
+          "type": "object"
+        },
+        "duration_ms": {
+          "minimum": 0,
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/EvalCaseStatus"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "case_id",
+        "name",
+        "status",
+        "duration_ms",
+        "summary"
+      ],
+      "title": "EvalCaseResult",
+      "type": "object"
+    },
+    "EvalReport": {
+      "$defs": {
+        "EvalCaseResult": {
+          "properties": {
+            "case_id": {
+              "pattern": "^E\\d{2}$",
+              "title": "Case Id",
+              "type": "string"
+            },
+            "details": {
+              "additionalProperties": true,
+              "title": "Details",
+              "type": "object"
+            },
+            "duration_ms": {
+              "minimum": 0,
+              "title": "Duration Ms",
+              "type": "integer"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/EvalCaseStatus"
+            },
+            "summary": {
+              "title": "Summary",
+              "type": "string"
+            }
+          },
+          "required": [
+            "case_id",
+            "name",
+            "status",
+            "duration_ms",
+            "summary"
+          ],
+          "title": "EvalCaseResult",
+          "type": "object"
+        },
+        "EvalCaseStatus": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "BLOCKED",
+            "SKIPPED"
+          ],
+          "title": "EvalCaseStatus",
+          "type": "string"
+        }
+      },
+      "description": "Top-level schema for evals/latest_results.json.",
+      "properties": {
+        "blocked": {
+          "minimum": 0,
+          "title": "Blocked",
+          "type": "integer"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/EvalCaseResult"
+          },
+          "title": "Cases",
+          "type": "array"
+        },
+        "failed": {
+          "minimum": 0,
+          "title": "Failed",
+          "type": "integer"
+        },
+        "generated_at": {
+          "format": "date-time",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "git_sha": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Git Sha"
+        },
+        "mode": {
+          "default": "offline",
+          "enum": [
+            "offline",
+            "live"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "passed": {
+          "minimum": 0,
+          "title": "Passed",
+          "type": "integer"
+        },
+        "skipped": {
+          "minimum": 0,
+          "title": "Skipped",
+          "type": "integer"
+        },
+        "total_cases": {
+          "minimum": 0,
+          "title": "Total Cases",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "generated_at",
+        "total_cases",
+        "passed",
+        "failed",
+        "blocked",
+        "skipped"
+      ],
+      "title": "EvalReport",
+      "type": "object"
+    },
+    "EvidenceLink": {
+      "$defs": {
+        "EvidenceRelationship": {
+          "enum": [
+            "SUPPORTS",
+            "CONTRADICTS",
+            "DEPENDS_ON",
+            "USED_IN"
+          ],
+          "title": "EvidenceRelationship",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "created_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created At"
+        },
+        "fact_id": {
+          "format": "uuid",
+          "title": "Fact Id",
+          "type": "string"
+        },
+        "metadata_json": {
+          "additionalProperties": true,
+          "title": "Metadata Json",
+          "type": "object"
+        },
+        "relationship": {
+          "$ref": "#/$defs/EvidenceRelationship"
+        },
+        "span_id": {
+          "format": "uuid",
+          "title": "Span Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fact_id",
+        "span_id",
+        "relationship"
+      ],
+      "title": "EvidenceLink",
+      "type": "object"
+    },
+    "ExecutionAudit": {
+      "$defs": {
+        "ExecutionAuditStatus": {
+          "enum": [
+            "fully_executed",
+            "partially_executed",
+            "unexecuted",
+            "blank_form_exhibit",
+            "not_applicable"
+          ],
+          "title": "ExecutionAuditStatus",
+          "type": "string"
+        }
+      },
+      "description": "Deterministic + LLM execution-status & blank-form audit per ingested document.",
+      "properties": {
+        "has_company_signature": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Has Company Signature"
+        },
+        "has_counterparty_signature": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Has Counterparty Signature"
+        },
+        "is_blank_form_exhibit": {
+          "default": false,
+          "title": "Is Blank Form Exhibit",
+          "type": "boolean"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        },
+        "signature_pages": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Signature Pages",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/ExecutionAuditStatus",
+          "default": "not_applicable"
+        },
+        "unfilled_brackets": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unfilled Brackets",
+          "type": "array"
+        }
+      },
+      "title": "ExecutionAudit",
+      "type": "object"
+    },
+    "FamilyDeltaRow": {
+      "$defs": {
+        "ExecutionAudit": {
+          "description": "Deterministic + LLM execution-status & blank-form audit per ingested document.",
+          "properties": {
+            "has_company_signature": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Has Company Signature"
+            },
+            "has_counterparty_signature": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Has Counterparty Signature"
+            },
+            "is_blank_form_exhibit": {
+              "default": false,
+              "title": "Is Blank Form Exhibit",
+              "type": "boolean"
+            },
+            "notes": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Notes"
+            },
+            "signature_pages": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Signature Pages",
+              "type": "array"
+            },
+            "status": {
+              "$ref": "#/$defs/ExecutionAuditStatus",
+              "default": "not_applicable"
+            },
+            "unfilled_brackets": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Unfilled Brackets",
+              "type": "array"
+            }
+          },
+          "title": "ExecutionAudit",
+          "type": "object"
+        },
+        "ExecutionAuditStatus": {
+          "enum": [
+            "fully_executed",
+            "partially_executed",
+            "unexecuted",
+            "blank_form_exhibit",
+            "not_applicable"
+          ],
+          "title": "ExecutionAuditStatus",
+          "type": "string"
+        }
+      },
+      "description": "Per-document structural delta within a high-similarity template family.",
+      "properties": {
+        "differs_from_baseline": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Differs From Baseline",
+          "type": "array"
+        },
+        "document_id": {
+          "format": "uuid",
+          "title": "Document Id",
+          "type": "string"
+        },
+        "execution_audit": {
+          "$ref": "#/$defs/ExecutionAudit"
+        },
+        "fields": {
+          "additionalProperties": true,
+          "title": "Fields",
+          "type": "object"
+        },
+        "filename": {
+          "title": "Filename",
+          "type": "string"
+        }
+      },
+      "required": [
+        "document_id",
+        "filename"
+      ],
+      "title": "FamilyDeltaRow",
+      "type": "object"
+    },
+    "FamilyDeltaTable": {
+      "$defs": {
+        "ExecutionAudit": {
+          "description": "Deterministic + LLM execution-status & blank-form audit per ingested document.",
+          "properties": {
+            "has_company_signature": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Has Company Signature"
+            },
+            "has_counterparty_signature": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Has Counterparty Signature"
+            },
+            "is_blank_form_exhibit": {
+              "default": false,
+              "title": "Is Blank Form Exhibit",
+              "type": "boolean"
+            },
+            "notes": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Notes"
+            },
+            "signature_pages": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Signature Pages",
+              "type": "array"
+            },
+            "status": {
+              "$ref": "#/$defs/ExecutionAuditStatus",
+              "default": "not_applicable"
+            },
+            "unfilled_brackets": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Unfilled Brackets",
+              "type": "array"
+            }
+          },
+          "title": "ExecutionAudit",
+          "type": "object"
+        },
+        "ExecutionAuditStatus": {
+          "enum": [
+            "fully_executed",
+            "partially_executed",
+            "unexecuted",
+            "blank_form_exhibit",
+            "not_applicable"
+          ],
+          "title": "ExecutionAuditStatus",
+          "type": "string"
+        },
+        "FamilyDeltaRow": {
+          "description": "Per-document structural delta within a high-similarity template family.",
+          "properties": {
+            "differs_from_baseline": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Differs From Baseline",
+              "type": "array"
+            },
+            "document_id": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            },
+            "execution_audit": {
+              "$ref": "#/$defs/ExecutionAudit"
+            },
+            "fields": {
+              "additionalProperties": true,
+              "title": "Fields",
+              "type": "object"
+            },
+            "filename": {
+              "title": "Filename",
+              "type": "string"
+            }
+          },
+          "required": [
+            "document_id",
+            "filename"
+          ],
+          "title": "FamilyDeltaRow",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "baseline_fields": {
+          "additionalProperties": true,
+          "title": "Baseline Fields",
+          "type": "object"
+        },
+        "family_id": {
+          "title": "Family Id",
+          "type": "string"
+        },
+        "matter_id": {
+          "format": "uuid",
+          "title": "Matter Id",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "$ref": "#/$defs/FamilyDeltaRow"
+          },
+          "title": "Rows",
+          "type": "array"
+        },
+        "similarity_threshold": {
+          "default": 0.95,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Similarity Threshold",
+          "type": "number"
+        },
+        "template_label": {
+          "title": "Template Label",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family_id",
+        "matter_id",
+        "template_label"
+      ],
+      "title": "FamilyDeltaTable",
+      "type": "object"
+    },
+    "GridBoundingBox": {
+      "description": "Normalized 512x512 top-left DocLang bounding box emitted by granite-docling-v2-2b.",
+      "properties": {
+        "x0": {
+          "maximum": 512.0,
+          "minimum": 0.0,
+          "title": "X0",
+          "type": "number"
+        },
+        "x1": {
+          "maximum": 512.0,
+          "minimum": 0.0,
+          "title": "X1",
+          "type": "number"
+        },
+        "y0": {
+          "maximum": 512.0,
+          "minimum": 0.0,
+          "title": "Y0",
+          "type": "number"
+        },
+        "y1": {
+          "maximum": 512.0,
+          "minimum": 0.0,
+          "title": "Y1",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x0",
+        "y0",
+        "x1",
+        "y1"
+      ],
+      "title": "GridBoundingBox",
+      "type": "object"
+    },
+    "LedgerIssue": {
+      "$defs": {
+        "IssueSeverity": {
+          "enum": [
+            "BLOCKING",
+            "WARNING",
+            "INFO"
+          ],
+          "title": "IssueSeverity",
+          "type": "string"
+        },
+        "IssueState": {
+          "enum": [
+            "OPEN",
+            "RESOLVED",
+            "DISMISSED",
+            "DEFERRED"
+          ],
+          "title": "IssueState",
+          "type": "string"
+        },
+        "IssueType": {
+          "enum": [
+            "CROSS_DOCUMENT_CONFLICT",
+            "PROTECTED_REVISION",
+            "EXECUTION_DEFECT",
+            "SOURCE_MISSING",
+            "OPEN_ITEM",
+            "CASCADE_WARNING",
+            "ROW_RECONCILIATION_MISMATCH",
+            "FORMULA_ERROR",
+            "QUOTE_MISMATCH",
+            "PROMPT_INJECTION_BLOCKED"
+          ],
+          "title": "IssueType",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "anchor_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anchor Id"
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created At"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "fact_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fact Id"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "issue_type": {
+          "$ref": "#/$defs/IssueType"
+        },
+        "matter_id": {
+          "format": "uuid",
+          "title": "Matter Id",
+          "type": "string"
+        },
+        "resolution_json": {
+          "additionalProperties": true,
+          "title": "Resolution Json",
+          "type": "object"
+        },
+        "severity": {
+          "$ref": "#/$defs/IssueSeverity"
+        },
+        "state": {
+          "$ref": "#/$defs/IssueState",
+          "default": "OPEN"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        }
+      },
+      "required": [
+        "id",
+        "matter_id",
+        "issue_type",
+        "severity",
+        "description"
+      ],
+      "title": "LedgerIssue",
+      "type": "object"
+    },
+    "Matter": {
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "metadata_json": {
+          "additionalProperties": true,
+          "title": "Metadata Json",
+          "type": "object"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "created_at"
+      ],
+      "title": "Matter",
+      "type": "object"
+    },
+    "PdfBoundingBox": {
+      "$defs": {
+        "GridBoundingBox": {
+          "description": "Normalized 512x512 top-left DocLang bounding box emitted by granite-docling-v2-2b.",
+          "properties": {
+            "x0": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "X0",
+              "type": "number"
+            },
+            "x1": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "X1",
+              "type": "number"
+            },
+            "y0": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "Y0",
+              "type": "number"
+            },
+            "y1": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "Y1",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x0",
+            "y0",
+            "x1",
+            "y1"
+          ],
+          "title": "GridBoundingBox",
+          "type": "object"
+        }
+      },
+      "description": "PDF point coordinates mapped from native pdfplumber or 512x512 DocLang grid.",
+      "properties": {
+        "grid_bbox": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GridBoundingBox"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "page": {
+          "description": "1-based page index.",
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        },
+        "page_height": {
+          "exclusiveMinimum": 0.0,
+          "title": "Page Height",
+          "type": "number"
+        },
+        "page_width": {
+          "exclusiveMinimum": 0.0,
+          "title": "Page Width",
+          "type": "number"
+        },
+        "rotation": {
+          "default": 0,
+          "description": "Page rotation in degrees (0, 90, 180, 270).",
+          "title": "Rotation",
+          "type": "integer"
+        },
+        "x0": {
+          "title": "X0",
+          "type": "number"
+        },
+        "x1": {
+          "title": "X1",
+          "type": "number"
+        },
+        "y0": {
+          "title": "Y0",
+          "type": "number"
+        },
+        "y1": {
+          "title": "Y1",
+          "type": "number"
+        }
+      },
+      "required": [
+        "page",
+        "x0",
+        "y0",
+        "x1",
+        "y1",
+        "page_width",
+        "page_height"
+      ],
+      "title": "PdfBoundingBox",
+      "type": "object"
+    },
+    "PdfSpanLocator": {
+      "$defs": {
+        "GridBoundingBox": {
+          "description": "Normalized 512x512 top-left DocLang bounding box emitted by granite-docling-v2-2b.",
+          "properties": {
+            "x0": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "X0",
+              "type": "number"
+            },
+            "x1": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "X1",
+              "type": "number"
+            },
+            "y0": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "Y0",
+              "type": "number"
+            },
+            "y1": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "Y1",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x0",
+            "y0",
+            "x1",
+            "y1"
+          ],
+          "title": "GridBoundingBox",
+          "type": "object"
+        },
+        "PdfBoundingBox": {
+          "description": "PDF point coordinates mapped from native pdfplumber or 512x512 DocLang grid.",
+          "properties": {
+            "grid_bbox": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/GridBoundingBox"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "page": {
+              "description": "1-based page index.",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            },
+            "page_height": {
+              "exclusiveMinimum": 0.0,
+              "title": "Page Height",
+              "type": "number"
+            },
+            "page_width": {
+              "exclusiveMinimum": 0.0,
+              "title": "Page Width",
+              "type": "number"
+            },
+            "rotation": {
+              "default": 0,
+              "description": "Page rotation in degrees (0, 90, 180, 270).",
+              "title": "Rotation",
+              "type": "integer"
+            },
+            "x0": {
+              "title": "X0",
+              "type": "number"
+            },
+            "x1": {
+              "title": "X1",
+              "type": "number"
+            },
+            "y0": {
+              "title": "Y0",
+              "type": "number"
+            },
+            "y1": {
+              "title": "Y1",
+              "type": "number"
+            }
+          },
+          "required": [
+            "page",
+            "x0",
+            "y0",
+            "x1",
+            "y1",
+            "page_width",
+            "page_height"
+          ],
+          "title": "PdfBoundingBox",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "bboxes": {
+          "items": {
+            "$ref": "#/$defs/PdfBoundingBox"
+          },
+          "title": "Bboxes",
+          "type": "array"
+        },
+        "char_end": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Char End"
+        },
+        "char_start": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Char Start"
+        },
+        "crop_blob_sha256": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Crop Blob Sha256"
+        },
+        "doclang_tag": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Doclang Tag"
+        },
+        "kind": {
+          "const": "pdf",
+          "default": "pdf",
+          "title": "Kind",
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "title": "Page",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "page"
+      ],
+      "title": "PdfSpanLocator",
+      "type": "object"
+    },
+    "RedlineVerificationResult": {
+      "description": "Output of Agent 3's independent Accept/Reject round-trip oracle (E05, E06).",
+      "properties": {
+        "accept_agent_only_text": {
+          "title": "Accept Agent Only Text",
+          "type": "string"
+        },
+        "accept_all_text": {
+          "title": "Accept All Text",
+          "type": "string"
+        },
+        "mismatches": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Mismatches",
+          "type": "array"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "prior_revisions_intact": {
+          "title": "Prior Revisions Intact",
+          "type": "boolean"
+        },
+        "reject_agent_only_text": {
+          "title": "Reject Agent Only Text",
+          "type": "string"
+        },
+        "reject_all_text": {
+          "title": "Reject All Text",
+          "type": "string"
+        },
+        "untouched_zip_hashes_match": {
+          "title": "Untouched Zip Hashes Match",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "passed",
+        "untouched_zip_hashes_match",
+        "prior_revisions_intact",
+        "accept_agent_only_text",
+        "reject_agent_only_text",
+        "accept_all_text",
+        "reject_all_text"
+      ],
+      "title": "RedlineVerificationResult",
+      "type": "object"
+    },
+    "RunEvent": {
+      "$defs": {
+        "EventType": {
+          "enum": [
+            "run.started",
+            "run.phase_changed",
+            "document.ingested",
+            "ocr.page_processed",
+            "ledger.updated",
+            "issue.logged",
+            "issue.resolved",
+            "edit.proposed",
+            "edit.rejected",
+            "edit.committed",
+            "edit.conflict",
+            "run.completed",
+            "run.failed"
+          ],
+          "title": "EventType",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "event_type": {
+          "$ref": "#/$defs/EventType"
+        },
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        },
+        "redacted_payload_json": {
+          "additionalProperties": true,
+          "title": "Redacted Payload Json",
+          "type": "object"
+        },
+        "workflow_id": {
+          "title": "Workflow Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "workflow_id",
+        "event_type",
+        "created_at"
+      ],
+      "title": "RunEvent",
+      "type": "object"
+    },
+    "SourceSpan": {
+      "$defs": {
+        "DocxSpanLocator": {
+          "properties": {
+            "comment_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Comment Id"
+            },
+            "kind": {
+              "const": "docx",
+              "default": "docx",
+              "title": "Kind",
+              "type": "string"
+            },
+            "para_id": {
+              "title": "Para Id",
+              "type": "string"
+            },
+            "part": {
+              "default": "word/document.xml",
+              "title": "Part",
+              "type": "string"
+            },
+            "revision_author": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Revision Author"
+            },
+            "revision_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Revision Id"
+            },
+            "run_end": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Run End"
+            },
+            "run_start": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Run Start"
+            },
+            "section_path": {
+              "default": "",
+              "title": "Section Path",
+              "type": "string"
+            }
+          },
+          "required": [
+            "para_id"
+          ],
+          "title": "DocxSpanLocator",
+          "type": "object"
+        },
+        "ExtractionMode": {
+          "enum": [
+            "native",
+            "granite_docling_ocr",
+            "ooxml_lxml",
+            "xlsx_calc_uno",
+            "replay"
+          ],
+          "title": "ExtractionMode",
+          "type": "string"
+        },
+        "GridBoundingBox": {
+          "description": "Normalized 512x512 top-left DocLang bounding box emitted by granite-docling-v2-2b.",
+          "properties": {
+            "x0": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "X0",
+              "type": "number"
+            },
+            "x1": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "X1",
+              "type": "number"
+            },
+            "y0": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "Y0",
+              "type": "number"
+            },
+            "y1": {
+              "maximum": 512.0,
+              "minimum": 0.0,
+              "title": "Y1",
+              "type": "number"
+            }
+          },
+          "required": [
+            "x0",
+            "y0",
+            "x1",
+            "y1"
+          ],
+          "title": "GridBoundingBox",
+          "type": "object"
+        },
+        "PdfBoundingBox": {
+          "description": "PDF point coordinates mapped from native pdfplumber or 512x512 DocLang grid.",
+          "properties": {
+            "grid_bbox": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/GridBoundingBox"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "page": {
+              "description": "1-based page index.",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            },
+            "page_height": {
+              "exclusiveMinimum": 0.0,
+              "title": "Page Height",
+              "type": "number"
+            },
+            "page_width": {
+              "exclusiveMinimum": 0.0,
+              "title": "Page Width",
+              "type": "number"
+            },
+            "rotation": {
+              "default": 0,
+              "description": "Page rotation in degrees (0, 90, 180, 270).",
+              "title": "Rotation",
+              "type": "integer"
+            },
+            "x0": {
+              "title": "X0",
+              "type": "number"
+            },
+            "x1": {
+              "title": "X1",
+              "type": "number"
+            },
+            "y0": {
+              "title": "Y0",
+              "type": "number"
+            },
+            "y1": {
+              "title": "Y1",
+              "type": "number"
+            }
+          },
+          "required": [
+            "page",
+            "x0",
+            "y0",
+            "x1",
+            "y1",
+            "page_width",
+            "page_height"
+          ],
+          "title": "PdfBoundingBox",
+          "type": "object"
+        },
+        "PdfSpanLocator": {
+          "properties": {
+            "bboxes": {
+              "items": {
+                "$ref": "#/$defs/PdfBoundingBox"
+              },
+              "title": "Bboxes",
+              "type": "array"
+            },
+            "char_end": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Char End"
+            },
+            "char_start": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Char Start"
+            },
+            "crop_blob_sha256": {
+              "anyOf": [
+                {
+                  "pattern": "^[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Crop Blob Sha256"
+            },
+            "doclang_tag": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Doclang Tag"
+            },
+            "kind": {
+              "const": "pdf",
+              "default": "pdf",
+              "title": "Kind",
+              "type": "string"
+            },
+            "page": {
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "page"
+          ],
+          "title": "PdfSpanLocator",
+          "type": "object"
+        },
+        "SpanKind": {
+          "enum": [
+            "pdf_native_text",
+            "pdf_ocr_text",
+            "pdf_ocr_table",
+            "docx_paragraph",
+            "docx_table_cell",
+            "docx_comment",
+            "docx_revision",
+            "xlsx_cell",
+            "xlsx_range"
+          ],
+          "title": "SpanKind",
+          "type": "string"
+        },
+        "XlsxSpanLocator": {
+          "properties": {
+            "cached_value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Cached Value"
+            },
+            "cell_ref": {
+              "title": "Cell Ref",
+              "type": "string"
+            },
+            "formula": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Formula"
+            },
+            "kind": {
+              "const": "xlsx",
+              "default": "xlsx",
+              "title": "Kind",
+              "type": "string"
+            },
+            "number_format": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Number Format"
+            },
+            "sheet": {
+              "title": "Sheet",
+              "type": "string"
+            }
+          },
+          "required": [
+            "sheet",
+            "cell_ref"
+          ],
+          "title": "XlsxSpanLocator",
+          "type": "object"
+        }
+      },
+      "properties": {
+        "confidence": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        },
+        "created_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Created At"
+        },
+        "extraction_mode": {
+          "$ref": "#/$defs/ExtractionMode"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/SpanKind"
+        },
+        "locator": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PdfSpanLocator"
+            },
+            {
+              "$ref": "#/$defs/DocxSpanLocator"
+            },
+            {
+              "$ref": "#/$defs/XlsxSpanLocator"
+            }
+          ],
+          "title": "Locator"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "text_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Text Hash",
+          "type": "string"
+        },
+        "verified_against_image": {
+          "default": false,
+          "title": "Verified Against Image",
+          "type": "boolean"
+        },
+        "version_id": {
+          "format": "uuid",
+          "title": "Version Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version_id",
+        "kind",
+        "text",
+        "text_hash",
+        "locator",
+        "extraction_mode"
+      ],
+      "title": "SourceSpan",
+      "type": "object"
+    },
+    "WorkflowRun": {
+      "$defs": {
+        "RunStatus": {
+          "enum": [
+            "QUEUED",
+            "RUNNING",
+            "PAUSED",
+            "COMPLETED",
+            "FAILED",
+            "CANCELLED"
+          ],
+          "title": "RunStatus",
+          "type": "string"
+        }
+      },
+      "properties": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "current_phase": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Phase"
+        },
+        "error_message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error Message"
+        },
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "matter_id": {
+          "format": "uuid",
+          "title": "Matter Id",
+          "type": "string"
+        },
+        "progress_json": {
+          "additionalProperties": true,
+          "title": "Progress Json",
+          "type": "object"
+        },
+        "status": {
+          "$ref": "#/$defs/RunStatus",
+          "default": "QUEUED"
+        },
+        "target_document_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Document Id"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        },
+        "workflow_id": {
+          "title": "Workflow Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "matter_id",
+        "workflow_id",
+        "created_at",
+        "updated_at"
+      ],
+      "title": "WorkflowRun",
+      "type": "object"
+    },
+    "XlsxSpanLocator": {
+      "properties": {
+        "cached_value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cached Value"
+        },
+        "cell_ref": {
+          "title": "Cell Ref",
+          "type": "string"
+        },
+        "formula": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Formula"
+        },
+        "kind": {
+          "const": "xlsx",
+          "default": "xlsx",
+          "title": "Kind",
+          "type": "string"
+        },
+        "number_format": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Number Format"
+        },
+        "sheet": {
+          "title": "Sheet",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sheet",
+        "cell_ref"
+      ],
+      "title": "XlsxSpanLocator",
+      "type": "object"
+    }
+  },
+  "title": "ledger-ai Frozen Hour-1 Contracts",
+  "version": "0.1.0"
+}
