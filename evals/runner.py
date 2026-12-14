@@ -97,6 +97,7 @@ def main():
     with tempfile.NamedTemporaryFile("w", dir=REPORT.parent, delete=False) as out:
         json.dump(report, out, indent=2)
         out.write("\n")
+    os.chmod(out.name, 0o644)
     os.replace(out.name, REPORT)
     print(f"{counts['PASS']} passed, {counts['FAIL']} failed, {counts['BLOCKED']} blocked"
           " → evals/latest_results.json")

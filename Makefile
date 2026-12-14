@@ -5,7 +5,7 @@ EVAL_APP ?= backend.app
 TEST_DATABASE_URL ?= postgresql://ledger:ledger@localhost:$(or $(PG_PORT),5432)/ledger_infra_test
 UI = $(if $(wildcard frontend/package.json),--profile ui)
 
-.PHONY: up down doctor draft test-infra eval eval-live check-cf deploy-cf
+.PHONY: up down doctor draft test-infra eval eval-live eval-docker check-cf deploy-cf
 
 up:
 	$(COMPOSE) $(UI) up --build -d
@@ -34,6 +34,13 @@ test-infra:
 eval eval-live:
 	@test -f evals/runner.py || (echo 'Blocked: evals/runner.py is not present; use make test-infra for Agent 1'; exit 1)
 	EVAL_APP=$(EVAL_APP) $(PYTHON) -m evals.runner $(if $(filter eval-live,$@),--live)
+
+eval-docker:
+	$(COMPOSE) build api
+	$(COMPOSE) up -d --wait postgres temporal
+	$(COMPOSE) exec -T postgres psql -U ledger -Atc "select datname from pg_database" | grep -qx ledger_infra_test || $(COMPOSE) exec -T postgres createdb -U ledger ledger_infra_test
+	$(COMPOSE) run --rm -e PGDATABASE=ledger_infra_test migrate
+	$(COMPOSE) run --rm --no-deps -v "$$(pwd)/evals:/app/evals" -v "$$(pwd)/AGENT-DEV-DOCS:/app/AGENT-DEV-DOCS:ro" -e TEST_DATABASE_URL=postgresql://ledger:ledger@postgres:5432/ledger_infra_test -e TEMPORAL_ADDRESS=temporal:7233 -e EVAL_APP=$(EVAL_APP) -e USE_DURABLE_WORKFLOWS=0 api sh -ec "pip install -q --no-cache-dir pytest pytest-asyncio reportlab && python -m evals.runner && chown $$(id -u):$$(id -g) /app/evals/latest_results.json"
 
 check-cf:
 	cd $(CF) && npm ci && npx tsc && npx wrangler deploy --dry-run
