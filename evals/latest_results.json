@@ -1,0 +1,270 @@
+{
+  "mode": "offline",
+  "generated_at": "2026-12-14T06:03:04.293861+00:00",
+  "total_cases": 20,
+  "passed": 13,
+  "failed": 0,
+  "blocked": 7,
+  "skipped": 0,
+  "cases": [
+    {
+      "case_id": "E01",
+      "name": "DOCX structural inventory",
+      "status": "PASS",
+      "summary": "1 checks passed",
+      "duration_ms": 1133,
+      "details": {
+        "selectors": [
+          "backend/core/ingest/tests/test_ingest.py::test_e01_word"
+        ]
+      }
+    },
+    {
+      "case_id": "E02",
+      "name": "Native PDF facts",
+      "status": "PASS",
+      "summary": "1 checks passed",
+      "duration_ms": 4404,
+      "details": {
+        "selectors": [
+          "backend/core/ingest/tests/test_ingest.py::test_e02_e03_term_sheet"
+        ]
+      }
+    },
+    {
+      "case_id": "E03",
+      "name": "Granite scanned PDF",
+      "status": "PASS",
+      "summary": "2 checks passed",
+      "duration_ms": 5007,
+      "details": {
+        "selectors": [
+          "backend/core/ingest/tests/test_ingest.py::test_e02_e03_term_sheet",
+          "backend/core/ingest/tests/test_ingest.py::test_live_request_and_rotation"
+        ]
+      }
+    },
+    {
+      "case_id": "E04",
+      "name": "Redlines and styles",
+      "status": "PASS",
+      "summary": "1 checks passed",
+      "duration_ms": 1586,
+      "details": {
+        "selectors": [
+          "backend/core/word/tests/test_word.py::test_e04"
+        ]
+      }
+    },
+    {
+      "case_id": "E05",
+      "name": "Prior markup",
+      "status": "PASS",
+      "summary": "1 checks passed",
+      "duration_ms": 1030,
+      "details": {
+        "selectors": [
+          "backend/core/word/tests/test_word.py::test_e05_protection_and_comments"
+        ]
+      }
+    },
+    {
+      "case_id": "E06",
+      "name": "Accept / reject oracles",
+      "status": "PASS",
+      "summary": "1 checks passed",
+      "duration_ms": 1089,
+      "details": {
+        "selectors": [
+          "backend/core/word/tests/test_word.py::test_e06_independent_oracles"
+        ]
+      }
+    },
+    {
+      "case_id": "E07",
+      "name": "Cross-reference cascade",
+      "status": "PASS",
+      "summary": "1 checks passed",
+      "duration_ms": 982,
+      "details": {
+        "selectors": [
+          "backend/core/word/tests/test_word.py::test_e07"
+        ]
+      }
+    },
+    {
+      "case_id": "E08",
+      "name": "Excel integrity",
+      "status": "BLOCKED",
+      "summary": "Requires LibreOffice + PyUNO",
+      "duration_ms": 1351,
+      "details": {
+        "selectors": [
+          "backend/core/excel/test_excel.py::test_e08_e10",
+          "backend/core/excel/test_excel.py::test_input_guards",
+          "backend/core/excel/test_excel.py::test_shared_string_patch_is_local"
+        ]
+      }
+    },
+    {
+      "case_id": "E09",
+      "name": "Citation gate",
+      "status": "PASS",
+      "summary": "2 checks passed",
+      "duration_ms": 3975,
+      "details": {
+        "selectors": [
+          "backend/core/ingest/tests/test_ingest.py::test_e09_gate",
+          "evals/citations.py::test_pdf_comment"
+        ]
+      }
+    },
+    {
+      "case_id": "E10",
+      "name": "Calculated lineage",
+      "status": "BLOCKED",
+      "summary": "Requires LibreOffice + PyUNO",
+      "duration_ms": 2725,
+      "details": {
+        "selectors": [
+          "backend/core/excel/test_excel.py::test_e08_e10",
+          "backend/core/excel/test_excel.py::test_cross_sheet_cached_lineage",
+          "backend/core/excel/test_excel.py::test_micro_decimal",
+          "evals/citations.py::test_excel_comment",
+          "backend/api/tests/test_agent5.py::test_tool_scope_citation_feedback_and_lineage"
+        ]
+      }
+    },
+    {
+      "case_id": "E11",
+      "name": "Conversion and losses",
+      "status": "BLOCKED",
+      "summary": "Requires LibreOffice + PyUNO",
+      "duration_ms": 4142,
+      "details": {
+        "selectors": [
+          "backend/core/conversion/test_conversion.py::test_e11_mixed",
+          "backend/core/conversion/test_conversion.py::test_e11_pdf",
+          "backend/core/conversion/test_conversion.py::test_digital_pdf"
+        ]
+      }
+    },
+    {
+      "case_id": "E12",
+      "name": "Conflicts and open items",
+      "status": "PASS",
+      "summary": "3 checks passed",
+      "duration_ms": 2338,
+      "details": {
+        "selectors": [
+          "backend/api/tests/test_agent5.py::test_e12_conflict_and_open_item",
+          "backend/core/word/tests/test_word.py::test_open_item",
+          "backend/api/tests/test_agent5.py::test_protected_revision_only_commits_anchored_comment"
+        ]
+      }
+    },
+    {
+      "case_id": "E13",
+      "name": "Crash recovery",
+      "status": "BLOCKED",
+      "summary": "Requires migrated test PostgreSQL",
+      "duration_ms": 1431,
+      "details": {
+        "selectors": [
+          "backend/workflows/tests/test_infra.py::test_e13"
+        ]
+      }
+    },
+    {
+      "case_id": "E14",
+      "name": "Concurrent rebase",
+      "status": "BLOCKED",
+      "summary": "Requires migrated test PostgreSQL",
+      "duration_ms": 1025,
+      "details": {
+        "selectors": [
+          "backend/workflows/tests/test_infra.py::test_e14",
+          "backend/workflows/tests/test_infra.py::test_same_clause_race",
+          "backend/core/word/tests/test_word.py::test_stale_context_rebase"
+        ]
+      }
+    },
+    {
+      "case_id": "E15",
+      "name": "Prompt injection",
+      "status": "PASS",
+      "summary": "1 checks passed",
+      "duration_ms": 1401,
+      "details": {
+        "selectors": [
+          "backend/api/tests/test_agent5.py::test_e15_untrusted_source_never_reaches_model"
+        ]
+      }
+    },
+    {
+      "case_id": "E16",
+      "name": "Full Helioform job",
+      "status": "BLOCKED",
+      "summary": "Set EVAL_APP to a fully wired ASGI module; preview cannot draft",
+      "duration_ms": 10202,
+      "details": {
+        "selectors": [
+          "backend/api/tests/test_agent5.py::test_benchmark_native_subset",
+          "evals/checks.py::test_benchmark"
+        ]
+      }
+    },
+    {
+      "case_id": "E17",
+      "name": "Empty caches and inlineStr",
+      "status": "BLOCKED",
+      "summary": "Requires LibreOffice + PyUNO",
+      "duration_ms": 1131,
+      "details": {
+        "selectors": [
+          "backend/core/excel/test_excel.py::test_e17",
+          "backend/core/ingest/tests/test_ingest.py::test_e17_pre_ingest",
+          "backend/core/ingest/tests/test_calc_integration.py::test_e17_live_calc"
+        ]
+      }
+    },
+    {
+      "case_id": "E18",
+      "name": "Mixed PDF routing",
+      "status": "PASS",
+      "summary": "1 checks passed",
+      "duration_ms": 1679,
+      "details": {
+        "selectors": [
+          "backend/core/ingest/tests/test_ingest.py::test_e18_mixed"
+        ]
+      }
+    },
+    {
+      "case_id": "E19",
+      "name": "Execution audit",
+      "status": "PASS",
+      "summary": "3 checks passed",
+      "duration_ms": 6411,
+      "details": {
+        "selectors": [
+          "backend/core/ingest/tests/test_ingest.py::test_e19_exhibits",
+          "backend/core/ingest/tests/test_ingest.py::test_signature_on_following_receipt_does_not_execute_assignment",
+          "backend/api/tests/test_agent5.py::test_e19_execution_audit_excludes_unexecuted_events"
+        ]
+      }
+    },
+    {
+      "case_id": "E20",
+      "name": "Family and row deltas",
+      "status": "PASS",
+      "summary": "1 checks passed",
+      "duration_ms": 1350,
+      "details": {
+        "selectors": [
+          "backend/api/tests/test_agent5.py::test_e20_family_swap_and_alias"
+        ]
+      }
+    }
+  ]
+}
