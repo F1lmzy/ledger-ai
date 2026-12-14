@@ -57,7 +57,9 @@ def map_bbox(page: OcrPageInput, grid: GridBoundingBox) -> PdfBoundingBox:
 def parse_doclang(raw):
     from docling_core.transforms.deserializer.doclang import DocLangDocDeserializer
 
-    if len(raw) > 4_000_000 or "<!" in raw:
+    if len(raw) > 4_000_000 or re.search(
+        r"<!\s*(?:DOCTYPE|ENTITY|ELEMENT|ATTLIST)\b", raw, re.IGNORECASE
+    ):
         raise ValueError("Invalid DocLang response")
     xml = re.sub(r"(?:<\|(?:im_end|endoftext)\|>\s*)+$", "", raw.strip()).rstrip()
     if not xml.startswith("<doclang"):

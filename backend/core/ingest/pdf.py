@@ -310,16 +310,37 @@ async def pdf(data, version, client, store, artifacts):
 
 
 def _terms(spans):
-    """Index literal heading/value pairs. No guessed normalized values or dates."""
+    """Index literal heading/value pairs across combined and split OCR heading/body blocks."""
     terms = []
     pattern = re.compile(r"(?m)^([^\n:]{2,72}):(?=\s|$)")
+    pending_heading = None
     for span in spans:
+        text = span.text.strip()
         headings = list(pattern.finditer(span.text))
+        if not headings:
+            if pending_heading and text:
+                terms.append(
+                    {"heading": pending_heading, "value": text, "span_id": str(span.id)}
+                )
+                pending_heading = None
+            continue
+        if pending_heading:
+            if getattr(span.locator, "doclang_tag", None) != "section_header" and text:
+                terms.append(
+                    {"heading": pending_heading, "value": text, "span_id": str(span.id)}
+                )
+            pending_heading = None
         for i, heading in enumerate(headings):
             end = headings[i + 1].start() if i + 1 < len(headings) else len(span.text)
             value = span.text[heading.end() : end].strip()
             if value:
                 terms.append(
-                    {"heading": heading[1], "value": value, "span_id": str(span.id)}
+                    {
+                        "heading": heading[1].strip(),
+                        "value": value,
+                        "span_id": str(span.id),
+                    }
                 )
+            elif i == len(headings) - 1:
+                pending_heading = heading[1].strip()
     return terms
