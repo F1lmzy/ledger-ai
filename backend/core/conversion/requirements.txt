@@ -1,0 +1,4 @@
+-r ../excel/requirements.txt
+python-docx>=1.2,<2
+pypdfium2>=4.30,<6
+docling-core>=2.110,<3
