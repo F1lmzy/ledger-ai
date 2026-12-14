@@ -15,15 +15,39 @@ from .state import Services, State, now, require
 
 
 def create_app(services=None, *, state=None):
-    app = FastAPI(title="Ledger AI")
+    from contextlib import asynccontextmanager
+
     if state is None and services is None:
         from .preview import ingest_preview
 
         services = Services(ingest=ingest_preview)
-    db = state or State(services)
-    app.state.db = db
-    svc = db.services
-    office_routes(app, db)
+    store = state or State(services)
+    svc = store.services
+    durable = bool(getattr(svc.workflows, "persistent", False))
+    if durable:
+        from .persistence import Repository
+
+        store = Repository(svc)
+
+    @asynccontextmanager
+    async def lifespan(app):
+        dispatcher = (
+            asyncio.create_task(svc.workflows.dispatch_pending()) if durable else None
+        )
+        try:
+            yield
+        finally:
+            if dispatcher:
+                dispatcher.cancel()
+                await asyncio.gather(dispatcher, return_exceptions=True)
+
+    app = FastAPI(title="Ledger AI", lifespan=lifespan)
+    if durable:
+        from .workspace import routes
+
+        routes(app, store)
+    app.state.db = store
+    office_routes(app, store)
 
     @app.post("/api/matters")
     async def create(body: a.CreateMatterRequest) -> a.MatterResponse:
@@ -33,15 +57,19 @@ def create_app(services=None, *, state=None):
         ):
             raise HTTPException(422, "expected_sources must be a list of filenames")
         matter = d.Matter(id=uuid4(), created_at=now(), **body.model_dump())
-        db.matters[matter.id] = matter
-        db.refresh(matter.id)
+        if durable:
+            await store.create(matter)
+        else:
+            store.matters[matter.id] = matter
+            store.refresh(matter.id)
         return a.MatterResponse(matter=matter)
 
     @app.post("/api/matters/{mid}/upload-url")
     async def upload_url(
         mid: UUID, body: a.PresignedUploadRequest, request: Request
     ) -> a.PresignedUploadResponse:
-        require(db.matters, mid)
+        if not durable:
+            require(store.matters, mid)
         token = uuid4()
         key = f"matters/{mid}/uploads/{token}"
         expires = now() + timedelta(minutes=15)
@@ -51,7 +79,10 @@ def create_app(services=None, *, state=None):
         else:
             url = str(request.url_for("put_upload", token=token))
             uri = f"file://{key}"
-        db.uploads[token] = (mid, uri, expires, body)
+        if durable:
+            await store.issue(token, mid, uri, expires, body)
+        else:
+            store.uploads[token] = (mid, uri, expires, body)
         return a.PresignedUploadResponse(
             upload_url=url,
             object_key=key,
@@ -62,7 +93,11 @@ def create_app(services=None, *, state=None):
 
     @app.put("/api/uploads/{token}")
     async def put_upload(token: UUID, request: Request):
-        _, uri, expires, spec = require(db.uploads, token)
+        if durable:
+            ticket, spec = await store.ticket(token)
+            uri, expires = ticket["uri"], ticket["expires"]
+        else:
+            _, uri, expires, spec = require(store.uploads, token)
         if expires < now() or not uri.startswith("file:"):
             raise HTTPException(403)
         data = bytearray()
@@ -70,7 +105,10 @@ def create_app(services=None, *, state=None):
             if len(data) + len(chunk) > min(spec.byte_size, 100 * 1024 * 1024):
                 raise HTTPException(413)
             data.extend(chunk)
-        db.staged[token] = bytes(data)
+        if durable:
+            await store.stage(token, bytes(data))
+        else:
+            store.staged[token] = bytes(data)
         return Response(status_code=204)
 
     @app.post("/api/matters/{mid}/documents")
@@ -81,7 +119,11 @@ def create_app(services=None, *, state=None):
             token = UUID(body.storage_uri.rsplit("/", 1)[-1])
         except ValueError:
             raise HTTPException(422, "Invalid upload token")
-        owner, uri, expires, spec = require(db.uploads, token)
+        if durable:
+            issued, spec = await store.ticket(token)
+            owner, uri, expires = issued["matter_id"], issued["uri"], issued["expires"]
+        else:
+            owner, uri, expires, spec = require(store.uploads, token)
         if owner != mid or body.storage_uri != uri or expires < now():
             raise HTTPException(403)
         if body.role.startswith("export_") or (
@@ -95,14 +137,21 @@ def create_app(services=None, *, state=None):
                 raise HTTPException(503, "Staging reader not configured")
             data = await svc.fetch_upload(uri)
         else:
-            data = require(db.staged, token)
+            if durable:
+                if issued["digest"] != body.sha256:
+                    raise HTTPException(422, "Upload not staged or digest mismatch")
+                data = await svc.blobs.get_bytes(issued["digest"])
+            else:
+                data = require(store.staged, token)
         if (
             len(data) != body.byte_size
             or sha256(data).hexdigest() != body.sha256
             or spec.sha256 not in (None, body.sha256)
         ):
             raise HTTPException(422, "Upload integrity mismatch")
-        require(db.uploads, token)
+        if durable:
+            return await store.register(mid, token, body, data)
+        db = store
         ticket = db.uploads.pop(token)
         try:
             item, v = await db.save(mid, body.filename, body.role, body.mime_type, data)
@@ -116,6 +165,7 @@ def create_app(services=None, *, state=None):
 
     @app.get("/api/download/{vid}")
     async def download(vid: UUID):
+        db = await store.workspace(vid=vid)
         v = require(db.versions, vid)
         return Response(
             await db.read(v),
@@ -125,10 +175,11 @@ def create_app(services=None, *, state=None):
 
     @app.get("/api/matters/{mid}/inventory")
     async def inventory(mid: UUID) -> a.MatterInventoryResponse:
+        db = await store.workspace(mid=mid)
         ledger = require(db.ledgers, mid)
         return a.MatterInventoryResponse(
             matter=db.matters[mid],
-            documents=[x.document for x in db.current(mid)],
+            documents=[x for x in db.docs.values() if x.matter_id == mid],
             family_deltas=ledger.family_deltas,
             missing_sources=[
                 i.description for i in ledger.issues if i.issue_type == "SOURCE_MISSING"
@@ -138,27 +189,39 @@ def create_app(services=None, *, state=None):
     @app.get("/api/matters/{mid}/closing-issues")
     async def closing_issues(mid: UUID):
         from backend.core.ledger.report import report
+
+        db = await store.workspace(mid=mid, heads=True)
         require(db.matters, mid)
-        return Response(report(db, mid), media_type="text/markdown",
-                        headers={"Content-Disposition": "attachment; filename=Closing_Issues_List.md"})
+        return Response(
+            report(db, mid),
+            media_type="text/markdown",
+            headers={
+                "Content-Disposition": "attachment; filename=Closing_Issues_List.md"
+            },
+        )
 
     @app.get("/api/matters/{mid}/ledger")
     async def ledger(mid: UUID) -> a.MatterLedgerResponse:
+        db = await store.workspace(mid=mid)
         return require(db.ledgers, mid)
 
     @app.post("/api/issues/{iid}/resolve")
     async def resolve(iid: UUID, body: a.ResolveIssueRequest) -> a.ResolveIssueResponse:
+        db = await store.workspace(iid=iid)
         for ledger in db.ledgers.values():
             for issue in ledger.issues:
                 if issue.id == iid:
                     issue.resolution_json = body.model_dump(mode="json")
                     issue.state = body.state
                     issue.updated_at = now()
+                    db.reviews.append({"issue": issue.model_dump(mode="json")})
+                    await db.flush()
                     return a.ResolveIssueResponse(issue=issue)
         raise HTTPException(404)
 
     @app.get("/api/documents/{did}/versions/{v}/review")
     async def review(did: UUID, v: str) -> a.DocumentReviewResponse:
+        db = await store.workspace(did=did)
         version = next(
             (
                 x
@@ -169,6 +232,8 @@ def create_app(services=None, *, state=None):
         )
         if not version:
             raise HTTPException(404)
+        if durable:
+            db = await store.workspace(vid=version.id)
         item = db.index[version.id]
         ledger = db.ledgers[item.document.matter_id]
         clauses = []
@@ -185,16 +250,18 @@ def create_app(services=None, *, state=None):
 
     @app.get("/api/sources/{vid}/spans/{sid}")
     async def span(vid: UUID, sid: UUID, quote: str = "") -> a.SpanDetailResponse:
+        db = await store.workspace(vid=vid)
         item = require(db.index, vid)
         for s in item.spans:
             if s.id == sid:
                 if quote:
-                    from backend.core.evidence import align_quote, _location
+                    from backend.core.evidence import _location, align_quote
+
                     offsets = align_quote(s.text, quote)
                     if not offsets:
                         raise HTTPException(422, "Quotation not found")
-                    loc = _location(s,*offsets)["locator"]
-                    s = d.SourceSpan.model_validate({**s.model_dump(), "locator":loc})
+                    loc = _location(s, *offsets)["locator"]
+                    s = d.SourceSpan.model_validate({**s.model_dump(), "locator": loc})
                 crop = getattr(s.locator, "crop_blob_sha256", None)
                 crop_url = (
                     await svc.blobs.presign_get(crop) if svc.blobs and crop else None
@@ -210,12 +277,18 @@ def create_app(services=None, *, state=None):
 
     @app.post("/api/matters/{mid}/runs")
     async def start(
-        mid: UUID, body: a.StartRunRequest, tasks: BackgroundTasks
+        mid: UUID,
+        body: a.StartRunRequest,
+        tasks: BackgroundTasks,
+        idempotency_key: UUID | None = Header(None),
     ) -> a.RunResponse:
+        db = await store.workspace(mid=mid)
         doc = require(db.docs, body.target_document_id)
         if doc.matter_id != mid or not doc.role.startswith("target_"):
             raise HTTPException(422, "Invalid target")
-        if svc.workflows:
+        if durable:
+            run = await svc.workflows.enqueue(db, body, idempotency_key)
+        elif svc.workflows:
             run = await svc.workflows.start_drafting_run(
                 matter_id=mid, **body.model_dump()
             )
@@ -236,8 +309,11 @@ def create_app(services=None, *, state=None):
 
     async def status(rid):
         if svc.workflows:
-            return await svc.workflows.get_run_status(rid)
-        return require(db.runs, rid)
+            try:
+                return await svc.workflows.get_run_status(rid)
+            except KeyError:
+                raise HTTPException(404)
+        return require(store.runs, rid)
 
     @app.get("/api/runs/{rid}")
     async def run_status(rid: UUID) -> a.RunResponse:
@@ -254,7 +330,7 @@ def create_app(services=None, *, state=None):
                 batch = (
                     await svc.events_after(run.workflow_id, cursor)
                     if svc.events_after
-                    else db.events[rid]
+                    else store.events[rid]
                 )
                 for event in batch:
                     if event.id > cursor and event.workflow_id == run.workflow_id:

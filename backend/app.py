@@ -1,8 +1,7 @@
-"""Unified, document-agnostic ledger-ai ASGI app and durable section handler."""
+"""Integrated API and drafting service factory."""
 
 from __future__ import annotations
 
-import asyncio
 import html
 import os
 import re
@@ -300,66 +299,26 @@ def create_integrated_app():
 
     workflows = None
     if os.getenv("USE_DURABLE_WORKFLOWS") == "1" and os.getenv("DATABASE_URL"):
-        from backend.workflows.runner import Orchestrator
+        from backend.workflows.jobs import Jobs
 
-        workflows = Orchestrator()
+        if isinstance(store, MemoryBlobStore):
+            raise RuntimeError("Durable drafting requires persistent blob storage")
+        workflows = Jobs()
 
     services = Services(
         ingest=make_ingest(store, ocr_client, excel_engine),
         blobs=store if not isinstance(store, MemoryBlobStore) else None,
         bucket=os.getenv("R2_BUCKET", ""),
         workflows=workflows,
+        events_after=workflows.events_after if workflows else None,
         conversion=conversion,
         agent_factory=make_agent_factory(excel_engine),
         editor_secret=os.getenv("ONLYOFFICE_JWT_SECRET", ""),
         editor_url=os.getenv("ONLYOFFICE_PUBLIC_URL", ""),
-        api_url=os.getenv("PUBLIC_URL", ""),
+        api_url=os.getenv("EDITOR_API_URL", os.getenv("PUBLIC_URL", "")),
+        editor_internal=os.getenv("ONLYOFFICE_INTERNAL_URL", ""),
     )
     return create_app(services)
-
-
-async def section_handler(
-    *,
-    run: d.WorkflowRun,
-    section_id: str,
-    section_path: str,
-    mode: str,
-    authorized_assumptions: dict[str, Any],
-) -> None:
-    """Durable section activity wired for Temporal / Cloudflare Workflows (SECTION_HANDLER)."""
-    if mode == "audit_only" or run.target_document_id is None:
-        return
-    from backend.core.storage import commit_edit
-    from backend.workflows.runner import connect
-
-    store = blob_store()
-    word_engine = WordRedlineEngine()
-    async with await connect() as db:
-        cur = await db.execute(
-            """SELECT d.id, d.head_version_id, v.blob_sha256
-            FROM documents d
-            JOIN document_versions v ON v.id = d.head_version_id
-            WHERE d.id = %s""",
-            (run.target_document_id,),
-        )
-        doc_row = await cur.fetchone()
-        if not doc_row:
-            raise ValueError(f"Target document {run.target_document_id} not found")
-        cur_anchors = await db.execute(
-            """SELECT id, document_id, part, para_id, section_path, text_sha256, context_json
-            FROM clause_anchors
-            WHERE document_id = %s AND section_path = %s""",
-            (run.target_document_id, section_path),
-        )
-        anchor_rows = await cur_anchors.fetchall()
-    if not anchor_rows:
-        return
-
-    raw = await store.get_bytes(doc_row["blob_sha256"])
-    await asyncio.to_thread(
-        word_engine.extract_anchors, raw, document_id=run.target_document_id
-    )
-    _ = (section_id, authorized_assumptions, commit_edit)
 
 
 app = create_integrated_app()
