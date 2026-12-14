@@ -1,0 +1,222 @@
+"""Single-process reference adapter for local evaluation. No public file paths."""
+
+import asyncio
+from collections import defaultdict
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from hashlib import sha256
+from uuid import uuid4
+
+from fastapi import HTTPException
+
+from backend.core.agent import DraftingAgent
+from backend.core.ledger import IndexedDocument, build_ledger
+from packages.contracts import domain as d
+from packages.contracts import enums as e
+from packages.contracts.protocols import (
+    BlobStore,
+    ConversionEngine,
+    WorkflowOrchestrator,
+)
+
+
+def now():
+    return datetime.now(UTC)
+
+
+def require(mapping, key):
+    if key not in mapping:
+        raise HTTPException(404, "Not found")
+    return mapping[key]
+
+
+@dataclass
+class Services:
+    ingest: Callable[[d.DocumentRecord, bytes], Awaitable[IndexedDocument]] | None = (
+        None
+    )
+    blobs: BlobStore | None = None
+    bucket: str = ""
+    fetch_upload: Callable[[str], Awaitable[bytes]] | None = None
+    workflows: WorkflowOrchestrator | None = None
+    events_after: Callable[[str, int], Awaitable[list[d.RunEvent]]] | None = None
+    conversion: ConversionEngine | None = None
+    agent_factory: Callable[["State", d.WorkflowRun], DraftingAgent] | None = None
+    editor_secret: str = ""
+    editor_url: str = ""
+    api_url: str = ""
+    fetch_editor: Callable[[str], Awaitable[bytes]] | None = None
+
+
+class State:
+    def __init__(self, services):
+        self.services = services
+        self.matters = {}
+        self.uploads = {}
+        self.staged = {}
+        self.data = {}
+        self.docs = {}
+        self.versions = {}
+        self.index = {}
+        self.ledgers = {}
+        self.audit_ids = {}
+        self.runs = {}
+        self.events = defaultdict(list)
+        self.editor_sessions = {}
+        self.locks = defaultdict(asyncio.Lock)
+
+    def current(self, mid):
+        require(self.matters, mid)
+        return [
+            self.index[doc.head_version_id]
+            for doc in self.docs.values()
+            if doc.matter_id == mid
+        ]
+
+    def refresh(self, mid):
+        items = self.current(mid)
+        expected = self.matters[mid].metadata_json.get("expected_sources", [])
+        ledger = build_ledger(mid, items, expected)
+        generated = {i.id for i in ledger.issues}
+        previous = self.ledgers.get(mid)
+        if previous:
+            # Recompute audit findings, but retain agent-authored findings and usage links.
+            manual = [
+                i
+                for i in previous.issues
+                if i.id not in self.audit_ids[mid] | generated
+            ]
+            extra = {i.fact_id for i in manual if i.fact_id}
+            ledger.issues.extend(manual)
+            ledger.facts.extend(f for f in previous.facts if f.id in extra)
+            valid = {f.id for f in ledger.facts}
+            ledger.evidence_links.extend(
+                e
+                for e in previous.evidence_links
+                if e.fact_id in extra
+                or (e.fact_id in valid and e.relationship == "USED_IN")
+            )
+            resolved = {i.id: i for i in previous.issues if i.state != "OPEN"}
+            ledger.issues = [resolved.get(i.id, i) for i in ledger.issues]
+        self.audit_ids[mid] = generated
+        families = {
+            r.document_id: f.family_id for f in ledger.family_deltas for r in f.rows
+        }
+        for item in items:
+            item.document.family_id = families.get(item.document.id)
+        self.ledgers[mid] = ledger
+        return ledger
+
+    async def url(self, version):
+        if self.services.blobs:
+            return await self.services.blobs.presign_get(version.blob_sha256)
+        return f"{self.services.api_url}/api/download/{version.id}"
+
+    async def read(self, version):
+        if self.services.blobs:
+            return await self.services.blobs.get_bytes(version.blob_sha256)
+        return self.data[version.blob_sha256]
+
+    async def save(self, mid, filename, role, mime, data, parent=None):
+        digest = sha256(data).hexdigest()
+        version = d.DocumentVersion(
+            id=uuid4(),
+            document_id=parent.document_id if parent else uuid4(),
+            parent_version_id=parent.id if parent else None,
+            version_num=1,
+            blob_sha256=digest,
+            created_at=now(),
+        )
+        doc = d.DocumentRecord(
+            id=version.document_id,
+            matter_id=mid,
+            head_version_id=version.id,
+            original_blob_sha256=digest,
+            filename=filename,
+            mime_type=mime,
+            role=role,
+            created_at=now(),
+        )
+        if parent:
+            original = self.docs[doc.id]
+            doc.original_blob_sha256 = original.original_blob_sha256
+            doc.created_at = original.created_at
+        if role.startswith("export_"):
+            item = IndexedDocument(doc)
+        elif self.services.ingest:
+            item = await self.services.ingest(doc, data)
+        else:
+            raise HTTPException(503, "Ingestion not configured")
+        if item.document.id != doc.id or item.document.head_version_id != version.id:
+            raise ValueError("Ingestion returned the wrong version")
+        if self.services.blobs:
+            await self.services.blobs.put_bytes(data, content_type=mime)
+        else:
+            self.data[digest] = data
+        async with self.locks[mid]:
+            if parent:
+                version.version_num = 1 + max(
+                    v.version_num
+                    for v in self.versions.values()
+                    if v.document_id == doc.id
+                )
+                version.metadata_json = {"branch": "onlyoffice"}
+            else:
+                self.docs[doc.id] = item.document
+            self.index[version.id] = item
+            self.versions[version.id] = version
+            try:
+                if not parent:
+                    self.refresh(mid)
+            except Exception:
+                self.docs.pop(doc.id, None)
+                del self.index[version.id], self.versions[version.id]
+                raise
+        return item, version
+
+    def emit(self, run, kind, payload):
+        events = self.events[run.id]
+        events.append(
+            d.RunEvent(
+                id=len(events) + 1,
+                workflow_id=run.workflow_id,
+                event_type=kind,
+                redacted_payload_json=payload,
+                created_at=now(),
+            )
+        )
+        run.updated_at = now()
+
+    async def execute(self, run, request):
+        def emit(kind, payload):
+            self.emit(run, kind, payload)
+
+        async with self.locks[run.matter_id]:
+            run.status = e.RunStatus.RUNNING
+            emit(e.EventType.RUN_STARTED, {})
+            try:
+                run.current_phase = "audit"
+                ledger = self.ledgers[run.matter_id]
+                emit(
+                    e.EventType.LEDGER_UPDATED,
+                    {"facts": len(ledger.facts), "issues": len(ledger.issues)},
+                )
+                if request.mode != "audit_only":
+                    run.current_phase = "draft"
+                    emit(e.EventType.PHASE_CHANGED, {"phase": "draft"})
+                    doc = self.docs[run.target_document_id]
+                    agent: DraftingAgent = self.services.agent_factory(self, run)
+                    await agent.draft(
+                        self.current(run.matter_id),
+                        self.index[doc.head_version_id],
+                        ledger,
+                        request.authorized_assumptions,
+                        emit,
+                    )
+                run.status = e.RunStatus.COMPLETED
+                emit(e.EventType.RUN_COMPLETED, {})
+            except Exception as exc:  # noqa: BLE001 - isolate provider errors at run boundary
+                run.status = e.RunStatus.FAILED
+                run.error_message = type(exc).__name__
+                emit(e.EventType.RUN_FAILED, {"error": run.error_message})
