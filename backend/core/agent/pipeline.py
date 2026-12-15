@@ -27,6 +27,8 @@ class Pipeline(DraftingAgent):
         self.books = {}
 
     def read_range(self, doc, sheet, cells):
+        if self.state.services.workflows:
+            return self.books[doc.id].read(sheet, cells)
         return self.commit.excel.read_range(
             self.books[doc.id], sheet=sheet, cell_range=cells
         )
@@ -36,6 +38,11 @@ class Pipeline(DraftingAgent):
             doc = item.document
             if doc.role.endswith("_xlsx"):
                 raw = await self.state.read(self.state.versions[doc.head_version_id])
+                if self.state.services.workflows:
+                    from backend.book_jobs import stage
+
+                    self.books[doc.id] = await stage(doc, raw)
+                    continue
                 data, _ = await asyncio.to_thread(
                     self.commit.excel.pre_ingest_recalc, raw
                 )

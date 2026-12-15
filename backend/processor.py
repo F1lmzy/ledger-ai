@@ -98,6 +98,10 @@ def main(action):
 
         diff = package_diff(doc.role, data, Path("candidate").read_bytes())
         result = Differences.model_validate(diff).model_dump_json().encode()
+    elif action == "stage":
+        from backend.book_jobs import stage_ranges
+
+        result = stage_ranges(data)
     elif action == "probe":
         from backend.capabilities import challenge
 

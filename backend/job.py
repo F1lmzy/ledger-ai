@@ -13,6 +13,7 @@ RESULTS = {
     "layout": "paragraphs",
     "link": "docx",
     "compare": "differences",
+    "stage": "ranges",
     "probe": "capabilities",
     "index": "index", "render": "rasters", "distribution": "pdf",
     "pdf": "pdf", "docx": "docx", "workbook": "xlsx",
