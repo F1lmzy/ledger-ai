@@ -32,7 +32,8 @@ def durable(tmp_path, monkeypatch):
         sql("UPDATE organizations SET ocr_provider='offline' WHERE org='Alder'")
 
 
-def test_mixed(durable, monkeypatch):
+@pytest.fixture
+def simulated(monkeypatch):
     calls = []
 
     async def stub(*args):
@@ -42,8 +43,52 @@ def test_mixed(durable, monkeypatch):
                 "choices": [{"message": {"content": raw}, "finish_reason": "stop"}]}
 
     monkeypatch.setattr("backend.workflows.vision.post", stub)
+    return calls
+
+
+def test_mixed(durable, simulated):
+    calls = simulated
     mid = create(durable, "Mixed")
     doc = upload(durable, mid, mixed(), "source_pdf")
     assert len(calls) == 2
     assert sql("SELECT count(*) FROM ocr_calls JOIN upload_tickets USING(token) WHERE result=%s",
                (doc["head_version_id"],)) == [(2,)]
+
+
+def test_resume_and_offline(durable, simulated, monkeypatch):
+    import asyncio
+    from concurrent.futures import CancelledError
+    from hashlib import sha256
+    from backend import scans
+
+    mid = create(durable, "Interrupted")
+    base = f"/api/matters/{mid}"
+    data = mixed()
+    meta = dict(filename="example.pdf", role="source_pdf",
+                sha256=sha256(data).hexdigest(), byte_size=len(data))
+    ticket = durable.post(base + "/upload-url", json=meta).raise_for_status().json()
+    durable.put(ticket["upload_url"], headers=ticket["required_headers"],
+                content=data).raise_for_status()
+    meta["storage_uri"] = ticket["storage_uri"]
+    original = scans.transcribe
+
+    async def interrupted(*args):
+        if simulated:
+            raise asyncio.CancelledError
+        return await original(*args)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(scans, "transcribe", interrupted)
+        with pytest.raises(CancelledError):
+            durable.post(base + "/documents", json=meta)
+    assert len(simulated) == 1
+    assert durable.get(base + "/inventory").json()["documents"] == []
+    client().post(base + "/documents", json=meta).raise_for_status()
+    assert len(simulated) == 2
+    assert len(durable.get(base + "/inventory").json()["documents"]) == 1
+
+    sql("UPDATE organizations SET ocr_provider='offline' WHERE org='Alder'")
+    upload(durable, mid, data, "source_pdf")
+    warnings = durable.get(base + "/inventory").json()["missing_sources"]
+    assert any("p.2: OCR unavailable (ReplayMiss)" in w for w in warnings)
+    assert len(simulated) == 2
