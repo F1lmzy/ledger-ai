@@ -95,3 +95,43 @@ def test_checkpoint(tmp_path):
     book.sheets["Order"].cells["B2"].find(X + "v").text = "9"
     with pytest.raises(ValueError):
         inspect(book.save({"Order"}), restore_input(plan, op))
+
+
+def test_workbook_inspection_and_preview(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from backend.app import create_integrated_app
+    from evals.benchmark import register
+
+    monkeypatch.setenv("EVAL_MODE", "offline")
+    monkeypatch.setenv("BLOB_ROOT", "")
+    monkeypatch.delenv("USE_DURABLE_WORKFLOWS", raising=False)
+    build(tmp_path)
+    app = create_integrated_app()
+    with TestClient(app) as client:
+        mid = client.post("/api/matters", json={"name": "Cedar"}).json()["matter"]["id"]
+        base = "/api/matters/" + mid
+        target = register(client, base, tmp_path / CASE.target, "target_xlsx")
+        register(client, base, tmp_path / CASE.sources[0], "source_pdf")
+        did, vid = target["id"], target["head_version_id"]
+
+        view = client.get(f"/api/documents/{did}/versions/{vid}/workbook").raise_for_status().json()
+        by_ref = {(c["sheet"], c["cell_ref"]): c for c in view["cells"]}
+        assert by_ref[("Order", "B2")]["editable"] is True
+        assert by_ref[("Order", "C2")]["editable"] is False
+        assert by_ref[("Locked", "B2")]["editable"] is False
+        span = view["sources"][0]
+        assert QUOTE in span["text"]
+
+        payload = dict(
+            document_id=did, version_id=vid, sheet="Order", cell_ref="B2",
+            expected_old_value=10, new_value=12.5,
+            citations=[dict(span_id=span["span_id"], verbatim_quote=QUOTE)],
+        )
+        preview = client.post(f"/api/documents/{did}/versions/{vid}/workbook/preview", json=payload).raise_for_status().json()
+        assert preview["new_value"] == "12.5"
+        assert preview["dependents"][0]["cell_ref"] == "C2"
+        assert float(preview["dependents"][0]["new_value"]) == 37.5
+        bad = {**payload, "new_value": 99.0}
+        assert client.post(f"/api/documents/{did}/versions/{vid}/workbook/preview", json=bad).status_code == 422
+        assert len(app.state.db.versions) == 2

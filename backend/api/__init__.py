@@ -20,6 +20,7 @@ from packages.contracts import enums as e
 
 from .office import office_routes
 from .state import Services, State, now, require
+from .workbook import workbook_routes
 
 
 def create_app(services=None, *, state=None):
@@ -70,6 +71,7 @@ def create_app(services=None, *, state=None):
         routes(app, store)
     app.state.db = store
     office_routes(app, store)
+    workbook_routes(app, store)
 
     @app.post("/api/matters")
     async def create(body: a.CreateMatterRequest) -> a.MatterResponse:
