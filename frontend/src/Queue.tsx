@@ -94,9 +94,14 @@ function Review({ pid, jump, refresh }: Props & { pid: string }) {
       } else if (action === "alternative") {
         await api(path + "/alternative", { item: item.item_id, wording, reason, revision });
         edit("");
+        apply("All");
         go(page!.total - 1);
       } else {
         await api(path + "/recommend", { item: item.item_id, action, reason, revision });
+        if (action === "request-alternative") {
+          apply("All");
+          go(page!.items.indexOf(item));
+        }
       }
       show(await pages(path));
       explain("");
@@ -149,12 +154,12 @@ function Review({ pid, jump, refresh }: Props & { pid: string }) {
       </article>
       {page.writable && !page.stale.length ? <>
         {item.status === "ready" && votes.get(item.item_id) === "request-alternative" && <>
-          <input aria-label="Alternative wording" value={wording} onChange={e => edit(e.target.value)} />
+          <input disabled={busy} aria-label="Alternative wording" value={wording} onChange={e => edit(e.target.value)} />
           <button disabled={busy || !reason.trim() || !wording.trim()} onClick={() => decide("alternative")}>
             Check and propose alternative
           </button>
         </>}
-        <textarea aria-label="Decision reason" value={reason} onChange={e => explain(e.target.value)} />
+        <textarea disabled={busy} aria-label="Decision reason" value={reason} onChange={e => explain(e.target.value)} />
         {["accept", "reject", "request-alternative"].map(a =>
           <button key={a} disabled={busy || !reason.trim() || (a === "accept" && item.status !== "ready")}
             onClick={() => decide(a)}>{a}</button>)}
