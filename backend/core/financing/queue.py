@@ -78,4 +78,6 @@ def compile_schedule(db, target, ps, items, before):
     report = verify_roundtrip(before, linked, expected_text=accept_all(review.redline))
     if not report.passed:
         raise ValueError("Exhibit A evidence links failed round-trip validation.")
+    # A reconciled allocation can still lack purchaser notice addresses.
+    edits[0]["schedule_tasks"] = pending.schedule.tasks
     return linked, edits

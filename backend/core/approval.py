@@ -47,7 +47,7 @@ def findings(ledger, reviews):
                 continue
             if decision.authority == "assumption":
                 kind = Reason.ASSUMPTION
-            elif not issue.fact_id and kind not in (Reason.CONFLICT, Reason.STALE):
+            elif not issue.fact_id and kind in (Reason.ISSUE, Reason.PRIOR):
                 continue
         yield Blocker(kind, str(issue.id), issue.description)
 
@@ -66,10 +66,17 @@ def readiness(ledger, reviews, items, target, versions, *, stale=False):
                 result.append(Blocker(Reason.OCR, str(span.id), item.document.filename))
 
     for clause in target.clauses:
+        for comment in clause.comments:
+            if comment.get("text", "").startswith("Agent Assumption:"):
+                result.append(Blocker(Reason.ASSUMPTION, str(clause.anchor.id), comment["text"]))
         if PLACEHOLDER.search(clause.accepted_text):
             result.append(Blocker(Reason.BLANK, str(clause.anchor.id), clause.accepted_text))
     for blank in target.document.execution_audit.unfilled_brackets:
-        result.append(Blocker(Reason.BLANK, str(target.document.head_version_id), blank))
+        # Non-material cross-references can be cleared through the execution finding.
+        if not re.fullmatch(r"\[Section [0-9.()a-z]+\]", blank, re.I):
+            anchor = next((c.anchor.id for c in target.clauses if blank in c.accepted_text),
+                          target.document.head_version_id)
+            result.append(Blocker(Reason.BLANK, str(anchor), blank))
 
     closed = {r.get("branch_id") for r in reviews}
     for version in versions:
@@ -135,6 +142,9 @@ def assess(db, doc):
     target = db.index[version.id]
     items = [i for i in db.current(mid) if not i.document.role.startswith("export_")]
     blockers = readiness(ledger, db.reviews, items, target, db.versions.values(), stale=stale)
+    for edit in version.metadata_json.get("edits", ()):
+        for task in edit.get("schedule_tasks", ()):
+            blockers.append(Blocker(Reason.SCHEDULE, edit["result_anchor"], task))
     if not stamp and any(f.fact_key.startswith(("lead_cash", "safe:", "cash:", "convertible:", "note:"))
                          for f in ledger.facts):
         preview = matter_preview(db, mid)

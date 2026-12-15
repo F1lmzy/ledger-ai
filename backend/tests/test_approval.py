@@ -13,7 +13,7 @@ def test_release_policy():
                         description="Prior insertion", severity="WARNING")
     ledger = NS(facts=facts, issues=[issue])
     doc = NS(id=uuid4(), filename="SPA", execution_audit=NS(unfilled_brackets=[]))
-    clause = NS(anchor=NS(id=uuid4()), accepted_text="Amount ___")
+    clause = NS(anchor=NS(id=uuid4()), accepted_text="Amount ___", comments=[])
     image = NS(id=uuid4(), locator=NS(crop_blob_sha256="abc"), verified_against_image=False)
     item = NS(document=doc, clauses=[clause], spans=[image])
     branch = NS(id=uuid4(), metadata_json={"branch": "editor"})
@@ -23,6 +23,8 @@ def test_release_policy():
 
     image.verified_against_image = True
     clause.accepted_text = "Refer to [Section 5]"
+    doc.head_version_id = uuid4()
+    doc.execution_audit.unfilled_brackets = ["[Section 5]"]
     ledger.facts.clear()
     ledger.issues.clear()
     assert not readiness(ledger, [{"branch_id": str(branch.id)}], [item], item, [branch])
@@ -62,3 +64,21 @@ def test_calculation_stamp_ignores_own_publication_not_changed_inputs():
     assert changed != initial
     db.reviews.append({"reading": {"span": "crop"}, "action": "disputed"})
     assert calculation_inputs(db, mid) != changed
+
+
+def test_published_schedule_tasks_and_agent_assumptions_survive_clean_projection():
+    from backend.core.approval import assess
+
+    doc = NS(id=uuid4(), head_version_id=uuid4(), matter_id=uuid4(), role="target_docx",
+             execution_audit=NS(unfilled_brackets=[]))
+    anchor = uuid4()
+    clause = NS(anchor=NS(id=anchor), accepted_text="Amount 120",
+                comments=[{"text": "Agent Assumption: permit the extension"}])
+    item = NS(document=doc, clauses=[clause], spans=[])
+    edit = dict(result_anchor=str(anchor), schedule_tasks=["Confirm purchaser addresses"])
+    version = NS(id=doc.head_version_id, metadata_json={"edits": [edit]})
+    db = NS(ledgers={doc.matter_id: NS(facts=[], issues=[])}, reviews=[],
+            current=lambda mid: [item], index={version.id: item}, versions={version.id: version})
+    blockers = assess(db, doc)
+    assert {b.reason for b in blockers} == {Reason.SCHEDULE, Reason.ASSUMPTION}
+    assert all(b.evidence == str(anchor) for b in blockers)
