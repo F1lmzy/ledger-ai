@@ -4,12 +4,15 @@ import re
 from collections import defaultdict
 from decimal import Decimal
 
+from .candidate import Candidate
+from .structure import annotate, bracket_ends, schedule_roles, structure
+from .subscription import binding_for
 from backend.core.word.batch import EmptyCell
 from packages.contracts import tools as t
 
 SLOT = re.compile(r"\[[^\[\]\n]{0,160}\]")
 MATERIAL = re.compile(
-    r"_|^(\[)?(?:insert|specify|list|name|date|price|amount|company name|state|jurisdiction)\b",
+    r"_|^(\[)?(?:insert|specify|list|name|date|execution date|days|price|amount|company name|state|jurisdiction)\b",
     re.I,
 )
 SHADOW = re.compile(
@@ -192,9 +195,17 @@ class Plan:
             is_assumption=key == "assumption",
         )
         row = self.row(i, c, m[0], m.start(), "OPEN_ITEM", key)
-        self.queue(q, row, self.agent.verify(q))
+        if key == "subscription_units":
+            from .subscription import allocation
 
-    def queue(self, q, row, failure):
+            if allocation(self.agent, text, m) != (value, refs):
+                raise ValueError("Allocation changed")
+            row["calculation"] = "Subscriber investment / unit price (exact units)"
+            self.queue(q, row, self.agent.verify_sources(q))
+        else:
+            self.queue(q, row, self.agent.verify(q))
+
+    def queue(self, q, row, failure, origin="rule"):
         if failure:
             self.rejected.append(
                 dict(
@@ -205,26 +216,28 @@ class Plan:
                 )
             )
             return
+        if isinstance(q, t.ProposeClauseRedlineInput):
+            candidate = Candidate.capture(self.agent, q, row["offset"], origin)
+            candidate.attach(row)
+            q = candidate.proposal
         message = self.agent.comment(q)
+        if "calculation" in row:
+            message = row["calculation"] + "\n" + message
+            row["candidate"]["dependencies"] = sorted({str(r.span_id) for r in q.citations})
         if label := LABELS.get(row["fact"]):
             message = label + "\n" + message
         self.pending.append((q, message, row))
 
-    def schedule(self, i, c):
-        # Only the first ordinary cash row, not the optional tranche or non-signing schedules.
-        labels = [
-            "name and address of purchaser",
-            "invested in convertible securities ($)",
-            "convertible security shares",
-            "total cash purchase price ($)",
-            "shares purchased by cash",
-            "total shares",
-        ]
-        prior = self.target.clauses[i - 6 : i]
-        if [" ".join(p.accepted_text.lower().split()) for p in prior] != labels:
+    def schedule(self, i, layout):
+        cell = layout[i]["cell"]
+        if cell["column"] != 0 or not cell.get("ordinary"):
             return
         group = self.target.clauses[i : i + 6]
-        if len(group) != 6 or any(p.accepted_text for p in group):
+        cells = [r["cell"] for r in layout[i : i + 6]]
+        if any(not c or not c.get("ordinary") or c["column"] != j for j, c in enumerate(cells)):
+            return
+        labels = [c["header"] for c in cells]
+        if not (roles := schedule_roles(labels)):
             return
         self.notes[i - 6].append(
             (
@@ -234,7 +247,7 @@ class Plan:
             )
         )
         for n, p in enumerate(group):
-            key = {0: "lead", 3: "lead_cash"}.get(n)
+            key = roles.get(n)
             row = self.row(i + n, p, "", 0, "OPEN_ITEM", key or labels[n])
             if key and (result := self.get(key)):
                 q = EmptyCell(p.anchor.id, *result, "lead investor" if key == "lead" else "lead investment")
@@ -244,6 +257,8 @@ class Plan:
         key = key_for(text, m)
         if key and key in self.facts:
             return key, self.get(key)
+        if not key and (binding := binding_for(self.agent, text, m)):
+            return binding
         if not key and MATERIAL.search(m[0]) and "security" not in self.facts:
             if result := self.agent.literal(text, m):
                 return "literal", result
@@ -281,12 +296,21 @@ class Plan:
             quote = link.metadata_json.get("quote") or link.metadata_json.get("value")
             if not span or not quote:
                 continue
+            if fact.fact_key == "additional_closing_days":
+                lines = [s for s in span.text.splitlines() if quote in s and len(s) <= 200]
+                if len(lines) == 1:
+                    quote = lines[0]
             ref = t.CitationRef(span_id=span.id, verbatim_quote=quote)
             if self.agent.gate.verify_citation(ref, span).allowed:
                 yield self.agent.reference(ref)
 
     def instruction(self, i, text, slots):
         title, note = unresolved(text, slots)
+        window = self.facts.get("additional_closing_days")
+        if (window and window.status == "conflicting"
+                and re.search(r"additional closings?|closing window", text, re.I)):
+            title = "Closing window conflict"
+            note = "Reconcile the competing periods.\n" + "\n".join(self.references(window))
         if title == "Conversion":
             for f in self.facts.values():
                 if f.fact_key.startswith("safe:") and f.status == "conflicting":
@@ -298,11 +322,15 @@ class Plan:
                     note += "".join("\n" + source for source in self.references(f))
         self.notes[i].append((title, note, NOTE_KEYS.get(title, [])))
 
-    def inventory(self):
+    def inventory(self, data=None):
+        layout = list(structure(data, self.target)) if data else None
         for i, c in enumerate(self.target.clauses):
             text = c.accepted_text
             if not text:
-                self.schedule(i, c)
+                if layout and layout[i]["cell"]:
+                    self.schedule(i, layout)
+                    if not any(r["paragraph"] == i + 1 for r in self.rows):
+                        self.row(i, c, "", 0, "OPEN_ITEM", layout[i]["cell"]["header"])
                 continue
             self.prior(i, c)
             if c.has_agent_revisions or any(
@@ -313,6 +341,7 @@ class Plan:
                 )
                 continue
             unresolved_slots = []
+            ends = bracket_ends(text)
             matches = {m.start(): m for m in SLOT.finditer(text)}
             for start in re.finditer(r"\[", text):
                 m = matches.get(start.start())
@@ -320,7 +349,7 @@ class Plan:
                     self.row(
                         i,
                         c,
-                        text[start.start() : start.start() + 80],
+                        text[start.start() : ends.get(start.start(), len(text))],
                         start.start(),
                         "INTENTIONALLY_UNCHANGED",
                         "optional block",
@@ -339,6 +368,8 @@ class Plan:
                     )
                 )
         self.add_notes()
+        if layout:
+            annotate(self.rows, layout)
 
     def prior(self, i, c):
         if not c.has_prior_revisions:
@@ -352,6 +383,11 @@ class Plan:
             "prior revision",
         )
         if not re.search(r"additional closings?", c.accepted_text, re.I):
+            if "[" in c.accepted_text:
+                self.notes[i].append((
+                    "Protected revision", "Preserve prior counsel edits. Confirm any "
+                    "conflicting terms separately from the proposed fill.", [],
+                ))
             return
         f = self.facts.get("additional_closing_days")
         if not f or f.status != "conflicting":

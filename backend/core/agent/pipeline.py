@@ -17,6 +17,7 @@ from .research import Research
 
 
 class Pipeline(DraftingAgent):
+    instruction = None
     range_protection = True  # The batch compiler checks the actual runs for overlap.
 
     def __init__(self, state, run, provider, gate, commit):
@@ -69,6 +70,11 @@ class Pipeline(DraftingAgent):
     async def draft(self, documents, target, ledger, assumptions=None, emit=lambda *_: None):
         plan = await self.prepare(documents, target, ledger, assumptions, emit)
         if isinstance(plan, Plan):
+            if self.instruction:
+                from .tasks import respect_limits, standalone
+
+                respect_limits(plan, self.instruction)
+                await standalone(plan, self.instruction)
             await self.compile(plan)
 
     async def prepare(
@@ -96,7 +102,7 @@ class Pipeline(DraftingAgent):
         self.seen = set()
         self.phase("Mapping clauses, exhibits and prior revisions")
         plan = Plan(self, target)
-        await asyncio.to_thread(plan.inventory)
+        await asyncio.to_thread(plan.inventory, await self.commit.read_head())
         if isinstance(self.provider, LiteLLMProvider):
             self.phase("Model review of unresolved drafting decisions")
             await self.review(plan)
@@ -163,6 +169,9 @@ class Pipeline(DraftingAgent):
                 )
 
     async def compile(self, plan):
+        from .arbitrate import reconcile
+
+        reconcile(plan)
         before = await self.commit.read_head()
         intents = [(q, m) for q, m, _ in plan.pending]
         failures = {}
@@ -173,6 +182,8 @@ class Pipeline(DraftingAgent):
         edits = []
         for q, message, row in plan.pending:
             if id(q) in failures:
+                if row is not None:
+                    row["disposition"] = "CONFLICT_REQUIRES_COUNSEL"
                 plan.rejected.append(
                     dict(code=failures[id(q)], anchor=str(q.anchor_id))
                 )
@@ -180,7 +191,7 @@ class Pipeline(DraftingAgent):
                 fact = plan.facts.get(row["fact"])
                 row["disposition"] = (
                     "CALCULATED"
-                    if fact and fact.status == "calculated"
+                    if "calculation" in row or (fact and fact.status == "calculated")
                     else "FILLED_FROM_SOURCE"
                 )
                 if getattr(q, "is_assumption", False):
@@ -193,6 +204,9 @@ class Pipeline(DraftingAgent):
                         citations=[self.citation(r) for r in q.citations],
                     )
                 )
+        for row in plan.rows:
+            if "candidate" in row:
+                row["candidate"]["disposition"] = row["disposition"]
         for entry in plan.rejected:
             self.emit(EventType.EDIT_REJECTED, entry)
         metadata = dict(coverage=plan.rows, edits=edits, rejected=plan.rejected)

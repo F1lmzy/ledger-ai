@@ -12,6 +12,7 @@ from psycopg.types.json import Jsonb
 from pydantic import TypeAdapter
 
 from backend import access
+from backend.core.agent.candidate import Candidate
 from backend.core.agent.plan import Plan
 from backend.core.agent.research import Research
 from backend.core.storage.ledger import one
@@ -23,7 +24,7 @@ from packages.contracts.enums import EventType as Event
 
 from .budget import Exhausted, UnknownCost
 from .gateway import Denied
-from .journal import journal
+from .journal import journal, word_section
 from .policy import intent, pinned, require_current, resolve
 from .runner import Orchestrator, connect
 
@@ -66,7 +67,12 @@ def restore(agent, target, documents, data, emit):
         q = PROPOSALS[kind].validate_python(payload)
         if isinstance(q, EmptyCell):
             q.citations = [t.CitationRef(**ref) for ref in q.citations]
-        plan.pending.append((q, msg, None if i is None else plan.rows[i]))
+        row = None if i is None else plan.rows[i]
+        if row and "candidate" in row:
+            candidate = Candidate.model_validate(row["candidate"])
+            candidate.check(target, row, q)
+            q = candidate.proposal
+        plan.pending.append((q, msg, row))
     return plan
 
 
@@ -262,7 +268,9 @@ async def guard(conn, db, rid, inputs):
         raise Denied
     await access.check(conn, db.mid, lock=True)
     current = await resolve(conn, access.actor().org)
-    if current != pinned(inputs):
+    if "policy" not in inputs:
+        require_current(inputs, current)
+    elif current != pinned(inputs):
         raise Denied
     if not await one(
         conn,
@@ -302,7 +310,9 @@ async def finish(db, run, index, plan):
             return True
         if row["checkpoint"] != index:
             return False
-        if row["inputs"]["request"].get("instruction"):
+        # A no-inference audit has no Word batch or disclosure to authorize.
+        request = row["inputs"]["request"]
+        if request.get("instruction") or request.get("mode") != "audit_only":
             await guard(conn, db, run.id, row["inputs"])
         if done:
             await db.commit(conn, *prepared)
@@ -428,7 +438,10 @@ async def _advance(rid, index):
         eligible(i) for i in db.current(db.mid) if not i.document.role.startswith("export_")
     ]
     target = db.index[db.docs[run.target_document_id].head_version_id]
-    if row["plan"] is not None:
+    if index or request.instruction:
+        async with connect() as conn:
+            await guard(conn, db, rid, inputs)
+    if index:
         plan = restore(agent, target, documents, row["plan"], emit)
         await agent.compile(plan)
     else:
@@ -436,5 +449,17 @@ async def _advance(rid, index):
             documents, target, ledger, request.authorized_assumptions, emit
         )
         if isinstance(plan, Plan):
+            from backend.core.agent.tasks import process, respect_limits
+
+            respect_limits(plan, request.instruction)
+            if request.instruction and pinned(inputs).text == "replay":
+
+                async def checkpoint(task, research):
+                    return await word_section(
+                        rid, pinned(inputs), task,
+                        lambda conn: guard(conn, db, rid, inputs), research,
+                    )
+
+                await process(plan, request.instruction, pinned(inputs), checkpoint)
             return await finish(db, run, index, freeze(plan))
     return await finish(db, run, index, None)
