@@ -1,6 +1,7 @@
 """Request-local domain objects, immutable indexes and short PostgreSQL commits."""
 
 import asyncio
+from weakref import WeakValueDictionary
 
 from fastapi import HTTPException
 from psycopg.types.json import Jsonb
@@ -212,6 +213,8 @@ async def write_version(conn, v, projection):
 class Repository:
     def __init__(self, services):
         self.services = services
+        # Avoid local publication races. PostgreSQL CAS still fences other engines.
+        self._publishing = WeakValueDictionary()
 
     async def create(self, matter):
         who = actor()
@@ -338,45 +341,48 @@ class Repository:
             Workspace(self.services).hydrate, row, docs, versions, indexes
         )
 
+    async def prepare_upload(self, mid, ticket, body, data):
+        from backend.scans import registration
+
+        ref = d.BlobRef(
+            sha256=ticket["digest"],
+            storage_uri=self.services.blobs.uri(ticket["digest"]),
+            byte_size=body.byte_size,
+            content_type=body.mime_type,
+        )
+        stage = State(self.services)
+        context = registration.set(ticket)
+        try:
+            item, version = await stage.prepare_document(
+                mid, body.filename, body.role, body.mime_type, data, staged_ref=ref
+            )
+        finally:
+            registration.reset(context)
+        version.op_batch_id = str(ticket["token"])
+        return stage.refs, item, version
+
     async def register(self, mid, ticket, body, data):
         token = ticket["token"]
         attempt_id = ticket["ingest_attempt"]
-        # Keep the costly ingestion if a parallel upload wins the revision race.
-        staged = None
+        # Do not hold a growing matter snapshot in memory during OCR or R2 I/O.
+        if not ticket["result"]:
+            refs, item, v = await self.prepare_upload(mid, ticket, body, data)
+
         for attempt in range(10):
             if vid := ticket["result"]:
                 prior = await self.workspace(vid=vid)
                 item, v = prior.index[vid], prior.versions[vid]
                 break
-            db = await self.workspace(mid=mid, heads=True)
-            if staged is None:
-                from backend.scans import registration
-
-                context = registration.set(ticket)
-                try:
-                    # The ticket pins the verified immutable object until publication.
-                    ref = d.BlobRef(
-                        sha256=ticket["digest"],
-                        storage_uri=self.services.blobs.uri(ticket["digest"]),
-                        byte_size=body.byte_size,
-                        content_type=body.mime_type,
-                    )
-                    item, v = await db.save(
-                        mid, body.filename, body.role, body.mime_type, data, staged_ref=ref
-                    )
-                finally:
-                    registration.reset(context)
-                v.op_batch_id = str(token)
-                staged = db.refs
-            else:
-                db.refs = staged
-                db.index[v.id] = item
-                db.versions[v.id] = v
-                db.docs[item.document.id] = item.document
-                await asyncio.to_thread(db.refresh, mid)
-            db.ticket = (v.id, token, attempt_id)
             try:
-                await db.flush()
+                async with self._publishing.setdefault(mid, asyncio.Lock()):
+                    db = await self.workspace(mid=mid, heads=True)
+                    db.refs = refs
+                    db.index[v.id] = item
+                    db.versions[v.id] = v
+                    db.docs[item.document.id] = item.document
+                    await asyncio.to_thread(db.refresh, mid)
+                    db.ticket = (v.id, token, attempt_id)
+                    await db.flush()
                 break
             except Stale:
                 await asyncio.sleep(0.05 * (attempt + 1))

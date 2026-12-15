@@ -13,7 +13,7 @@ import psycopg
 import pytest
 from fastapi import HTTPException
 
-from backend.api import create_app
+from backend.api import create_app, ingestions
 from backend.api.state import Services
 from backend.core.ledger import IndexedDocument
 from backend.core.storage.blobs import LocalBlobStore
@@ -143,3 +143,69 @@ async def test_lease_revocation_and_poison_document(app, pg):
         await c.post(path + revoked, headers=AUTH)
         assert db.execute("SELECT ingest_state,result FROM upload_tickets WHERE token=%s",
                           (revoked,)).fetchone() == ("failed", None)
+
+
+@pytest.mark.asyncio
+async def test_batch_overlaps_processing_and_serializes_same_matter_publication(app, pg):
+    active = peak = 0
+
+    async def stagger(doc, data):
+        nonlocal active, peak
+        active += 1
+        peak = max(peak, active)
+        await asyncio.sleep(0.01)
+        active -= 1
+        return await index(doc, data)
+
+    app.state.db.services.ingest = stagger
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="https://test") as c:
+        base = await matter(c)
+        tokens = []
+        for i in range(0, 30, 3):
+            jobs = [stage(c, base, f"input-{n}.docx") for n in range(i, i + 3)]
+            tokens.extend(await asyncio.gather(*jobs))
+        assert (await c.get(base + "/inventory")).json()["documents"] == []
+
+        async def worker(batch):
+            for token in batch:
+                res = await c.post("/_internal/ingest/" + token, headers=AUTH)
+                assert res.json()["outcome"] == "ready"
+
+        await asyncio.gather(worker(tokens[::2]), worker(tokens[1::2]))
+        assert peak == 2
+        jobs = (await c.get(base + "/ingestions")).json()
+        assert len(jobs) == 30 and all(j["state"] == "ready" for j in jobs)
+        assert len({j["document_id"] for j in jobs}) == 30
+        assert len((await c.get(base + "/inventory")).json()["documents"]) == 30
+
+
+@pytest.mark.asyncio
+async def test_late_delivery_expiry_and_retry_ceiling(app, pg, monkeypatch):
+    db = pg[1]
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="https://test") as c:
+        base = await matter(c)
+        token = await stage(c, base)
+        url = "/_internal/ingest/" + token
+        original = ingestions.process
+
+        async def lose_lease(store, ticket):
+            db.execute("UPDATE upload_tickets SET ingest_attempt=2 WHERE token=%s", (token,))
+            await original(store, ticket)
+
+        monkeypatch.setattr(ingestions, "process", lose_lease)
+        await c.post(url, headers=AUTH)
+        assert db.execute("SELECT ingest_state,result FROM upload_tickets WHERE token=%s",
+                          (token,)).fetchone() == ("running", None)
+        assert (await c.get(base + "/inventory")).json()["documents"] == []
+
+        async def transient(store, ticket):
+            raise TimeoutError
+
+        monkeypatch.setattr(ingestions, "process", transient)
+        db.execute("UPDATE upload_tickets SET ingest_after=now() WHERE token=%s", (token,))
+        await c.post(url, headers=AUTH)
+        assert db.execute("SELECT ingest_state,ingest_attempt FROM upload_tickets WHERE token=%s",
+                          (token,)).fetchone() == ("failed", 3)
+        expired = await stage(c, base)
+        db.execute("UPDATE upload_tickets SET expires=now() WHERE token=%s", (expired,))
+        assert await ingestions.claim(expired) is None

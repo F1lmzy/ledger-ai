@@ -237,7 +237,7 @@ class State:
             details={"version_id": str(version.id)},
         )
 
-    async def save(self, mid, filename, role, mime, data, parent=None, *, staged_ref=None):
+    async def prepare_document(self, mid, filename, role, mime, data, parent=None, *, staged_ref=None):
         digest = sha256(data).hexdigest()
         if staged_ref and (staged_ref.sha256 != digest or staged_ref.byte_size != len(data)):
             raise HTTPException(422, "Staged object mismatch")
@@ -279,6 +279,13 @@ class State:
             )
         else:
             self.data[digest] = data
+        return item, version
+
+    async def save(self, mid, filename, role, mime, data, parent=None, *, staged_ref=None):
+        item, version = await self.prepare_document(
+            mid, filename, role, mime, data, parent, staged_ref=staged_ref
+        )
+        doc = item.document
         async with self.locks[mid]:
             if parent:
                 version.version_num = 1 + max(
