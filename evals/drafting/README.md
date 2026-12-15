@@ -70,3 +70,53 @@ A quality failure is a measurement, not a failed job. E01–E30 are unchanged.
    command above. For a separate private assessment, keep gold unregistered:
    load `Case.model_validate_json(...)` and call `adapter.evaluate(case, folder)`
    with only the corresponding input files in the folder.
+
+## Measured development baseline
+
+Phase 3 application `4a6224a`, evaluator code through `d1027e1`. A fresh
+private, network-disabled container run took 168 seconds and exited 1.
+No unscored observations or unexpected changes occurred in these cases.
+
+| Case | Status | Material decisions | Supported Word slots |
+| --- | --- | ---: | ---: |
+| Juniper | QUALITY_FAIL | 0/3 | 0/2 |
+| Quarry | QUALITY_FAIL | 1/4 | 0/3 |
+| Helioform (38 inputs) | PASS | 9/9 | 5/5 |
+
+Juniper: expected Beryl cash of 750,000. Actual: `[cash]` and `[payment]`.
+That is one missed decision out of three, not two missed decisions. The draft
+also missed the competing deadlines and did not flag the date. It preserved
+prior counsel's notice method (nonmaterial). Quarry flagged only the date.
+In the controlled wrong-role DOCX test, replacing the investment quote
+with the identical expense amount reduced supported coverage from 1/3 to 0/3.
+
+Helioform: the sample covers §1.2's protected window, §2.2 common, option
+and reserve counts, lead holder and cash, the Foxglove SAFE and each of two
+reversed awards. An initial run scored 7/9: the matcher required a closing
+quotation mark after the lead role, outside the cited excerpt. The final
+run normalizes that punctuation and requires exact edit ranges. These are
+development results, not independent validation on previously unseen matters.
+The separate saved-artifact regression passed 18 tests (history deselected).
+
+This host lacked PyUNO and LibreOffice (BLOCKED, exit 2). Equivalent private
+reproduction with the existing local API image and host ReportLab package:
+
+```sh
+mkdir -p tmp/assessment
+docker run --rm --network none -v "$PWD:/app:ro" -v "$PWD/tmp/assessment:/assessment" \
+  -e PYTHONPATH=/opt/extra \
+  -v "$(realpath .venv/lib/python3.12/site-packages/reportlab):/opt/extra/reportlab:ro" \
+  ledger-p3-api python -m evals.drafting --out /assessment --helioform
+```
+
+### Limits
+
+- The oracle samples the existing cap snapshot, not signed closing balances.
+  The room adapters assume these file names, clause forms and schedule layout.
+  The listed `other_blanks` can change without being graded in this partial sample.
+- Word checks cover body paragraph text in stable order, prior revision XML
+  and in-paragraph agent comments. They do not certify formatting, all package
+  parts, cross-paragraph comments or Word rendering.
+- Quote, location and flag matching use explicit text conventions. They do
+  not establish legal entailment, the sufficiency of an open-item explanation
+  or the correctness of every assertion in a linked span.
