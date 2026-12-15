@@ -3,6 +3,7 @@
 import asyncio
 import json
 from collections import Counter
+from copy import deepcopy
 from difflib import SequenceMatcher
 from hashlib import sha256
 from types import SimpleNamespace
@@ -25,6 +26,12 @@ from .persistence import Stale
 from .state import now, require
 
 
+class Term(BaseModel):
+    start: int = Field(ge=0)
+    expected: str = Field(pattern=r"^\[[^\[\]\n]{0,160}\]$")
+    value: str = Field(min_length=1, max_length=500)
+
+
 class Edit(BaseModel):
     operation_id: UUID
     base: UUID
@@ -34,6 +41,7 @@ class Edit(BaseModel):
     author: str = Field(min_length=1, max_length=100)
     dependencies: str
     resolves: UUID | None = None
+    terms: list[Term] | None = Field(None, min_length=1, max_length=100)
 
 
 class Review(BaseModel):
@@ -44,6 +52,10 @@ class Review(BaseModel):
 
 
 def fingerprint(db, did):
+    if not db.services.workflows:
+        from backend.core.decisions import evidence_fingerprint
+
+        return evidence_fingerprint(db, db.docs[did].matter_id)
     versions = db.dependencies()
     versions.pop(str(did), None)
     data = [versions, [r for r in db.reviews if "issue" in r]]
@@ -116,18 +128,54 @@ async def patch(raw, item, changes, author):
     return result
 
 
+def carry_review_context(db, parent, version, changed):
+    """A verified term splice retains existing comments. Keep their pinned links,
+    not copies of agent operations, and require fresh review on the edited clause.
+    """
+    from .review import approved_fills
+
+    meta = parent.metadata_json
+    updates = version.metadata_json.get("anchor_updates", {})
+    previous = meta.get("review_links", {})
+    links = {updates.get(k, k): deepcopy(v) for k, v in previous.items()}
+    for group, field in (("edits", "fill"), ("open_items", "item")):
+        for entry in meta.get(group, []):
+            anchor = entry.get("result_anchor") or entry.get("anchor")
+            if not anchor or not entry.get("citations"):
+                continue
+            row = links.setdefault(updates.get(anchor, anchor), {})
+            row.setdefault(field, []).extend(entry["citations"])
+    for finding in db.ledgers[db.docs[version.document_id].matter_id].issues:
+        key = str(finding.anchor_id)
+        if key in updates:
+            links.setdefault(updates[key], {}).setdefault("issues", []).append(str(finding.id))
+    version.metadata_json.update(
+        review_links=links,
+        prior_fill_reviews=[
+            updates.get(a, a) for a in approved_fills(db, parent) if a != changed
+        ],
+    )
+
+
 async def publish(db, did, before, after, key, metadata):
     run = SimpleNamespace(target_document_id=did, workflow_id=key)
     metadata["verification"] = "Human change; review facts, calculations and citations"
     result = await db.publish(run, before, after, metadata)
     if not result.allowed:
         raise HTTPException(409, result.message)
+    version = db.versions[db.docs[did].head_version_id]
+    request = metadata.get("request", {})
+    anchor = request.get("anchor") if request.get("terms") else None
+    if anchor:
+        carry_review_context(db, db.versions[version.parent_version_id], version, anchor)
     issue(
-        db.ledgers[db.mid],
+        db.ledgers[db.docs[did].matter_id],
         "OPEN_ITEM",
-        f"Counsel review required for {key}: " + metadata["verification"],
+        metadata["verification"] if anchor else f"Counsel review required for {key}: " + metadata["verification"],
+        anchor_id=UUID(version.metadata_json.get("anchor_updates", {}).get(anchor, anchor)) if anchor else None,
+        identity=key if anchor else "",
     )
-    return db.versions[db.docs[did].head_version_id]
+    return version
 
 
 def successor(db, base, head, anchor):
@@ -162,11 +210,36 @@ def conflict(db, body, head, source, current, message):
     return JSONResponse({"detail": detail}, status_code=409)
 
 
+def term_proposals(clause, body):
+    """Bind repeated placeholders to the reviewed positions before any Word splice."""
+    text = clause.accepted_text
+    if body.expected != text:
+        raise HTTPException(409, "Clause changed. Reload the draft.")
+    boundary = len(text)
+    result = text
+    changes = []
+    for term in sorted(body.terms, key=lambda t: -t.start):
+        end = term.start + len(term.expected)
+        if end > boundary or text[term.start:end] != term.expected:
+            raise HTTPException(422, "Invalid or overlapping term.")
+        if not term.value.strip() or not term.value.isprintable() or term.value == term.expected:
+            raise HTTPException(422, "Enter a new plain text value.")
+        change = proposal(clause, term.expected, term.value)
+        change.prefix_ctx = text[max(0, term.start - 100):term.start]
+        change.suffix_ctx = text[end:end + 100]
+        changes.append(change)
+        result = result[:term.start] + term.value + result[end:]
+        boundary = term.start
+    if result != body.replacement:
+        raise HTTPException(422, "Terms do not match the proposed amendment.")
+    return changes
+
+
 async def edit_clause(db, did, body):
     doc = db.docs[did]
     head = doc.head_version_id
     key = f"counsel:{actor().principal}:{body.operation_id}"
-    payload = body.model_dump(mode="json")
+    payload = body.model_dump(mode="json", exclude={"terms"} if body.terms is None else set())
     for version in db.versions.values():
         if version.op_batch_id == key:
             if version.metadata_json["request"] != payload:
@@ -218,8 +291,11 @@ async def edit_clause(db, did, body):
     ):
         raise HTTPException(422, "Select a unique, changed passage")
     before = await db.read(db.versions[head])
-    change = proposal(clause, body.expected, body.replacement)
-    after = await patch(before, target, [change], body.author)
+    changes = (
+        term_proposals(clause, body) if body.terms
+        else [proposal(clause, body.expected, body.replacement)]
+    )
+    after = await patch(before, target, changes, body.author)
     return await publish(
         db,
         did,
@@ -421,6 +497,34 @@ async def reconcile(db, branch, data, report, body):
         "merge:" + str(branch.id),
         dict(origin=body.action, branch_id=str(branch.id), author=body.author),
     )
+
+
+def offline_terms(app, store):
+    """The in-process integrated app uses the same verified compiler as offline drafting."""
+    from backend.core.word.batch import compile_batch
+
+    @app.post("/api/documents/{did}/edits")
+    async def edit_terms(did: UUID, body: Edit):
+        doc = require(store.docs, did)
+        if doc.role != "target_docx" or not body.terms or body.resolves:
+            raise HTTPException(422, "Expected scoped Word terms")
+        async with store.locks[doc.matter_id]:
+            if store.docs[did].head_version_id != body.base or body.dependencies != fingerprint(store, did):
+                raise HTTPException(409, "Draft or evidence changed. Refresh before editing.")
+            target = store.index[body.base]
+            clause = require({c.anchor.id: c for c in target.clauses}, body.anchor)
+            changes = term_proposals(clause, body)
+            intents = [(q, q.reason) for q in changes]
+            before = await store.read(store.versions[body.base])
+            after, failures = await asyncio.to_thread(
+                compile_batch, before, target, intents, "Counsel: offline"
+            )
+            if failures:
+                raise HTTPException(409, "Could not safely apply all terms.")
+            return await publish(
+                store, did, before, after, f"counsel:offline:{body.operation_id}",
+                dict(origin="counsel", request=body.model_dump(mode="json")),
+            )
 
 
 def collaboration(app, store):

@@ -85,6 +85,10 @@ def create_app(services=None, *, state=None):
             from . import ingestions
 
             ingestions.routes(app, store)
+    elif svc.agent_factory and not svc.workflows:
+        from .collaboration import offline_terms
+
+        offline_terms(app, store)
     app.state.db = store
     office_routes(app, store)
     workbook_routes(app, store)
@@ -331,14 +335,25 @@ def create_app(services=None, *, state=None):
         item = db.index[version.id]
         ledger = db.ledgers[item.document.matter_id]
         clauses = []
+        review_links = version.metadata_json.get("review_links", {})
         for clause in item.clauses:
-            linked = [i.id for i in ledger.issues if i.anchor_id == clause.anchor.id]
+            inherited = review_links.get(str(clause.anchor.id), {}).get("issues", [])
+            linked = [
+                i.id for i in ledger.issues
+                if i.anchor_id == clause.anchor.id or (inherited and str(i.id) in inherited)
+            ]
             ids = list(dict.fromkeys([*clause.linked_issue_ids, *linked]))
             clauses.append(clause.model_copy(update={"linked_issue_ids": ids}))
         from .review import approved_fills
 
+        dependencies = None
+        if item.document.role == "target_docx" and (durable or (svc.agent_factory and not svc.workflows)):
+            from .collaboration import fingerprint
+
+            dependencies = fingerprint(db, did)
         return a.DocumentReviewResponse(
             approved_fill_anchors=approved_fills(db, version),
+            edit_dependencies=dependencies,
             document=item.document,
             version=version,
             clauses=clauses,
