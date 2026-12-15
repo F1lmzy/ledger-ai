@@ -113,3 +113,34 @@ def test_partial_word_selection_and_reverification(matter):
     ps.items[0].citations[0].verbatim_quote = "fabricated"
     with pytest.raises(ValueError, match="gate"):
         compile_selection(db, agent.run, ps, events, before)
+
+
+def test_replay_lost_acknowledgement(matter):
+    ps, client, url = setup(matter)
+    db = matter[0]
+    event = client.post(url + "/recommend", json=dict(
+        revision=0, item=str(ps.items[0].item_id), action="accept", reason="Confirmed",
+    )).raise_for_status().json()
+    before = set(db.versions)
+    first = client.post(url + "/apply", json={"revision": 1}).raise_for_status().json()
+    assert client.post(url + "/apply", json={"revision": 1}).json() == first
+    vid = UUID(first["version"])
+    assert set(db.versions) - before == {vid}
+    assert db.versions[vid].parent_version_id == ps.base_version_id
+    assert db.versions[vid].metadata_json["recommendations"] == [event]
+    assert client.get(url + "/queue").json()["publication"] == first
+
+
+def test_source_added_after_decision(matter):
+    from backend.tests.test_app_integration import _make_pdf
+    from evals.benchmark import register
+
+    ps, client, url = setup(matter)
+    client.post(url + "/recommend", json=dict(
+        revision=0, item=str(ps.items[0].item_id), action="accept", reason="Confirmed",
+    )).raise_for_status()
+    file = matter[3] / "New.pdf"
+    file.write_bytes(_make_pdf(["Additional closings within 60 days of the Initial Closing."]))
+    register(client, matter[2], file)
+    assert client.post(url + "/apply", json={"revision": 1}).status_code == 409
+    assert matter[0].docs[ps.document_id].head_version_id == ps.base_version_id

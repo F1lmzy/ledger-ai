@@ -1,5 +1,7 @@
 """Assigned matter readers can inspect; never expose raw planner provenance."""
 
+import asyncio
+from types import SimpleNamespace
 from typing import Literal
 from uuid import UUID
 
@@ -7,7 +9,7 @@ from fastapi import HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend import access
-from backend.core.selection import group
+from backend.core.selection import compile_selection, group
 
 
 def card(item, versions):
@@ -45,6 +47,42 @@ def current(db, ps, revision):
     return events
 
 
+class Apply(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    revision: int = Field(ge=1)
+
+
+def receipt(db, pid):
+    for version in db.versions.values():
+        meta = version.metadata_json
+        if meta.get("review_set") == str(pid):
+            return dict(version=str(version.id), revision=len(meta["recommendations"]))
+
+
+async def publish(db, ps, revision):
+    prior = receipt(db, ps.proposal_set_id)
+    if prior and prior["revision"] == revision:
+        return prior
+    events = current(db, ps, revision)
+    run = SimpleNamespace(target_document_id=ps.document_id, workflow_id=f"review:{ps.proposal_set_id}")
+    before = await db.read(db.versions[ps.base_version_id])
+    try:
+        after, edits = await asyncio.to_thread(compile_selection, db, run, ps, events, before)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+    current(db, ps, revision)
+    metadata = dict(
+        origin="review", review_set=str(ps.proposal_set_id),
+        dependency_fingerprint=ps.dependency_fingerprint, recommendations=events, edits=edits,
+    )
+    result = await db.publish(run, before, after, metadata)
+    if not result.allowed:
+        raise HTTPException(409, result.message)
+    await db.flush()
+    return receipt(db, ps.proposal_set_id)
+
+
 def review_routes(app, load, durable):
     @app.get("/api/proposals/{pid}/queue")
     async def queue(pid: UUID, offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=100)):
@@ -53,7 +91,8 @@ def review_routes(app, load, durable):
         rows = ps.items[offset:offset + limit]
         versions = {v.id for v in db.versions.values() if db.docs[v.document_id].matter_id == ps.matter_id}
         return dict(
-            history=history(db, pid), base=ps.base_version_id, total=len(ps.items), stale=ps.stale_reasons,
+            publication=receipt(db, pid), history=history(db, pid),
+            base=ps.base_version_id, total=len(ps.items), stale=ps.stale_reasons,
             writable=role in ("contributor", "lead"), lead=role == "lead",
             items=[card(i, versions) for i in rows],
         )
@@ -77,3 +116,13 @@ def review_routes(app, load, durable):
         db.reviews.append(event)
         await db.flush()
         return event
+
+    @app.post("/api/proposals/{pid}/apply")
+    async def apply_selection(pid: UUID, body: Apply):
+        db, ps = await load(pid)
+        if durable and access.actor().role != "lead":
+            raise HTTPException(403, "Only a lead can publish tracked changes.")
+        # Durable workspaces are request-local; commit fences the entire snapshot
+        # and rechecks the pinned assignment. Offline callers share one State.
+        async with db.locks[ps.matter_id]:
+            return await publish(db, ps, body.revision)
