@@ -104,6 +104,16 @@ def routes(app, store):
                 k: row[k]
                 for k in ("checkpoint", "run_id", "initiator", "dispatched_at")
             }
+        if row["checkpoint"] and row["inputs"]["request"].get("instruction"):
+            async with connect() as conn:
+                advice = await one(
+                    conn,
+                    """SELECT result->>'answer' AS answer FROM inference_calls
+                    WHERE run_id=%s AND result IS NOT NULL ORDER BY started DESC LIMIT 1""",
+                    rid,
+                )
+                if advice:
+                    row["advisory"] = advice["answer"]
         if row["result_ledger"]:
             row["result_ledger"] = a.MatterLedgerResponse.model_validate_json(
                 row["result_ledger"]

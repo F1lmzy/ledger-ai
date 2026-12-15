@@ -343,7 +343,7 @@ def create_app(services=None, *, state=None):
             run = await svc.workflows.enqueue(db, body, idempotency_key)
         elif svc.workflows:
             run = await svc.workflows.start_drafting_run(
-                matter_id=mid, **body.model_dump()
+                matter_id=mid, **body.model_dump(exclude={"instruction"})
             )
         else:
             if body.mode != "audit_only" and not svc.agent_factory:

@@ -21,7 +21,10 @@ from packages.contracts import domain as d
 from packages.contracts import tools as t
 from packages.contracts.enums import EventType as Event
 
-from .policy import intent, require_current, resolve
+from .budget import Exhausted, UnknownCost
+from .gateway import Denied
+from .journal import journal
+from .policy import intent, pinned, require_current, resolve
 from .runner import Orchestrator, connect
 
 ACTIVE = ("QUEUED", "RUNNING")
@@ -98,6 +101,8 @@ class Jobs(Orchestrator):
         async with connect() as conn:
             await access.check(conn, db.mid, lock=True)
             policy = await resolve(conn, who.org)
+            if body.instruction and policy.text == "disabled":
+                raise HTTPException(403, "Instructions disabled for this organization")
             if retry_of:
                 source = await one(
                     conn,
@@ -243,6 +248,30 @@ async def claim(rid, index):
         return row
 
 
+async def guard(conn, db, rid, inputs):
+    row = await one(
+        conn,
+        """SELECT status FROM workflow_runs WHERE id=%s AND matter_id=%s
+        FOR UPDATE""",
+        rid,
+        db.mid,
+    )
+    if not row or row["status"] not in ACTIVE:
+        raise Denied
+    await access.check(conn, db.mid, lock=True)
+    current = await resolve(conn, access.actor().org)
+    if current != pinned(inputs):
+        raise Denied
+    if not await one(
+        conn,
+        "SELECT 1 FROM workspaces WHERE matter_id=%s AND revision=%s FOR SHARE",
+        db.mid,
+        db.revision,
+    ):
+        raise Denied
+    return current
+
+
 async def finish(db, run, index, plan):
     done = plan is None
     prepared = await asyncio.to_thread(db.prepare) if done else None
@@ -263,7 +292,7 @@ async def finish(db, run, index, plan):
     async with connect() as conn:
         row = await one(
             conn,
-            """SELECT status,checkpoint FROM workflow_runs JOIN run_snapshots
+            """SELECT status,checkpoint,inputs FROM workflow_runs JOIN run_snapshots
             ON id=run_id WHERE id=%s FOR UPDATE""",
             run.id,
         )
@@ -271,6 +300,8 @@ async def finish(db, run, index, plan):
             return True
         if row["checkpoint"] != index:
             return False
+        if row["inputs"]["request"].get("instruction"):
+            await guard(conn, db, run.id, row["inputs"])
         if done:
             await db.commit(conn, *prepared)
         else:
@@ -312,6 +343,13 @@ async def advance(rid, index):
     trace = access.correlation.set(None)
     try:
         return await _advance(rid, index)
+    except (Denied, Exhausted, UnknownCost) as exc:
+        messages = {
+            Denied: "Authorization or evidence changed. Start a new run.",
+            Exhausted: "Inference budget exhausted.",
+            UnknownCost: "Inference cost unknown. Check charges before starting another run.",
+        }
+        return await terminal(rid, "FAILED", messages[type(exc)], Event.RUN_FAILED)
     except HTTPException as exc:
         if exc.status_code not in (401, 403, 404):
             raise
@@ -360,6 +398,14 @@ async def _advance(rid, index):
         )
 
     request = a.StartRunRequest(**inputs["request"])
+    if request.instruction and index == 0:
+        await journal(
+            rid,
+            pinned(inputs),
+            request.instruction,
+            lambda conn: guard(conn, db, rid, inputs),
+        )
+        await barrier("advised")
     ledger = db.ledgers[db.mid]
     if request.mode == "audit_only":
         run.current_phase = "Audit complete"

@@ -133,14 +133,14 @@ def r2_upload(app, client, mid, data):
     return result
 
 
-def queue(client, mid, did, mode="audit_only"):
+def queue(client, mid, did, mode="audit_only", **extra):
     key = {"Idempotency-Key": str(uuid4())}
 
     def start():
         return (
             client.post(
                 f"/api/matters/{mid}/runs",
-                json={"target_document_id": did, "mode": mode},
+                json={"target_document_id": did, "mode": mode, **extra},
                 headers=key,
             )
             .raise_for_status()
@@ -416,8 +416,13 @@ def scenario(root, pg):
         (queued,),
     )
     assert any(row["alert"] for row in op(ops.status)["jobs"])
-    done = queue(partner, alder, did)
+    done = queue(partner, alder, did, instruction="CANARY: check dates")
     assert asyncio.run(advance(UUID(done), 0))
+    report = partner.get("/api/runs/" + done + "/report").raise_for_status().json()
+    assert report["advisory"].startswith("Check the instruction")
+    assert not sql(
+        "SELECT 1 FROM run_events WHERE redacted_payload_json::text LIKE %s", ("%CANARY%",)
+    )
     partial = queue(partner, alder, did, "full")
     assert not asyncio.run(advance(UUID(partial), 0))
     assert partner.get("/api/runs/" + partial + "/report").json()["checkpoint"] == 1
