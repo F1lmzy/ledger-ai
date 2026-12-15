@@ -5,6 +5,7 @@ from uuid import uuid4
 import pytest
 from fastapi import HTTPException
 
+from backend.workflows.gateway import Denied, advise
 from backend.workflows.runner import connect
 
 from backend.workflows.policy import Policy, intent, pinned, require_current, resolve
@@ -60,3 +61,27 @@ def test_retry_never_upgrades_consent():
     for changed in [Policy(org="B", text="remote", revision=2), Policy(org="A")]:
         with pytest.raises(HTTPException):
             require_current(inputs, changed)
+
+
+@pytest.mark.asyncio
+async def test_disclosure_gate():
+    sent = []
+
+    async def transport(policy, messages):
+        sent.append(messages)
+        return {"choices": [{"message": {"content": "Verify"}}], "usage": {"total_tokens": 3}}
+
+    async def current():
+        return Policy(org="A", text="private")
+
+    for stale in [Policy(org="B", text="private"), Policy(org="A", text="remote")]:
+        with pytest.raises(Denied):
+            await advise(stale, "private", current, transport)
+    assert sent == []
+    answer = await advise(await current(), "private", current, transport)
+    assert answer.tokens == 3 and len(sent) == 1
+
+    async def offline():
+        return Policy()
+
+    assert await advise(Policy(), "test", offline) == await advise(Policy(), "test", offline)

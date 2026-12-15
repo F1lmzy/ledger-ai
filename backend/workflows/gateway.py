@@ -1,0 +1,68 @@
+"""Single-attempt advisory transport. Never pass worker exceptions to orchestration."""
+
+import os
+from collections.abc import Awaitable, Callable
+
+import httpx
+from pydantic import BaseModel, ConfigDict, Field
+
+from backend.core.agent.providers import ReplayProvider
+
+from .policy import Policy
+
+ENDPOINTS = {
+    "private": "https://inference.internal/v1/chat/completions",
+    "remote": "https://api.deepseek.com/chat/completions",
+}
+OUTPUT_LIMIT = 128
+
+
+class Denied(Exception):
+    pass
+
+
+class Advice(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid")
+    answer: str = Field(min_length=1, max_length=1024, pattern=r"\S")
+    tokens: int = Field(gt=0)
+
+
+async def complete(policy: Policy, messages: list[dict]) -> dict:
+    if policy.text == "replay":
+        answer = "Check the instruction against the source record before accepting changes."
+        fixture = {
+            "choices": [{"message": {"content": answer}}],
+            "usage": {"total_tokens": 32},
+        }
+        return await ReplayProvider([fixture]).complete_with_tools(messages=messages, tools=[])
+
+    # Benchmark LiteLLMProvider retries and accepts ambient routing overrides.
+    # Use the same completion wire format with neither behavior here.
+    key = os.environ["ADVISORY_" + policy.text.upper() + "_KEY"]
+    async with httpx.AsyncClient(trust_env=False, timeout=15) as client:
+        response = await client.post(
+            ENDPOINTS[policy.text],
+            headers={"Authorization": "Bearer " + key},
+            json=dict(model=policy.model, messages=messages, temperature=0, max_tokens=OUTPUT_LIMIT),
+        )
+        response.raise_for_status()
+        return response.json()
+
+
+async def advise(
+    policy: Policy,
+    instruction: str,
+    authorize: Callable[[], Awaitable[Policy]],
+    send: Callable[[Policy, list[dict]], Awaitable[dict]] = complete,
+) -> Advice:
+    messages = [
+        {"role": "system", "content": "Suggest one verification step. Do not assert facts."},
+        {"role": "user", "content": instruction},
+    ]
+    if policy.text not in ("replay", *ENDPOINTS) or await authorize() != policy:
+        raise Denied
+    result = await send(policy, messages)
+    return Advice(
+        answer=result["choices"][0]["message"]["content"],
+        tokens=result["usage"]["total_tokens"],
+    )
