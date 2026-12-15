@@ -98,6 +98,10 @@ processor-broker:
 inventory-cf:
 	$(PYTHON) -m evals.inventory "$$SERVING_ENV"
 
+.PHONY: candidate-verify
+candidate-verify:
+	$(PYTHON) -m evals.candidate verify
+
 candidate-deploy: check-cf
 	$(PYTHON) -m evals.candidate deploy
 
@@ -127,9 +131,7 @@ deploy-cf: preflight-cf
 	$(MAKE) check-cf
 	cd $(CF) && npx wrangler deploy --message "staging $$(git rev-parse HEAD)"
 
-verify-cf:
-	@test "$(ENVIRONMENT)" = staging
-	$(PYTHON) -m evals.staging
+verify-cf: candidate-verify
 
 rollback-cf: preflight-cf
 	test -n "$(VERSION)"

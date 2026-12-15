@@ -74,6 +74,11 @@ def main(action):
     base = serving(os.environ["SERVING_ENV"])
     env = dotenv_values(os.environ["CANDIDATE_ENV"], interpolate=False)
     cfg = verify(base, env)
+    require(__debug__, "assertions required")
+    if action == "verify":
+        from evals.staging import hosted_suite
+
+        return hosted_suite(env)
     if action == "deploy":
         return deploy(base, cfg, env)
     require(action == "preflight", "action")

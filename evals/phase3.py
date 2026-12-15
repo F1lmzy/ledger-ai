@@ -81,6 +81,8 @@ def upload(client, mid, data, role="target_docx", other=None):
         assert other.put(url, headers=headers, content=data).status_code == 404
         assert client.put(url, headers=headers, content=b"wrong").status_code == 422
     client.put(url, headers=headers, content=data).raise_for_status()
+    if other:
+        client.put(url, headers=headers, content=data).raise_for_status()
     body = dict(meta, storage_uri=ticket["storage_uri"])
     result = client.post(base + "/documents", json=body).raise_for_status().json()
     assert (

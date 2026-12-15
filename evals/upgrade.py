@@ -125,6 +125,9 @@ def rehearse(pg, root):
     owner = restore(pg, root, url)
     os.environ["DATABASE_URL"] = owner
     upgrade(pg, owner)
+    from evals.staging import local_suite
+
+    local_suite()
 
 
 def main():
