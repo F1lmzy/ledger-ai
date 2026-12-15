@@ -1,5 +1,14 @@
 """Synthetic display-space truth, not derived from PDF or OCR extraction."""
 
+import asyncio
+from datetime import UTC, datetime
+from uuid import uuid4
+
+import pytest
+
+from backend.processing import execute
+from backend.raster import receive
+from packages.contracts import DocumentRecord
 from hashlib import sha256
 from io import BytesIO
 
@@ -59,3 +68,27 @@ def test_unseen_routes():
     for n in (2, 4):
         png = render_page(data, n).image_png_bytes
         assert sha256(png).hexdigest() not in load_replay_fixtures()
+
+
+def record(data):
+    return DocumentRecord(
+        id=uuid4(), matter_id=uuid4(), filename="example.pdf",
+        role="source_pdf", original_blob_sha256=sha256(data).hexdigest(),
+        head_version_id=uuid4(), created_at=datetime.now(UTC),
+        mime_type="application/pdf",
+    )
+
+
+def test_render_protocol(tmp_path):
+    data = mixed()
+    asyncio.run(execute(tmp_path, record(data), data, "render"))
+    images = receive(tmp_path)
+    assert list(images) == [2, 4]
+    image, png = images[2]
+    assert image.rotation == 90 and image.crop == (32, 16, 288, 272)
+    for change in ({"width": 1}, {"size": 4}, {"digest": "f" * 64}):
+        with pytest.raises(ValueError):
+            image.model_copy(update=change).verify(png)
+    (tmp_path / "result").write_text('{"count":257,"images":[]}')
+    with pytest.raises(ValueError):
+        receive(tmp_path)

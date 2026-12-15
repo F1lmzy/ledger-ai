@@ -35,9 +35,9 @@ def validate_spec(body):
         )
 
 
-def output(path):
+def output(path, limit=512 * 1024**2):
     info = path.lstat()
-    if not stat.S_ISREG(info.st_mode) or info.st_size > 512 * 1024**2:
+    if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
         raise HTTPException(422, "Invalid processor output")
     return path.read_bytes()
 
