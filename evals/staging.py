@@ -66,6 +66,9 @@ def product(clients, hosted):
     from evals import stage_word as word
 
     word.verify(lead, hosted, *word.plan(lead))
+    from evals import stage_excel as excel
+
+    excel.verify(lead, hosted, *excel.plan(lead))
 
 
 def hosted_suite(env):
