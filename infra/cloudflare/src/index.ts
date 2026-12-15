@@ -6,6 +6,7 @@ import {
   type WorkflowStep,
 } from "cloudflare:workers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { classifyRoute, correlationId, defaultEmit, observeResponse, safeEmit, statusClass } from "./telemetry";
 
 type Plan = { id: string; matter: string; generation: number };
 interface Env {
@@ -92,6 +93,8 @@ export class DraftingWorkflow extends WorkflowEntrypoint<Env, Plan> {
   async run(event: WorkflowEvent<Plan>, step: WorkflowStep) {
     const { id, matter, generation } = event.payload;
     const perform = async (index: number) => {
+      const cid = crypto.randomUUID();
+      const start = Date.now();
       const response = await gateway(this.env).fetch(
         `https://engine/_internal/step/${id}/${index}`,
         {
@@ -100,9 +103,20 @@ export class DraftingWorkflow extends WorkflowEntrypoint<Env, Plan> {
             Authorization: "Bearer " + this.env.STEP_TOKEN,
             "X-Matter": matter,
             "X-Generation": String(generation),
+            "X-Request-ID": cid,
           },
         },
       );
+      safeEmit(defaultEmit, {
+        op: "dispatch.deliver",
+        route: "internal_step",
+        outcome: response.ok ? "ok" : "dependency_error",
+        status_class: statusClass(response.status),
+        correlation: cid,
+        edge_ms: Date.now() - start,
+        upstream_ms: Date.now() - start,
+        bytes: 0,
+      });
       if (!response.ok) throw new Error("Checkpoint status " + response.status);
       return (await response.json<{ done: boolean }>()).done;
     };
@@ -211,9 +225,20 @@ export default {
       pathname === "/_health" ||
       pathname === "/_live"
     ) {
+      const edgeStart = Date.now();
+      const cid = correlationId(request);
+      const route = classifyRoute(pathname);
       const forwarded = new Request(request);
       forwarded.headers.delete("x-local-user");
-      return gateway(env).fetch(forwarded);
+      forwarded.headers.set("X-Request-ID", cid);
+      const upstreamStart = Date.now();
+      const res = await gateway(env).fetch(forwarded);
+      return observeResponse(res, {
+        cid,
+        route,
+        edgeStart,
+        upstreamMs: Math.max(0, Date.now() - upstreamStart),
+      });
     }
     return env.ASSETS.fetch(request);
   },
