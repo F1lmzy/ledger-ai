@@ -37,6 +37,33 @@ export function useIngestions(base: string, enabled: boolean, refresh: () => voi
     if (!polling) return;
     const ctrl = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
+    function applySnapshot(rows: Job[]) {
+      const active = rows.filter(unfinished);
+      const target = rows.find((j) => j.token === draft.current);
+      if (target?.document_id) {
+        draft.current = undefined;
+        setSelectedDraft(target.document_id);
+      }
+
+      const done = outstanding.current.size > 0 && !active.length;
+      const newlyReady = rows.filter(
+        (j) => j.state === "ready" && outstanding.current.has(j.token),
+      ).length;
+      outstanding.current = new Set(active.map((j) => j.token));
+      setJobs(rows);
+
+      const before = published.current;
+      published.current += newlyReady;
+      const crossedBatch = Math.floor(before / 5) < Math.floor(published.current / 5);
+      if (done || target?.document_id) {
+        published.current = 0;
+        refresh();
+      } else if (newlyReady && (before === 0 || crossedBatch)) {
+        updateInventory((n) => n + 1);
+      }
+      return active.length === 0;
+    }
+
     async function load() {
       const snapshot = generation.current;
       try {
@@ -44,32 +71,9 @@ export function useIngestions(base: string, enabled: boolean, refresh: () => voi
         if (ctrl.signal.aborted) return;
         setUnavailable(false);
         // A receipt may arrive while an older snapshot is in flight.
-        if (snapshot === generation.current) {
-          const active = rows.filter(unfinished);
-          const target = rows.find((j) => j.token === draft.current);
-          if (target?.document_id) {
-            draft.current = undefined;
-            setSelectedDraft(target.document_id);
-          }
-          const done = outstanding.current.size > 0 && !active.length;
-          const newlyReady = rows.filter(
-            (j) => j.state === "ready" && outstanding.current.has(j.token),
-          ).length;
-          outstanding.current = new Set(active.map((j) => j.token));
-          setJobs(rows);
-          const before = published.current;
-          published.current += newlyReady;
-          if (done || target?.document_id) {
-            published.current = 0;
-            refresh();
-          } else if (newlyReady && (before === 0 || Math.floor(before / 5) < Math.floor(published.current / 5))) {
-            // Reveal the first publication promptly, then refresh only the file list in groups.
-            updateInventory((n) => n + 1);
-          }
-          if (!active.length) {
-            setPolling(false);
-            return;
-          }
+        if (snapshot === generation.current && applySnapshot(rows)) {
+          setPolling(false);
+          return;
         }
       } catch {
         if (ctrl.signal.aborted) return;
