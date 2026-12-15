@@ -10,7 +10,7 @@ from .models import HolderIdentity
 
 
 def normalize_entity_name(name: str) -> str:
-    return " ".join(re.findall(r"[a-z0-9]+", name.casefold()))
+    return " ".join(re.findall(r"[^\W_]+", name.casefold()))
 
 
 def match_holder_identity(
@@ -20,10 +20,10 @@ def match_holder_identity(
 ) -> HolderIdentity:
     """Require an exact match or a deliberate decision; never auto-alias ambiguous names."""
     norm = normalize_entity_name(raw_name)
-    by_norm = {normalize_entity_name(k): k for k in known_holders}
-    if norm in by_norm:
+    exact = [k for k in known_holders if norm and normalize_entity_name(k) == norm]
+    if len(exact) == 1:
         return HolderIdentity(
-            canonical_name=by_norm[norm], raw_name=raw_name, match_state="exact"
+            canonical_name=exact[0], raw_name=raw_name, match_state="exact"
         )
     if decisions and (resolved := decisions.get(norm) or decisions.get(raw_name)):
         target, decision_id = resolved
@@ -39,7 +39,7 @@ def match_holder_identity(
         if SequenceMatcher(None, norm, normalize_entity_name(k)).ratio() >= 0.72
         or (norm and (norm in normalize_entity_name(k) or normalize_entity_name(k) in norm))
     ]
-    if candidates:
+    if candidates or not norm:
         return HolderIdentity(
             canonical_name=raw_name,
             raw_name=raw_name,

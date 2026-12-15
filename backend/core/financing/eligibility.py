@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from decimal import Decimal
 from typing import Literal
 
@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.core.ledger.rows import Position, reconcile_rows
 
+from .entities import normalize_entity_name
 from .models import FinancingInputs, PositionConflict, PricingScalar
 
 SUPPORTED_INSTRUMENT_FAMILY = "post_money_valuation_cap_safe"
@@ -91,6 +92,14 @@ def _validate_sources(inputs, add):
             add("MISSING_SOURCE", "deal", s.key, "Identify source and exact location.", [s.key])
         if s.state == "selected_evidence" and not s.decision_id:
             add("MISSING_DECISION", "deal", s.key, "Identify the selecting decision.", [s.key])
+
+    holders = [c.holder for c in [*inputs.committed_cash, *inputs.convertibles]]
+    counts = Counter(normalize_entity_name(h.canonical_name) for h in holders)
+    for h in holders:
+        name = normalize_entity_name(h.canonical_name)
+        if not name or (counts[name] > 1 and not (h.decision_id and h.entity_id and h.is_resolved)):
+            add("DUPLICATE_HOLDER", "holder", h.canonical_name,
+                "Identify each same-name holder by entity ID and counsel decision.")
 
     identifiers = {
         "facts": [s.key for s in inputs.all_scalars()],
