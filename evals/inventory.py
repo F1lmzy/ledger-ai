@@ -108,5 +108,12 @@ def serving(path):
 if __name__ == "__main__":
     import sys
 
-    report, evidence = cloud(serving(sys.argv[1]), json.loads(CONFIG.read_text()))
+    from evals.pool import inspect
+
+    env = serving(sys.argv[1])
+    try:
+        print(inspect(env["DATABASE_URL"]))
+    except Exception:
+        print("database unknown")
+    report, evidence = cloud(env, json.loads(CONFIG.read_text()))
     print(report, "digest resolved:", bool(evidence.get("digest")))

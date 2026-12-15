@@ -45,6 +45,12 @@ def test_ca_and_encoding():
         secure(url + "?hostaddr=127.0.0.1", ref)
 
 
+def test_partial_approval():
+    from backend.catalog import capabilities
+
+    assert not capabilities({"distribution_previews.id"})["009"]
+
+
 def test_candidate():
     dsn = "postgresql://role.{}@region.pooler.supabase.com/postgres"
     base = dict(PUBLIC_URL="https://test", ACCESS_AUD="old", DATABASE_URL=dsn.format("a"*20))
