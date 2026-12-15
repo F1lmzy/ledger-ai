@@ -67,7 +67,7 @@ def replay(matter, template, source, responses):
     agent.assumptions = {}
     plan = Plan(agent, target)
     plan.inventory()
-    provider = ReplayProvider(responses(target.clauses[0].anchor.id, span))
+    provider = ReplayProvider([*responses(target.clauses[0].anchor.id, span), {}])
     before = set(agent.state.versions)
 
     async def authorize():
@@ -112,3 +112,19 @@ def test_cannot_infer_signing(matter):
     plan, _ = replay(matter, "Signed on [date].", "Report date: May 2, 2026.",
                      lambda a, s: [replacement(a, s, "May 2, 2026", "[date]")])
     assert not any(r for _, _, r in plan.pending)
+
+
+@pytest.mark.parametrize("repair", [True, False])
+def test_one_citation_repair(matter, repair):
+    def responses(a, s):
+        wrong = replacement(a, s, quote="Unrelated")
+        return [wrong, replacement(a, s) if repair else wrong, replacement(a, s)]
+
+    plan, calls = replay(matter, "Ash shall pay $[cash].", "Ash investment: $50.", responses)
+    assert len(calls) == 2
+    result = json.loads(calls[1][-1]["content"])
+    assert result["remaining_repairs"] == 1 and result["error"] == "QUOTE_MISMATCH"
+    assert any(r for _, _, r in plan.pending) is repair
+    if not repair:
+        assert plan.rejected[-1]["anchor"] == plan.rows[0]["anchor"]
+        assert plan.rows[0]["disposition"] == "OPEN_ITEM"

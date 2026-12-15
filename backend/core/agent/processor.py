@@ -82,18 +82,40 @@ async def research(plan, row, instruction, policy, authorize, provider):
     ]
     tools = [s for s in t.export_openai_tool_schemas()
              if s["function"]["name"] in READS | {REDLINE}]
+    rejection = None
     for _ in range(4):
         msg = await word_turn(policy, authorize, provider, messages, tools)
         calls = msg.get("tool_calls") or []
         if len(calls) != 1:
-            return
+            break
         fn = calls[0]["function"]
         args = fn["arguments"]
         if not isinstance(args, str) or len(args) > 4096:
-            return
+            break
         if fn["name"] == REDLINE:
-            return propose(plan, row, args)
-        result = read(agent, anchor, fn["name"], args)
+            error = propose(plan, row, args)
+            if not error:
+                return
+            if rejection:
+                rejection = error
+                break
+            rejection = error
+            result = {"error": error, "remaining_repairs": 1, "anchor": str(anchor)}
+        else:
+            result = read(agent, anchor, fn["name"], args)
         messages.append({"role": "assistant", "tool_calls": calls})
         messages.append({"role": "tool", "tool_call_id": calls[0]["id"],
                          "content": json.dumps(result)})
+    if rejection:
+        review(plan, row, rejection)
+
+
+def review(plan, row, reason):
+    row["disposition"] = "OPEN_ITEM"
+    plan.rejected.append(dict(anchor=row["anchor"], code=reason, offset=row["offset"]))
+    note = t.FlagOpenItemInput(
+        anchor_id=row["anchor"], expected_substring=row["original"],
+        missing_fact_key="verification", explanation=f"Not applied: {reason}.",
+        requested_doc="Confirm the operative source with counsel.",
+    )
+    plan.pending.append((note, plan.agent.comment(note), None))
