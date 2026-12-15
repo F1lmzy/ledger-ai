@@ -871,7 +871,7 @@ function Workspace({ mid }: { mid: string }) {
               !word ? <p>Select a Word target for approval.</p> :
               pinned ? <button onClick={() => pin("")}>Review canonical checklist</button> :
               readiness && readiness.version === version ?
-                <Approval data={readiness} open={openBlocker} /> :
+                <Approval data={readiness} id={id!} open={openBlocker} refresh={refresh} /> :
                 <button onClick={refresh}>Status unavailable or changed. Refresh</button>
             )}
             {tab === "History" &&

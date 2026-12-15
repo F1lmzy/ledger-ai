@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -25,6 +27,24 @@ test("a pending material blank links to its paragraph without removing review ex
   await upload(page, "Amount: [TBD]");
   await expect(page.getByText("material blank ↗").first()).toBeVisible();
   await expect(page.getByText("Export PDF · review")).toBeEnabled();
+  await expect(page.getByText("Download approval preview")).toBeDisabled();
   await page.getByText("material blank ↗").first().click();
   await expect(page.locator("section:focus")).toContainText("[TBD]");
+});
+
+test("lead approves exactly the downloaded preview", async ({ page }) => {
+  await upload(page, "Written notice is required.");
+  const preview = page.getByText("Download approval preview");
+  await expect(preview).toBeDisabled();
+  await page.getByLabel(/Accept all inline/).check();
+  const [file] = await Promise.all([page.waitForEvent("download"), preview.click()]);
+  const digest = createHash("sha256").update(readFileSync(await file.path())).digest("hex");
+  await expect(page.getByText(new RegExp(digest))).toBeVisible();
+  await page.getByText(/Approve for distribution/).click();
+  const link = page.getByText("Download approved PDF");
+  const [approved] = await Promise.all([page.waitForEvent("download"), link.click()]);
+  expect(approved.suggestedFilename()).toMatch(/^approved-/);
+  expect(readFileSync(await approved.path())).toEqual(readFileSync(await file.path()));
+  await page.reload();
+  await expect(link).toBeVisible();
 });
