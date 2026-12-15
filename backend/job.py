@@ -15,6 +15,8 @@ RESULTS = {
     "compare": "differences",
     "stage": "ranges",
     "verify_book": "lineage",
+    "inspect_book": "unit",
+    "scope": "cells",
     "probe": "capabilities",
     "index": "index", "render": "rasters", "distribution": "pdf",
     "pdf": "pdf", "docx": "docx", "workbook": "xlsx",

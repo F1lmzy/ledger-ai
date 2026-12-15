@@ -114,6 +114,19 @@ def main(action):
         candidate = Path("candidate").read_bytes()
         verify_package(data, candidate, op)
         result = json.dumps(ExcelEngine().lineage(candidate)).encode()
+    elif action == "inspect_book":
+        from backend.core.agent.workbook import inspect
+        from packages.contracts.api import WorkbookInput
+
+        op = WorkbookInput.model_validate_json(Path("operation").read_bytes())
+        result = inspect(data, op).encode()
+    elif action == "scope":
+        import json
+        from backend.core.agent.workbook import scoped_cells
+        from packages.contracts.api import WorkbookScope
+
+        scope = WorkbookScope.model_validate_json(Path("operation").read_bytes())
+        result = json.dumps(scoped_cells(data, scope)).encode()
     elif action == "probe":
         from backend.capabilities import challenge
 

@@ -82,14 +82,14 @@ def build_snapshot(db, doc, version, data):
     )
 
 
-def preview_input(db, target, data, op):
+async def preview_input(db, target, data, op):
     documents = [
         item for item in db.current(target.document.matter_id)
         if not item.document.role.startswith("export_")
     ]
     ledger = db.ledgers[target.document.matter_id]
     agent = DraftingAgent(None, CitationGate(), None)
-    verify(agent, documents, target, ledger, data, op)
+    await verify(agent, documents, target, ledger, data, op)
     before = Workbook(data)
     after = Workbook(data)
     patch(after, op)
@@ -134,7 +134,7 @@ async def preview_model_proposal(db, target, data, scope, instruction, provider)
     )
     return dict(
         proposal=op.model_dump(mode="json"),
-        preview=preview_input(db, target, data, op),
+        preview=await preview_input(db, target, data, op),
     )
 
 
@@ -175,8 +175,6 @@ def workbook_routes(app, store):
             raise HTTPException(422, "Preview target mismatch")
         data = await db.read(version)
         try:
-            return await asyncio.to_thread(
-                preview_input, db, db.index[version.id], data, body
-            )
+            return await preview_input(db, db.index[version.id], data, body)
         except (InvalidInput, ValueError, ArithmeticError, TypeError) as exc:
             raise HTTPException(422, str(exc)) from None
