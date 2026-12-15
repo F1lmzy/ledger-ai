@@ -29,6 +29,27 @@ def exhibit(action="/URI", uri="https://example.invalid/exhibit"):
     return out.getvalue()
 
 
+def test_additional_actions_and_indirect_names():
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=200, height=200)
+    action = DictionaryObject({
+        NameObject("/S"): writer._add_object(NameObject("/JavaScript")),
+        NameObject("/JS"): TextStringObject("void(0)"),
+    })
+    page[NameObject("/AA")] = DictionaryObject({NameObject("/O"): action})
+    stream = BytesIO()
+    writer.write(stream)
+    with pytest.raises(ValueError, match="Active PDF"):
+        validate_pdf(stream.getvalue())
+    del page["/AA"]
+    del action["/JS"]
+    page[NameObject("/A")] = action
+    stream = BytesIO()
+    writer.write(stream)
+    with pytest.raises(ValueError, match="Unsupported PDF"):
+        validate_pdf(stream.getvalue())
+
+
 def test_inert_forms_and_links():
     validate_pdf(exhibit(None))
     validate_pdf(exhibit())

@@ -18,13 +18,23 @@ ACTIVE = {
 UNSUPPORTED = {"/FileAttachment", "/RichMedia", "/Movie", "/Sound", "/Screen", "/3D"}
 
 
+def name(node, key):
+    # DictionaryObject.__getitem__ resolves indirect names; .get() does not.
+    return str(node[key]) if key in node else ""
+
+
 def check_object(node):
-    if FORBIDDEN.intersection(node) or str(node.get("/Subtype")) in UNSUPPORTED:
+    if FORBIDDEN.intersection(node) or name(node, "/Subtype") in UNSUPPORTED:
         raise ValueError("Active PDF content")
     if isinstance(node, StreamObject) and "/F" in node:
         raise ValueError("External PDF stream")
-    kind = str(node.get("/Type"))
-    action = str(node.get("/S"))
+    kind = name(node, "/Type")
+    action = name(node, "/S")
+    if "/A" in node and isinstance(node["/A"], dict) and "/S" in node["/A"]:
+        if name(node["/A"], "/S") not in {"/URI", "/GoTo"}:
+            raise ValueError("Unsupported PDF action")
+    if action in {"/URI", "/GoTo"} and "/Next" in node:
+        raise ValueError("Chained PDF actions")
     if kind in {"/EmbeddedFile", "/Filespec"} or action in ACTIVE:
         raise ValueError("Unsupported PDF action")
     if kind == "/Action" and action not in {"/URI", "/GoTo"}:
