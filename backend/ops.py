@@ -189,7 +189,7 @@ async def reconcile(db):
 async def control(db):
     # Store separately from backup media. An older snapshot cannot prove a later revocation.
     await db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-    records = {}
+    records = {"head": await one(db, "SELECT lineage,revision,stamp FROM recovery_head")}
     for key, query in {
         "grants": "SELECT grant_id FROM assignments",
         "admins": "SELECT org,principal FROM memberships WHERE administrator",
