@@ -261,3 +261,15 @@ def test_mixed_contract_projections(tmp_path):
     assert reject_agent_only(after) == accept_all(before)
     assert reject_all(after) == reject_all(before)
     assert verify_roundtrip(before, after, expected_text=intended).passed
+
+
+def test_unfamiliar_role_retrieved_in_replay(matter):
+    def responses(a, s):
+        return [call("search_evidence", query="escrow"),
+                replacement(a, s, "17 months", "[term]")]
+
+    plan, calls = replay(matter, "Escrow period: [term].", "Escrow period: 17 months.", responses)
+    assert "17 months" not in calls[0][-1]["content"]
+    assert "17 months" in calls[1][-1]["content"]
+    assert plan.pending[-1][0].replacement_text == "17 months"
+    assert plan.pending[-1][2]["candidate"]["origin"] == "planner"

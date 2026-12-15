@@ -60,6 +60,23 @@ def binding_for(agent, text, match):
             return "subscription_cash", payment
 
 
+def duration(agent, text, token):
+    """Copy a unique, whole labelled period. Never infer a date or election."""
+    if text.count(token) != 1 or not re.fullmatch(r"\[(?:term|duration|period|_+)\]", token, re.I):
+        return
+    before, after = text.split(token)
+    if after.strip() not in ("", ".") or not re.fullmatch(
+        r"[A-Za-z][A-Za-z -]{1,55}(?:period|term|window):\s*", before, re.I
+    ):
+        return
+    label = before.strip()
+    pattern = re.compile(
+        re.escape(label) + r" *(\d{1,4} (?:business )?(?:days?|months?|years?))\.?", re.I
+    )
+    if match := unique(agent, pattern):
+        return match[0][0], [match[1]]
+
+
 def independent_cash(agent, q, ref):
     """A PDF page may contain both an undisputed payment and a disputed window."""
     if not CASH.fullmatch(ref.verbatim_quote) or len(q.citations) != 1:

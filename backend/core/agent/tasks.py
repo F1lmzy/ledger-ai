@@ -6,7 +6,7 @@ import re
 from .plan import Plan
 from .processor import REDLINE, propose, research, review
 from .providers import ReplayProvider
-from .subscription import cash
+from .subscription import cash, duration
 
 
 def tool(name, **payload):
@@ -17,14 +17,16 @@ def tool(name, **payload):
 def local_replay(plan, row):
     clause = plan.target.clauses[row["paragraph"] - 1]
     before = clause.accepted_text[:row["offset"]]
-    binding = cash(plan.agent, before)
+    binding = cash(plan.agent, before) or duration(
+        plan.agent, clause.accepted_text, row["original"]
+    )
     if not binding:
         return ReplayProvider([tool("search_evidence", query="investment"), {}])
     value, refs = binding
     return ReplayProvider([
         tool("get_span", span_id=str(refs[0].span_id)),
         tool(REDLINE, anchor_id=row["anchor"], expected_substring=row["original"],
-             prefix_ctx=before[-56:], replacement_text=value, reason="Subscription payment",
+             prefix_ctx=before[-56:], replacement_text=value, reason="Source-bound value",
              citations=[r.model_dump(mode="json") for r in refs]),
         {},
     ])
@@ -47,7 +49,7 @@ async def process(plan, instruction, policy, checkpoint, provider_factory=local_
     if re.search(r"\b(do not|never|except|only|exclude|without)\b", instruction, re.I):
         return
     slots = [r for r in plan.rows if r.get("kind") in ("slot", "optional")
-             and "$" in r["context"]]
+             and ("$" in r["context"] or re.search(r"period|term|window", r["context"], re.I))]
     for row in slots[:12]:
         key = json.dumps([instruction, row["section"], row["anchor"], row["offset"]])
 
