@@ -23,6 +23,20 @@ def test_release_evidence_excludes_secrets():
     assert release({**env, "DATABASE_URL": "secret", "LEAD_SESSION": "cookie"}) == env
 
 
+def test_rollback_requires_current_evidence():
+    from evals.revert import target
+    from evals.proof import release
+
+    env = {key: "pin" for key in
+           "WORKER PROJECT BUCKET PUBLIC_URL WORKFLOW VERSION DIGEST MESSAGE DRAINED_PROJECT".split()}
+    env.update(PREVIOUS_VERSION="a" * 32, PREVIOUS_DIGEST="sha256:" + "b" * 64)
+    proof = dict(release=release(env), workflow_complete=True)
+    assert target(env, proof)["DIGEST"] == env["PREVIOUS_DIGEST"]
+    for key in ("VERSION", "PROJECT", "WORKER", "DRAINED_PROJECT"):
+        with pytest.raises(ValueError):
+            target({**env, key: "changed"}, proof)
+
+
 def test_mutable():
     cfg, env = fixture()
     env["ENGINE_IMAGE"] = "engine:latest"

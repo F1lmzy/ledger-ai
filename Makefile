@@ -98,7 +98,10 @@ processor-broker:
 inventory-cf:
 	$(PYTHON) -m evals.inventory "$$SERVING_ENV"
 
-.PHONY: candidate-migrate candidate-verify
+.PHONY: candidate-migrate candidate-verify candidate-rollback
+candidate-rollback:
+	$(PYTHON) -m evals.candidate rollback
+
 candidate-migrate:
 	$(PYTHON) -m evals.candidate migrate
 

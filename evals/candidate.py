@@ -82,6 +82,10 @@ def main(action):
         from evals.proof import acceptance
 
         return acceptance(env)
+    if action == "rollback":
+        from evals.revert import revert
+
+        return revert(base, cfg, env)
     if action == "migrate":
         from evals.owner import apply
 
