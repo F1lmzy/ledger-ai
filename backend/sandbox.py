@@ -37,10 +37,20 @@ async def remove(name, proc):
 
 async def dispatch(root):
     socket = os.getenv("PROCESSOR_SOCKET")
-    if not socket:
+    host = os.getenv("PROCESSOR_HOST")
+    if not host and not socket:
+        if os.getenv("EXPECTED_PROJECT"):
+            raise RuntimeError("Missing private launcher")
         return await launch(root)
     async with asyncio.timeout(LIMIT):
-        reader, writer = await asyncio.open_unix_connection(socket)
+        if host:
+            from backend.launcher_tls import PORT, context
+
+            reader, writer = await asyncio.open_connection(
+                host, PORT, ssl=context(server=False), ssl_handshake_timeout=5
+            )
+        else:
+            reader, writer = await asyncio.open_unix_connection(socket)
         try:
             await send_request(root, writer, remote=True)
             await receive_results(reader, root)
