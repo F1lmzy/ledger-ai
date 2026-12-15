@@ -65,6 +65,7 @@ class State:
         self.ledgers = {}
         self.audit_ids = {}
         self.runs = {}
+        self.proposals = {}
         self.events = defaultdict(list)
         self.editor_sessions = {}
         self.locks = defaultdict(asyncio.Lock)

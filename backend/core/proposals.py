@@ -13,7 +13,6 @@ from uuid import UUID, uuid5
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend.api.collaboration import relocate
 from backend.core.agent.plan import SLOT, key_for
 from backend.core.decisions import evidence_fingerprint, latest_decisions
 from backend.core.dependencies import ImpactReport, compute_impact
@@ -135,6 +134,8 @@ def prior_operations(db, document_id: UUID, head_version_id: UUID):
                 (c for c in (src_item.clauses if src_item else ()) if str(c.anchor.id) == str(raw_aid)),
                 None,
             )
+            from backend.api.collaboration import relocate
+
             moved = relocate(src_clause, head_clauses) if src_clause else None
             if moved:
                 by_anchor[moved.anchor.id].append(prov)

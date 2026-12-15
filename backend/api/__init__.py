@@ -75,6 +75,9 @@ def create_app(services=None, *, state=None):
     app.state.db = store
     office_routes(app, store)
     workbook_routes(app, store)
+    from .proposals import proposal_routes
+
+    proposal_routes(app, store)
 
     @app.post("/api/matters")
     async def create(body: a.CreateMatterRequest) -> a.MatterResponse:
