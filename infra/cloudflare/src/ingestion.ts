@@ -30,6 +30,10 @@ export async function deliver(
   }
   // The engine has durably recorded completion, failure or the next retry.
   const { outcome } = await res.json<{ outcome: string }>();
+  if (outcome === "retry") {
+    message.retry({ delaySeconds: 35 });
+    return;
+  }
   if (outcome === "unsuccessful") console.warn("ingestion.attempt_failed");
   message.ack();
 }

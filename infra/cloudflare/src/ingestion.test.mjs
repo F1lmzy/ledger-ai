@@ -23,7 +23,9 @@ test("private delivery acknowledges success and retries a failed gateway", async
   await deliver(msg, { fetch }, "test");
   await deliver(msg, { fetch: async () => new Response(null, { status: 503 }) }, "test");
   await deliver({ ...msg, body: "../bad" }, { fetch: assert.fail }, "test");
-  assert.deepEqual([ack, retry], [2, 1]);
+  const transient = { fetch: async () => Response.json({ outcome: "retry" }) };
+  await deliver(msg, transient, "test");
+  assert.deepEqual([ack, retry], [2, 2]);
 });
 
 test("cron resends only validated IDs", async () => {

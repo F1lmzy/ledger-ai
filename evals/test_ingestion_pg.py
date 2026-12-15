@@ -202,6 +202,10 @@ async def test_late_delivery_expiry_and_retry_ceiling(app, pg, monkeypatch):
             raise TimeoutError
 
         monkeypatch.setattr(ingestions, "process", transient)
+        retry = await stage(c, base)
+        retry_url = "/_internal/ingest/" + retry
+        assert (await c.post(retry_url, headers=AUTH)).json()["outcome"] == "retry"
+        assert (await c.post(retry_url, headers=AUTH)).json()["outcome"] == "skipped"
         db.execute("UPDATE upload_tickets SET ingest_after=now() WHERE token=%s", (token,))
         await c.post(url, headers=AUTH)
         assert db.execute("SELECT ingest_state,ingest_attempt FROM upload_tickets WHERE token=%s",

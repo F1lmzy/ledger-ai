@@ -18,6 +18,7 @@ OPERATIONS = frozenset({
     "storage.exists", "storage.checksum", "db.reserve", "db.connect", "db.tx",
     "db.checkpoint", "db.pool_stats", "dispatch.enqueue", "dispatch.send",
     "dispatch.deliver", "dispatch.checkpoint", "dispatch.terminal",
+    "ingestion.wait", "ingestion.attempt",
     "inference.call", "ocr.page", "ocr.crosscheck", "reading.state",
     "legal.redline", "legal.excel", "legal.proposal", "legal.approval",
     "legal.export", "isolation.job", "isolation.probe", "recovery.backup",
@@ -32,6 +33,7 @@ LABELS: dict[str, frozenset[str]] = {
     "outcome": OUTCOMES,
     "route": frozenset({
         "upload_url", "put_upload", "register", "download", "events", "start",
+        "progress", "ingest", "due_ingestions",
         "run_status", "review", "span", "crop_image", "inventory", "ledger",
         "resolve", "health", "live", "me", "matters", "proposals", "approval",
         "export", "editor", "internal_step", "internal_process", "internal_metrics", "other",

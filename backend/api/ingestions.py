@@ -7,7 +7,7 @@ from uuid import UUID
 
 from fastapi import Depends, Header, HTTPException
 
-from backend import access
+from backend import access, telemetry
 from backend.core.storage.ledger import one
 from backend.workflows.runner import connect
 from packages.contracts.api import PresignedUploadRequest, RegisterUploadedDocumentRequest
@@ -62,7 +62,7 @@ async def claim(token):
             ingest_attempt=ingest_attempt+1, ingest_after=now()+interval '15 minutes'
             WHERE token=%s AND expires>now() AND result IS NULL
             AND ingest_state IN ('queued','running') AND ingest_after<=now()
-            RETURNING *""",
+            RETURNING *,EXTRACT(EPOCH FROM now()-ingest_created)*1000 AS age_ms""",
             MAX_ATTEMPTS, token,
         )
 
@@ -70,12 +70,15 @@ async def claim(token):
 async def finish_error(ticket, retry):
     retry = retry and ticket["ingest_attempt"] < MAX_ATTEMPTS
     async with connect() as conn:
-        await conn.execute(
+        updated = await conn.execute(
             """UPDATE upload_tickets SET ingest_state=%s,
             ingest_after=now()+interval '30 seconds', ingest_notified=now()-interval '5 minutes'
             WHERE token=%s AND ingest_state='running' AND ingest_attempt=%s""",
             ("queued" if retry else "failed", ticket["token"], ticket["ingest_attempt"]),
         )
+    if updated.rowcount == 0:
+        return "skipped"
+    return "retry" if retry else "unsuccessful"
 
 
 async def process(store, ticket):
@@ -99,18 +102,22 @@ async def deliver(store, token):
     ticket = await claim(token)
     if not ticket or ticket["ingest_state"] != "running":
         return "skipped"
-    try:
-        # Leave room for cleanup before the Queue handler and claim expire.
-        async with asyncio.timeout(12 * 60):
-            await process(store, ticket)
-    except HTTPException as error:
-        await finish_error(ticket, error.status_code >= 500 or error.status_code == 429)
-    except Exception:
-        # Uncertain commits are safe: the conditional UPDATE cannot undo a result.
-        await finish_error(ticket, True)
-    else:
-        return "ready"
-    return "unsuccessful"
+    if ticket["ingest_attempt"] == 1:
+        telemetry.emit("ingestion.wait", duration_ms=float(ticket["age_ms"]))
+    with telemetry.timer("ingestion.attempt") as metric:
+        try:
+            # Leave room for cleanup before the Queue handler and claim expire.
+            async with asyncio.timeout(12 * 60):
+                await process(store, ticket)
+        except HTTPException as error:
+            retry = error.status_code >= 500 or error.status_code == 429
+            metric["outcome"] = "dependency_error" if retry else "client_error"
+            return await finish_error(ticket, retry)
+        except Exception as error:
+            # An uncertain commit cannot undo an already-published result.
+            metric["outcome"] = "timeout" if isinstance(error, TimeoutError) else "internal_error"
+            return await finish_error(ticket, True)
+    return "ready"
 
 
 def internal(authorization: str = Header("")):
