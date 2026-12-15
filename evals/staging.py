@@ -82,10 +82,11 @@ def product(clients, hosted):
     proposal.review(lead, contributor)
     from evals import stage_approval as approval
 
-    approval.verify(lead, viewer)
+    receipt = approval.verify(lead, viewer)
     from evals.stage_revoke import revoke
 
     revoke(lead, contributor, hosted)
+    return receipt
 
 
 def hosted_suite(env):
@@ -117,4 +118,7 @@ def local_suite():
     clients = [TestClient(app, headers={"x-local-user": user})
                for user in ("partner", "counsel", "viewer", "birch")]
     smoke(clients, False)
-    product(clients, False)
+    from evals.compatible import rollback
+
+    receipt = product(clients, False)
+    rollback(clients[0], receipt)
