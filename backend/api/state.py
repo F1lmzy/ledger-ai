@@ -186,6 +186,11 @@ class State:
             ),
             metadata_json=metadata or {},
         )
+        if any(row.get("disposition") == "CALCULATED"
+               for row in version.metadata_json.get("coverage", ())):
+            from backend.core.approval import calculation_inputs
+
+            version.metadata_json["calculation_inputs"] = calculation_inputs(self, doc.matter_id)
         item = await self.services.ingest(doc, after)
         if item.document.id != doc.id or item.document.head_version_id != version.id:
             raise ValueError("Ingestion returned the wrong version")

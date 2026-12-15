@@ -72,6 +72,9 @@ def create_app(services=None, *, state=None):
         from . import readings
 
         readings.routes(app, store)
+        from . import approval
+
+        approval.routes(app, store)
     app.state.db = store
     office_routes(app, store)
     workbook_routes(app, store)
@@ -207,10 +210,13 @@ def create_app(services=None, *, state=None):
     async def download(vid: UUID):
         db = await store.workspace(vid=vid)
         v = require(db.versions, vid)
+        disposition = "attachment"
+        if v.op_batch_id and v.op_batch_id.startswith("review-export:"):
+            disposition += f'; filename="{db.docs[v.document_id].filename}"'
         return Response(
             await db.read(v),
             media_type="application/octet-stream",
-            headers={"Content-Disposition": "attachment"},
+            headers={"Content-Disposition": disposition},
         )
 
     @app.get("/api/matters/{mid}/inventory")

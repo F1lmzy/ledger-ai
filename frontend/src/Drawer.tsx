@@ -39,7 +39,7 @@ export function Facts({
     <>
       {!ledger.facts.length && <p>Run an audit to collect facts.</p>}
       {ledger.facts.map((f) => (
-        <article key={f.id}>
+        <article key={f.id} id={f.id}>
           <header>
             <strong>{f.fact_key.replaceAll("_", " ")}</strong>
             <small className={f.status === "verified" ? "good" : ""}>
@@ -199,7 +199,7 @@ export function Paper({
         <p>No structured text available. Open the original document.</p>
       )}
       {visible.map((c) => (
-        <section className="my-6" key={c.anchor.id}>
+        <section className="my-6" key={c.anchor.id} id={c.anchor.id}>
           <small>
             {c.anchor.section_path}{" "}
             {c.has_prior_revisions && " · Prior revisions"}{" "}
