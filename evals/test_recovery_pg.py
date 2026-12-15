@@ -126,3 +126,24 @@ def test_monitor(media, monkeypatch):
     Path(os.environ["LEDGER_BACKUP_KEY"]).write_bytes(os.urandom(32))
     with pytest.raises(InvalidTag):
         backup.monitor(dest)
+
+
+def test_batch(cluster):
+    from backend.retention import batch
+
+    sql("INSERT INTO organizations(org,retention_days) VALUES ('test',1)")
+    for held in (False, False, True):
+        [(mid,)] = sql("INSERT INTO matters(name) VALUES ('fixture') RETURNING id")
+        sql("""INSERT INTO workspaces(matter_id,ledger,audit_ids,issue_ids,updated_at)
+               VALUES (%s,'','{}','{}',now()-interval '2 days')""", (mid,))
+        sql("INSERT INTO ownership VALUES (%s,'test',%s)", (mid, held))
+    with pytest.raises(ValueError):
+        op(batch, "test", 0)
+    assert len(op(batch, "test", 1)["preview"]) == 2
+    sql("INSERT INTO blob_leases VALUES ('pending',now()+interval '1 hour')")
+    assert op(batch, "test", 1, 1, True)["erased"] == 0
+    sql("DELETE FROM blob_leases")
+    assert op(batch, "test", 1, 1, True)["erased"] == 1
+    assert op(batch, "test", 1, 1, True)["erased"] == 1
+    assert op(batch, "test", 1, 1, True)["erased"] == 0
+    assert sql("SELECT held FROM ownership") == [(True,)]

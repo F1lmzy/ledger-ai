@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from backend import backup, ops, vault
+from backend import backup, ops, retention, vault
 
 
 def images():
@@ -17,6 +17,8 @@ async def run(args):
     if args.action == "verify":
         return backup.monitor(args.path)
     async with ops.connect() as db:
+        if args.action == "retain":
+            return await retention.batch(db, args.org, args.days, args.limit, args.apply)
         if args.action == "control":
             return await vault.export(db, args.path)
         folder = await backup.capture(db, ops.blob_store(), args.path, images(), args.days)
@@ -30,6 +32,11 @@ def main():
         cmd = sub.add_parser(name)
         cmd.add_argument("path", type=Path)
     cmd.add_argument("--days", type=int, required=True)
+    batch = sub.add_parser("retain")
+    batch.add_argument("org")
+    batch.add_argument("--days", type=int, required=True)
+    batch.add_argument("--limit", type=int, default=10)
+    batch.add_argument("--apply", action="store_true")
     args = parser.parse_args()
     try:
         print(json.dumps(asyncio.run(run(args)), default=str))
