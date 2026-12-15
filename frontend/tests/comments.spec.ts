@@ -195,6 +195,7 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
   let ledgerFetches = 0;
   const UNRELATED_ANCHOR = "55555555-5555-5555-5555-555555555556";
   const CONV_ANCHOR = "55555555-5555-5555-5555-555555555557";
+  const ROLLUP_ANCHOR = "55555555-5555-5555-5555-555555555558";
 
   await page.route("**/api/**", async (route) => {
     const req = route.request();
@@ -281,6 +282,16 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
             eligible: true,
           },
           {
+            span_id: "88888888-8888-8888-8888-888888888883",
+            version_id: SRC_VER,
+            filename: "Helioform - Cap Table.xlsx",
+            value: "$250,000",
+            quote: "Foxglove Ventures, LLC: $250,000",
+            relationship: "SUPPORTS",
+            is_target: false,
+            eligible: true,
+          },
+          {
             span_id: OPT2_SPAN,
             version_id: SRC_VER,
             filename: "Foxglove SAFE.pdf",
@@ -331,9 +342,49 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
           version_num: 2,
           blob_sha256: "b".repeat(64),
           created_at: "2026-12-15T00:00:00Z",
-          metadata_json: {},
+          metadata_json: {
+            edits: [
+              {
+                anchor: ROLLUP_ANCHOR,
+                result_anchor: ROLLUP_ANCHOR,
+                original: "[___________]",
+                replacement: "80,000",
+                fact: "options_outstanding",
+                citations: [
+                  { span_id: "10000000-0000-0000-0000-000000000004", verbatim_quote: "0", version: SRC_VER, filename: "Cap Table.xlsx", locator: { kind: "xlsx", sheet: "Summary", cell_ref: "C4" } },
+                  { span_id: "10000000-0000-0000-0000-000000000005", verbatim_quote: "0", version: SRC_VER, filename: "Cap Table.xlsx", locator: { kind: "xlsx", sheet: "Summary", cell_ref: "C5" } },
+                  { span_id: "10000000-0000-0000-0000-000000000006", verbatim_quote: "0", version: SRC_VER, filename: "Cap Table.xlsx", locator: { kind: "xlsx", sheet: "Summary", cell_ref: "C6" } },
+                  { span_id: "10000000-0000-0000-0000-000000000007", verbatim_quote: "0", version: SRC_VER, filename: "Cap Table.xlsx", locator: { kind: "xlsx", sheet: "Summary", cell_ref: "C7" } },
+                  { span_id: "10000000-0000-0000-0000-000000000008", verbatim_quote: "15000", version: SRC_VER, filename: "Cap Table.xlsx", locator: { kind: "xlsx", sheet: "Summary", cell_ref: "C8" } },
+                  { span_id: "10000000-0000-0000-0000-000000000009", verbatim_quote: "25000", version: SRC_VER, filename: "Cap Table.xlsx", locator: { kind: "xlsx", sheet: "Summary", cell_ref: "C9" } },
+                  { span_id: "10000000-0000-0000-0000-000000000010", verbatim_quote: "40000", version: SRC_VER, filename: "Cap Table.xlsx", locator: { kind: "xlsx", sheet: "Summary", cell_ref: "C10" } },
+                ],
+              },
+            ],
+          },
         },
         clauses: [
+          {
+            anchor: {
+              id: ROLLUP_ANCHOR,
+              document_id: DOC,
+              para_id: "11111119",
+              section_path: "Section 2.2 / Capitalization",
+            },
+            accepted_text: "Options to purchase 80,000 shares have been granted.",
+            rejected_text: "Options to purchase [___________] shares have been granted.",
+            raw_html: "",
+            has_agent_revisions: true,
+            has_prior_revisions: false,
+            cited_span_ids: [],
+            linked_issue_ids: [],
+            comments: [
+              {
+                author: "ledger-ai",
+                text: `Workbook aggregate only.\nCap Table.xlsx · Summary!C15 =SUM(C4:C14): “80000”`,
+              },
+            ],
+          },
           {
             anchor: {
               id: UNRELATED_ANCHOR,
@@ -429,10 +480,18 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
   await expect(convClause.locator(".margin-body")).not.toContainText("· p.1 ·:");
   await expect(convClause.locator(".source-chip")).toContainText("SAFE - Foxglove Ventures, LLC.pdf");
 
-  // Blocking SAFE conflict and its picked-up options render inline ONLY on the Issue prices card
+  // Cap Table rollup collapses 4 zero-value cells into a collapsible details summary
+  const rollupClause = page.locator(`[id="${ROLLUP_ANCHOR}"]`);
+  await expect(rollupClause.locator(".margin-body")).not.toContainText("=SUM(C4:C14)");
+  await expect(rollupClause.locator(".margin-more-sources")).toContainText("4 zero-value");
+  await expect(rollupClause.locator(".margin-card > .margin-sources > .source-chip")).toHaveCount(3);
+
+  // Blocking SAFE conflict deduplicates duplicate $250,000 options and renders inline ONLY on Issue prices
   const blocker = issuePriceClause.locator(".inline-blocker").first();
   await expect(blocker).toBeVisible();
   await expect(blocker).toContainText("Foxglove Ventures, LLC");
+  await expect(blocker.locator(".inline-options .inline-option")).toHaveCount(2);
+  await expect(blocker).toContainText("2 mentions");
   await expect(blocker).toContainText("$250,000");
   await expect(blocker).toContainText("$300,000");
 
@@ -464,19 +523,18 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
   });
   expect(reviewFetches).toBe(initialReviewFetches);
 
-  // Enter custom info directly in the clause margin card and apply to draft
+  // Multi-blank clause splits into one input box per unfilled blank so counsel can clear one at a time
   const customBox = issuePriceClause.locator(".inline-custom-block").first();
-  await customBox
-    .getByRole("textbox")
-    .fill("Par value $0.0001; shadow series Series A-1");
-  await customBox.getByRole("button", { name: "Apply to draft" }).click();
+  await expect(customBox.locator(".inline-blank-row")).toHaveCount(2);
+  const firstBlank = customBox.locator(".inline-blank-row").first();
+  await firstBlank.getByRole("textbox").fill("$0.0001");
+  await firstBlank.getByRole("button", { name: "Apply" }).click();
   await expect.poll(() => runPayloads.length).toBe(1);
   expect(runPayloads[0]).toMatchObject({
     mode: "draft_only",
     target_document_id: DOC,
   });
   expect(String(runPayloads[0].instruction)).toContain("Issue prices");
-  expect(String(runPayloads[0].instruction)).toContain(
-    "Par value $0.0001; shadow series Series A-1",
-  );
+  expect(String(runPayloads[0].instruction)).toContain("$0.0001");
+  await expect(firstBlank).toContainText("Sent");
 });

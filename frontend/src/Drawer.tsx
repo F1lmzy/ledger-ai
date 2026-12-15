@@ -44,7 +44,9 @@ type OpenItemMeta = {
 
 const UUID_RE = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
 const LEGACY_CITE_RE =
-  /([^\n·]+?)\s*·\s*([^:\n]+?):\s*[“"]([^\n]+?)[”"]\s*\[([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\]/gi;
+  /([^\n·]+?)\s*·\s*([^\n]+?):\s*[“"]([^\n]+?)[”"]\s*\[([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\]/gi;
+const LEGACY_CITE_NO_UUID_RE =
+  /([^\n·]+?\.(?:pdf|xlsx|docx))\s*·\s*([^\n]+?):\s*[“"]([^\n]+?)[”"]/gi;
 const NEW_CITE_RE =
   /^Source:\s*([^\n(]+?)\s*\(([^)\n]+)\)\s*[—–-]\s*[“"]([^\n]+?)[”"]\s*$/i;
 
@@ -128,6 +130,36 @@ function parseComment(
       if (cleanedRest) remainingLines.push(cleanedRest);
       continue;
     }
+    LEGACY_CITE_NO_UUID_RE.lastIndex = 0;
+    let strippedNoUuid = line;
+    let matchedNoUuid = false;
+    while ((m = LEGACY_CITE_NO_UUID_RE.exec(line)) !== null) {
+      matchedNoUuid = true;
+      const filename = m[1].trim();
+      const rawWhere = m[2].replace(/\s*·\s*(native|granite_docling_ocr|replay)\b/gi, "").trim();
+      const where = rawWhere.replace(/\s*=.*$/, "").trim();
+      const quote = m[3].trim();
+      const known = clauseRefs.find(
+        (r) =>
+          (r.filename === filename || !r.filename) &&
+          (formatLocator(r) === where || r.verbatim_quote === quote),
+      );
+      addSource({
+        span_id: known?.span_id,
+        version: known?.version,
+        filename: known?.filename || filename,
+        location: formatLocator(known || ({} as Ref)) || rawWhere,
+        quote,
+      });
+      strippedNoUuid = strippedNoUuid.replace(m[0], "").trim();
+    }
+    if (matchedNoUuid) {
+      const cleanedRest = cleanHumanText(strippedNoUuid)
+        .replace(/^(?:Reconcile with|with)\s*$/i, "")
+        .trim();
+      if (cleanedRest) remainingLines.push(cleanedRest);
+      continue;
+    }
     const nm = NEW_CITE_RE.exec(line);
     if (nm) {
       const filename = nm[1].trim();
@@ -176,6 +208,118 @@ function parseComment(
 
   return { kind, badge, author, title, body, sources };
 }
+const ZERO_QUOTE_RE = /^[$€£]?\s*0(?:\.0+)?\s*$/;
+
+function SourceChipButton({
+  src,
+  jump,
+}: {
+  src: ParsedSource;
+  jump: Jump;
+}) {
+  return (
+    <button
+      type="button"
+      className="source-chip"
+      disabled={!src.span_id}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (src.span_id) {
+          jump(src.span_id, src.quote, src.version);
+        }
+      }}
+      title={`Open ${src.filename}${src.location ? ` (${src.location})` : ""} at exact line`}
+    >
+      <span className="source-chip-head">
+        <span className="source-chip-file">{src.filename}</span>
+        {src.location && <span className="source-chip-loc">{src.location}</span>}
+        <span aria-hidden="true">↗</span>
+      </span>
+      <span className="source-chip-quote">“{src.quote}”</span>
+    </button>
+  );
+}
+
+function SourceChips({
+  sources,
+  jump,
+}: {
+  sources: ParsedSource[];
+  jump: Jump;
+}) {
+  if (!sources.length) return null;
+
+  // Deduplicate exact (filename, location, quote) entries
+  const unique: ParsedSource[] = [];
+  const seenExact = new Set<string>();
+  for (const s of sources) {
+    const key = `${s.filename}|${s.location}|${s.quote}`;
+    if (seenExact.has(key)) continue;
+    seenExact.add(key);
+    unique.push(s);
+  }
+
+  // Separate zero-value spreadsheet rollup cells and repeated values so cards stay concise
+  const isCellZero = (s: ParsedSource) =>
+    s.location.includes("!") && ZERO_QUOTE_RE.test(s.quote);
+  const nonZero = unique.filter((s) => !isCellZero(s));
+  const zeroCells = unique.filter(isCellZero);
+
+  // If there are many spreadsheet cells (e.g. SUM(C4:C14)), show the primary chips and collapse the rest
+  const primary: ParsedSource[] = [];
+  const secondary: ParsedSource[] = [];
+  const seenPrimaryVal = new Set<string>();
+
+  for (const s of nonZero) {
+    const valKey = `${s.filename}|${s.quote}`;
+    const isFormulaTotal = s.location.includes("=");
+    if (isFormulaTotal) {
+      primary.unshift(s);
+      seenPrimaryVal.add(valKey);
+    } else if (primary.length < 3 && !seenPrimaryVal.has(valKey)) {
+      primary.push(s);
+      seenPrimaryVal.add(valKey);
+    } else {
+      secondary.push(s);
+    }
+  }
+
+  // Fallback if every single source was a zero cell
+  if (!primary.length && zeroCells.length) {
+    primary.push(zeroCells[0]);
+    secondary.push(...zeroCells.slice(1));
+  } else {
+    secondary.push(...zeroCells);
+  }
+
+  return (
+    <div className="margin-sources">
+      {primary.map((src, si) => (
+        <SourceChipButton key={`p-${si}`} src={src} jump={jump} />
+      ))}
+      {secondary.length > 0 && (
+        <details
+          className="margin-more-sources"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <summary>
+            Show {secondary.length} more supporting{" "}
+            {secondary.length === 1 ? "source" : "sources"}
+            {zeroCells.length > 0 && primary.length > 0
+              ? ` (${zeroCells.length} zero-value)`
+              : ""}
+          </summary>
+          <div className="margin-sources">
+            {secondary.map((src, si) => (
+              <SourceChipButton key={`s-${si}`} src={src} jump={jump} />
+            ))}
+          </div>
+        </details>
+      )}
+    </div>
+  );
+}
+
 function factText(f: C.DealFact) {
   const alternatives = f.metadata_json?.values;
   if (f.status === "conflicting" && Array.isArray(alternatives) && alternatives.length > 1) {
@@ -749,32 +893,7 @@ export function Paper({
                       )}
                       {pc.body && <p className="margin-body">{pc.body}</p>}
                       {cardSources.length > 0 && (
-                        <div className="margin-sources">
-                          {cardSources.map((src, si) => (
-                            <button
-                              type="button"
-                              key={si}
-                              className="source-chip"
-                              disabled={!src.span_id}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (src.span_id) {
-                                  jump(src.span_id, src.quote, src.version);
-                                }
-                              }}
-                              title={`Open ${src.filename}${src.location ? ` (${src.location})` : ""} at exact line`}
-                            >
-                              <span className="source-chip-head">
-                                <span className="source-chip-file">{src.filename}</span>
-                                {src.location && (
-                                  <span className="source-chip-loc">{src.location}</span>
-                                )}
-                                <span aria-hidden="true">↗</span>
-                              </span>
-                              <span className="source-chip-quote">“{src.quote}”</span>
-                            </button>
-                          ))}
-                        </div>
+                        <SourceChips sources={cardSources} jump={jump} />
                       )}
                       {attachInlineBlockers && matchedIssues.length > 0 && (
                         <div className="inline-blockers-stack">
@@ -824,27 +943,16 @@ export function Paper({
                             <ins>{ed.replacement}</ins>
                           </div>
                         )}
-                        <div className="margin-sources">
-                          {(ed.citations || []).map((r, ri) => (
-                            <button
-                              type="button"
-                              key={ri}
-                              className="source-chip"
-                              onClick={() => jump(r.span_id, r.verbatim_quote, r.version)}
-                            >
-                              <span className="source-chip-head">
-                                <span className="source-chip-file">
-                                  {r.filename || "Source PDF"}
-                                </span>
-                                {formatLocator(r) && (
-                                  <span className="source-chip-loc">{formatLocator(r)}</span>
-                                )}
-                                <span aria-hidden="true">↗</span>
-                              </span>
-                              <span className="source-chip-quote">“{r.verbatim_quote}”</span>
-                            </button>
-                          ))}
-                        </div>
+                        <SourceChips
+                          sources={(ed.citations || []).map((r) => ({
+                            span_id: r.span_id,
+                            version: r.version,
+                            filename: r.filename || "Source PDF",
+                            location: formatLocator(r),
+                            quote: r.verbatim_quote,
+                          }))}
+                          jump={jump}
+                        />
                       </div>
                     ))}
                   </div>

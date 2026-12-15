@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type * as C from "../../packages/contracts/ts/contracts";
 import { api } from "./api";
 
@@ -104,8 +104,27 @@ export function InlineIssueBox({
     return () => ctrl.abort();
   }, [issue.id, issue.updated_at, issue.fact_id, shouldLoadOptions]);
 
-  const eligible = opts?.options.filter((o) => o.eligible) ?? [];
-  const selectedOpt = eligible.find((o) => o.span_id === choice);
+  const rawEligible = opts?.options.filter((o) => o.eligible) ?? [];
+  // Deduplicate identical (value, filename, eligible) options so repeated mentions do not clutter choices
+  const dedupedOptions = (() => {
+    if (!opts?.options.length) return [];
+    const grouped = new Map<string, EvidenceOpt & { count: number }>();
+    for (const o of opts.options) {
+      const normVal = (o.value ?? "Observed").trim().toLowerCase();
+      const key = `${normVal}|${o.filename.toLowerCase()}|${o.eligible ? "1" : "0"}`;
+      const existing = grouped.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        grouped.set(key, { ...o, count: 1 });
+      }
+    }
+    return Array.from(grouped.values());
+  })();
+  const eligible = dedupedOptions.filter((o) => o.eligible);
+  const selectedOpt =
+    eligible.find((o) => o.span_id === choice) ??
+    rawEligible.find((o) => o.span_id === choice);
   const isCustom = choice === "__custom__";
 
   const handleResolve = (e: React.FormEvent) => {
@@ -176,10 +195,10 @@ export function InlineIssueBox({
 
       {!isReading && !loading && (eligible.length > 0 || !!issue.fact_id) && resolve && (
         <form className="inline-blocker-form" onSubmit={handleResolve}>
-          {!!opts?.options.length && (
+          {!!dedupedOptions.length && (
             <div className="inline-options" role="radiogroup" aria-label="Options found in data room">
               <span className="inline-section-label">Options found in data room</span>
-              {opts.options.map((o) => (
+              {dedupedOptions.map((o) => (
                 <label
                   key={o.span_id}
                   className={`inline-option ${choice === o.span_id ? "inline-option-active" : ""} ${!o.eligible ? "inline-option-disabled" : ""}`}
@@ -208,6 +227,7 @@ export function InlineIssueBox({
                   <span className="inline-option-meta">
                     {o.filename}
                     {o.is_target ? " (draft)" : ""}
+                    {o.count > 1 ? ` · ${o.count} mentions` : ""}
                     {!o.eligible ? " · unverified OCR" : ""}
                   </span>
                   {o.quote && (
@@ -291,6 +311,56 @@ export function InlineIssueBox({
 }
 
 const SLOT_RE = /\[[^\[\]\n]{0,160}\]/g;
+const MATERIAL_SLOT_RE =
+  /_|^\[(?:insert|specify|list|name|date|execution date|days|price|amount|company name|state|jurisdiction|number|monthly)\b/i;
+
+export type BlankField = {
+  id: string;
+  raw: string;
+  label: string;
+  context: string;
+};
+
+function trimStartWord(s: string): string {
+  const cleaned = s.replace(/\s+/g, " ").trimStart();
+  if (cleaned.length <= 26) return cleaned;
+  const tail = cleaned.slice(-26);
+  const space = tail.indexOf(" ");
+  return space > 0 && space < 14 ? tail.slice(space + 1) : tail;
+}
+
+function trimEndWord(s: string): string {
+  const cleaned = s.replace(/\s+/g, " ").trimEnd();
+  if (cleaned.length <= 32) return cleaned;
+  const head = cleaned.slice(0, 32);
+  const space = head.lastIndexOf(" ");
+  return space > 12 ? head.slice(0, space) : head;
+}
+
+export function extractUnfilledBlanks(clauseText: string): BlankField[] {
+  const blanks: BlankField[] = [];
+  SLOT_RE.lastIndex = 0;
+  let m: RegExpExecArray | null;
+  let idx = 0;
+  while ((m = SLOT_RE.exec(clauseText)) !== null) {
+    const raw = m[0];
+    if (!MATERIAL_SLOT_RE.test(raw)) continue;
+    const before = trimStartWord(clauseText.slice(Math.max(0, m.index - 36), m.index));
+    const after = trimEndWord(
+      clauseText.slice(m.index + raw.length, m.index + raw.length + 44),
+    );
+    const shortSlot = raw.includes("_") ? "[___]" : raw;
+    const context = `${before}${raw}${after}`.replace(/\s+/g, " ").trim();
+    const label = `${before}${shortSlot}${after}`.replace(/\s+/g, " ").trim();
+    blanks.push({
+      id: `blank-${idx++}`,
+      raw,
+      label,
+      context,
+    });
+  }
+  return blanks;
+}
 
 export function InlineCustomInfo({
   sectionLabel,
@@ -307,29 +377,131 @@ export function InlineCustomInfo({
   busy?: boolean;
   onApplyInstruction: (instruction: string, assumptions?: Record<string, string>) => void;
 }) {
-  const [value, setValue] = useState("");
-  const slots = Array.from(new Set(clauseText.match(SLOT_RE) ?? [])).slice(0, 3);
-  const hint =
-    slots.length > 0
-      ? `Enter value for ${slots.join(", ")}…`
-      : "Enter custom info or drafting instruction…";
+  const blanks = extractUnfilledBlanks(clauseText);
+  const uid = useId();
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState<Record<string, boolean>>({});
+  const [generalValue, setGeneralValue] = useState("");
 
-  const submit = (e: React.FormEvent) => {
+  const scope = title ? `${sectionLabel} (${title})` : sectionLabel;
+
+  const applyBlank = (blank: BlankField) => {
+    const trimmed = (values[blank.id] ?? "").trim();
+    if (!trimmed) return;
+    const instruction = `For ${scope}, fill ${blank.label} with "${trimmed}"`;
+    const assumptions =
+      uniqueSlot && blank.raw === uniqueSlot ? { [uniqueSlot]: trimmed } : undefined;
+    onApplyInstruction(instruction, assumptions);
+    setSubmitted((prev) => ({ ...prev, [blank.id]: true }));
+    setValues((prev) => ({ ...prev, [blank.id]: "" }));
+  };
+
+  const filledBlanks = blanks.filter((b) => (values[b.id] ?? "").trim().length > 0);
+
+  const applyAllFilled = () => {
+    if (!filledBlanks.length) return;
+    const parts = filledBlanks.map(
+      (b) => `${b.label} = "${(values[b.id] ?? "").trim()}"`,
+    );
+    const instruction = `For ${scope}, fill: ${parts.join("; ")}`;
+    const assumptions =
+      filledBlanks.length === 1 && uniqueSlot && filledBlanks[0].raw === uniqueSlot
+        ? { [uniqueSlot]: (values[filledBlanks[0].id] ?? "").trim() }
+        : undefined;
+    onApplyInstruction(instruction, assumptions);
+    const nextSubmitted = { ...submitted };
+    const nextValues = { ...values };
+    for (const b of filledBlanks) {
+      nextSubmitted[b.id] = true;
+      nextValues[b.id] = "";
+    }
+    setSubmitted(nextSubmitted);
+    setValues(nextValues);
+  };
+
+  if (blanks.length > 0) {
+    return (
+      <div
+        className="inline-custom-block"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <span className="inline-section-label">
+          Fill unfilled blank{blanks.length > 1 ? `s (${blanks.length})` : ""}
+        </span>
+        <div className="inline-blanks-list">
+          {blanks.map((b, i) => {
+            const val = values[b.id] ?? "";
+            return (
+              <form
+                key={b.id}
+                className="inline-blank-row"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  applyBlank(b);
+                }}
+              >
+                <label className="inline-blank-label" htmlFor={`${uid}-${b.id}`}>
+                  {blanks.length > 1 ? `${i + 1}. ` : ""}
+                  {b.label}
+                  {submitted[b.id] && <span className="inline-sent-tag">Sent</span>}
+                </label>
+                <div className="inline-blank-controls">
+                  <input
+                    id={`${uid}-${b.id}`}
+                    type="text"
+                    className="inline-input"
+                    aria-label={`Fill blank ${i + 1}: ${b.label}`}
+                    placeholder="Enter value…"
+                    disabled={busy}
+                    value={val}
+                    onChange={(e) =>
+                      setValues((prev) => ({ ...prev, [b.id]: e.target.value }))
+                    }
+                  />
+                  <button
+                    type="submit"
+                    className="inline-btn-secondary inline-blank-apply"
+                    disabled={busy || !val.trim()}
+                  >
+                    Apply
+                  </button>
+                </div>
+              </form>
+            );
+          })}
+        </div>
+        {filledBlanks.length > 1 && (
+          <div className="inline-actions-row">
+            <button
+              type="button"
+              className="primary inline-submit"
+              disabled={busy}
+              onClick={applyAllFilled}
+            >
+              Apply all filled ({filledBlanks.length})
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  const submitGeneral = (e: React.FormEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    const trimmed = value.trim();
+    const trimmed = generalValue.trim();
     if (!trimmed) return;
-    const scope = title ? `${sectionLabel} (${title})` : sectionLabel;
     const instruction = `For ${scope}: ${trimmed}`;
     const assumptions = uniqueSlot ? { [uniqueSlot]: trimmed } : undefined;
     onApplyInstruction(instruction, assumptions);
-    setValue("");
+    setGeneralValue("");
   };
 
   return (
     <form
       className="inline-custom-block"
-      onSubmit={submit}
+      onSubmit={submitGeneral}
       onClick={(e) => e.stopPropagation()}
     >
       <label className="inline-section-label">
@@ -338,17 +510,17 @@ export function InlineCustomInfo({
           rows={2}
           className="inline-input inline-textarea"
           aria-label={`Custom information for ${title || sectionLabel}`}
-          placeholder={hint}
+          placeholder="Enter custom info or drafting instruction…"
           disabled={busy}
-          value={value}
-          onChange={(e) => setValue(e.target.value)}
+          value={generalValue}
+          onChange={(e) => setGeneralValue(e.target.value)}
         />
       </label>
       <div className="inline-actions-row">
         <button
           type="submit"
           className="inline-btn-secondary"
-          disabled={busy || !value.trim()}
+          disabled={busy || !generalValue.trim()}
         >
           Apply to draft
         </button>
