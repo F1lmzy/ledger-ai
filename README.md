@@ -1,6 +1,6 @@
 # Ledger AI — evidence-backed drafting workbench
 
-**Release status:** See [staging & upgrade](docs/staging.md), [observability & limits](docs/observability.md), [quality policy](docs/quality-policy.md), and [Cloudflare runbook](infra/cloudflare/README.md). Existing Phase 2 matters are invisible until an operator maps each one. Back up first. Do not roll back to anonymous Phase 2 services.
+**Release status:** See [release certification](docs/release-certification.md), [staging & upgrade](docs/staging.md), [observability & limits](docs/observability.md), [quality policy](docs/quality-policy.md), and [Cloudflare runbook](infra/cloudflare/README.md). Existing Phase 2 matters are invisible until an operator maps each one. Back up first. Do not roll back to anonymous Phase 2 services.
 
 **Start:** build and start the [local document processor](docs/processor.md#linux-quick-start) first. Keep its `PROCESSOR_DIR` exported when running `make up` with Docker Compose v2. Open http://localhost:5173 once the frontend has installed its packages. Check the backend, database, Temporal and office service with `make doctor`. The local stack needs no model keys by default. Allow several minutes for the initial build. Do not expose the development services to the internet.
 
