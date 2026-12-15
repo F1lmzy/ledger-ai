@@ -16,6 +16,7 @@ GRANT SELECT,INSERT ON inference_calls TO :"runtime";
 GRANT UPDATE (result) ON inference_calls TO :"runtime";
 GRANT SELECT,INSERT ON ocr_calls TO :"runtime";
 GRANT UPDATE (raw,usage_tokens) ON ocr_calls TO :"runtime";
+GRANT SELECT,INSERT ON distribution_previews,distribution_approvals TO :"runtime";
 GRANT INSERT ON audit_log TO :"runtime";
 GRANT USAGE ON SEQUENCE audit_log_seq_seq,run_events_id_seq TO :"runtime";
 COMMIT;

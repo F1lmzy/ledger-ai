@@ -26,3 +26,21 @@ def test_release_policy():
     ledger.facts.clear()
     ledger.issues.clear()
     assert not readiness(ledger, [{"branch_id": str(branch.id)}], [item], item, [branch])
+
+
+def test_legacy_and_supersession():
+    from backend.core.approval import Status, binding, digest, status
+
+    doc = NS(matter_id=uuid4(), head_version_id=uuid4())
+    heads = {"source": "v1"}
+    db = NS(reviews=[], versions={}, dependencies=lambda: heads,
+            ledgers={doc.matter_id: NS(facts=[], issues=[])})
+    initial = digest(binding(db, doc))
+    assert status([], initial) == Status.READY
+    assert status(["open"], initial) == Status.REVIEW
+    assert status([], initial, initial) == Status.APPROVED
+    heads["source"] = "v2"
+    assert status([], digest(binding(db, doc)), initial) == Status.SUPERSEDED
+    heads["source"] = "v1"
+    db.reviews.append({"action": "reverse"})
+    assert digest(binding(db, doc)) != initial

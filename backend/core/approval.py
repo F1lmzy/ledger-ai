@@ -82,3 +82,36 @@ def readiness(ledger, reviews, items, target, versions, *, stale=False):
     if stale:
         result.append(Blocker(Reason.STALE, str(target.document.id), "Recompute the schedule"))
     return result
+
+
+class Status(StrEnum):
+    REVIEW = "review"
+    READY = "ready_for_approval"
+    APPROVED = "approved"
+    SUPERSEDED = "superseded"
+
+
+def status(blockers, fingerprint, approved=None):
+    if approved:
+        return Status.APPROVED if not blockers and approved == fingerprint else Status.SUPERSEDED
+    return Status.REVIEW if blockers else Status.READY
+
+
+def digest(value):
+    import json
+    from hashlib import sha256
+
+    return sha256(json.dumps(value, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def binding(db, doc):
+    return dict(
+        policy="plain-word-v1",
+        version=str(doc.head_version_id),
+        heads=db.dependencies(),
+        reviews=digest(db.reviews),
+        decisions=[str(d.decision_id) for d in latest_decisions(
+            db.reviews, db.ledgers[doc.matter_id]
+        ).values()],
+        branches=sorted(str(v.id) for v in db.versions.values() if v.metadata_json.get("branch")),
+    )
