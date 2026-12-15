@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CircleHelp } from "lucide-react";
 import type * as C from "../../packages/contracts/ts/contracts";
 import { api } from "./api";
 import { InlineCustomInfo, InlineIssueBox, extractUnfilledBlanks, type BlankField, type ApplyInstruction } from "./InlineBlocker";
@@ -659,6 +660,17 @@ function matchClauseIssues(
   });
 }
 
+type PaperProps = {
+  review: C.DocumentReviewResponse;
+  jump: Jump;
+  issue: Jump;
+  ledger?: C.MatterLedgerResponse;
+  busy: boolean;
+  resolve?: Resolve;
+  onApplyInstruction?: (clause: C.ClauseReviewItem, ...args: Parameters<ApplyInstruction>) => Promise<boolean>;
+  onReviewFill?: (anchor: string, approved: boolean) => void;
+};
+
 function sourceOf(r: Ref): ParsedSource {
   return {
     span_id: r.span_id, version: r.version,
@@ -722,23 +734,55 @@ function reviewRows(review: C.DocumentReviewResponse, ledger?: C.MatterLedgerRes
   });
 }
 
-export function Paper({
-  review,
-  jump,
-  issue,
-  ledger,
-  busy,
-  resolve,
-  onApplyInstruction,
-}: {
-  review: C.DocumentReviewResponse;
-  jump: Jump;
-  issue: Jump;
-  ledger?: C.MatterLedgerResponse;
-  busy?: boolean;
-  resolve?: Resolve;
-  onApplyInstruction?: (clause: C.ClauseReviewItem, ...args: Parameters<ApplyInstruction>) => Promise<boolean>;
+type Row = ReturnType<typeof reviewRows>[number];
+
+function CounselCard({ row, actions, uniqueSlots }: {
+  row: Row; actions: PaperProps; uniqueSlots: Set<string>;
 }) {
+  const { c, notes, itemRefs, issues, unknown, blanks } = row;
+  const { jump, issue, resolve, busy, onApplyInstruction, review } = actions;
+  const sources = [...notes.flatMap(n => n.sources), ...itemRefs.map(sourceOf)];
+  const title = notes[0]?.title;
+  const heading = shortSectionPath(c.anchor.section_path) || "this clause";
+  return (
+    <div className="margin-card margin-open_item">
+      <div className="margin-head">
+        <span className="margin-badge badge-open_item"><CircleHelp /> Needs counsel review</span>
+        {title && <strong>{title}</strong>}
+      </div>
+      {notes.map((note, index) => (
+        <p className="margin-body" key={index}>
+          {index > 0 && note.title && <b>{note.title}: </b>}{note.body}
+        </p>
+      ))}
+      <SourceChips sources={sources} jump={jump} />
+      {onApplyInstruction && (blanks.length > 0 || (notes.length > 0 && !issues.some(i => i.fact_id))) && (
+        <InlineCustomInfo
+          key={c.accepted_text}
+          sectionLabel={heading} title={title} clauseText={c.accepted_text}
+          blanks={blanks} busy={busy} uniqueSlots={uniqueSlots} anchor={c.anchor.id}
+          tracked={!!review.edit_dependencies}
+          onApplyInstruction={(...args) => onApplyInstruction(c, ...args)}
+        />
+      )}
+      {issues.map(i => {
+        const index = c.linked_issue_ids.indexOf(i.id);
+        return (
+          <InlineIssueBox key={i.id} issue={i} jump={jump} busy={busy}
+            compact={notes.some(p => p.original.trim() === i.description.trim())}
+            issueLabel={index >= 0 ? `Issue ${index + 1} →` : undefined}
+            resolve={resolve} onOpenIssue={issue} />
+        );
+      })}
+      {unknown.map((key, i) => (
+        <button className="link" key={key} onClick={() => issue(key)}>Issue {i + 1} →</button>
+      ))}
+    </div>
+  );
+}
+
+export function Paper(actions: PaperProps) {
+  const { review, ledger, jump, onApplyInstruction } = actions;
   const [changesOnly, setChangesOnly] = useState(false);
   const [activeClause, setActiveClause] = useState<string>("");
   const rows = useMemo(() => reviewRows(review, ledger), [review, ledger]);
@@ -787,13 +831,8 @@ export function Paper({
       )}
       {visible.map(row => {
         const { c, fills: clauseEdits, issues: matchedIssues, changed: hasRedline } = row;
-        const parsedComments = [...row.fillNotes, ...row.notes, ...row.other];
+        const parsedComments = [...row.fillNotes, ...row.other];
         const structuredRefs = [...row.fillRefs, ...row.itemRefs];
-        const matchedIds = new Set(matchedIssues.map((i) => i.id));
-        const hasOpenComment = parsedComments.some((pc) => pc.kind === "open_item");
-        const firstOpenCommentIdx = parsedComments.findIndex(
-          (pc) => pc.kind === "open_item",
-        );
         const hasCards =
           c.comments.length > 0 ||
           clauseEdits.length > 0 ||
@@ -810,7 +849,7 @@ export function Paper({
         );
         const extraRefs: ParsedSource[] = [];
         const seenExtra = new Set<string>();
-        for (const r of structuredRefs) {
+        for (const r of row.fillRefs) {
           const k = `${r.span_id}|${r.verbatim_quote}`;
           if (citedKeys.has(k) || seenExtra.has(k)) continue;
           seenExtra.add(k);
@@ -850,7 +889,7 @@ export function Paper({
               </small>
               <p className="whitespace-pre-wrap">
                 <Redline clause={c} approved={false}
-                  fields={onApplyInstruction && (hasOpenComment || matchedIssues.length) ? extractUnfilledBlanks(c.accepted_text) : []} />
+                  fields={onApplyInstruction && row.needsCounsel ? row.blanks : []} />
                 {c.cited_span_ids.filter(s => !structuredRefs.some(r => r.span_id === s)).map((s, i) => (
                   <button className="link" key={s} onClick={() => jump(s)}> [{i + 1}]</button>
                 ))}
@@ -866,8 +905,6 @@ export function Paper({
                       : pc.sources;
                   const matchingEdit =
                     pc.kind === "fill" ? clauseEdits[idx] ?? clauseEdits[0] : undefined;
-                  const attachInlineBlockers =
-                    pc.kind === "open_item" && idx === firstOpenCommentIdx;
                   return (
                     <div
                       key={idx}
@@ -891,38 +928,6 @@ export function Paper({
                       {pc.body && <p className="margin-body">{pc.body}</p>}
                       {cardSources.length > 0 && (
                         <SourceChips sources={cardSources} jump={jump} />
-                      )}
-                      {attachInlineBlockers && matchedIssues.length > 0 && (
-                        <div className="inline-blockers-stack">
-                          {matchedIssues.map((mi) => {
-                            const linkedIdx = c.linked_issue_ids.indexOf(mi.id);
-                            return (
-                              <InlineIssueBox
-                                key={mi.id}
-                                issue={mi}
-                                issueLabel={
-                                  linkedIdx >= 0 ? `Issue ${linkedIdx + 1} →` : undefined
-                                }
-                                jump={jump}
-                                resolve={resolve}
-                                busy={busy}
-                                onOpenIssue={issue}
-                              />
-                            );
-                          })}
-                        </div>
-                      )}
-                      {pc.kind === "open_item" && onApplyInstruction && (
-                        <InlineCustomInfo
-                          sectionLabel={sectionLabel}
-                          title={pc.title}
-                          clauseText={c.accepted_text}
-                          uniqueSlots={uniqueSlots}
-                          anchor={c.anchor.id} blanks={extractUnfilledBlanks(c.accepted_text)}
-                          tracked={!!review.edit_dependencies}
-                          busy={busy}
-                          onApplyInstruction={(...args) => onApplyInstruction(c, ...args)}
-                        />
                       )}
                     </div>
                   );
@@ -956,71 +961,7 @@ export function Paper({
                     ))}
                   </div>
                 )}
-                {!hasOpenComment && matchedIssues.length > 0 && (
-                  <div
-                    className="margin-card margin-open_item"
-                    onClick={() => setActiveClause(c.anchor.id)}
-                  >
-                    <span className="margin-arrow" aria-hidden="true" />
-                    <div className="margin-head">
-                      <span className="margin-badge badge-open_item">
-                        Blocking issue{matchedIssues.length > 1 ? "s" : ""}
-                      </span>
-                    </div>
-                    <div className="inline-blockers-stack">
-                      {matchedIssues.map((mi) => {
-                        const linkedIdx = c.linked_issue_ids.indexOf(mi.id);
-                        return (
-                          <InlineIssueBox
-                            key={mi.id}
-                            issue={mi}
-                            issueLabel={
-                              linkedIdx >= 0 ? `Issue ${linkedIdx + 1} →` : undefined
-                            }
-                            jump={jump}
-                            resolve={resolve}
-                            busy={busy}
-                            onOpenIssue={issue}
-                          />
-                        );
-                      })}
-                    </div>
-                    {onApplyInstruction && (
-                      <InlineCustomInfo
-                        sectionLabel={sectionLabel}
-                        clauseText={c.accepted_text}
-                        uniqueSlots={uniqueSlots}
-                          anchor={c.anchor.id} blanks={extractUnfilledBlanks(c.accepted_text)}
-                          tracked={!!review.edit_dependencies}
-                        busy={busy}
-                        onApplyInstruction={(...args) => onApplyInstruction(c, ...args)}
-                      />
-                    )}
-                  </div>
-                )}
-                {c.linked_issue_ids
-                  .filter((s) => !matchedIds.has(s))
-                  .map((s, n) => {
-                    const linked = ledger?.issues.find((i) => i.id === s);
-                    if (
-                      hasOpenComment &&
-                      linked?.issue_type === "OPEN_ITEM" &&
-                      !linked.fact_id
-                    ) {
-                      return null;
-                    }
-                    return (
-                      <button
-                        className="link warning margin-issue"
-                        key={s}
-                        onClick={() => issue(s)}
-                      >
-                        {linked?.state === "RESOLVED"
-                          ? `Resolved issue ${n + 1} →`
-                          : `Issue ${n + 1} →`}
-                      </button>
-                    );
-                  })}
+                {row.needsCounsel && <CounselCard row={row} actions={actions} uniqueSlots={uniqueSlots} />}
               </aside>
             )}
           </section>
