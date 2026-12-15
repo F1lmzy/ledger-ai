@@ -33,6 +33,7 @@ type Session = {
   organization: string;
   organizations: string[];
   administrator: boolean;
+  native_editor?: boolean;
   local: boolean;
 };
 
@@ -228,7 +229,7 @@ function Home() {
             <b>02</b> Upload supporting documents.
           </p>
           <p>
-            <b>03</b> Review citations and edit your draft in ONLYOFFICE.
+            <b>03</b> Review citations and proposed edits.
           </p>
         </aside>
       </div>
@@ -743,7 +744,7 @@ function Workspace({ mid }: { mid: string }) {
                     Download
                   </a>
                 )}
-                {id && version && (
+                {id && version && session?.native_editor && (
                   <button
                     className="primary"
                     disabled={working || (editable && locked)}

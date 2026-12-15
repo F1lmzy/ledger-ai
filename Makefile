@@ -94,6 +94,26 @@ processor-broker:
 	@test -n "$(PROCESSOR_DIR)" || (echo 'Export PROCESSOR_DIR to a private runtime directory'; exit 1)
 	$(PYTHON) -m backend.broker
 
+.PHONY: inventory-cf candidate-preflight candidate-deploy
+inventory-cf:
+	$(PYTHON) -m evals.inventory "$$SERVING_ENV"
+
+.PHONY: candidate-migrate candidate-verify candidate-rollback
+candidate-rollback:
+	$(PYTHON) -m evals.candidate rollback
+
+candidate-migrate:
+	$(PYTHON) -m evals.candidate migrate
+
+candidate-verify:
+	$(PYTHON) -m evals.candidate verify
+
+candidate-deploy: check-cf
+	$(PYTHON) -m evals.candidate deploy
+
+candidate-preflight:
+	$(PYTHON) -m evals.candidate preflight
+
 .PHONY: test-phase3 preflight-cf verify-cf rollback-cf
 test-phase3:
 	$(PYTHON) -m evals.phase3
@@ -107,20 +127,10 @@ check-cf:
 	cd frontend && npm run build
 	cd $(CF) && npm ci --no-audit && npx tsc && npx wrangler deploy --dry-run
 
-preflight-cf:
-	@test "$(ENVIRONMENT)" = staging || (echo 'Specify ENVIRONMENT=staging'; exit 1)
-	@test -n "$$CLOUDFLARE_API_TOKEN" -a -n "$$CLOUDFLARE_ACCOUNT_ID" || (echo 'Missing staging Cloudflare credentials'; exit 1)
-	cd $(CF) && node preflight.mjs
+# The former unqualified targets wrote to the serving Worker. No promotion alias.
+preflight-cf: candidate-preflight
+verify-cf: candidate-verify
 
-deploy-cf: preflight-cf
-	git diff --quiet HEAD
-	$(MAKE) check-cf
-	cd $(CF) && npx wrangler deploy --message "staging $$(git rev-parse HEAD)"
-
-verify-cf:
-	@test "$(ENVIRONMENT)" = staging
-	$(PYTHON) -m evals.staging
-
-rollback-cf: preflight-cf
-	test -n "$(VERSION)"
-	cd $(CF) && npx wrangler rollback "$(VERSION)"
+deploy-cf rollback-cf:
+	@echo 'Disabled: use candidate-deploy or candidate-rollback with a verified private manifest.'
+	@exit 1

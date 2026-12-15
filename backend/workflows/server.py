@@ -4,7 +4,7 @@ import asyncio
 import hmac
 import os
 import time
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
@@ -21,6 +21,7 @@ validate_environment()
 
 app = load(os.environ["API_APP"]) if os.getenv("API_APP") else FastAPI()
 store = blob_store()
+_boot = uuid4().hex
 
 
 @app.exception_handler(EditConflict)
@@ -36,8 +37,20 @@ async def live():
 @app.get("/_health")
 async def health():
     async with connect() as db:
-        await db.execute("SELECT grant_id FROM run_snapshots LIMIT 1")
-        await db.execute("SELECT summary FROM version_indexes LIMIT 1")
+        from backend.catalog import capabilities, COLUMNS
+
+        rows = await (await db.execute(COLUMNS)).fetchall()
+        if not all(capabilities({row["capability"] for row in rows}).values()):
+            raise HTTPException(503, "Incomplete database upgrade")
+        if os.getenv("EXPECTED_PROJECT"):
+            unsafe = await db.execute("""
+                SELECT 1 FROM organizations WHERE provider <> 'offline' OR ocr_provider <> 'offline'
+                UNION ALL SELECT 1 WHERE has_table_privilege('distribution_approvals','DELETE')
+                OR has_any_column_privilege('distribution_approvals','UPDATE')
+                OR NOT has_table_privilege('distribution_approvals','INSERT')
+            """)
+            if await unsafe.fetchone():
+                raise HTTPException(503, "Unsafe rehearsal policy or privileges")
     if isinstance(store, LocalBlobStore):
         store.root.mkdir(parents=True, exist_ok=True)
         if not os.access(store.root, os.R_OK | os.W_OK):
@@ -47,10 +60,13 @@ async def health():
     from backend.processing import capacity
     from backend.probe import ready
 
+    challenge = None
     if os.getenv("USE_DURABLE_WORKFLOWS") == "1":
-        await ready()
+        challenge = await ready()
 
     return {
+        "boot": _boot if os.getenv("EXPECTED_PROJECT") else None,
+        "isolation": challenge if os.getenv("EXPECTED_PROJECT") else None,
         "processing": capacity.active,
         "processing_peak": capacity.peak,
         "connections": connections.active,

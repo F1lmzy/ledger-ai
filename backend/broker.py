@@ -35,6 +35,17 @@ async def handle(reader, writer):
 
 async def serve():
     os.umask(0o077)
+    if address := os.getenv("PROCESSOR_BIND"):
+        from ipaddress import ip_address
+        from backend.launcher_tls import PORT, context
+
+        if not ip_address(address).is_private or ip_address(address).is_unspecified:
+            raise ValueError("Use a private launcher interface")
+        async with await asyncio.start_server(
+            handle, address, PORT, ssl=context(server=True), ssl_handshake_timeout=5
+        ) as server:
+            await server.serve_forever()
+        return
     path = Path(os.environ["PROCESSOR_DIR"]) / "processor.sock"
     async with await asyncio.start_unix_server(handle, path) as server:
         await server.serve_forever()
