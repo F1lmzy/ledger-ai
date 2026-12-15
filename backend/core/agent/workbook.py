@@ -57,9 +57,14 @@ async def verify(agent, documents, target, ledger, data, op):
     from backend.processing import request
 
     check_target(target.document, op)
-    raw, _ = await request(
-        "inspect_book", target.document, data, op.model_dump_json().encode()
-    )
+    from fastapi import HTTPException
+
+    try:
+        raw, _ = await request(
+            "inspect_book", target.document, data, op.model_dump_json().encode()
+        )
+    except HTTPException as exc:
+        raise InvalidInput("Cannot validate workbook input") from exc
     unit = raw.decode()
     if unit not in ("", "$", "€", "£"):
         raise InvalidInput("Invalid workbook currency")
@@ -100,7 +105,13 @@ async def propose_from_model(provider, agent, documents, target, ledger, data, s
     from backend.processing import request
     from packages.contracts import WorkbookCellValue
 
-    raw, _ = await request("scope", target.document, data, scope.model_dump_json().encode())
+    from fastapi import HTTPException
+
+    check_target(target.document, scope)
+    try:
+        raw, _ = await request("scope", target.document, data, scope.model_dump_json().encode())
+    except HTTPException as exc:
+        raise InvalidInput("Cannot validate workbook scope") from exc
     cells = TypeAdapter(list[WorkbookCellValue]).validate_json(raw)
     if any(scope.cell_ref and c.cell_ref != scope.cell_ref for c in cells):
         raise InvalidInput("Unexpected cell outside approved scope")

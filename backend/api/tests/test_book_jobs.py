@@ -49,9 +49,17 @@ def test_mutation_and_lineage(order):
 def test_failed_calc_has_no_result(order, monkeypatch):
     from backend import sandbox
     from backend.core.excel.batch import Unverified
-    from backend.processing import workbook
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from backend.workflows import workbook as workflow
 
     doc, data, op = order
+    db = SimpleNamespace(
+        read=AsyncMock(return_value=data), publish=AsyncMock(),
+        versions={op.version_id: object()},
+    )
+    # Isolate the Calc failure after the independent citation gate.
+    monkeypatch.setattr(workflow, "verify", AsyncMock())
     command = sandbox.command
 
     def broken(name):
@@ -61,5 +69,10 @@ def test_failed_calc_has_no_result(order, monkeypatch):
 
     monkeypatch.setattr(sandbox, "command", broken)
     with pytest.raises(Unverified):
-        asyncio.run(workbook(doc, data, op))
+        asyncio.run(workflow.publish_workbook(
+            db, None, None, [], SimpleNamespace(document=doc), None,
+            workflow.freeze_inputs([op]), approved=op,
+        ))
+    db.publish.assert_not_awaited()
+    assert list(db.versions) == [op.version_id]
     assert doc.head_version_id == op.version_id
