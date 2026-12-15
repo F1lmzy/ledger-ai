@@ -851,6 +851,32 @@ function Workspace({ mid }: { mid: string }) {
                   setFocus(s);
                   setTab("Issues");
                 }}
+                ledger={ledger}
+                busy={locked || readOnly}
+                resolve={(job) => act(job, true)}
+                onApplyInstruction={
+                  editable && !pinned
+                    ? (customInstruction, assumptions) =>
+                        act(async () => {
+                          const query = policy
+                            ? "?policy_revision=" + policy.revision
+                            : "";
+                          const response = await api<C.RunResponse>(
+                            base + "/runs" + query,
+                            {
+                              instruction: customInstruction.trim(),
+                              mode: "draft_only",
+                              target_document_id: id,
+                              ...(assumptions && Object.keys(assumptions).length
+                                ? { authorized_assumptions: assumptions }
+                                : {}),
+                            },
+                          );
+                          setRun(response.run);
+                          setTab("Activity");
+                        })
+                    : undefined
+                }
               />
             ) : (
               <div className="empty">

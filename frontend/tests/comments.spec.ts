@@ -166,3 +166,241 @@ test("Margin comments hide raw UUIDs, point to edited clause, and open exact PDF
     `/api/download/${SRC_VER}#page=1`,
   );
 });
+
+test("Blocking conflicts and custom info appear inline in the margin card next to the unfilled clause", async ({
+  page,
+}) => {
+  const ISSUE_ID = "66666666-6666-6666-6666-666666666666";
+  const FACT_ID = "77777777-7777-7777-7777-777777777777";
+  const OPT1_SPAN = "88888888-8888-8888-8888-888888888881";
+  const OPT2_SPAN = "88888888-8888-8888-8888-888888888882";
+  const RUN_ID = "99999999-9999-9999-9999-999999999999";
+
+  const doc = {
+    id: DOC,
+    matter_id: MID,
+    head_version_id: VER,
+    original_blob_sha256: "a".repeat(64),
+    filename: "SPA.docx",
+    mime_type:
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    role: "target_docx",
+    created_at: "2026-12-15T00:00:00Z",
+    execution_audit: { status: "unknown", summary: "" },
+  };
+
+  const resolvePayloads: Array<Record<string, unknown>> = [];
+  const runPayloads: Array<Record<string, unknown>> = [];
+
+  await page.route("**/api/**", async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const p = url.pathname;
+    const ok = (body: unknown) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(body),
+      });
+
+    if (p === "/api/me") {
+      return ok({
+        name: "Lead",
+        organization: "Alder",
+        organizations: ["Alder"],
+        native_editor: true,
+        async_ingestion: true,
+      });
+    }
+    if (p === "/api/matters") return ok([{ id: MID, role: "lead" }]);
+    if (p.endsWith("/inventory")) {
+      return ok({ matter: { name: "Helioform" }, documents: [doc], missing_sources: [] });
+    }
+    if (p.endsWith("/ledger")) {
+      return ok({
+        matter_id: MID,
+        facts: [
+          {
+            id: FACT_ID,
+            matter_id: MID,
+            fact_key: "safe:Foxglove Ventures, LLC",
+            status: "conflicting",
+            display_value: null,
+            normalized_value: null,
+            unit: "",
+            metadata_json: { values: ["250000", "300000"] },
+          },
+        ],
+        issues: [
+          {
+            id: ISSUE_ID,
+            matter_id: MID,
+            fact_id: FACT_ID,
+            issue_type: "CROSS_DOCUMENT_CONFLICT",
+            severity: "BLOCKING",
+            state: "OPEN",
+            description: "Conflicting SAFE principal for Foxglove Ventures, LLC: 250000 vs 300000",
+            resolution_json: {},
+            created_at: "2026-12-15T00:00:00Z",
+            updated_at: "2026-12-15T00:00:00Z",
+          },
+        ],
+        evidence_links: [],
+        family_deltas: [],
+      });
+    }
+    if (p === `/api/issues/${ISSUE_ID}/options`) {
+      return ok({
+        issue_id: ISSUE_ID,
+        fact_key: "safe:Foxglove Ventures, LLC",
+        state: "OPEN",
+        dependency_fingerprint: "fp-1",
+        current_decision: null,
+        options: [
+          {
+            span_id: OPT1_SPAN,
+            version_id: SRC_VER,
+            filename: "Helioform - Cap Table.xlsx",
+            value: "$250,000",
+            quote: "Foxglove Ventures, LLC SAFE Principal: $250,000",
+            relationship: "SUPPORTS",
+            is_target: false,
+            eligible: true,
+          },
+          {
+            span_id: OPT2_SPAN,
+            version_id: SRC_VER,
+            filename: "Foxglove SAFE.pdf",
+            value: "$300,000",
+            quote: "Purchase Amount: $300,000",
+            relationship: "CONTRADICTS",
+            is_target: false,
+            eligible: true,
+          },
+        ],
+      });
+    }
+    if (p === `/api/issues/${ISSUE_ID}/resolve` && req.method() === "POST") {
+      resolvePayloads.push(req.postDataJSON());
+      return ok({
+        issue: {
+          id: ISSUE_ID,
+          state: "RESOLVED",
+        },
+      });
+    }
+    if (p.endsWith("/runs") && req.method() === "POST") {
+      runPayloads.push(req.postDataJSON());
+      return ok({
+        run: {
+          id: RUN_ID,
+          workflow_id: RUN_ID,
+          matter_id: MID,
+          target_document_id: DOC,
+          status: "COMPLETED",
+          current_phase: "Done",
+          progress_json: {},
+          created_at: "2026-12-15T00:00:00Z",
+          updated_at: "2026-12-15T00:00:00Z",
+        },
+      });
+    }
+    if (p.endsWith("/ingestions") || p.endsWith("/runs") || p.endsWith("/proposals") || p.endsWith("/versions")) {
+      return ok([]);
+    }
+    if (p.endsWith("/review")) {
+      return ok({
+        document: doc,
+        version: {
+          id: VER,
+          document_id: DOC,
+          version_num: 2,
+          blob_sha256: "b".repeat(64),
+          created_at: "2026-12-15T00:00:00Z",
+          metadata_json: {},
+        },
+        clauses: [
+          {
+            anchor: {
+              id: ANCHOR_ID,
+              document_id: DOC,
+              para_id: "11111111",
+              section_path:
+                "PURCHASE AND SALE OF PREFERRED STOCK. / SALE AND ISSUANCE OF PREFERRED STOCK. / SUBJECT TO THE TERMS AND CONDITIONS OF THIS AGREEMENT EACH PURCHASER AGREES TO PURCHASE A VERY LONG PARAGRAPH THAT SHOULD BE HIDDEN FROM THE HEADING",
+            },
+            accepted_text:
+              "Series A Preferred Stock, $[__] par value per share, at a purchase price of $[__] per share.",
+            rejected_text:
+              "Series [___] Preferred Stock, $[__] par value per share, at a purchase price of $[__] per share.",
+            raw_html: "",
+            has_agent_revisions: true,
+            has_prior_revisions: false,
+            cited_span_ids: [],
+            linked_issue_ids: [],
+            comments: [
+              {
+                author: "ledger-ai",
+                text: "Agent Open Item · Issue prices: Confirm round size, Preferred par and shadow-series designation. Reconcile SAFE principal before calculating either price.",
+              },
+            ],
+          },
+        ],
+        spans: [],
+        exhibits: {},
+        inventory: {},
+      });
+    }
+    return ok({});
+  });
+
+  await page.goto(`/?matter=${MID}`);
+
+  // Verbose section_path segment is trimmed from heading
+  const heading = page.locator(".clause-section-path").first();
+  await expect(heading).toContainText("PURCHASE AND SALE OF PREFERRED STOCK.");
+  await expect(heading).not.toContainText("VERY LONG PARAGRAPH");
+
+  // Blocking SAFE conflict and its picked-up options render inline in the margin card
+  const blocker = page.locator(".inline-blocker").first();
+  await expect(blocker).toBeVisible();
+  await expect(blocker).toContainText("Foxglove Ventures, LLC");
+  await expect(blocker).toContainText("$250,000");
+  await expect(blocker).toContainText("$300,000");
+
+  // Select the second option ($300,000) and apply it inline
+  await blocker.getByText("$300,000", { exact: true }).click();
+  await blocker.getByRole("button", { name: "Use selected option" }).click();
+  await expect.poll(() => resolvePayloads.length).toBe(1);
+  expect(resolvePayloads[0]).toMatchObject({
+    state: "RESOLVED",
+    evidence_span_ids: [OPT2_SPAN],
+    dependency_fingerprint: "fp-1",
+  });
+
+  // Switch to custom value on the blocker and save custom assumption
+  await blocker.getByText("Enter custom value").click();
+  await blocker.getByRole("textbox", { name: "Custom value" }).fill("$275,000");
+  await blocker.getByRole("button", { name: "Save custom value" }).click();
+  await expect.poll(() => resolvePayloads.length).toBe(2);
+  expect(resolvePayloads[1]).toMatchObject({
+    state: "RESOLVED",
+    authorize_assumption: true,
+    selected_value: "$275,000",
+  });
+
+  // Enter custom info directly in the clause margin card and apply to draft
+  const customBox = page.locator(".inline-custom-block").first();
+  await customBox
+    .getByRole("textbox")
+    .fill("Par value $0.0001; shadow series Series A-1");
+  await customBox.getByRole("button", { name: "Apply to draft" }).click();
+  await expect.poll(() => runPayloads.length).toBe(1);
+  expect(runPayloads[0]).toMatchObject({
+    mode: "draft_only",
+    target_document_id: DOC,
+  });
+  expect(String(runPayloads[0].instruction)).toContain("Issue prices");
+  expect(String(runPayloads[0].instruction)).toContain(
+    "Par value $0.0001; shadow series Series A-1",
+  );
+});

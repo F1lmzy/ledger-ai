@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type * as C from "../../packages/contracts/ts/contracts";
 import { api } from "./api";
+import { InlineCustomInfo, InlineIssueBox } from "./InlineBlocker";
 import { IssueActions, type ProposalSet } from "./IssueActions";
 
 type Jump = (id: string, quote?: string, version?: string) => void;
@@ -360,14 +361,180 @@ export function Issues({
   );
 }
 
+const TOPIC_MATCHERS: Array<{
+  titles: string[];
+  factPatterns: RegExp[];
+}> = [
+  {
+    titles: ["issue prices", "conversion", "exhibit a"],
+    factPatterns: [/^safe:/i, /safe/i, /^post_money$/i, /^lead_cash$/i],
+  },
+  {
+    titles: ["closing window conflict", "protected revision", "additional closings"],
+    factPatterns: [/^additional_closing_days$/i, /^additional_limit$/i],
+  },
+  {
+    titles: ["vesting exceptions"],
+    factPatterns: [/vesting/i, /acceleration/i],
+  },
+  {
+    titles: ["expense cap"],
+    factPatterns: [/^fees$/i, /expense/i],
+  },
+  {
+    titles: ["director designations"],
+    factPatterns: [/^board/i, /^observer$/i],
+  },
+  {
+    titles: ["plan reconciliation"],
+    factPatterns: [/^pool_percent$/i, /^plan_reserve$/i, /^options_outstanding$/i],
+  },
+  {
+    titles: ["common authorization"],
+    factPatterns: [/^authorized_common/i, /^common_/i],
+  },
+];
+
+function shortSectionPath(path: string): string {
+  if (!path) return "";
+  const parts = path
+    .split(/\s*\/\s*/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  if (parts.length <= 1) {
+    return path.length > 90 ? path.slice(0, 87).trimEnd() + "…" : path;
+  }
+  const concise = parts.filter((p) => p.length <= 85);
+  const picked = concise.length ? concise : [parts[0]];
+  const joined = picked.join(" / ");
+  return joined.length > 110 ? joined.slice(0, 107).trimEnd() + "…" : joined;
+}
+
+const SLOT_RE = /\[[^\[\]\n]{0,160}\]/g;
+
+function uniqueClauseSlot(
+  clauseText: string,
+  allClauses: C.ClauseReviewItem[],
+): string | undefined {
+  const slots = Array.from(new Set(clauseText.match(SLOT_RE) ?? []));
+  if (slots.length !== 1) return undefined;
+  const slot = slots[0];
+  let total = 0;
+  for (const item of allClauses) {
+    let idx = item.accepted_text.indexOf(slot);
+    while (idx !== -1) {
+      total++;
+      if (total > 1) return undefined;
+      idx = item.accepted_text.indexOf(slot, idx + slot.length);
+    }
+  }
+  return total === 1 ? slot : undefined;
+}
+
+function matchClauseIssues(
+  clause: C.ClauseReviewItem,
+  parsedComments: ParsedComment[],
+  structuredRefs: Ref[],
+  ledger?: C.MatterLedgerResponse,
+): C.LedgerIssue[] {
+  if (!ledger?.issues.length) return [];
+  const openIssues = ledger.issues.filter((i) => i.state === "OPEN");
+  if (!openIssues.length) return [];
+
+  const factById = new Map(ledger.facts.map((f) => [f.id, f]));
+  const hasOpenComment = parsedComments.some((pc) => pc.kind === "open_item");
+  const openTitles = parsedComments
+    .filter((pc) => pc.kind === "open_item")
+    .map((pc) => pc.title.toLowerCase())
+    .filter(Boolean);
+  const citedSpans = new Set<string>([
+    ...clause.cited_span_ids,
+    ...structuredRefs.map((r) => r.span_id),
+    ...parsedComments.flatMap((pc) =>
+      pc.sources.map((s) => s.span_id).filter((s): s is string => !!s),
+    ),
+  ]);
+
+  const factIdsForCitedSpans = new Set<string>();
+  if (citedSpans.size > 0) {
+    for (const link of ledger.evidence_links) {
+      if (citedSpans.has(link.span_id)) factIdsForCitedSpans.add(link.fact_id);
+    }
+  }
+
+  const matched = new Map<string, C.LedgerIssue>();
+
+  // 1. Directly linked open issues on this clause
+  for (const id of clause.linked_issue_ids) {
+    const found = openIssues.find((i) => i.id === id);
+    if (!found) continue;
+    // Skip duplicate plain OPEN_ITEM when already shown as a margin open_item card
+    if (
+      hasOpenComment &&
+      found.issue_type === "OPEN_ITEM" &&
+      !found.fact_id
+    ) {
+      continue;
+    }
+    matched.set(found.id, found);
+  }
+
+  // 2. Open conflicts/blockers linked to facts cited by or matching this clause's open items
+  for (const iss of openIssues) {
+    if (matched.has(iss.id)) continue;
+    if (typeof iss.resolution_json?.reading === "string") continue;
+    const isConflictOrBlocker =
+      iss.issue_type === "CROSS_DOCUMENT_CONFLICT" ||
+      (iss.severity === "BLOCKING" && !!iss.fact_id);
+    if (!isConflictOrBlocker) continue;
+
+    if (iss.fact_id && factIdsForCitedSpans.has(iss.fact_id)) {
+      matched.set(iss.id, iss);
+      continue;
+    }
+
+    if (!openTitles.length) continue;
+    const factKey = iss.fact_id ? factById.get(iss.fact_id)?.fact_key ?? "" : "";
+    const hay = `${factKey} ${iss.description}`;
+    for (const rule of TOPIC_MATCHERS) {
+      if (
+        openTitles.some((t) => rule.titles.includes(t)) &&
+        rule.factPatterns.some((re) => re.test(hay))
+      ) {
+        matched.set(iss.id, iss);
+        break;
+      }
+    }
+  }
+
+  return Array.from(matched.values()).sort((a, b) => {
+    const score = (i: C.LedgerIssue) =>
+      (i.issue_type === "CROSS_DOCUMENT_CONFLICT" ? 4 : 0) +
+      (i.fact_id ? 2 : 0) +
+      (i.severity === "BLOCKING" ? 1 : 0);
+    return score(b) - score(a);
+  });
+}
+
 export function Paper({
   review,
   jump,
   issue,
+  ledger,
+  busy,
+  resolve,
+  onApplyInstruction,
 }: {
   review: C.DocumentReviewResponse;
   jump: Jump;
   issue: Jump;
+  ledger?: C.MatterLedgerResponse;
+  busy?: boolean;
+  resolve?: Resolve;
+  onApplyInstruction?: (
+    instruction: string,
+    assumptions?: Record<string, string>,
+  ) => void;
 }) {
   const [changesOnly, setChangesOnly] = useState(false);
   const [activeClause, setActiveClause] = useState<string>("");
@@ -428,13 +595,6 @@ export function Paper({
           ...clauseEdits.flatMap((e) => e.citations || []),
           ...clauseOpenItems.flatMap((o) => o.citations || []),
         ];
-        const hasRedline = c.has_agent_revisions || c.accepted_text !== c.rejected_text;
-        const hasCards =
-          c.comments.length > 0 ||
-          clauseEdits.length > 0 ||
-          c.linked_issue_ids.length > 0;
-        const isActive = activeClause === c.anchor.id;
-
         const parsedComments = c.comments.map((m) =>
           parseComment(
             String(m.text ?? JSON.stringify(m)),
@@ -442,6 +602,26 @@ export function Paper({
             structuredRefs,
           ),
         );
+        const matchedIssues = matchClauseIssues(
+          c,
+          parsedComments,
+          structuredRefs,
+          ledger,
+        );
+        const matchedIds = new Set(matchedIssues.map((i) => i.id));
+        const hasOpenComment = parsedComments.some((pc) => pc.kind === "open_item");
+        const firstOpenCommentIdx = parsedComments.findIndex(
+          (pc) => pc.kind === "open_item",
+        );
+        const hasRedline = c.has_agent_revisions || c.accepted_text !== c.rejected_text;
+        const hasCards =
+          c.comments.length > 0 ||
+          clauseEdits.length > 0 ||
+          matchedIssues.length > 0 ||
+          c.linked_issue_ids.length > 0;
+        const isActive = activeClause === c.anchor.id;
+        const sectionLabel = shortSectionPath(c.anchor.section_path);
+        const uniqueSlot = uniqueClauseSlot(c.accepted_text, review.clauses);
 
         // Attach structured citations from clauseEdits/openItems that were not parsed inline
         const citedKeys = new Set(
@@ -466,7 +646,9 @@ export function Paper({
 
         const rowTone = hasRedline
           ? "clause-edited"
-          : c.comments.length > 0 || c.linked_issue_ids.length > 0
+          : c.comments.length > 0 ||
+              matchedIssues.length > 0 ||
+              c.linked_issue_ids.length > 0
             ? "clause-flagged"
             : "";
 
@@ -479,8 +661,11 @@ export function Paper({
             onMouseLeave={() => isActive && setActiveClause("")}
           >
             <div className="clause-body">
-              <small>
-                {c.anchor.section_path}
+              <small
+                className="clause-section-path"
+                title={c.anchor.section_path}
+              >
+                {sectionLabel}
                 {c.has_prior_revisions && " · Prior revisions"}
                 {c.has_agent_revisions && " · Agent revisions"}
               </small>
@@ -540,6 +725,8 @@ export function Paper({
                       : pc.sources;
                   const matchingEdit =
                     pc.kind === "fill" ? clauseEdits[idx] ?? clauseEdits[0] : undefined;
+                  const attachInlineBlockers =
+                    pc.kind === "open_item" && idx === firstOpenCommentIdx;
                   return (
                     <div
                       key={idx}
@@ -589,6 +776,36 @@ export function Paper({
                           ))}
                         </div>
                       )}
+                      {attachInlineBlockers && matchedIssues.length > 0 && (
+                        <div className="inline-blockers-stack">
+                          {matchedIssues.map((mi) => {
+                            const linkedIdx = c.linked_issue_ids.indexOf(mi.id);
+                            return (
+                              <InlineIssueBox
+                                key={mi.id}
+                                issue={mi}
+                                issueLabel={
+                                  linkedIdx >= 0 ? `Issue ${linkedIdx + 1} →` : undefined
+                                }
+                                jump={jump}
+                                resolve={resolve}
+                                busy={busy}
+                                onOpenIssue={issue}
+                              />
+                            );
+                          })}
+                        </div>
+                      )}
+                      {pc.kind === "open_item" && onApplyInstruction && (
+                        <InlineCustomInfo
+                          sectionLabel={sectionLabel}
+                          title={pc.title}
+                          clauseText={c.accepted_text}
+                          uniqueSlot={uniqueSlot}
+                          busy={busy}
+                          onApplyInstruction={onApplyInstruction}
+                        />
+                      )}
                     </div>
                   );
                 })}
@@ -632,15 +849,69 @@ export function Paper({
                     ))}
                   </div>
                 )}
-                {c.linked_issue_ids.map((s, n) => (
-                  <button
-                    className="link warning margin-issue"
-                    key={s}
-                    onClick={() => issue(s)}
+                {!hasOpenComment && matchedIssues.length > 0 && (
+                  <div
+                    className="margin-card margin-open_item"
+                    onClick={() => setActiveClause(c.anchor.id)}
                   >
-                    Issue {n + 1} →
-                  </button>
-                ))}
+                    <span className="margin-arrow" aria-hidden="true" />
+                    <div className="margin-head">
+                      <span className="margin-badge badge-open_item">
+                        Blocking issue{matchedIssues.length > 1 ? "s" : ""}
+                      </span>
+                    </div>
+                    <div className="inline-blockers-stack">
+                      {matchedIssues.map((mi) => {
+                        const linkedIdx = c.linked_issue_ids.indexOf(mi.id);
+                        return (
+                          <InlineIssueBox
+                            key={mi.id}
+                            issue={mi}
+                            issueLabel={
+                              linkedIdx >= 0 ? `Issue ${linkedIdx + 1} →` : undefined
+                            }
+                            jump={jump}
+                            resolve={resolve}
+                            busy={busy}
+                            onOpenIssue={issue}
+                          />
+                        );
+                      })}
+                    </div>
+                    {onApplyInstruction && (
+                      <InlineCustomInfo
+                        sectionLabel={sectionLabel}
+                        clauseText={c.accepted_text}
+                        uniqueSlot={uniqueSlot}
+                        busy={busy}
+                        onApplyInstruction={onApplyInstruction}
+                      />
+                    )}
+                  </div>
+                )}
+                {c.linked_issue_ids
+                  .filter((s) => !matchedIds.has(s))
+                  .map((s, n) => {
+                    const linked = ledger?.issues.find((i) => i.id === s);
+                    if (
+                      hasOpenComment &&
+                      linked?.issue_type === "OPEN_ITEM" &&
+                      !linked.fact_id
+                    ) {
+                      return null;
+                    }
+                    return (
+                      <button
+                        className="link warning margin-issue"
+                        key={s}
+                        onClick={() => issue(s)}
+                      >
+                        {linked?.state === "RESOLVED"
+                          ? `Resolved issue ${n + 1} →`
+                          : `Issue ${n + 1} →`}
+                      </button>
+                    );
+                  })}
               </aside>
             )}
           </section>
