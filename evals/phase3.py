@@ -449,6 +449,20 @@ def scenario(root, pg):
         (queued,),
     )
     assert any(row["alert"] for row in op(ops.status)["jobs"])
+    stale = queue(partner, alder, did, instruction="CANARY")
+    sql("UPDATE organizations SET provider='remote' WHERE org='Alder'")
+    assert asyncio.run(advance(UUID(stale), 0))
+    route = "/api/runs/" + stale
+    assert partner.get(route).json()["run"]["status"] == "FAILED"
+    assert partner.post(route + "/retry").status_code == 409
+    sql("UPDATE organizations SET provider='offline' WHERE org='Alder'")
+    cancelled = queue(partner, alder, did, instruction="CANARY")
+    partner.post("/api/runs/" + cancelled + "/cancel").raise_for_status()
+    assert asyncio.run(advance(UUID(cancelled), 0))
+    assert not sql(
+        "SELECT 1 FROM inference_calls WHERE result IS NOT NULL AND run_id IN (%s,%s)",
+        (stale, cancelled),
+    )
     done = queue(partner, alder, did, instruction="CANARY: check dates")
     assert asyncio.run(advance(UUID(done), 0))
     report = partner.get("/api/runs/" + done + "/report").raise_for_status().json()
@@ -493,7 +507,9 @@ def scenario(root, pg):
         os.environ["DATABASE_URL"].rsplit("/", 1)[0] + "/restored"
     )
     os.environ["BLOB_ROOT"] = str(root / "copy")
+    sql("UPDATE organizations SET provider='private' WHERE org='Birch'")
     op(ops.guard, control)
+    assert sql("SELECT provider FROM organizations WHERE org='Birch'") == [("disabled",)]
     store = ops.blob_store()
     op(ops.recover, store, root / "objects")
     app.state.db.services.blobs = store
