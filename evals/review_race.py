@@ -3,6 +3,8 @@
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from threading import Event
 from unittest.mock import patch
 
@@ -12,6 +14,7 @@ from backend.api import review
 from backend.app import create_integrated_app
 from backend.core.word.links import LINKS
 from backend.core.word.package import parse, unpack
+from evals.benchmark import register
 from evals.lifecycle import save_branch, word
 
 
@@ -52,14 +55,36 @@ def run(mid, pid, did):
         return result
 
     body = dict(revision=revision)
-    with patch.object(review, "compile_selection", pause), ThreadPoolExecutor(1) as pool:
-        pending = pool.submit(client.post, path + "/apply", json=body)
-        try:
-            assert compiled.wait(20)
-            save_branch(client, app, did, word("Counsel native branch"))
-        finally:
-            resume.set()
-        assert pending.result().status_code == 409
+    def interrupt(change, headers=None):
+        compiled.clear()
+        resume.clear()
+        with patch.object(review, "compile_selection", pause), ThreadPoolExecutor(1) as pool:
+            pending = pool.submit(client.post, path + "/apply", json=body, headers=headers)
+            try:
+                assert compiled.wait(20)
+                change()
+            finally:
+                resume.set()
+            return pending.result().status_code
+
+    client.put(assignment + "?role=lead").raise_for_status()
+    revoke = lambda: client.put(assignment + "?role=revoke").raise_for_status()
+    assert interrupt(revoke, header) in (403, 404)
+    assert client.get(doc + "/history").json()["head"] == page["base"]
+
+    if os.getenv("RACE_SOURCE"):
+        with TemporaryDirectory() as tmp:
+            file = Path(tmp) / "Replacement terms.docx"
+            file.write_bytes(word("Additional closings within 45 days of the Initial Closing."))
+            upload = lambda: register(client, f"/api/matters/{mid}", file, "source_docx")
+            assert interrupt(upload) == 409
+        assert client.post(path + "/apply", json=body).status_code == 409
+        assert client.get(path + "/queue").json()["stale"]
+        assert len(client.get(doc + "/history").json()["versions"]) == 1
+        print("PASS: grant revoked and evidence changed between compilation and commit")
+        return
+
+    assert interrupt(lambda: save_branch(client, app, did, word("Counsel native branch"))) == 409
     history = client.get(doc + "/history").json()
     assert history["head"] == page["base"] and len(history["versions"]) == 2
     branch = "/api/branches/" + history["versions"][-1]["id"]
