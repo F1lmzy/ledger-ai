@@ -13,7 +13,9 @@ def test_structure_only_redline_rejects_to_exact_original():
     data, target = snapshot(doc)
     result = propose_row(data, target, build_solstice_inputs())
     assert not result.proposal.cells
-    assert reject_all(result.redline) == reject_agent_only(result.redline) == accept_all(data)
+    original = accept_all(data)
+    assert reject_all(result.redline) == original
+    assert reject_agent_only(result.redline) == original
     assert accept_all(result.redline) == accept_all(data).replace("After", "\n" * 6 + "After")
     root = parse(unpack(result.redline)[DOC])
     rows = list(root.iter(W + "tr"))

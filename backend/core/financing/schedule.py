@@ -72,6 +72,13 @@ def _lineage(settlement, deal):
     return lineage
 
 
+def _source_note(ref):
+    source = f"\n{ref.filename} {ref.locator}: {ref.quote}"
+    if ref.span_id and ref.version_id:
+        source += f" /api/sources/{ref.version_id}/spans/{ref.span_id}"
+    return source
+
+
 def propose_schedule(data: bytes, target, deal: FinancingInputs, *, illustration=False) -> Candidate:
     settlement = settle(deal, illustration=illustration)
     proposal = Schedule(
@@ -109,7 +116,7 @@ def propose_schedule(data: bytes, target, deal: FinancingInputs, *, illustration
             note = f"Exhibit A — {a.allocation_id}, {a.security_class}"
             if steps:
                 note += f" at ${number(a.price_per_share)}; {settlement.policy.share_rounding}"
-            note += "".join(f"\n{r.filename} {r.locator}: {r.quote}" for r in refs)
+            note += "".join(_source_note(r) for r in refs)
             proposal.cells.append(ProposedCell(
                 allocation_id=a.allocation_id, role=role, anchor_id=cells[role],
                 text=value, input_keys=keys, calculation_steps=steps,

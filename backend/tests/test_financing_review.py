@@ -60,7 +60,15 @@ def test_decision_reprices_pending_group_without_modifying_the_agreement():
     # The selected source also supplies the converting holder's identity.
     assert sorted(hits) == sorted(["total"] * 3 + ["purchased"] * 2 + ["holder", "conversion", "principal"])
     assert "common_outstanding" in first.pending.unaffected_inputs
-    assert target.clauses[-1].anchor.id in {c.anchor_id for c in first.pending.impact.affected_clauses}
+    affected = first.pending.impact.affected_clauses
+    assert target.clauses[-1].anchor.id in {c.anchor_id for c in affected}
+
+    from backend.app import project_word_clauses
+    source = selected.evidence[0]
+    clauses = project_word_clauses(target.document, first.redline, known_span_ids={source.span_id})
+    assert sum(source.span_id in c.cited_span_ids for c in clauses) == len(hits)
+    link = f"/api/sources/{source.version_id}/spans/{source.span_id}"
+    assert any(link in note["text"] for c in clauses for note in c.comments)
 
     revised = preview([select(docs[-1], "1100000")])
     assert revised.pending.group_id != first.pending.group_id
