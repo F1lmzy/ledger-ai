@@ -43,12 +43,12 @@ def financing(target, terms):
     lead = Evidence(file=TERMS, location="p1", quote=cash[0])
     yield Decision(
         key="lead.cash", action="fill", material=True,
-        slots=[Slot(anchor="Total Cash Purchase Price ($)", original="")],
+        slots=[Slot(anchor="Total Cash Purchase Price ($)", original="", row_header="Total Shares")],
         answers=[f"${amount:,}", f"${amount}", f"{amount:,}", str(amount)], requires=[lead],
     )
     yield Decision(
         key="lead.holder", action="fill", material=True,
-        slots=[Slot(anchor="Name and Address of Purchaser", original="")],
+        slots=[Slot(anchor="Name and Address of Purchaser", original="", row_header="Total Shares")],
         answers=[cash[2]], requires=[lead],
     )
     deadline, = re.findall(r"within (\d+ days) of the Lead Investor’s closing", terms)

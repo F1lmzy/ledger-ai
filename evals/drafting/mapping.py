@@ -18,6 +18,8 @@ class Reading:
 def locate(slot, paragraphs):
     for i, p in enumerate(paragraphs):
         if not slot.original:
+            if slot.row_header and slot.row_header not in p.headers:
+                continue
             if p.below == slot.anchor and not p.accepted:
                 yield i, 0, 0
         elif slot.anchor in p.accepted:

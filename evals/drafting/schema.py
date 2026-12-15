@@ -14,6 +14,7 @@ class Record(BaseModel):
 class Slot(Record):
     anchor: Text  # Unique substring of the original accepted paragraph
     original: Text | Literal[""]  # Empty means first data cell below the header
+    row_header: Text | None = None  # Another heading in the same table row
     after: str = ""  # Immediate left context to distinguish identical blanks
 
 

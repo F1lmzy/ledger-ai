@@ -19,6 +19,7 @@ class Paragraph:
     prior: list[bytes]
     notes: list[tuple[int, int, str]]  # accepted coordinates
     below: str | None
+    headers: tuple[str, ...]
 
 
 def runs(p):
@@ -31,18 +32,18 @@ def runs(p):
             yield node, ""
 
 
-def column(p):
+def header_row(p):
     cell = p.getparent()
     if cell is None or cell.tag != W + "tc":
-        return None
+        return None, ()
     row = cell.getparent()
     prev = row.getprevious()
     if prev is None or prev.tag != W + "tr":
-        return None
+        return None, ()
     i = row.findall(W + "tc").index(cell)
-    cells = prev.findall(W + "tc")
-    if i < len(cells):
-        return "".join(t.text or "" for t in cells[i].iter(W + "t"))
+    headers = tuple("".join(t.text or "" for t in c.iter(W + "t"))
+                    for c in prev.findall(W + "tc"))
+    return (headers[i] if i < len(headers) else None), headers
 
 
 def project(p, comments):
@@ -65,7 +66,7 @@ def project(p, comments):
 
     prior = [xml.tostring(n, method="c14n", exclusive=True)
              for n in p.iter() if n.tag in REVISIONS and n.get(W + "author") != AGENT]
-    return Paragraph(accepted, rejected, baseline, prior, notes, column(p))
+    return Paragraph(accepted, rejected, baseline, prior, notes, *header_row(p))
 
 
 def read_word(data):
