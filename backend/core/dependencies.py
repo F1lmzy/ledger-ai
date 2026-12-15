@@ -10,7 +10,10 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.core.agent.plan import NOTE_KEYS, SLOT, key_for
+
 CELL_REF = re.compile(r"(?:(?:'([^']+)'|([A-Za-z0-9_]+))!)?\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?")
+EXHIBIT_RE = re.compile(r"\b(Exhibit\s+[A-Z0-9]+|Schedule\s+[A-Z0-9.]+)\b", re.I)
 
 
 class AffectedFormula(BaseModel):
@@ -147,6 +150,61 @@ def _graph_facts_and_formulas(ledger, docs, seeds, extra_fact_edges):
     return affected_facts, affected_fids, formulas, cycles, span_doc
 
 
+def _affected_clauses(ledger, docs, span_doc, affected_facts, affected_fids, issue_id) -> list[AffectedClause]:
+    by_id = {f.id: f for f in ledger.facts}
+    affected_set = set(affected_facts)
+    affected_spans = {l.span_id for l in ledger.evidence_links if l.fact_id in affected_fids}
+    used_paras: dict[tuple[UUID, str], set[str]] = defaultdict(set)
+    for l in ledger.evidence_links:
+        if l.fact_id in affected_fids and l.relationship == "USED_IN" and l.span_id in span_doc:
+            s, doc = span_doc[l.span_id]
+            if s.locator.kind == "docx":
+                used_paras[(doc.id, s.locator.para_id)].add(by_id[l.fact_id].fact_key)
+    linked_anchors: dict[UUID, set[str]] = defaultdict(set)
+    for iss in ledger.issues:
+        if iss.anchor_id and (iss.id == issue_id or iss.fact_id in affected_fids):
+            linked_anchors[iss.anchor_id].add(by_id[iss.fact_id].fact_key if iss.fact_id in by_id else "issue")
+    note_titles = {t for t, ks in NOTE_KEYS.items() if set(ks) & affected_set}
+    clauses: list[AffectedClause] = []
+    for item in docs:
+        if item.document.role != "target_docx":
+            continue
+        for c in item.clauses:
+            reasons, vias = [], set()
+            if u := used_paras.get((item.document.id, c.anchor.para_id)):
+                reasons.append("used_in"); vias.update(u)
+            if la := linked_anchors.get(c.anchor.id):
+                reasons.append("linked_issue"); vias.update(la)
+            for m in SLOT.finditer(c.accepted_text):
+                if (k := key_for(c.accepted_text, m)) and k in affected_set:
+                    if "unresolved_slot" not in reasons:
+                        reasons.append("unresolved_slot")
+                    vias.add(k)
+            if "additional_closing_days" in affected_set and re.search(r"additional closings?|closing window", c.accepted_text, re.I):
+                reasons.append("prior_revision" if c.has_prior_revisions else "clause_reference")
+                vias.add("additional_closing_days")
+            comment_blob = "\n".join(str(m.get("text", "")) for m in c.comments)
+            if comment_blob and (
+                (set(c.cited_span_ids) & affected_spans)
+                or any(str(sid) in comment_blob for sid in affected_spans)
+                or any(t + ":" in comment_blob for t in note_titles)
+            ):
+                reasons.append("open_comment")
+            if not reasons:
+                continue
+            ex_m = EXHIBIT_RE.search(c.anchor.section_path) or EXHIBIT_RE.search(comment_blob)
+            clauses.append(AffectedClause(
+                document_id=item.document.id, version_id=item.document.head_version_id,
+                anchor_id=c.anchor.id, para_id=c.anchor.para_id, section_path=c.anchor.section_path,
+                text_sha256=c.anchor.text_sha256,
+                prev_para_sha256=c.anchor.context.prev_para_sha256,
+                next_para_sha256=c.anchor.context.next_para_sha256,
+                reasons=list(dict.fromkeys(reasons)), via_facts=sorted(vias),
+                is_exhibit=bool(ex_m), exhibit_label=ex_m[1] if ex_m else None,
+            ))
+    return clauses
+
+
 def compute_impact(
     ledger, documents, *, issue_id: UUID | None = None,
     fact_keys: list[str] | tuple[str, ...] = (), extra_fact_edges=None, decisions=(),
@@ -160,7 +218,7 @@ def compute_impact(
     affected_facts, affected_fids, formulas, cycles, span_doc = _graph_facts_and_formulas(
         ledger, docs, seeds, extra_fact_edges
     )
-    clauses: list[AffectedClause] = []
+    clauses = _affected_clauses(ledger, docs, span_doc, affected_facts, affected_fids, issue_id)
     fp_data = dict(
         versions={str(d.document.id): str(d.document.head_version_id) for d in docs},
         decisions=sorted(str(d.decision_id) for d in (decisions.values() if isinstance(decisions, dict) else decisions)),
