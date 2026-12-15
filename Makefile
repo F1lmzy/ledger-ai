@@ -114,6 +114,10 @@ candidate-deploy: check-cf
 candidate-preflight:
 	$(PYTHON) -m evals.candidate preflight
 
+.PHONY: editor-review editor-preflight editor-migrate editor-deploy
+editor-review editor-preflight editor-migrate editor-deploy:
+	$(PYTHON) -m evals.editor_release $(@:editor-%=%)
+
 .PHONY: test-phase3 preflight-cf verify-cf rollback-cf
 test-phase3:
 	$(PYTHON) -m evals.phase3
@@ -138,7 +142,7 @@ check-ingestion:
 	cd frontend && npm run build && WORKBENCH_URL= REAL_API= npx --no-install playwright test tests/ingestion.spec.ts tests/workbench.spec.ts
 	cd $(CF) && npx --no-install tsc && node --experimental-strip-types --test src/*.test.mjs
 	TEST_INGESTION_PG=1 TEST_INGESTION_DRY_RUN=1 $(PYTHON) -m pytest -q \
-		backend/tests/test_parallel_storage.py evals/test_ingestion_pg.py evals/test_cf_candidate.py
+		backend/tests/test_parallel_storage.py evals/test_ingestion_pg.py evals/test_cf_candidate.py evals/test_editor_release.py
 
 check-cf:
 	cd frontend && npm run build

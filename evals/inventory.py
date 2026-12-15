@@ -80,6 +80,8 @@ def discover(get, cfg, env):
         return image.split("@")[1] if re.search("@sha256:[a-f0-9]{64}$", image) else None
 
     observe("digest", digest, env.get("DIGEST"))
+    private["secret_names"] = sorted(secrets)
+    private["binding_types"] = {k: x["type"] for k, x in bindings.items()}
     observe("host", lambda: [x["service"] for x in get("/workers/domains")
                              if x["hostname"] == host and x["enabled"]], [name])
     observe("audience", lambda: [x["aud"] for x in get("/access/apps")

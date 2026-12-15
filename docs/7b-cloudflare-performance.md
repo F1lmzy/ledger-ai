@@ -191,7 +191,8 @@ post-change latency measurements or signed-in acceptance are claimed.
    the existing editor-disabled release gate rejects this candidate.** The
    checked-in deployment flow requires disabled native editing. An enabled
    ONLYOFFICE pilot needs separate release/security approval and reviewed
-   configuration; do not bypass this gate to test performance.
+   configuration; do not bypass this gate to test performance. For the existing
+   synthetic editor pilot only, see [the separate review profile](editor-pilot.md).
 2. On an already-upgraded 010 candidate, have the owner apply only
    migrations/011_ingestion.sql before starting the new engine. The 004-only
    restore rehearsal is not an incremental migration command for 010.

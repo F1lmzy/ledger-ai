@@ -74,13 +74,18 @@ def separate(old, new):
     require(len(left) >= 3 and len(right) >= 3 and left.isdisjoint(right), "DO namespaces")
 
 
-def verify(base, env):
-    cfg = configure(base, env)
+def inventory(base, env, cfg):
     baseline, old = cloud(base, json.loads(CONFIG.read_text()))
     report, new = cloud(env, cfg)
     separate(old, new)
     require(all(baseline[k] == "match" for k in ("host", "bucket", "workflow", "audience")),
             "serving identity")
+    return report, new
+
+
+def verify(base, env):
+    cfg = configure(base, env)
+    report, _ = inventory(base, env, cfg)
     require(report.pop("editor") == "disabled", "editor")
     require(all(v == "match" for v in report.values()), "release inventory")
     from evals.pool import inspect
