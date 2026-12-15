@@ -3,6 +3,7 @@
 import os
 from dataclasses import dataclass
 
+from backend import telemetry as tel
 from backend.core.storage.ledger import one
 
 from .gateway import OUTPUT_LIMIT
@@ -29,6 +30,7 @@ def price(mode):
         return 0
     ceiling = os.getenv(f"ADVISORY_{mode.upper()}_MICROS_PER_TOKEN", "")
     if not ceiling.isascii() or not ceiling.isdigit() or len(ceiling) > 8:
+        tel.metrics.inc("ledger_inference_unknown_cost_total", work_kind="advisory")
         raise UnknownCost
     return int(ceiling)
 
@@ -43,6 +45,7 @@ def estimate(text, rate, totals, limits=Limits()):
         or totals["tokens"] + tokens > limits.tokens
         or totals["micros"] + cost > limits.micros
     ):
+        tel.metrics.inc("ledger_inference_budget_exhausted_total", work_kind="advisory")
         raise Exhausted
     return tokens, cost
 
@@ -64,4 +67,9 @@ async def reserve(conn, rid, key, instruction, mode, attempt):
         (run_id,request_id,attempt,reserved_tokens,reserved_micros) VALUES (%s,%s,%s,%s,%s)""",
         (rid, key, attempt, tokens, cost),
     )
+    tel.metrics.inc("ledger_inference_reserved_micros_total", cost, work_kind="advisory")
+    if mode != "replay":
+        tel.metrics.inc("ledger_inference_billable_attempts_total", work_kind="advisory")
+    if attempt > 1:
+        tel.metrics.inc("ledger_inference_retries_total", work_kind="advisory")
     return tokens, min(20, Limits().seconds - float(totals["elapsed"]))

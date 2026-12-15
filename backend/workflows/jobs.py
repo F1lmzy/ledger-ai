@@ -515,7 +515,21 @@ async def _advance(rid, index):
                     async def complete_with_tools(self, *, messages, tools):
                         async with connect() as conn:
                             await guard(conn, db, rid, inputs)
-                        return await complete(policy, messages, tools=tools)
+                        started = time.monotonic()
+                        tel.metrics.inc("ledger_inference_billable_attempts_total", work_kind="excel_scoped")
+                        try:
+                            res = await complete(policy, messages, tools=tools)
+                        except Exception:
+                            tel.emit("inference.call", "dependency_error",
+                                     duration_ms=(time.monotonic() - started) * 1000.0,
+                                     work_kind="excel_scoped")
+                            raise
+                        toks = int((res.get("usage") or {}).get("total_tokens") or 0)
+                        if toks:
+                            tel.metrics.inc("ledger_inference_tokens_total", toks, work_kind="excel_scoped")
+                        tel.emit("inference.call", "ok", duration_ms=(time.monotonic() - started) * 1000.0,
+                                 work_kind="excel_scoped", fields={"tokens": toks})
+                        return res
 
                 plan = await plan_model_workbook(
                     db, run, agent, documents, target, ledger,
