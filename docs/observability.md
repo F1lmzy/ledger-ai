@@ -8,7 +8,7 @@ Operational telemetry is strictly separated from PostgreSQL `audit_log`. Every m
 |---|---|---|
 | **Local (ephemeral PG17 + ASGI + 6A Docker + 6B vault)** | **Measured** | `python -m evals.observability_demo --mode local` |
 | **Hosted serving (`ledger-ai-staging`)** | **Read-only inventory only** | `python -m evals.inventory` + aggregate `pg_stat_database` |
-| **Hosted isolated candidate** | **Unverified (blocked)** | No separate candidate Worker, DO namespaces, R2 bucket, Supabase PG17 project, or private 6A mTLS launcher is provisioned on the account. |
+| **Hosted isolated candidate** | **Unverified (blocked)** | No separate candidate Worker, DO namespaces, R2 bucket, or Supabase PG17 project is provisioned on the account. (6A now supports 100% Cloudflare-native `PROCESSOR_CONTAINER` with `PROCESSOR_MODE=cloudflare`, so no external Linux VM is required.) |
 
 Never interpret local loopback ASGI timings as hosted Cloudflare–Supabase capacity.
 
@@ -66,8 +66,8 @@ Six canaries (`instruction`, `quote`, `filename`, `query`, `cookie`, `provider_e
 ## 6. Hosted Telemetry Changes Requiring Separate Operator Activation
 
 Checked-in `infra/cloudflare/wrangler.jsonc` keeps `"observability": {"enabled": false}` to match the read-only serving baseline. Activating hosted telemetry on a candidate requires operator action:
-1. Enable Cloudflare Workers Observability (structured logs + traces, sampling tuned, sensitive headers/bodies excluded) in the candidate Wrangler config.
-2. Provision isolated candidate Worker, 3 DO namespaces, R2 bucket, Access app, Supabase PG17 project (migrated `001`–`010`), and private mTLS 6A broker per `docs/staging.md`.
+1. Set `OBSERVABILITY_ENABLED=1` and `PROCESSOR_MODE=cloudflare` in `CANDIDATE_ENV` so `evals.candidate` enables Workers Observability and binds the secret-free, internet-disabled `LedgerProcessorContainer` on the candidate only.
+2. Provision isolated candidate Worker, 4 DO namespaces (`MATTER_COORDINATOR`, `ENGINE_CONTAINER`, `ONLYOFFICE_CONTAINER`, `PROCESSOR_CONTAINER`), R2 bucket, Access app, and Supabase PG17 project (migrated `001`–`010`) per `docs/staging.md`.
 3. Configure Prometheus/collector scrape against `/_internal/metrics` with `Authorization: Bearer $STEP_TOKEN` (private internal path only) and import `infra/observability/alerts.yml` + the four dashboard JSON views.
 4. Set `LEDGER_VERIFY_HEARTBEAT` in `infra/recovery.cron` so 6B verification publishes heartbeat age without document data.
 
