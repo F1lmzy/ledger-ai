@@ -333,6 +333,7 @@ def create_app(services=None, *, state=None):
         mid: UUID,
         body: a.StartRunRequest,
         tasks: BackgroundTasks,
+        policy_revision: int | None = None,
         idempotency_key: UUID | None = Header(None),
     ) -> a.RunResponse:
         db = await store.workspace(mid=mid)
@@ -340,10 +341,12 @@ def create_app(services=None, *, state=None):
         if doc.matter_id != mid or not doc.role.startswith("target_"):
             raise HTTPException(422, "Invalid target")
         if durable:
-            run = await svc.workflows.enqueue(db, body, idempotency_key)
+            run = await svc.workflows.enqueue(
+                db, body, idempotency_key, expected_revision=policy_revision
+            )
         elif svc.workflows:
             run = await svc.workflows.start_drafting_run(
-                matter_id=mid, **body.model_dump()
+                matter_id=mid, **body.model_dump(exclude={"instruction"})
             )
         else:
             if body.mode != "audit_only" and not svc.agent_factory:

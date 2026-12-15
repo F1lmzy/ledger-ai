@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import os
+from dataclasses import asdict
 from pathlib import Path
 from uuid import uuid4, uuid5
 
@@ -20,6 +21,10 @@ from packages.contracts import domain as d
 from packages.contracts import tools as t
 from packages.contracts.enums import EventType as Event
 
+from .budget import Exhausted, UnknownCost
+from .gateway import Denied
+from .journal import journal
+from .policy import intent, pinned, require_current, resolve
 from .runner import Orchestrator, connect
 
 ACTIVE = ("QUEUED", "RUNNING")
@@ -84,7 +89,7 @@ async def event(conn, rid, kind, payload):
 class Jobs(Orchestrator):
     persistent = True
 
-    async def enqueue(self, db, body, key=None, retry_of=None):
+    async def enqueue(self, db, body, key=None, retry_of=None, expected_revision=None):
         who = access.actor()
         rid = uuid5(db.mid, f"run:{who.principal}:{retry_of}:{key}") if key else uuid4()
         inputs = dict(
@@ -92,10 +97,27 @@ class Jobs(Orchestrator):
             versions=db.dependencies(),
             decisions=decisions(db),
             config=config(),
-            provider="offline",
         )
         async with connect() as conn:
             await access.check(conn, db.mid, lock=True)
+            policy = await resolve(conn, who.org)
+            if expected_revision is not None and expected_revision != policy.revision:
+                raise HTTPException(409, "Policy changed. Reload before starting a run.")
+            if body.instruction and policy.text == "disabled":
+                raise HTTPException(403, "Instructions disabled for this organization")
+            if retry_of:
+                source = await one(
+                    conn,
+                    """SELECT inputs FROM run_snapshots JOIN workflow_runs ON id=run_id
+                    WHERE id=%s AND matter_id=%s""",
+                    retry_of,
+                    db.mid,
+                )
+                if not source:
+                    raise HTTPException(404)
+                require_current(source["inputs"], policy)
+                inputs["request"] = source["inputs"]["request"]
+            inputs.update(policy=asdict(policy), provider=policy.text)
             row = await one(
                 conn,
                 """INSERT INTO workflow_runs(id,matter_id,target_document_id,workflow_id)
@@ -112,7 +134,7 @@ class Jobs(Orchestrator):
                     JOIN run_snapshots s ON s.run_id=r.id WHERE id=%s""",
                     rid,
                 )
-                if not previous or previous["inputs"]["request"] != inputs["request"]:
+                if not previous or intent(previous["inputs"]) != intent(inputs):
                     raise HTTPException(409, "Run key reused with different inputs")
                 return d.WorkflowRun(**previous)
             await conn.execute(
@@ -126,7 +148,7 @@ class Jobs(Orchestrator):
                     access.correlation.get(),
                 ),
             )
-            await access.audit(conn, "enqueue.offline", rid)
+            await access.audit(conn, "enqueue." + policy.text, rid)
         return d.WorkflowRun(**row)
 
     async def events_after(self, workflow_id, cursor):
@@ -228,6 +250,30 @@ async def claim(rid, index):
         return row
 
 
+async def guard(conn, db, rid, inputs):
+    row = await one(
+        conn,
+        """SELECT status FROM workflow_runs WHERE id=%s AND matter_id=%s
+        FOR UPDATE""",
+        rid,
+        db.mid,
+    )
+    if not row or row["status"] not in ACTIVE:
+        raise Denied
+    await access.check(conn, db.mid, lock=True)
+    current = await resolve(conn, access.actor().org)
+    if current != pinned(inputs):
+        raise Denied
+    if not await one(
+        conn,
+        "SELECT 1 FROM workspaces WHERE matter_id=%s AND revision=%s FOR SHARE",
+        db.mid,
+        db.revision,
+    ):
+        raise Denied
+    return current
+
+
 async def finish(db, run, index, plan):
     done = plan is None
     prepared = await asyncio.to_thread(db.prepare) if done else None
@@ -248,7 +294,7 @@ async def finish(db, run, index, plan):
     async with connect() as conn:
         row = await one(
             conn,
-            """SELECT status,checkpoint FROM workflow_runs JOIN run_snapshots
+            """SELECT status,checkpoint,inputs FROM workflow_runs JOIN run_snapshots
             ON id=run_id WHERE id=%s FOR UPDATE""",
             run.id,
         )
@@ -256,6 +302,8 @@ async def finish(db, run, index, plan):
             return True
         if row["checkpoint"] != index:
             return False
+        if row["inputs"]["request"].get("instruction"):
+            await guard(conn, db, run.id, row["inputs"])
         if done:
             await db.commit(conn, *prepared)
         else:
@@ -297,6 +345,13 @@ async def advance(rid, index):
     trace = access.correlation.set(None)
     try:
         return await _advance(rid, index)
+    except (Denied, Exhausted, UnknownCost) as exc:
+        messages = {
+            Denied: "Authorization or evidence changed. Start a new run.",
+            Exhausted: "Inference budget exhausted.",
+            UnknownCost: "Inference cost unknown. Check charges before starting another run.",
+        }
+        return await terminal(rid, "FAILED", messages[type(exc)], Event.RUN_FAILED)
     except HTTPException as exc:
         if exc.status_code not in (401, 403, 404):
             raise
@@ -345,6 +400,14 @@ async def _advance(rid, index):
         )
 
     request = a.StartRunRequest(**inputs["request"])
+    if request.instruction and index == 0:
+        await journal(
+            rid,
+            pinned(inputs),
+            request.instruction,
+            lambda conn: guard(conn, db, rid, inputs),
+        )
+        await barrier("advised")
     ledger = db.ledgers[db.mid]
     if request.mode == "audit_only":
         run.current_phase = "Audit complete"

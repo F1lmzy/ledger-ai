@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from .domain import (
     ClauseAnchor,
@@ -88,6 +88,16 @@ class MatterInventoryResponse(ContractModel):
 
 # POST /api/matters/{id}/runs | GET /api/runs/{id}
 class StartRunRequest(ContractModel):
+    instruction: str | None = Field(None, min_length=1, max_length=2000)
+
+    @field_validator("instruction")
+    @classmethod
+    def plain_text(cls, value):
+        if value is not None and (
+            not value.strip() or any(not c.isprintable() and c not in "\r\n\t" for c in value)
+        ):
+            raise ValueError("Expected nonblank plain text")
+        return value
     target_document_id: UUID
     authorized_assumptions: dict[str, Any] = Field(default_factory=dict)
     mode: Literal["full", "audit_only", "draft_only"] = "full"

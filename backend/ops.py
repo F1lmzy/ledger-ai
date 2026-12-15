@@ -202,6 +202,12 @@ async def control(db):
 
 async def guard(db, state):
     # Apply reductions only. Never mint a grant because it appears on a newer system.
+    # A backup cannot prove post-snapshot revocation or external charges.
+    # Force fresh authorization before any restored workspace can send again.
+    await db.execute(
+        """UPDATE organizations SET provider='disabled',ocr_provider='offline'
+        WHERE provider IN ('private','remote') OR ocr_provider <> 'offline'"""
+    )
     gids = [UUID(row["grant_id"]) for row in state["grants"]]
     await db.execute(
         "DELETE FROM assignments WHERE NOT (grant_id=ANY(%s::uuid[]))", (gids,)

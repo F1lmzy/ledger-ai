@@ -9,6 +9,7 @@ from backend.access import actor, audit
 
 from backend.core.storage.ledger import one
 from backend.workflows.jobs import ACTIVE, terminal
+from backend.workflows.policy import resolve
 from backend.workflows.runner import connect
 from packages.contracts import api as a
 from packages.contracts.enums import EventType
@@ -22,7 +23,10 @@ def routes(app, store):
     @app.get("/api/me")
     async def me(request: Request):
         who = actor()
+        async with connect() as conn:
+            policy = await resolve(conn, who.org)
         return dict(
+            policy=policy,
             local=os.getenv("LEDGER_ENV") == "local",
             name=who.display_name,
             principal=who.principal,
@@ -104,6 +108,16 @@ def routes(app, store):
                 k: row[k]
                 for k in ("checkpoint", "run_id", "initiator", "dispatched_at")
             }
+        if row["checkpoint"] and row["inputs"]["request"].get("instruction"):
+            async with connect() as conn:
+                advice = await one(
+                    conn,
+                    """SELECT result->>'answer' AS answer FROM inference_calls
+                    WHERE run_id=%s AND result IS NOT NULL ORDER BY started DESC LIMIT 1""",
+                    rid,
+                )
+                if advice:
+                    row["advisory"] = advice["answer"]
         if row["result_ledger"]:
             row["result_ledger"] = a.MatterLedgerResponse.model_validate_json(
                 row["result_ledger"]
