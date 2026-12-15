@@ -79,9 +79,9 @@ def main(action):
     require(__debug__, "assertions required")
     if action == "verify":
         require("REHEARSE_DELIVERY" in cfg["vars"], "delivery rehearsal must be enabled")
-        from evals.staging import hosted_suite
+        from evals.proof import acceptance
 
-        return hosted_suite(env)
+        return acceptance(env)
     if action == "migrate":
         from evals.owner import apply
 

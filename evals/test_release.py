@@ -15,6 +15,14 @@ def fixture():
                      ENGINE_IMAGE=image, OFFICE_IMAGE=image)
 
 
+def test_release_evidence_excludes_secrets():
+    from evals.proof import release
+
+    env = {key: "pin" for key in
+           "WORKER PROJECT BUCKET PUBLIC_URL WORKFLOW VERSION DIGEST MESSAGE".split()}
+    assert release({**env, "DATABASE_URL": "secret", "LEAD_SESSION": "cookie"}) == env
+
+
 def test_mutable():
     cfg, env = fixture()
     env["ENGINE_IMAGE"] = "engine:latest"
