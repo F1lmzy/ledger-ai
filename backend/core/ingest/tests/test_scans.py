@@ -2,15 +2,11 @@
 
 import asyncio
 from datetime import UTC, datetime
+from hashlib import sha256
+from io import BytesIO
 from uuid import uuid4
 
 import pytest
-
-from backend.processing import execute
-from backend.raster import receive
-from packages.contracts import DocumentRecord
-from hashlib import sha256
-from io import BytesIO
 
 from PIL import Image, ImageDraw
 from pypdf import PdfReader, PdfWriter
@@ -19,6 +15,9 @@ from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
 from backend.app import load_replay_fixtures
+from backend.processing import execute
+from backend.raster import receive
+from packages.contracts import DocumentRecord
 from backend.core.ingest.pdf import _inspect, render_page
 
 ROUTES = ["native", "scan", "blank", "table"]
@@ -151,14 +150,20 @@ async def test_reading_provenance():
 
 def test_render_protocol(tmp_path):
     data = mixed()
-    asyncio.run(execute(tmp_path, record(data), data, "render"))
-    images = receive(tmp_path)
+    doc = record(data)
+    asyncio.run(execute(tmp_path, doc, data, "render"))
+    with pytest.raises(ValueError, match="job mismatch"):
+        receive(tmp_path, record(data), data)
+    with pytest.raises(ValueError, match="job mismatch"):
+        receive(tmp_path, doc, b"wrong")
+    images = receive(tmp_path, doc, data)
     assert list(images) == [2, 4]
     image, png = images[2]
     assert image.rotation == 90 and image.crop == (32, 16, 288, 272)
     for change in ({"width": 1}, {"size": 4}, {"digest": "f" * 64}):
         with pytest.raises(ValueError):
             image.model_copy(update=change).verify(png)
-    (tmp_path / "result").write_text('{"count":257,"images":[]}')
+    result = tmp_path / "result"
+    result.write_text(result.read_text().replace('"count":4', '"count":257'))
     with pytest.raises(ValueError):
-        receive(tmp_path)
+        receive(tmp_path, doc, data)

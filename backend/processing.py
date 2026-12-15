@@ -114,7 +114,9 @@ def isolated_ingest(store):
                     INDEX.validate_json, output(root / "result")
                 )
                 if (
-                    item.document.matter_id != doc.matter_id
+                    item.document.id != doc.id
+                    or item.document.head_version_id != doc.head_version_id
+                    or item.document.matter_id != doc.matter_id
                     or item.document.role != doc.role
                     or item.document.filename != doc.filename
                 ):

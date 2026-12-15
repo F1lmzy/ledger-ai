@@ -49,7 +49,7 @@ async def prepare(doc, data, destination):
         root = Path(directory)
         await execute(root, doc, data, "render")
         try:
-            images = receive(root)
+            images = receive(root, doc, data)
         except (ValueError, OSError):
             raise HTTPException(422, "Invalid scan output") from None
 

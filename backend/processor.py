@@ -68,7 +68,7 @@ def main(action):
     if action == "render":
         from backend.raster import render
 
-        result = render(data)
+        result = render(data, doc)
     elif action == "index":
         if Path("transcripts").exists():
             import json

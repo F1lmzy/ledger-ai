@@ -5,6 +5,7 @@ from hashlib import sha256
 from math import ceil
 from pathlib import Path
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -45,14 +46,23 @@ class Raster(BaseModel):
 
 class Manifest(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
+    document: UUID
+    version: UUID
+    source: str = Field(pattern="^[0-9a-f]{64}$")
     count: int = Field(ge=1, le=MAX_PAGES)
     images: list[Raster] = Field(max_length=MAX_PAGES)
 
 
-def receive(root):
+def receive(root, doc, data):
     from backend.processing import output
 
     manifest = Manifest.model_validate_json(output(root / "result", 128 << 10))
+    if (
+        manifest.document != doc.id or manifest.version != doc.head_version_id
+        or manifest.source != sha256(data).hexdigest()
+    ):
+        raise ValueError("Render job mismatch")
+
     images = {}
     remaining = MAX_BYTES
     for image in manifest.images:
@@ -65,14 +75,15 @@ def receive(root):
     return images
 
 
-def render(data):
+def render(data, doc):
     import pypdfium2
     from PIL import Image
     from io import BytesIO
     from backend.core.ingest.pdf import _inspect, render_page
 
     with pypdfium2.PdfDocument(data) as pdf:
-        manifest = Manifest(count=len(pdf), images=[])
+        manifest = Manifest(count=len(pdf), images=[], document=doc.id,
+                            version=doc.head_version_id, source=sha256(data).hexdigest())
     remaining = MAX_BYTES
     for info in _inspect(data):
         if not info["ocr"]:
