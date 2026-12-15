@@ -17,6 +17,7 @@ import type * as C from "../../packages/contracts/ts/contracts";
 import { api, lookup, upload } from "./api";
 import { Paper, Facts, Issues } from "./Drawer";
 import type { ProposalSet } from "./IssueActions";
+import { Queue } from "./Queue";
 import { Source } from "./Source";
 import { Editor, type OfficeSession } from "./Editor";
 import { ReviewHistory, type History } from "./History";
@@ -290,6 +291,7 @@ const tabs = {
   Activity: Activity,
   Files: Files,
   History: BookOpen,
+  Queue: BookOpen,
 };
 type Tab = keyof typeof tabs | "Citation";
 function Workspace({ mid }: { mid: string }) {
@@ -812,6 +814,7 @@ function Workspace({ mid }: { mid: string }) {
                 openHistory={() => setTab("History")}
               />
             )}
+            {tab === "Queue" && <Queue mid={mid} jump={jump} refresh={refresh} />}
             {tab === "History" &&
               (history && current && version ? (
                 <ReviewHistory
