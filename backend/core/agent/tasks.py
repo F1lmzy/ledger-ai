@@ -57,12 +57,13 @@ def local_replay(plan, row):
 
 async def task(plan, row, instruction, policy, authorize, provider):
     scratch = Plan(plan.agent, plan.target)
-    await research(scratch, row.copy(), instruction, policy, authorize, provider)
+    slot = row.copy()
+    await research(scratch, slot, instruction, policy, authorize, provider)
     for q, _, accepted in scratch.pending:
         if accepted:
             return {"proposal": q.model_dump_json()}
     if scratch.rejected:
-        return {"rejection": scratch.rejected[-1]["code"]}
+        return {"rejection": scratch.rejected[-1]["code"], "cascade": slot.get("cascade")}
     return {"rejection": "MISSING_CITATION"}
 
 
@@ -83,4 +84,6 @@ async def process(plan, instruction, policy, checkpoint, provider_factory=local_
         result = await checkpoint(key, run)
         error = result.get("rejection") or propose(plan, row, result["proposal"])
         if error:
+            if result.get("cascade"):
+                row["cascade"] = result["cascade"]
             review(plan, row, error)

@@ -75,9 +75,14 @@ def propose(plan, row, args):
                 return "CASCADE_WARNING"
     error = validate(plan, row, q)
     if not error:
-        candidate = row.copy()
-        plan.rows.append(candidate)
-        plan.queue(q, candidate, None, origin="planner")
+        if q.is_assumption:
+            q.reason = f"Counsel authorized {q.expected_substring}: {q.replacement_text}"
+        if any(existing is row for _, _, existing in plan.pending):
+            row = row.copy()
+            plan.rows.append(row)
+        elif not any(existing is row for existing in plan.rows):
+            plan.rows.append(row)
+        plan.queue(q, row, None, origin="planner")
     return error
 
 
@@ -97,11 +102,16 @@ async def research(plan, row, instruction, policy, authorize, provider):
     rejection = None
     for _ in range(4):
         msg = await word_turn(policy, authorize, provider, messages, tools)
-        calls = msg.get("tool_calls") or []
-        if len(calls) != 1:
+        calls = msg.get("tool_calls") if isinstance(msg, dict) else None
+        if not isinstance(calls, list) or len(calls) != 1:
             break
-        fn = calls[0]["function"]
-        args = fn["arguments"]
+        call = calls[0]
+        if not isinstance(call, dict) or not isinstance(call.get("id"), str):
+            break
+        fn = call.get("function")
+        if not isinstance(fn, dict) or not isinstance(fn.get("name"), str):
+            break
+        args = fn.get("arguments")
         if not isinstance(args, str) or len(args) > 4096:
             break
         if fn["name"] == REDLINE:

@@ -181,6 +181,8 @@ class Pipeline(DraftingAgent):
         edits = []
         for q, message, row in plan.pending:
             if id(q) in failures:
+                if row is not None:
+                    row["disposition"] = "CONFLICT_REQUIRES_COUNSEL"
                 plan.rejected.append(
                     dict(code=failures[id(q)], anchor=str(q.anchor_id))
                 )
@@ -194,8 +196,6 @@ class Pipeline(DraftingAgent):
                 if getattr(q, "is_assumption", False):
                     row["disposition"] = "EXPLICIT_ASSUMPTION"
                 row["replacement"] = q.replacement_text
-                if "candidate" in row:
-                    row["candidate"]["disposition"] = row["disposition"]
                 edits.append(
                     dict(
                         **row,
@@ -203,6 +203,9 @@ class Pipeline(DraftingAgent):
                         citations=[self.citation(r) for r in q.citations],
                     )
                 )
+        for row in plan.rows:
+            if "candidate" in row:
+                row["candidate"]["disposition"] = row["disposition"]
         for entry in plan.rejected:
             self.emit(EventType.EDIT_REJECTED, entry)
         metadata = dict(coverage=plan.rows, edits=edits, rejected=plan.rejected)

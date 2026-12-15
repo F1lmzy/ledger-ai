@@ -333,3 +333,10 @@ def test_nested_election_and_repeated_slots_roundtrip(matter):
     assert first["offset"] < election["offset"] < second["offset"]
     assert election["kind"] == "optional_block"
     assert election["end"] == second["end"] + 1 == template.index("; end")
+
+
+def test_malformed_repair_stops_with_open_item(matter):
+    plan, _ = replay(matter, "Ash shall pay $[cash].", "Ash investment: $50.",
+                     lambda a, s: [replacement(a, s, quote="wrong"), {"tool_calls": [{}]}])
+    assert plan.rejected[-1]["code"] == "QUOTE_MISMATCH"
+    assert not any(row for _, _, row in plan.pending)
