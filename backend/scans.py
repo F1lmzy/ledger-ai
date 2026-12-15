@@ -21,10 +21,10 @@ from backend.workflows.vision import LiveUnavailable, settings
 registration = ContextVar("registration", default=None)
 
 
-async def prepare(doc, data, destination):
+async def prepare(doc, data, destination, *, index_root=None):
     ticket = registration.get()
     if not ticket or not doc.filename.lower().endswith(".pdf"):
-        return
+        return False
     token = ticket["token"]
 
     async def authorize(conn):
@@ -44,11 +44,20 @@ async def prepare(doc, data, destination):
     async with connect() as conn:
         policy = await authorize(conn)
     if policy.ocr == "replay":
-        return
+        return False
+    action = "index_or_render" if index_root is not None else "render"
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
-        async with capacity.reserve():
-            await execute(root, doc, data, "render")
+        try:
+            async with capacity.reserve():
+                await execute(root, doc, data, action)
+        except TimeoutError:
+            raise HTTPException(503, "Processor busy") from None
+        if index_root is not None and (root / "report").exists() and (root / "report").read_bytes() == b"index":
+            (root / "result").replace(index_root / "result")
+            for blob in root.glob("blob-*"):
+                blob.replace(index_root / blob.name)
+            return True
         try:
             images = receive(root, doc, data)
         except (ValueError, OSError):
@@ -67,3 +76,4 @@ async def prepare(doc, data, destination):
         except (Denied, PermissionError):
             raise HTTPException(409, "OCR permission changed") from None
     destination.write_bytes(json.dumps(results, ensure_ascii=False).encode())
+    return False

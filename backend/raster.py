@@ -99,7 +99,7 @@ def receive(root, doc, data):
     return images
 
 
-def render(data, doc):
+def render(data, doc, pages=None):
     import pypdfium2
     from PIL import Image
     from io import BytesIO
@@ -109,7 +109,7 @@ def render(data, doc):
         manifest = Manifest(count=len(pdf), images=[], document=doc.id,
                             version=doc.head_version_id, source=sha256(data).hexdigest())
     remaining = MAX_BYTES
-    for info in _inspect(data):
+    for info in (pages if pages is not None else _inspect(data)):
         if not info["ocr"]:
             continue
         n = info["page"]

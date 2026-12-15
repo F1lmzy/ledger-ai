@@ -17,6 +17,17 @@ from .vision import TOKENS, infer, settings
 LIMIT = Limits(seconds=600, calls=16, tokens=16 * TOKENS, micros=2_000_000)
 OCR_HTTP_LIMIT_MS = 55_000.0
 _warm_hosts: set[str] = set()
+_ocr_semaphores: dict[int, asyncio.Semaphore] = {}
+
+
+def _ocr_slots() -> asyncio.Semaphore:
+    loop_id = id(asyncio.get_running_loop())
+    sem = _ocr_semaphores.get(loop_id)
+    if sem is None:
+        limit = max(1, min(16, int(os.getenv("OCR_CONCURRENCY", "6"))))
+        sem = asyncio.Semaphore(limit)
+        _ocr_semaphores[loop_id] = sem
+    return sem
 
 
 def identity(token, policy, digest, host, revision):
@@ -58,43 +69,47 @@ async def reserve(conn, token, key, rate):
 async def transcribe(token, policy, digest, png, check, dispatch=infer):
     host, revision, _, rate = settings(policy.ocr)
     key = identity(token, policy, digest, host, revision)
-    async with connect() as conn:
-        await conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (key,))
-        async with connect() as billing:
-            cached, timeout = await reserve(billing, token, key, rate)
 
-        async def authorize():
-            return await check(conn)
+    async def authorize():
+        async with connect() as auth_conn:
+            return await check(auth_conn)
 
-        if cached is not None:
-            if await authorize() != policy:
-                raise PermissionError
-            tel.emit("ocr.page", "ok", work_kind="ocr_page", reason="duplicate")
-            return cached
-        warmth = "warm" if host in _warm_hosts else "cold"
-        started = time.monotonic()
-        try:
+    # Reserve billing in a short transaction; never hold a DB connection across remote OCR I/O.
+    async with connect() as billing:
+        cached, timeout = await reserve(billing, token, key, rate)
+
+    if cached is not None:
+        if await authorize() != policy:
+            raise PermissionError
+        tel.emit("ocr.page", "ok", work_kind="ocr_page", reason="duplicate")
+        return cached
+
+    warmth = "warm" if host in _warm_hosts else "cold"
+    started = time.monotonic()
+    try:
+        async with _ocr_slots():
             async with asyncio.timeout(timeout):
                 raw, usage = await dispatch(policy, png, authorize)
-        except TimeoutError:
-            elapsed_ms = (time.monotonic() - started) * 1000.0
-            tel.metrics.observe("ledger_ocr_page_latency_ms", elapsed_ms, work_kind="ocr_page", warmth=warmth)
-            tel.metrics.inc("ledger_ocr_over_http_limit_total", work_kind="ocr_page", warmth=warmth)
-            tel.emit("ocr.page", "timeout", duration_ms=elapsed_ms, work_kind="ocr_page", warmth=warmth)
-            raise
+    except TimeoutError:
         elapsed_ms = (time.monotonic() - started) * 1000.0
-        _warm_hosts.add(host)
-        settled = usage * rate
         tel.metrics.observe("ledger_ocr_page_latency_ms", elapsed_ms, work_kind="ocr_page", warmth=warmth)
-        tel.metrics.gauge("ledger_ocr_http_limit_ratio", round(elapsed_ms / OCR_HTTP_LIMIT_MS, 4), warmth=warmth)
-        if elapsed_ms >= OCR_HTTP_LIMIT_MS:
-            tel.metrics.inc("ledger_ocr_over_http_limit_total", work_kind="ocr_page", warmth=warmth)
-        tel.metrics.inc("ledger_inference_tokens_total", usage, work_kind="ocr_page")
-        tel.metrics.inc("ledger_inference_settled_micros_total", settled, work_kind="ocr_page")
-        tel.emit("ocr.page", "ok", duration_ms=elapsed_ms, work_kind="ocr_page", warmth=warmth,
-                 fields={"tokens": usage, "settled_micros": settled, "over_http_limit": elapsed_ms >= OCR_HTTP_LIMIT_MS})
+        tel.metrics.inc("ledger_ocr_over_http_limit_total", work_kind="ocr_page", warmth=warmth)
+        tel.emit("ocr.page", "timeout", duration_ms=elapsed_ms, work_kind="ocr_page", warmth=warmth)
+        raise
+    elapsed_ms = (time.monotonic() - started) * 1000.0
+    _warm_hosts.add(host)
+    settled = usage * rate
+    tel.metrics.observe("ledger_ocr_page_latency_ms", elapsed_ms, work_kind="ocr_page", warmth=warmth)
+    tel.metrics.gauge("ledger_ocr_http_limit_ratio", round(elapsed_ms / OCR_HTTP_LIMIT_MS, 4), warmth=warmth)
+    if elapsed_ms >= OCR_HTTP_LIMIT_MS:
+        tel.metrics.inc("ledger_ocr_over_http_limit_total", work_kind="ocr_page", warmth=warmth)
+    tel.metrics.inc("ledger_inference_tokens_total", usage, work_kind="ocr_page")
+    tel.metrics.inc("ledger_inference_settled_micros_total", settled, work_kind="ocr_page")
+    tel.emit("ocr.page", "ok", duration_ms=elapsed_ms, work_kind="ocr_page", warmth=warmth,
+             fields={"tokens": usage, "settled_micros": settled, "over_http_limit": elapsed_ms >= OCR_HTTP_LIMIT_MS})
+    async with connect() as conn:
         await conn.execute(
             """UPDATE ocr_calls SET raw=%s, usage_tokens=%s
             WHERE token=%s AND request_id=%s""", (raw.encode(), usage, token, key),
         )
-        return raw
+    return raw

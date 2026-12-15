@@ -21,7 +21,8 @@ RESULTS = {
     "preview": "calculation",
     "pdf_check": "digest",
     "probe": "capabilities",
-    "index": "index", "render": "rasters", "distribution": "pdf",
+    "index": "index", "render": "rasters", "index_or_render": "index_or_render",
+    "distribution": "pdf",
     "pdf": "pdf", "docx": "docx", "workbook": "xlsx",
 }
 INPUTS = {"input", "document", "operation", "transcripts", "candidate"}

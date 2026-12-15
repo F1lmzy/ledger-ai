@@ -6,6 +6,7 @@ import {
   type WorkflowStep,
 } from "cloudflare:workers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { accessToken } from "./auth";
 import { acceptedToken, deliver, recover } from "./ingestion";
 import { classifyRoute, correlationId, defaultEmit, observeResponse, safeEmit, statusClass } from "./telemetry";
 
@@ -62,6 +63,8 @@ export class LedgerAIEngineContainer extends Container<Env> {
     LEDGER_ENV: "staging",
     USE_DURABLE_WORKFLOWS: "1",
     ASYNC_INGESTION: this.env.INGESTION_QUEUE ? "1" : "0",
+    PROCESS_LIMIT: "4",
+    OCR_CONCURRENCY: "6",
     API_APP: "backend.app:app",
     EVAL_MODE: "offline",
     STORAGE_MODE: "r2",
@@ -244,7 +247,7 @@ async function start(request: Request, env: Env) {
 
 let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
 async function authorized(request: Request, env: Env) {
-  const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
+  const assertion = accessToken(request);
   if (!assertion || !env.ACCESS_AUD || !env.ACCESS_ISSUER) return false;
   jwks ??= createRemoteJWKSet(
     new URL("/cdn-cgi/access/certs", env.ACCESS_ISSUER),
@@ -278,7 +281,7 @@ async function processJob(
   const edgeStart = Date.now();
   const cid = correlationId(request);
   const disposable = request.headers.get("X-Isolation-Disposable") === "1";
-  const slot = disposable ? jobId : `proc-slot-${parseInt(jobId[0], 16) & 1}`;
+  const slot = disposable ? jobId : `proc-slot-${parseInt(jobId[0], 16) & 3}`;
   const locationHint = env.ENGINE_LOCATION_HINT;
   const proc = locationHint
     ? env.PROCESSOR_CONTAINER.getByName(locationHint + "-" + slot, { locationHint })

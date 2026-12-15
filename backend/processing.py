@@ -87,7 +87,7 @@ def output(path, limit=512 * 1024**2):
 
 
 async def execute(root, doc, data, action):
-    from backend.sandbox import dispatch
+    from backend.sandbox import ProcessorTransientError, dispatch
 
     (root / "document").write_text(doc.model_dump_json())
     (root / "input").write_bytes(data)
@@ -118,6 +118,11 @@ async def execute(root, doc, data, action):
         raise HTTPException(
             422, "Processing deadline exceeded. Split the file and retry."
         ) from None
+    except ProcessorTransientError:
+        tel.metrics.inc("ledger_isolation_capability_failures_total", backend=backend, reason="transient")
+        tel.emit("isolation.job", "dependency_error", duration_ms=(time.monotonic() - started) * 1000.0,
+                 backend=backend, reason="transient")
+        raise HTTPException(503, "Processor temporarily unavailable") from None
     except (OSError, ValueError, EOFError, ExceptionGroup):
         tel.metrics.inc("ledger_isolation_capability_failures_total", backend=backend, reason="capability")
         tel.emit("isolation.job", "dependency_error", duration_ms=(time.monotonic() - started) * 1000.0,
@@ -239,9 +244,13 @@ def isolated_ingest(store):
 
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            await prepare(doc, data, root / "transcripts")
-            async with capacity.reserve():
-                await execute(root, doc, data, "index")
+            indexed = await prepare(doc, data, root / "transcripts", index_root=root)
+            if not indexed:
+                try:
+                    async with capacity.reserve():
+                        await execute(root, doc, data, "index")
+                except TimeoutError:
+                    raise HTTPException(503, "Processor busy") from None
             item = await asyncio.to_thread(INDEX.validate_json, output(root / "result"))
             artifacts = await asyncio.to_thread(checked_artifacts, root, item, doc)
             await store_artifacts(store, artifacts)

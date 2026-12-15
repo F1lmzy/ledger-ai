@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import gzip
 import os
 import sys
 import tempfile
@@ -82,6 +83,13 @@ async def process(request: Request):
         return Response(status_code=504)
     except (OSError, ValueError):
         return Response(status_code=422)
+    if len(result) > 16384 and "gzip" in (request.headers.get("accept-encoding") or "").lower():
+        compressed = await asyncio.to_thread(gzip.compress, result, 1)
+        return Response(
+            compressed,
+            media_type="application/octet-stream",
+            headers={"Content-Encoding": "gzip"},
+        )
     return Response(result, media_type="application/octet-stream")
 
 

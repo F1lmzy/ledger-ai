@@ -127,7 +127,7 @@ def check_queue(env, name, active=False):
         require(owners == ([env["WORKER"]] if active else []), "queue ownership")
     if active:
         settings = queue["consumers"][0]["settings"]
-        require(settings["max_concurrency"] == 2 and settings["batch_size"] == 1, "consumer limits")
+        require(settings["max_concurrency"] == 6 and settings["batch_size"] == 1, "consumer limits")
 
 
 def database(env, migrate=False, preflight=False):
@@ -176,7 +176,6 @@ def run(action, base, env, digest, path):
     sha = revision()
     cfg, target = configure_editor(base, env, digest)
     live = discover(base, env, cfg)
-    require("INGESTION_QUEUE" not in live["binding_types"], "initial queue rollout only")
     plan = scope(env, cfg, live, sha)
     message = "candidate " + sha
     wrangler(cfg, target, message, dry=True)
@@ -186,15 +185,16 @@ def run(action, base, env, digest, path):
         print("Review draft only. No approval, migration or deployment.")
         return
 
+    active_before = "INGESTION_QUEUE" in live["binding_types"]
     approval(path, plan)
-    check_queue(env, target["INGESTION_QUEUE"])
+    check_queue(env, target["INGESTION_QUEUE"], active=active_before)
     database(env, migrate=action == "migrate", preflight=action == "preflight")
     if action != "deploy":
         print("PASS: editor " + action + "; no Worker deployment")
         return
 
     require(scope(env, cfg, discover(base, env, cfg), revision()) == plan, "release drift")
-    check_queue(env, target["INGESTION_QUEUE"])
+    check_queue(env, target["INGESTION_QUEUE"], active=active_before)
     database(env)
     approval(path, plan)
     wrangler(cfg, target, message)

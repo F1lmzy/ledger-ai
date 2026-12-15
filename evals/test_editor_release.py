@@ -129,7 +129,7 @@ def test_queue_ownership_and_limits(pilot, monkeypatch):
         with pytest.raises(ValueError, match="ownership"):
             editor.check_queue(pilot[1], name)
         queue["producers"][0]["script"] = "ledger-ai-cand"
-        settings = dict(max_concurrency=2, batch_size=1)
+        settings = dict(max_concurrency=6, batch_size=1)
         queue.update(consumers_total_count=1, consumers=[dict(service="ledger-ai-cand", settings=settings)])
         editor.check_queue(pilot[1], name, active=True)
         settings["max_concurrency"] = 10

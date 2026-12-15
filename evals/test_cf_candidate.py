@@ -46,7 +46,7 @@ def test_ingestion_is_opt_in_and_scoped_to_candidate():
     cfg = configure(base, env)
     assert cfg["vars"]["ENGINE_LOCATION_HINT"] == "weur"
     consumer, = cfg["queues"]["consumers"]
-    assert consumer["max_batch_size"] == 1 and consumer["max_concurrency"] == 2
+    assert consumer["max_batch_size"] == 1 and consumer["max_concurrency"] == 6
     assert consumer["queue"] == cfg["queues"]["producers"][0]["queue"]
     with pytest.raises(ValueError):
         configure(base, dict(env, INGESTION_QUEUE="serving-ingestion"))

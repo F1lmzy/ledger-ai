@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Component, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { api } from "./api";
 import type {
   EditorConfigRequest,
@@ -35,7 +35,28 @@ function loadOffice(server: string) {
   }));
 }
 
-export function Editor({
+class EditorBoundary extends Component<
+  { close: () => void; children: ReactNode },
+  { crashed: boolean }
+> {
+  state = { crashed: false };
+  static getDerivedStateFromError() {
+    return { crashed: true };
+  }
+  render() {
+    if (this.state.crashed) {
+      return (
+        <div role="alert">
+          ONLYOFFICE encountered a rendering error.{" "}
+          <button onClick={this.props.close}>Return to review</button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function EditorView({
   session,
   close,
 }: {
@@ -46,25 +67,44 @@ export function Editor({
     "loading",
   );
   const [detail, setDetail] = useState("");
+  const hostRef = useRef<HTMLDivElement>(null);
+  const mountId = "office-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
+
   useEffect(() => {
     let stopped = false;
     let instance: EditorInstance | undefined;
+    const host = hostRef.current;
+    if (!host) return;
+    // ONLYOFFICE replaces the target element with an iframe via replaceChild.
+    // Keep it inside an unmanaged host so React never reconciles replaced nodes.
+    host.replaceChildren();
+    const target = document.createElement("div");
+    target.id = mountId;
+    target.className = "h-full w-full";
+    host.append(target);
+
     async function open() {
       const { config, document_server_url, token } =
         await api<EditorConfigResponse>("editor/config", session);
       if (stopped) return;
       await loadOffice(document_server_url);
       if (!stopped)
-        instance = new window.DocsAPI!.DocEditor("office", {
+        instance = new window.DocsAPI!.DocEditor(mountId, {
           ...config,
           width: "100%",
           height: "100%",
           token,
           events: {
-            onDocumentReady: () => setStatus("ready"),
+            onDocumentReady: () => {
+              if (!stopped) setStatus("ready");
+            },
             onError: (ev?: { data?: { errorDescription?: string } }) => {
-              setDetail(ev?.data?.errorDescription?.replace(/<[^>]+>/g, " ") || "");
-              setStatus("error");
+              if (!stopped) {
+                setDetail(
+                  ev?.data?.errorDescription?.replace(/<[^>]+>/g, " ") || "",
+                );
+                setStatus("error");
+              }
             },
           },
         });
@@ -77,23 +117,43 @@ export function Editor({
     });
     return () => {
       stopped = true;
-      instance?.destroyEditor();
+      try {
+        instance?.destroyEditor();
+      } catch {
+        // Ignore cleanup errors if the iframe already detached.
+      }
+      host.replaceChildren();
     };
-  }, [session]);
+  }, [session, mountId]);
+
   return (
-    <div className="relative h-full min-h-[75vh] bg-white">
+    <div className="relative h-[75vh] min-h-[75vh] w-full bg-white">
       {status === "loading" && (
-        <div className="absolute top-0 z-10 pointer-events-none" role="status">
+        <div className="absolute top-0 left-0 right-0 z-10 pointer-events-none" role="status">
           Opening ONLYOFFICE…
         </div>
       )}
       {status === "error" && (
-        <div role="alert">
+        <div className="relative z-10" role="alert">
           ONLYOFFICE unavailable.{detail ? " " + detail : ""}{" "}
           <button onClick={close}>Return to review</button>
         </div>
       )}
-      <div id="office" className="h-full min-h-[75vh]" />
+      <div ref={hostRef} className="h-full min-h-[75vh] w-full" />
     </div>
+  );
+}
+
+export function Editor({
+  session,
+  close,
+}: {
+  session: OfficeSession;
+  close: () => void;
+}) {
+  return (
+    <EditorBoundary close={close}>
+      <EditorView session={session} close={close} />
+    </EditorBoundary>
   );
 }

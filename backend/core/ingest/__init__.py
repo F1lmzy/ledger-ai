@@ -84,12 +84,13 @@ async def ingest_document(
     excel_engine: ExcelEngine | None = None,
     blob_store: BlobStore | None = None,
     audit_provider: LLMProvider | None = None,
+    inspected_pages: list[dict[str, Any]] | None = None,
 ) -> IngestionResult:
     ext = validate_upload(filename, data, mime_type)
     artifacts = {}
     if ext == "pdf":
         spans, inventory = await pdf(
-            data, version_id, ocr_client, blob_store, artifacts
+            data, version_id, ocr_client, blob_store, artifacts, pages=inspected_pages
         )
     else:
         parts = await asyncio.to_thread(read_package, data, ext)

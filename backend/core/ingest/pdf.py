@@ -265,8 +265,9 @@ async def _ocr_spans(data, info, version, client, store, artifacts):
     return spans
 
 
-async def pdf(data, version, client, store, artifacts):
-    pages = await asyncio.to_thread(_inspect, data)
+async def pdf(data, version, client, store, artifacts, *, pages=None):
+    if pages is None:
+        pages = await asyncio.to_thread(_inspect, data)
     repeated = Counter()
     for p in pages:
         repeated.update({s for s, _, low in p["lines"] if low})

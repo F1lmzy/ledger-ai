@@ -162,6 +162,24 @@ def main(action):
         from backend.raster import render
 
         result = render(data, doc)
+    elif action == "index_or_render":
+        from backend.core.ingest.pdf import _inspect
+        from backend.raster import render
+
+        pages = _inspect(data)
+        if any(info["ocr"] for info in pages):
+            Path("report").write_bytes(b"rasters")
+            result = render(data, doc, pages=pages)
+        else:
+            blobs = MemoryBlobStore()
+            from backend.core.excel import ExcelEngine
+
+            ingest = make_ingest(blobs, ocr, ExcelEngine())
+            item = asyncio.run(ingest(doc, data, inspected_pages=pages))
+            for key, raw in blobs._data.items():
+                Path("blob-" + key).write_bytes(raw)
+            Path("report").write_bytes(b"index")
+            result = INDEX.dump_json(item)
     elif action == "index":
         if Path("transcripts").exists():
             import json

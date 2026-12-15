@@ -12,6 +12,10 @@ from backend.frames import HEADER, MAX_OUTPUT, MAX_REQUEST, OUTPUT, header, rece
 LIMIT = 240
 
 
+class ProcessorTransientError(OSError):
+    """Retryable transport or upstream 5xx error from the isolated processor."""
+
+
 def command(name):
     image = os.getenv("PROCESSOR_IMAGE", "ledger-processor:6a")
     return [
@@ -83,6 +87,7 @@ async def dispatch_http(root, url: str) -> None:
     headers = {
         "Authorization": "Bearer " + token,
         "Content-Type": "application/octet-stream",
+        "Accept-Encoding": "gzip",
     }
     from backend import access
 
@@ -98,9 +103,11 @@ async def dispatch_http(root, url: str) -> None:
     except httpx.TimeoutException as exc:
         raise TimeoutError("Cloudflare processor deadline exceeded") from exc
     except httpx.HTTPError as exc:
-        raise OSError("Cloudflare processor transport failed") from exc
+        raise ProcessorTransientError("Cloudflare processor transport failed") from exc
     if res.status_code == 504:
         raise TimeoutError("Cloudflare processor timed out")
+    if res.status_code >= 500 or res.status_code == 429:
+        raise ProcessorTransientError(f"Cloudflare processor status {res.status_code}")
     if res.status_code != 200:
         raise OSError(f"Cloudflare processor status {res.status_code}")
     await asyncio.to_thread(unpack_results, res.content, root)

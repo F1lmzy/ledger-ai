@@ -207,7 +207,12 @@ def make_ingest(
     ocr_client: GraniteOcrClient,
     excel_engine: ExcelEngine,
 ):
-    async def ingest(doc: d.DocumentRecord, data: bytes) -> IndexedDocument:
+    async def ingest(
+        doc: d.DocumentRecord,
+        data: bytes,
+        *,
+        inspected_pages: list[dict[str, Any]] | None = None,
+    ) -> IndexedDocument:
         if not doc.head_version_id:
             raise HTTPException(422, "Document version required")
         try:
@@ -219,6 +224,7 @@ def make_ingest(
                 ocr_client=ocr_client,
                 excel_engine=excel_engine,
                 blob_store=store,
+                inspected_pages=inspected_pages,
             )
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc

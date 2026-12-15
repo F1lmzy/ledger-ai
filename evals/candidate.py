@@ -60,7 +60,7 @@ def configure(base, env):
             "producers": [{"binding": "INGESTION_QUEUE", "queue": queue}],
             "consumers": [{
                 "queue": queue, "max_batch_size": 1, "max_batch_timeout": 1,
-                "max_concurrency": 2, "max_retries": 3, "retry_delay": 30,
+                "max_concurrency": 6, "max_retries": 3, "retry_delay": 30,
             }],
         }
     if env.get("OBSERVABILITY_ENABLED") == "1":
