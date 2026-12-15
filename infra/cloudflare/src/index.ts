@@ -19,6 +19,9 @@ interface Env {
   PUBLIC_URL: string;
   DATABASE_URL: string;
   EXPECTED_PROJECT?: string;
+  PROCESSOR_HOST?: string;
+  PROCESSOR_IDENTITY?: string;
+  PROCESSOR_PEER_CA?: string;
   STEP_TOKEN: string;
   WORKFLOW_TOKEN: string;
   OFFICE_FETCH_TOKEN: string;
@@ -45,6 +48,10 @@ export class LedgerAIEngineContainer extends Container<Env> {
     ONLYOFFICE_INTERNAL_URL: this.env.ONLYOFFICE_PUBLIC_URL || "",
     DATABASE_URL: this.env.DATABASE_URL,
     EXPECTED_PROJECT: this.env.EXPECTED_PROJECT || "",
+    PROCESSOR_HOST: this.env.PROCESSOR_HOST || "",
+    PROCESSOR_IDENTITY: this.env.PROCESSOR_IDENTITY || "",
+    PROCESSOR_PEER_CA: this.env.PROCESSOR_PEER_CA || "",
+    PROCESSOR_CANARY: "synthetic",
     STEP_TOKEN: this.env.STEP_TOKEN,
     WORKFLOW_TOKEN: this.env.WORKFLOW_TOKEN,
     ACCESS_ISSUER: this.env.ACCESS_ISSUER,

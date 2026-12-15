@@ -51,6 +51,20 @@ def test_partial_approval():
     assert not capabilities({"distribution_previews.id"})["009"]
 
 
+def test_missing_launcher(monkeypatch):
+    import asyncio
+    from fastapi import HTTPException
+    from backend.probe import ready
+
+    monkeypatch.setenv("EXPECTED_PROJECT", "synthetic")
+    monkeypatch.delenv("PROCESSOR_HOST", raising=False)
+    monkeypatch.delenv("PROCESSOR_SOCKET", raising=False)
+    monkeypatch.setattr("backend.probe._valid_until", 0)
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(ready())
+    assert error.value.status_code == 503
+
+
 def test_candidate():
     dsn = "postgresql://role.{}@region.pooler.supabase.com/postgres"
     base = dict(PUBLIC_URL="https://test", ACCESS_AUD="old", DATABASE_URL=dsn.format("a"*20))

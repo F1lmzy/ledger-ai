@@ -41,6 +41,15 @@ async def health():
         rows = await (await db.execute(COLUMNS)).fetchall()
         if not all(capabilities({row["capability"] for row in rows}).values()):
             raise HTTPException(503, "Incomplete database upgrade")
+        if os.getenv("EXPECTED_PROJECT"):
+            unsafe = await db.execute("""
+                SELECT 1 FROM organizations WHERE provider <> 'offline' OR ocr_provider <> 'offline'
+                UNION ALL SELECT 1 WHERE has_table_privilege('distribution_approvals','DELETE')
+                OR has_any_column_privilege('distribution_approvals','UPDATE')
+                OR NOT has_table_privilege('distribution_approvals','INSERT')
+            """)
+            if await unsafe.fetchone():
+                raise HTTPException(503, "Unsafe rehearsal policy or privileges")
     if isinstance(store, LocalBlobStore):
         store.root.mkdir(parents=True, exist_ok=True)
         if not os.access(store.root, os.R_OK | os.W_OK):

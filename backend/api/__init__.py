@@ -1,4 +1,5 @@
 import asyncio
+import os
 from datetime import timedelta
 from hashlib import sha256
 from uuid import UUID, uuid4
@@ -40,6 +41,10 @@ def create_app(services=None, *, state=None):
 
     @asynccontextmanager
     async def lifespan(app):
+        if durable and os.getenv("EXPECTED_PROJECT"):
+            from backend.workflows.server import health
+
+            await health()
         dispatcher = (
             asyncio.create_task(svc.workflows.dispatch_pending()) if durable else None
         )
