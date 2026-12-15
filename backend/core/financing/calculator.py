@@ -101,6 +101,12 @@ def calculate_financing(
         if reserve < options:
             errors.append("RESERVE_BELOW_OPTIONS")
 
+        if errors:
+            return blocked()
+        if inputs.convertibles and common + reserve == 0:
+            errors.append("ZERO_SAFE_CAPITALIZATION")
+            return blocked()
+
         committed = step("committed_cash_total", "sum(committed_cash)", {c.commitment_id: c.committed_amount.value for c in inputs.committed_cash}, inputs.committed_cash_total())
         principal_tot = inputs.converted_principal_total()
         safe_dil, safe_denom = Decimal("0"), common + reserve
@@ -126,6 +132,9 @@ def calculate_financing(
             return blocked()
 
         pre_new = common + options + sum(safe_shares.values(), Decimal("0"))
+        if pre_new == 0:
+            errors.append("ZERO_FD_CAPITALIZATION")
+            return blocked()
         fd = step("post_closing_fd", "(common + options + safe_shares) / residual_fraction", {"pre_new": pre_new, "residual": residual}, pre_new / residual)
         price = step("cash_share_price", "post_money / post_closing_fd", {"post_money": post, "fd": fd}, post / fd)
         if any(sp > price for sp in safe_prices.values()):
@@ -140,7 +149,10 @@ def calculate_financing(
         pool_inc = step("pool_increase", "target_available_pool - existing_unallocated", {"target_pool": target_pool, "existing_unallocated": existing_unalloc}, target_pool - existing_unalloc)
         new_reserve = step("new_plan_reserve", "plan_reserve + pool_increase", {"reserve": reserve, "pool_increase": pool_inc}, reserve + pool_inc)
 
-        base_keys = ["common_outstanding", "options_outstanding", "plan_reserve", "post_money", "pool_percent"]
+        base_keys = [
+            inputs.common_outstanding.key, inputs.options_outstanding.key, inputs.plan_reserve.key,
+            inputs.post_money_valuation.key, inputs.target_pool_percent.key,
+        ]
         safe_keys = [k for c in inputs.convertibles for k in (c.principal.key, c.valuation_cap.key)]
         cash_keys = [c.committed_amount.key for c in inputs.committed_cash]
         allocs = [
@@ -157,7 +169,7 @@ def calculate_financing(
                 security_class=conv.security_class, converted_principal=conv.principal.value,
                 price_per_share=safe_prices[conv.instrument_id], exact_shares=safe_shares[conv.instrument_id],
                 ownership_fraction=safe_shares[conv.instrument_id] / fd,
-                input_keys=list(dict.fromkeys(["common_outstanding", "plan_reserve"] + safe_keys)),
+                input_keys=list(dict.fromkeys([inputs.common_outstanding.key, inputs.plan_reserve.key] + safe_keys)),
             )
             for conv in inputs.convertibles
         ]
