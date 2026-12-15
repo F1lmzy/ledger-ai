@@ -622,8 +622,10 @@ def scenario(root, pg, drill=None):
     )
     assert partner.get(exported["download_url"]).content.startswith(b"PK")
     assert not sql("SELECT seq FROM audit_log WHERE action LIKE '%%CANARY%%'")
-    elapsed = round(time.monotonic() - t, 2)
     assert partner.get("/api/download/" + source_vid).content == data
+    if drill:
+        drill.finish()
+    elapsed = round(time.monotonic() - t, 2)
     orphan = asyncio.run(store.put_bytes(b"uncommitted"))
     op(ops.collect, store, True)
     assert asyncio.run(store.exists(orphan.sha256))

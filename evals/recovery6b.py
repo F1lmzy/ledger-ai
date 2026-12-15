@@ -64,6 +64,8 @@ class Drill:
                 "--no-owner", "--no-acl", "-1", "-d", "ledger", data=raw)
 
     def restore(self, root, partner, alder):
+        # Simulated cut: all source document and control writes have stopped.
+        cut = time.time()
         control = root / "latest"
         op(vault.export, control)
         final = sql("SELECT count(*) FROM document_versions")[0][0]
@@ -85,8 +87,15 @@ class Drill:
         (root / "offline").rename(key)
         start = time.monotonic()
         self.report = attempt(control)
+        snapshot = backup.manifest(self.folder, vault.key("BACKUP"))["started"]
+        self.report.update(
+            snapshot_to_cut_s=round(cut - snapshot, 3),
+            actions=["directory and hold review", "fresh service credentials",
+                     "independent host and bucket drill", "operator cutover"],
+        )
         self.report["simulation"] = "same host, separate PostgreSQL and local volume"
         restored = sql("SELECT count(*) FROM document_versions")[0][0]
+        self.report.update(snapshot_versions=self.before, restored_versions=restored)
         assert restored == self.before and final - restored == 1
         self.report["lost_versions"] = final - restored
         assert self.report["reconciled"] == 2
@@ -106,6 +115,10 @@ class Drill:
         assert client.get(doc + "/readiness").json()["status"] == "approved"
         pdf = client.get(doc + "/approved/" + key).raise_for_status()
         assert hashlib.sha256(pdf.content).hexdigest() == digest
+
+    def finish(self):
+        assert op(restore.clearance)["fresh"]
+        self.report["checks"] = "fresh, denied, held, approved, superseded, published once"
 
     def erase(self, alder):
         sql("UPDATE organizations SET retention_days=0 WHERE org='Alder'")
