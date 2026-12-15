@@ -19,6 +19,7 @@ jobs:
             infra
             frontend
             evals
+            docs
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -28,9 +29,15 @@ jobs:
           node-version: '22'
       - run: pip install -r backend/requirements.txt pytest pytest-asyncio reportlab
       - run: make processor-image
-      - run: python -m pytest -q packages/contracts/tests backend/api/tests backend/workflows/tests/test_r2.py
+      - run: python -m pytest -q packages/contracts/tests backend/api/tests backend/workflows/tests/test_r2.py backend/workflows/tests/test_workbook.py backend/workflows/tests/test_budget.py backend/workflows/tests/test_journal.py backend/workflows/tests/test_inference.py backend/workflows/tests/test_scan_journal.py backend/workflows/tests/test_vision.py backend/workflows/tests/test_crosscheck.py backend/core/ingest/tests backend/tests/test_decisions.py backend/tests/test_dependencies.py backend/tests/test_effective_facts.py backend/tests/test_proposals.py backend/tests/test_financing_calculator.py backend/tests/test_financing_review.py backend/tests/test_approval_pdf.py backend/tests/test_telemetry_canaries.py backend/tests/test_alerts.py backend/tests/test_dashboards.py evals/drafting --ignore=evals/drafting/test_durable_excel.py evals/certify
+      - run: python -m evals.drafting --out "$RUNNER_TEMP/public-drafting"
       - run: docker compose config -q && docker compose build api
-      - run: cd frontend && npm ci
+      - run: cd frontend && npm ci && npm run build
+      - name: Mocked browser UI lanes (instruction replay, disputed scan, workbook)
+        run: |
+          cd frontend
+          npx playwright install --with-deps chromium
+          npx playwright test tests/instruction.spec.ts tests/reading.spec.ts tests/workbook.spec.ts
       - run: make check-cf
       - run: cd frontend && npm audit --omit=dev --audit-level=high
       - run: cd infra/cloudflare && npm audit --omit=dev --audit-level=high
@@ -49,6 +56,7 @@ jobs:
             infra
             frontend
             evals
+            docs
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -56,9 +64,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: pip install -r backend/requirements.txt reportlab
+      - run: pip install -r backend/requirements.txt pytest pytest-asyncio reportlab
       - run: make processor-image
+      - name: Require actual 6A isolated processor probe (disabled processor fails)
+        run: PROCESSOR_CANARY=synthetic PROCESSOR_IMAGE=ledger-processor:6a python -m backend.probe
       - run: make test-phase3 PYTHON=python
+      - name: Simulated OCR durable dispatch rehearsal
+        run: python -m evals.scan_check
+      - name: 6B local recovery rehearsal
+        run: make test-recovery6b PYTHON=python
+      - name: 5B synthetic financing review
+        run: python -m evals.financing --out "$RUNNER_TEMP/solstice"
       - run: |
           export PROCESSOR_DIR="$(mktemp -d)"
           echo "PROCESSOR_DIR=$PROCESSOR_DIR" >> "$GITHUB_ENV"
