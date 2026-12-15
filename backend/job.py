@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 RESULTS = {
     "compile": "docx",
+    "verify_word": "verification",
     "probe": "capabilities",
     "index": "index", "render": "rasters", "distribution": "pdf",
     "pdf": "pdf", "docx": "docx", "workbook": "xlsx",

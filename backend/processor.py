@@ -81,6 +81,10 @@ def main(action):
         from backend.word_jobs import compile_job
 
         result = compile_job(doc, data)
+    elif action == "verify_word":
+        from backend.word_jobs import verify_job
+
+        result = verify_job(data)
     elif action == "probe":
         from backend.capabilities import challenge
 

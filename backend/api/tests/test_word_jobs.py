@@ -18,3 +18,18 @@ def test_counsel_patch():
     result = asyncio.run(patch(data, item, [q], "partner"))
     assert accept_all(result) == "Synthetic amendment"
     assert reject_all(result) == "Synthetic marker"
+
+
+def test_verifier_rejects_unmodified_candidate():
+    import pytest
+    from fastapi import HTTPException
+    from backend.processing import request
+    from backend.word_jobs import expectation
+
+    item, data = target()
+    q = proposal(item.clauses[0], "marker", "amendment")
+    check = expectation(item, [(q, "note")], {}, "ledger-ai")
+    with pytest.raises(HTTPException):
+        asyncio.run(request(
+            "verify_word", item.document, data, check.model_dump_json().encode(), data
+        ))
