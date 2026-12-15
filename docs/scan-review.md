@@ -25,6 +25,7 @@ This is not a full drafting run or an Office application test.
 | Offline repeat | bundled replay | 4 | missing scan unresolved, no network |
 | Real unseen scan (cold) | RunPod Serverless vLLM (`runpod/worker-v1-vllm:v2.33.0`, `ibm-granite/granite-docling-v2-2b`) | 2 of 4 | timed out at 55s per call (106.21s cold start on single-page probe); 2 reservations retained, unresolved warnings emitted |
 | Real unseen scan (warm) | RunPod Serverless vLLM (`runpod/worker-v1-vllm:v2.33.0`, `ibm-granite/granite-docling-v2-2b`) | 2 of 4 | 11.48s total; 295 and 294 tokens metered; 4/4 routes; borderless table parsed; rotated scan merged 4 fields into 1 full-page box (0/4 crops at IoU ≥0.8, 0/4 exact localized fields, 3/4 text substrings present, 1 of 2 similar amounts misread); live crop confirm and PNG fetch passed |
+| Live crop cross-check (paired) | RunPod Granite crops + DeepSeek API (`deepseek-flash` rev `v1`) | 3 crops | caught real misread on `mixed()` p.2 (`mismatch`, 1.47s, 474 tokens, stayed pending); confirmed 2 tight letter-exhibit amount crops (3.5–4.1 KiB PNG, `match`, 1.06–1.10s, 280–294 tokens; cached repeat 0.06s) |
 
 Gold is public development data. The scoring test also swaps amounts, removes
 a name and displaces a date. It reports zero correct and two missed regions.
@@ -51,7 +52,10 @@ Do not log raw inputs, transcripts, quotes, corrections, keys or provider errors
    approved organization. Use offline to disable. Stage a new ticket after a
    policy change. There is no automatic fallback to a different endpoint.
 4. Inspect **Issues → Inspect crop**. Lead or contributor can confirm the
-   entire transcript block or dispute it with a proposed reading. A quote
+   entire transcript block, dispute it with a proposed reading, or run an
+   advisory text-only crop cross-check (`DURABLE_OCR_CROSSCHECK_KEY` plus
+   optional `DURABLE_OCR_CROSSCHECK_HOST`, `_PATH`, `_MODEL`, `_REVISION`,
+   default `api.deepseek.com` / `deepseek-flash`). A quote match or cross-check
    match alone does not confirm an image. All OCR blocks require review,
    including names, dates and amounts. Pending and disputed blocks stay out
    of durable fact extraction and planner research. Corrections are separate
@@ -78,5 +82,9 @@ Review events live in workspaces.reviews and invalidate stale run inputs.
 - GET or POST /api/sources/{vid}/spans/{sid}/reading. GET accepts optional
   quote; POST requires the returned fingerprint, previous timestamp (at),
   action confirmed or disputed, and optionally correction on dispute.
+  POST /api/sources/{vid}/spans/{sid}/reading/crosscheck accepts fingerprint
+  for contributor/lead when org ocr_provider allows network, sends only the
+  stored crop PNG, caches per (pin, model, revision) in workspaces.reviews,
+  and never auto-confirms the span.
   A stale write returns 409. Follow resolution_json.reading and version from
   a review item. Keep the original span, version hint and quote on Word links.
