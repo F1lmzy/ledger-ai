@@ -1,0 +1,95 @@
+"""Build pending, all-or-nothing Exhibit A redlines. Never update a head."""
+
+from dataclasses import dataclass
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+from backend.core.word.batch import EmptyCell, compile_batch
+
+from .layout import locate_grid
+from .models import FinancingInputs
+from .settlement import Settlement, SettlementRow, settle
+
+
+class ProposedCell(BaseModel):
+    allocation_id: str
+    role: str
+    anchor_id: UUID
+    text: str
+    input_keys: list[str]
+
+
+class Schedule(BaseModel):
+    document_id: UUID
+    base_version_id: UUID
+    settlement: Settlement
+    cells: list[ProposedCell] = Field(default_factory=list)
+    tasks: list[str] = Field(default_factory=list)
+
+
+@dataclass
+class Candidate:
+    proposal: Schedule
+    redline: bytes | None = None
+
+
+def number(value):
+    text = format(value, ",f")
+    return text.rstrip("0").rstrip(".") if "." in text else text
+
+
+def values(row: SettlementRow):
+    a = row.allocation
+    shares = number(row.shares)
+    result = {"holder": a.holder_name, "total": shares}
+    if a.kind == "cash":
+        result.update(cash="$" + number(a.cash_amount), purchased=shares)
+    else:
+        result.update(principal="$" + number(a.converted_principal), conversion=shares)
+    return result
+
+
+def propose_schedule(data: bytes, target, deal: FinancingInputs, *, illustration=False) -> Candidate:
+    settlement = settle(deal, illustration=illustration)
+    proposal = Schedule(
+        document_id=target.document.id, base_version_id=target.document.head_version_id,
+        settlement=settlement,
+    )
+    if settlement.status != "RECONCILED":
+        proposal.tasks.append("Leave prices, purchaser shares and pool increase bracketed.")
+        return Candidate(proposal)
+    if deal.currency != "USD":
+        proposal.tasks.append("Provide a schedule denominated in " + deal.currency + ".")
+        return Candidate(proposal)
+    try:
+        grid = locate_grid(data, target)
+    except ValueError as exc:
+        proposal.tasks.append(str(exc))
+        return Candidate(proposal)
+
+    if grid.needs_address:
+        proposal.tasks.append("Confirm notice addresses for each purchaser.")
+    if len(settlement.rows) > len(grid.blanks):
+        for row in settlement.rows[len(grid.blanks):]:
+            a = row.allocation
+            proposal.tasks.append(f"Add blank Exhibit A row for {a.holder_name} ({a.allocation_id}).")
+        return Candidate(proposal)
+
+    sources = {s.key: s.evidence for s in settlement.calculation.input_traces}
+    intents = []
+    for row, cells in zip(settlement.rows, grid.blanks):
+        a = row.allocation
+        refs = [ref for k in a.input_keys for ref in sources[k]]
+        note = f"Exhibit A — {a.allocation_id}, {a.security_class} at ${number(a.price_per_share)}"
+        note += "".join(f"\n{r.filename} {r.locator}: {r.quote}" for r in refs)
+        for role, value in values(row).items():
+            proposal.cells.append(ProposedCell(
+                allocation_id=a.allocation_id, role=role, anchor_id=cells[role],
+                text=value, input_keys=a.input_keys,
+            ))
+            intents.append((EmptyCell(cells[role], value, refs), note))
+    redline, failures = compile_batch(data, target, intents)
+    if failures:
+        raise ValueError("Reject partial Exhibit A batch")
+    return Candidate(proposal, redline)
