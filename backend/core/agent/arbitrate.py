@@ -28,8 +28,9 @@ def reconcile(plan):
     notes = [x for x in plan.pending if x[2] is None]
     edits = [x for x in plan.pending if x[2] is not None]
     plan.pending = notes
-    key = lambda x: str(x[0].anchor_id)
-    for _, items in groupby(sorted(edits, key=key), key):
+    group_key = lambda x: (x[2]["paragraph"], str(x[0].anchor_id))
+    sort_key = lambda x: (x[2]["paragraph"], str(x[0].anchor_id), x[2]["offset"])
+    for _, items in groupby(sorted(edits, key=sort_key), group_key):
         unique = {}
         for item in items:
             q, _, row = item

@@ -362,3 +362,18 @@ def test_restriction_suppresses_automatic_fill(matter):
     assert run["status"] == "COMPLETED"
     assert run["progress_json"]["draft_warning"].startswith("No changes")
     assert set(db.versions) == before
+
+
+def test_reconcile_orders_by_document_position():
+    from types import SimpleNamespace
+    from uuid import UUID
+    from backend.core.agent.arbitrate import reconcile
+
+    high, low = UUID(int=2), UUID(int=1)
+    first = (SimpleNamespace(anchor_id=high, expected_substring="[a]", replacement_text="1"),
+             "", dict(paragraph=1, offset=0))
+    second = (SimpleNamespace(anchor_id=low, expected_substring="[b]", replacement_text="2"),
+              "", dict(paragraph=2, offset=0))
+    plan = SimpleNamespace(pending=[second, first], rejected=[])
+    reconcile(plan)
+    assert [row["paragraph"] for _, _, row in plan.pending] == [1, 2]
