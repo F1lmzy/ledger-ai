@@ -30,11 +30,14 @@ test("partial review across local assignments and a durable Word source link", a
   expect((await viewer.request.post(path + "/recommend", { data: {} })).status()).toBe(403);
   await counsel.goto(url);
   await decide(counsel, "accept", "Confirmed against terms");
-  await counsel.getByRole("button", { name: "Next", exact: true }).click();
+  await counsel.getByLabel("Filter changes").press("Alt+ArrowDown");
+  await expect(counsel.locator("article").getByText(/characters 39–/)).toBeVisible();
   await decide(counsel, "reject", "Retain this placeholder");
   await counsel.reload();
   await expect(counsel.getByText(/2 remaining/)).toBeVisible();
   expect((await counsel.request.post(path + "/apply", { data: { revision: 2 } })).status()).toBe(403);
+  await counsel.getByRole("button", { name: /Closing-window.pdf/ }).click();
+  await expect(counsel.getByRole("heading", { name: "Closing-window.pdf" })).toBeVisible();
   await page.goto(url);
   await page.getByLabel("Filter changes").selectOption("branch_review");
   await expect(page.getByText(/PROTECTED_REVISION/).first()).toBeVisible();

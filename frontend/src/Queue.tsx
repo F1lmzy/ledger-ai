@@ -4,6 +4,7 @@ import type { ProposalSet } from "./IssueActions";
 
 type Card = {
   item_id: string; para_id: string; fact_key: string; status: string;
+  ranges: { start: number; end: number; prefix_ctx: string; suffix_ctx: string }[];
   old_value: string; proposed_value?: string; group: string; rationale: string;
   blocked_reasons: string[]; branch_guidance?: string;
   citations: { filename: string; span_id: string; version_id: string; verbatim_quote: string }[];
@@ -51,6 +52,16 @@ async function pages(path: string) {
     page.items.push(...next.items);
   }
   return page;
+}
+
+function Diff({ item }: { item: Card }) {
+  const range = item.ranges[0];
+  return <div className="break-words">
+    <small title={item.para_id}>
+      {item.para_id.slice(0, 15)} {range && " · characters " + (range.start + 1) + "–" + range.end}
+    </small>
+    <p>{range?.prefix_ctx}<del>{item.old_value}</del> → <ins>{item.proposed_value ?? "Unresolved"}</ins>{range?.suffix_ctx}</p>
+  </div>;
 }
 
 function Review({ pid, jump, refresh }: Props & { pid: string }) {
@@ -108,15 +119,22 @@ function Review({ pid, jump, refresh }: Props & { pid: string }) {
     } catch (e) { fail(String(e)); }
     finally { wait(false); }
   }
-  return <section>
+  return <section onKeyDown={e => {
+    if (busy || !e.altKey || !["ArrowUp", "ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    const next = at + (e.key === "ArrowUp" ? -1 : 1);
+    if (rows[next]) go(next);
+  }}>
+    <small>Alt + ↑ / ↓ · Previous / Next</small>
     <p>Base {page.base.slice(0, 8)} · {pending.length} remaining</p>
-    {!!page.stale.length && <p role="alert">Stale — {page.stale.join(", ")}</p>}
+    {!page.publication && !!page.stale.length &&
+      <p role="alert">Stale — {page.stale.map(s => s.split(":")[0]).join(", ")}</p>}
     {error && <p role="alert">{error}</p>}
     {page.publication ? <p role="status">Published tracked version {page.publication.version}</p>
       : page.lead && !page.stale.length && <details>
         <summary>Publish selection ({accepted.length})</summary>
         <p>Only these accepted changes will be tracked in a new version:</p>
-        {accepted.map(i => <p key={i.item_id}>{i.para_id}: {i.old_value} → {i.proposed_value}</p>)}
+        {accepted.map(i => <Diff key={i.item_id} item={i} />)}
         <button disabled={busy || !accepted.length} onClick={() => decide("apply")}>
           Publish tracked changes
         </button>
@@ -131,7 +149,10 @@ function Review({ pid, jump, refresh }: Props & { pid: string }) {
       fail("");
       reload(epoch + 1);
     }}>Reload queue</button>
-    <select disabled={busy} aria-label="Filter changes" value={filter} onChange={e => { apply(e.target.value); go(0); }}>
+    <select disabled={busy} aria-label="Filter changes" value={filter} onChange={e => {
+      apply(e.target.value);
+      go(0);
+    }}>
       {["All", "Remaining", "ready", "branch_review", "blocked", "conflict", "accept", "reject", "request-alternative"]
         .map(f => <option key={f}>{f}</option>)}
     </select>
@@ -142,11 +163,11 @@ function Review({ pid, jump, refresh }: Props & { pid: string }) {
         <button disabled={busy || at + 1 === rows.length} onClick={() => go(at + 1)}>Next</button>
       </p>
       <article aria-live="polite">
-        <b>{item.fact_key} · {item.para_id}</b>
-        <p><del>{item.old_value}</del> → <ins>{item.proposed_value ?? "Unresolved"}</ins></p>
+        <b>{item.fact_key} · {item.status}</b>
+        <Diff item={item} />
         <p>{item.rationale} · Group: {item.group}</p>
         {item.group === "financing" && <p>Review together: {finance.map(i => i.fact_key).join(", ")}</p>}
-        <p>{item.blocked_reasons.join(", ")} {item.branch_guidance}</p>
+        <p>{item.blocked_reasons.join(", ")}</p>
         {item.citations.map(c => <button key={c.span_id} className="link"
           onClick={() => jump(c.span_id, c.verbatim_quote, c.version_id)}>{c.filename} ↗</button>)}
         {page.history.filter(v => v.item === item.item_id).map((v, n) =>
@@ -155,7 +176,8 @@ function Review({ pid, jump, refresh }: Props & { pid: string }) {
       {page.writable && !page.stale.length ? <>
         {item.status === "ready" && votes.get(item.item_id) === "request-alternative" && <>
           <input disabled={busy} aria-label="Alternative wording" value={wording} onChange={e => edit(e.target.value)} />
-          <button disabled={busy || !reason.trim() || !wording.trim()} onClick={() => decide("alternative")}>
+          <button disabled={busy || !reason.trim() || !wording.trim()}
+            onClick={() => decide("alternative")}>
             Check and propose alternative
           </button>
         </>}
