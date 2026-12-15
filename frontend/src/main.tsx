@@ -378,6 +378,9 @@ function Workspace({ mid }: { mid: string }) {
       });
     }
   }
+  const distributionStatus = readiness && readiness.version === version
+    ? readiness.status.replaceAll("_", " ")
+    : "not verified";
   const uploadsLocked = readOnly || busy || !!office || !!active(run);
   const working = busy || pending.length > 0;
   const locked = uploadsLocked || pending.length > 0;
@@ -761,7 +764,7 @@ function Workspace({ mid }: { mid: string }) {
                     disabled={working || readOnly}
                     onClick={() => act(exportDocument)}
                   >
-                    Export {format.toUpperCase()} · review
+                    Export {format.toUpperCase()} · review{readOnly && " (requires editor access)"}
                   </button>
                 )}
               </>
@@ -770,7 +773,7 @@ function Workspace({ mid }: { mid: string }) {
           {word && (
             <button onClick={() => setTab("Approval")}>
               Review draft · {pinned ? "Historical view" :
-                "Distribution: " + (readiness?.status.replaceAll("_", " ") ?? "not verified")}
+                "Distribution: " + distributionStatus}
             </button>
           )}
           {output && <ExportResult output={output} />}

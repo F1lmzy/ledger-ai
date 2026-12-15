@@ -32,16 +32,18 @@ export function useReadiness(id: string | undefined, revision: number, watching:
     setData(undefined);
     if (!id) return;
     const ctrl = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
     async function load() {
       const result = await api<Checklist>("documents/" + id + "/readiness", undefined, ctrl.signal)
         .catch(() => undefined);
-      if (!ctrl.signal.aborted) setData(result);
+      if (ctrl.signal.aborted) return;
+      setData(result);
+      timer = setTimeout(load, watching ? 5000 : 30000);
     }
     void load();
-    const timer = watching ? setInterval(load, 5000) : undefined;
     return () => {
       ctrl.abort();
-      clearInterval(timer);
+      clearTimeout(timer);
     };
   }, [id, revision, watching]);
   return data;
