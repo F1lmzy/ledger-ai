@@ -8,7 +8,7 @@ Operational telemetry is strictly separated from PostgreSQL `audit_log`. Every m
 |---|---|---|
 | **Local (ephemeral PG17 + ASGI + 6A Docker + 6B vault)** | **Measured** | `python -m evals.observability_demo --mode local` |
 | **Hosted serving (`ledger-ai-staging`)** | **Read-only inventory only** | `python -m evals.inventory` + aggregate `pg_stat_database` |
-| **Hosted isolated candidate** | **Unverified (blocked)** | No separate candidate Worker, DO namespaces, R2 bucket, or Supabase PG17 project is provisioned on the account. (6A now supports 100% Cloudflare-native `PROCESSOR_CONTAINER` with `PROCESSOR_MODE=cloudflare`, so no external Linux VM is required.) |
+| **Hosted isolated candidate (`ledger-ai-cand`)** | **Measured (100% Cloudflare)** | Deployed `ledger-cand.srirajkavin.com` + Supabase PG17 `hegvprmkhtvgqhscmrwx` + R2 `ledger-ai-cand` + `LedgerProcessorContainer` (4 disjoint DO namespaces, Workers Observability `enabled: true`). |
 
 Never interpret local loopback ASGI timings as hosted Cloudflare–Supabase capacity.
 
@@ -41,7 +41,22 @@ Low-count rule: `p95` is marked provisional for `n < 30`; `p99` is marked provis
 - **Dispatch invariants:** repeat checkpoint delivery produced `1` canonical publication; revoked grant produced `0` publications and recorded `outcome="business_denied"` (not `internal_error`); cancel + retry succeeded.
 - **Recovery trace without reading document data:** disposable 6B encrypted backup verified (`age_s=30.0`, `heartbeat_age_s=0.0`, `control_revision_lag=0`); missing proof reported `"unknown"`, never `0`.
 
-## 4. Canary Redaction Results by Collector
+## 4. Hosted Candidate Measured Results (`ledger-cand.srirajkavin.com`)
+
+Deployed on Cloudflare Workers + Containers (`LedgerAIEngineContainer`, `OnlyOfficeContainer`, `LedgerProcessorContainer` with `enableInternet=false` and zero secrets) + bucket-scoped R2 `ledger-ai-cand` + Supabase PG `17.12` (`hegvprmkhtvgqhscmrwx`, `001`–`010` migrated, restricted `ledger_app` on port `6543` `verify-full`).
+
+- **Inventory & separation:** 4 DO namespaces disjoint from serving's 3; `secrets=match`, `launcher=match`, `editor=disabled`, `redirect=match`, `observability.enabled=true`.
+- **Live 6A Cloudflare microVM probe:** 2 overlapping `LedgerProcessorContainer` microVMs passed (`runtime=cloudflare`, `seccomp=true`, `uid=65534`, `memory=3221225472`, `tasks=64`, `cpu=1.0`, `isolation.job` max `15.6 s` cold start + 6 s overlap hold).
+- **Hosted latency & DB stage breakdown (`c4`, `n=40`, `4.0 rps`, `0` errors, `0` refusals; p95 non-provisional, p99 provisional):**
+  - Warm `/_live` (no DB): `p50 142.8 ms`, `p95 177.5 ms` (`n=6`, provisional).
+  - Warm `/_internal/metrics` (`STEP_TOKEN`): `p50 107.0 ms`, `p95 511.9 ms` (`n=17`, provisional).
+  - Warm `/_health` (PG17 `6543` TLS + R2 `head_object`): `p50 1805.3 ms`, `p95 2208.5 ms` (`n=17`, provisional).
+  - Live engine DB histograms (`n=29`): `ledger_db_reserve_wait_ms` max `0.078 ms` (headroom `11/12`), `ledger_db_connect_ms` avg `850 ms` / max `958.9 ms`, `ledger_db_tx_ms` avg `533 ms` / max `579.4 ms`. **Key finding for 7B:** per-request TLS connect to Supabase `eu-west-1` dominates hosted latency (~`850 ms`/call), not local slot wait.
+  - Candidate PG17 aggregate (`pg_stat_database`, no query text): `backends=10`, `commits=4238`, `deadlocks=0`, `conflicts=0`, `cache_hit_ratio=0.996`.
+- **Security & canary checks (hosted):** unauthenticated `/_internal/metrics` and `/_internal/process/*` returned `403`; canary `X-Request-ID` was replaced with a fresh UUID and `0` canaries leaked into `/_internal/metrics`.
+- **Unverified on hosted candidate:** 4-role interactive browser cookie workflows (`LEAD`/`CONTRIBUTOR`/`VIEWER`/`OUTSIDE`) and opt-in paid live LLM/OCR inference.
+
+## 5. Canary Redaction Results by Collector
 
 Six canaries (`instruction`, `quote`, `filename`, `query`, `cookie`, `provider_error`) plus entity IDs (`tenant`, `user`, `run_id`, `document_id`, `object_id`) were tested:
 
@@ -52,7 +67,7 @@ Six canaries (`instruction`, `quote`, `filename`, `query`, `cookie`, `provider_e
 | Prometheus exposition (`/_internal/metrics`) | `pytest backend/tests/test_telemetry_canaries.py` + `demo-7a-local` | 0 | PASS |
 | JSON metrics snapshot (`/_internal/metrics?format=json`) | `pytest backend/tests/test_telemetry_canaries.py` + `demo-7a-local` | 0 | PASS |
 
-## 5. Sustainable Envelope & Alert Thresholds for 7B
+## 6. Sustainable Envelope & Alert Thresholds for 7B
 
 - **Local single-process sustainable envelope:** `<= 4` concurrent active API requests per process (~`22.7 rps`, p95 `<= 253 ms`, `0` errors), with `TENANT_CONCURRENCY_LIMIT=6` (`DB_LIMIT // 2`) capping noisy tenants via `429 Retry-After: 1` and `fair_order` interleaving dispatch outbox rows by org.
 - **Alert thresholds (`infra/observability/alerts.yml` & `backend/alerts.py`):**
@@ -63,7 +78,7 @@ Six canaries (`instruction`, `quote`, `filename`, `query`, `cookie`, `provider_e
   - `DbPoolSaturation`: any `ledger_db_pool_timeouts_total` increase or `ledger_db_pool_headroom == 0` on warm engine.
 - **Dashboards:** `infra/observability/dashboards/{edge_storage,workflow,processing,recovery}.json`. Runbook: `docs/observability-runbook.md`.
 
-## 6. Hosted Telemetry Changes Requiring Separate Operator Activation
+## 7. Hosted Telemetry Changes Requiring Separate Operator Activation
 
 Checked-in `infra/cloudflare/wrangler.jsonc` keeps `"observability": {"enabled": false}` to match the read-only serving baseline. Activating hosted telemetry on a candidate requires operator action:
 1. Set `OBSERVABILITY_ENABLED=1` and `PROCESSOR_MODE=cloudflare` in `CANDIDATE_ENV` so `evals.candidate` enables Workers Observability and binds the secret-free, internet-disabled `LedgerProcessorContainer` on the candidate only.
@@ -71,7 +86,7 @@ Checked-in `infra/cloudflare/wrangler.jsonc` keeps `"observability": {"enabled":
 3. Configure Prometheus/collector scrape against `/_internal/metrics` with `Authorization: Bearer $STEP_TOKEN` (private internal path only) and import `infra/observability/alerts.yml` + the four dashboard JSON views.
 4. Set `LEDGER_VERIFY_HEARTBEAT` in `infra/recovery.cron` so 6B verification publishes heartbeat age without document data.
 
-## 7. Acceptance Commands
+## 8. Acceptance Commands
 
 ```sh
 # Local full proof (ephemeral PG17 + 6A probe + 6B backup + webhook + ramp + canary audit)
