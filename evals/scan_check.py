@@ -35,6 +35,7 @@ def main():
             sys.executable, "-m", "pytest", "-q", "evals/test_scans.py",
             "evals/drafting/test_scans.py", "backend/core/ingest/tests/test_scans.py",
             "backend/workflows/tests/test_vision.py", "backend/workflows/tests/test_scan_journal.py",
+            "backend/workflows/tests/test_crosscheck.py",
         ], env=env)
     finally:
         command("stop", pg)

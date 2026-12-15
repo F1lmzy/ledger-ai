@@ -177,3 +177,41 @@ def test_resume_and_offline(durable, simulated, monkeypatch):
     warnings = durable.get(base + "/inventory").json()["missing_sources"]
     assert any("p.2: OCR unavailable (ReplayMiss)" in w for w in warnings)
     assert len(simulated) == 2
+
+
+def test_crosscheck(durable, simulated, monkeypatch):
+    from backend.api.persistence import decode
+    from evals.phase3 import assign
+
+    mid = create(durable, "CrossCheck")
+    vid = upload(durable, mid, mixed(), "source_pdf")["head_version_id"]
+    item = decode(sql("SELECT projection FROM version_indexes WHERE version_id=%s", (vid,))[0][0])
+    span = next(s for s in item.spans if s.text == "$18,250")
+    path = f"/api/sources/{vid}/spans/{span.id}"
+    url = path + "/reading"
+    status = durable.get(url).raise_for_status().json()
+    assert status["crosscheck"] is None
+
+    viewer = client("viewer")
+    assign(durable, mid, viewer.get("/api/me").json()["principal"], "viewer")
+    assert viewer.post(url + "/crosscheck", json={"fingerprint": status["fingerprint"]}).status_code == 403
+
+    calls = []
+
+    async def stub(*args):
+        calls.append(1)
+        return {"usage": {"total_tokens": 88},
+                "choices": [{"message": {"content": "$18,520"}, "finish_reason": "stop"}]}
+
+    monkeypatch.setenv("DURABLE_OCR_CROSSCHECK_KEY", "1")
+    monkeypatch.setattr("backend.workflows.crosscheck.post", stub)
+    checked = durable.post(url + "/crosscheck", json={"fingerprint": status["fingerprint"]}).raise_for_status().json()
+    assert checked["crosscheck"]["status"] == "mismatch" and checked["crosscheck"]["text"] == "$18,520"
+    assert checked["human"] == "pending" and not client().get(path).json()["span"]["verified_against_image"]
+
+    again = client().post(url + "/crosscheck", json={"fingerprint": status["fingerprint"]}).raise_for_status().json()
+    assert again["crosscheck"] == checked["crosscheck"] and len(calls) == 1
+    assert client().get(url).raise_for_status().json()["crosscheck"] == checked["crosscheck"]
+
+    sql("UPDATE organizations SET ocr_provider='offline' WHERE org='Alder'")
+    assert durable.post(url + "/crosscheck", json={"fingerprint": status["fingerprint"]}).status_code == 403

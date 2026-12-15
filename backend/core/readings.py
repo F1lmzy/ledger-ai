@@ -29,20 +29,29 @@ def latest(reviews):
     return {r["reading"]["span"]: r for r in reviews if "reading" in r}
 
 
-def reading(item, span, decisions, quote=None):
+def latest_crosscheck(reviews):
+    return {r["crosscheck"]["span"]: r for r in reviews if "crosscheck" in r}
+
+
+def reading(item, span, decisions, quote=None, checks=None):
     pin = binding(item, span)
     if not pin:
         return None
     prior = decisions.get(str(span.id), {})
     if prior.get("reading") != pin:
         prior = {}
+    check = (checks or {}).get(str(span.id), {})
+    if check.get("crosscheck") != pin:
+        check = None
+    else:
+        check = {k: check[k] for k in ("status", "text", "model", "revision", "tokens", "at")}
     match = "unchecked"
     if quote is not None:
         match = "matched" if align_quote(span.text, quote) else "mismatch"
     return dict(
         fingerprint=fingerprint(pin), quote=match, confidence=span.confidence,
         human=prior.get("action", "pending"), correction=prior.get("correction"),
-        actor=prior.get("actor"), at=prior.get("at"),
+        actor=prior.get("actor"), at=prior.get("at"), crosscheck=check,
     )
 
 
