@@ -21,7 +21,7 @@ from packages.contracts import domain as d
 from packages.contracts import tools as t
 from packages.contracts.enums import EventType as Event
 
-from .policy import Policy, intent
+from .policy import intent, require_current, resolve
 from .runner import Orchestrator, connect
 
 ACTIVE = ("QUEUED", "RUNNING")
@@ -94,11 +94,23 @@ class Jobs(Orchestrator):
             versions=db.dependencies(),
             decisions=decisions(db),
             config=config(),
-            provider="offline",
-            policy=asdict(Policy()),
         )
         async with connect() as conn:
             await access.check(conn, db.mid, lock=True)
+            policy = await resolve(conn, who.org)
+            if retry_of:
+                source = await one(
+                    conn,
+                    """SELECT inputs FROM run_snapshots JOIN workflow_runs ON id=run_id
+                    WHERE id=%s AND matter_id=%s""",
+                    retry_of,
+                    db.mid,
+                )
+                if not source:
+                    raise HTTPException(404)
+                require_current(source["inputs"], policy)
+                inputs["request"] = source["inputs"]["request"]
+            inputs.update(policy=asdict(policy), provider=policy.text)
             row = await one(
                 conn,
                 """INSERT INTO workflow_runs(id,matter_id,target_document_id,workflow_id)
@@ -129,7 +141,7 @@ class Jobs(Orchestrator):
                     access.correlation.get(),
                 ),
             )
-            await access.audit(conn, "enqueue.offline", rid)
+            await access.audit(conn, "enqueue." + policy.text, rid)
         return d.WorkflowRun(**row)
 
     async def events_after(self, workflow_id, cursor):

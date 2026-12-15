@@ -10,12 +10,12 @@ CREATE SEQUENCE IF NOT EXISTS policy_revisions;
 
 CREATE OR REPLACE FUNCTION bump_policy() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
-    IF (NEW.provider,NEW.ocr_provider) IS DISTINCT FROM (OLD.provider,OLD.ocr_provider) THEN
+    IF TG_OP = 'INSERT' OR (NEW.provider,NEW.ocr_provider) IS DISTINCT FROM (OLD.provider,OLD.ocr_provider) THEN
         NEW.policy_revision := nextval('policy_revisions');
     END IF;
     RETURN NEW;
 END $$;
-CREATE OR REPLACE TRIGGER inference_revision BEFORE UPDATE ON organizations
+CREATE OR REPLACE TRIGGER inference_revision BEFORE INSERT OR UPDATE ON organizations
     FOR EACH ROW EXECUTE FUNCTION bump_policy();
 
 CREATE OR REPLACE FUNCTION protect_run_inputs() RETURNS trigger LANGUAGE plpgsql AS $$

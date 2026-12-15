@@ -52,3 +52,13 @@ async def resolve(conn, org):
         model=MODELS[mode],
         ocr=row["ocr_provider"].replace("offline", "replay"),
     )
+
+
+def require_current(inputs, current):
+    # Pre-policy snapshots can never authorize disclosure.
+    if "policy" not in inputs:
+        if current.text == current.ocr == "replay":
+            return
+    elif pinned(inputs) == current:
+        return
+    raise HTTPException(409, "Authorization changed. Start a new run.")

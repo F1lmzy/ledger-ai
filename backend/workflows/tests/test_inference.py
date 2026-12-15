@@ -7,7 +7,7 @@ from fastapi import HTTPException
 
 from backend.workflows.runner import connect
 
-from backend.workflows.policy import Policy, intent, pinned, resolve
+from backend.workflows.policy import Policy, intent, pinned, require_current, resolve
 
 
 def test_legacy_offline_identity():
@@ -48,3 +48,15 @@ async def test_firm_policy(monkeypatch):
         assert revoked.revision > allowed.revision
         assert revoked.text == "replay" and revoked.ocr == "private"
         await conn.rollback()
+
+
+def test_retry_never_upgrades_consent():
+    old = Policy(org="A", text="remote", revision=2)
+    inputs = {"policy": asdict(old)}
+    require_current(inputs, old)
+    require_current({}, Policy(org="A"))
+    with pytest.raises(HTTPException):
+        require_current({}, old)
+    for changed in [Policy(org="B", text="remote", revision=2), Policy(org="A")]:
+        with pytest.raises(HTTPException):
+            require_current(inputs, changed)
