@@ -409,11 +409,15 @@ header {
 }
 .source-chip-file {
   flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .source-chip-loc {
+  max-width: 52%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   background: #dff0e9;
   color: #09523e;
   border-radius: 4px;

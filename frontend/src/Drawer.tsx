@@ -23,7 +23,13 @@ type Ref = {
   verbatim_quote: string;
   version?: string;
   filename?: string;
-  locator?: { kind?: string; page?: number; sheet?: string; cell_ref?: string; section_path?: string };
+  locator?: {
+    kind?: string;
+    page?: number;
+    sheet?: string;
+    cell_ref?: string;
+    section_path?: string;
+  };
 };
 type Edit = {
   anchor: string;
@@ -48,7 +54,7 @@ const LEGACY_CITE_RE =
 const LEGACY_CITE_NO_UUID_RE =
   /([^\n·]+?\.(?:pdf|xlsx|docx))\s*·\s*([^\n]+?):\s*[“"]([^\n]+?)[”"]/gi;
 const NEW_CITE_RE =
-  /^Source:\s*([^\n(]+?)\s*\(([^)\n]+)\)\s*[—–-]\s*[“"]([^\n]+?)[”"]\s*$/i;
+  /^Source:\s*(.+\.(?:xlsx|docx|pdf))\s+\((.+?)\)\s*[—–-]\s*[“"](.+)[”"]\s*$/i;
 
 type ParsedSource = {
   span_id?: string;
@@ -61,7 +67,7 @@ type ParsedSource = {
 type ParsedComment = {
   kind: "fill" | "open_item" | "assumption" | "counsel";
   badge: string;
-  author: string;
+  original: string;
   title: string;
   body: string;
   sources: ParsedSource[];
@@ -91,6 +97,19 @@ function parseComment(
   author: string,
   clauseRefs: Ref[],
 ): ParsedComment {
+  if (author !== "ledger-ai") {
+    return { kind: "counsel", badge: author, original: rawText, title: "", body: rawText, sources: [] };
+  }
+
+  function matchRef(filename: string, where: string, quote: string) {
+    const candidates = clauseRefs.filter(r => !r.filename || r.filename === filename);
+    // Equal values (especially zeros) do not identify a spreadsheet cell.
+    if (where.includes("!")) {
+      return candidates.find(r => formatLocator(r) === where);
+    }
+    return candidates.find(r => r.verbatim_quote === quote)
+      ?? candidates.find(r => r.verbatim_quote.includes(quote));
+  }
   const sources: ParsedSource[] = [];
   const seen = new Set<string>();
   const addSource = (src: ParsedSource) => {
@@ -99,6 +118,11 @@ function parseComment(
     seen.add(key);
     sources.push(src);
   };
+
+  function addReference(filename: string, location: string, quote: string) {
+    const known = matchRef(filename, location.replace(/\s*=.*$/, "").trim(), quote);
+    addSource(known ? sourceOf(known) : { filename, location, quote });
+  }
 
   // Extract inline legacy citations (`Filename · p.2 · native: “quote” [uuid]`)
   const remainingLines: string[] = [];
@@ -137,20 +161,7 @@ function parseComment(
       matchedNoUuid = true;
       const filename = m[1].trim();
       const rawWhere = m[2].replace(/\s*·\s*(native|granite_docling_ocr|replay)\b/gi, "").trim();
-      const where = rawWhere.replace(/\s*=.*$/, "").trim();
-      const quote = m[3].trim();
-      const known = clauseRefs.find(
-        (r) =>
-          (r.filename === filename || !r.filename) &&
-          (formatLocator(r) === where || r.verbatim_quote === quote),
-      );
-      addSource({
-        span_id: known?.span_id,
-        version: known?.version,
-        filename: known?.filename || filename,
-        location: formatLocator(known || ({} as Ref)) || rawWhere,
-        quote,
-      });
+      addReference(filename, rawWhere, m[3].trim());
       strippedNoUuid = strippedNoUuid.replace(m[0], "").trim();
     }
     if (matchedNoUuid) {
@@ -162,29 +173,15 @@ function parseComment(
     }
     const nm = NEW_CITE_RE.exec(line);
     if (nm) {
-      const filename = nm[1].trim();
-      const where = nm[2].trim();
-      const quote = nm[3].trim();
-      const known = clauseRefs.find(
-        (r) =>
-          (r.filename === filename || !r.filename) &&
-          (r.verbatim_quote === quote || r.verbatim_quote.includes(quote)),
-      );
-      addSource({
-        span_id: known?.span_id,
-        version: known?.version,
-        filename,
-        location: formatLocator(known || ({} as Ref)) || where,
-        quote,
-      });
+      addReference(nm[1].trim(), nm[2].trim(), nm[3].trim());
       continue;
     }
     remainingLines.push(line);
   }
 
   let body = cleanHumanText(remainingLines.join("\n"));
-  let kind: ParsedComment["kind"] = author === "ledger-ai" ? "fill" : "counsel";
-  let badge = author === "ledger-ai" ? "Filled from source" : author;
+  let kind: ParsedComment["kind"] = "fill";
+  let badge = "Filled from source";
   let title = "";
 
   if (/^Agent Open Item\s*[·:]/i.test(body)) {
@@ -206,7 +203,7 @@ function parseComment(
     badge = "Filled from source";
   }
 
-  return { kind, badge, author, title, body, sources };
+  return { kind, badge, original: rawText, title, body, sources };
 }
 const ZERO_QUOTE_RE = /^[$€£]?\s*0(?:\.0+)?\s*$/;
 
@@ -228,7 +225,7 @@ function SourceChipButton({
           jump(src.span_id, src.quote, src.version);
         }
       }}
-      title={`Open ${src.filename}${src.location ? ` (${src.location})` : ""} at exact line`}
+      title={`${src.filename} · ${src.location} · ${src.quote}`}
     >
       <span className="source-chip-head">
         <span className="source-chip-file">{src.filename}</span>
@@ -253,7 +250,7 @@ function SourceChips({
   const unique: ParsedSource[] = [];
   const seenExact = new Set<string>();
   for (const s of sources) {
-    const key = `${s.filename}|${s.location}|${s.quote}`;
+    const key = `${s.version ?? ""}|${s.filename}|${s.location}|${s.quote}`;
     if (seenExact.has(key)) continue;
     seenExact.add(key);
     unique.push(s);
@@ -318,6 +315,13 @@ function SourceChips({
       )}
     </div>
   );
+}
+
+function sourceOf(r: Ref): ParsedSource {
+  return {
+    span_id: r.span_id, version: r.version,
+    filename: r.filename || "Source document", location: formatLocator(r), quote: r.verbatim_quote,
+  };
 }
 
 function factText(f: C.DealFact) {
