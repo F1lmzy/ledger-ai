@@ -1,10 +1,10 @@
 # Ledger AI — evidence-backed drafting workbench
 
-**Phase 3 status: local candidate only. Live staging is BLOCKED.** Read [the operator guide](docs/phase-3.md), [sanitized results](outputs/phase-3/README.md) and [Cloudflare runbook](infra/cloudflare/README.md). Existing Phase 2 matters are invisible until an operator maps each one. Back up first. Do not roll back to anonymous Phase 2 services.
+**Release status:** See [staging & upgrade](docs/staging.md), [observability & limits](docs/observability.md), [quality policy](docs/quality-policy.md), and [Cloudflare runbook](infra/cloudflare/README.md). Existing Phase 2 matters are invisible until an operator maps each one. Back up first. Do not roll back to anonymous Phase 2 services.
 
 **Start:** build and start the [local document processor](docs/processor.md#linux-quick-start) first. Keep its `PROCESSOR_DIR` exported when running `make up` with Docker Compose v2. Open http://localhost:5173 once the frontend has installed its packages. Check the backend, database, Temporal and office service with `make doctor`. The local stack needs no model keys by default. Allow several minutes for the initial build. Do not expose the development services to the internet.
 
-The local user selector defaults to **Partner / Alder**. This is a development identity, not a password. Create a matter as Partner. Assign Counsel using the [grant example](docs/phase-3.md#access). Switch to Counsel to verify the assigned list. Use **Birch** for an independent firm. Run `make test-phase3` with the host prerequisites below for an isolated synthetic permissions, recovery and deletion rehearsal. It creates and stops its own temporary PostgreSQL container.
+The local user selector defaults to **Partner / Alder**. This is a development identity, not a password. Create a matter as Partner. Assign Counsel using `PUT /api/admin/{matter_id}/assignments/{principal}?role=contributor` (refer to [proposal review](docs/proposal-review.md) and [recovery runbook](docs/recovery.md)). Switch to Counsel to verify the assigned list. Use **Birch** for an independent firm. Run `make test-phase3` with the host prerequisites below for an isolated synthetic permissions, recovery and deletion rehearsal. It creates and stops its own temporary PostgreSQL container.
 
 ## Try the transaction
 
