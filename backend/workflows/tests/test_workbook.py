@@ -12,6 +12,7 @@ from evals.drafting.excel import QUOTE
 from packages.contracts.api import StartRunRequest, WorkbookInput
 
 from backend.workflows.policy import intent
+from backend.workflows.workbook import freeze_inputs, restore_input
 
 
 def operation():
@@ -75,3 +76,22 @@ def test_input_guards(tmp_path):
     with pytest.raises(ValueError):
         inspect(book.save({"Order"}), op)
     assert path.read_bytes() == data
+
+
+def test_checkpoint(tmp_path):
+    build(tmp_path)
+    op = operation()
+    other = op.model_copy(update={"new_value": 99})
+    plan = freeze_inputs([op, op])
+    assert restore_input(plan, op) == op
+    for batch in ([], [op, other], [op, operation()]):
+        with pytest.raises(ValueError):
+            freeze_inputs(batch)
+    for invalid in ({}, freeze_inputs([other]), dict(plan, pending=plan["pending"] * 2)):
+        with pytest.raises(ValueError):
+            restore_input(invalid, op)
+
+    book = Workbook((tmp_path / CASE.target).read_bytes())
+    book.sheets["Order"].cells["B2"].find(X + "v").text = "9"
+    with pytest.raises(ValueError):
+        inspect(book.save({"Order"}), restore_input(plan, op))

@@ -48,6 +48,7 @@ def freeze(plan):
             ]
         )
     return dict(
+        kind="word-v1",
         rows=plan.rows,
         pending=pending,
         rejected=plan.rejected,
@@ -56,6 +57,8 @@ def freeze(plan):
 
 
 def restore(agent, target, documents, data, emit):
+    if data.get("kind", "word-v1") != "word-v1":
+        raise ValueError("Not a Word checkpoint")
     agent.emit = emit
     agent.ledger = a.MatterLedgerResponse(**data["ledger"])
     agent.research = Research(documents, target, agent.ledger)
@@ -284,7 +287,7 @@ async def finish(db, run, index, plan):
         db.emit(run, Event.RUN_COMPLETED, {})
     else:
         run.progress_json.update(
-            decisions=len(plan["rows"]), verified=len(plan["pending"])
+            decisions=len(plan.get("rows", [])), verified=len(plan["pending"])
         )
         run.current_phase = "Verified plan saved"
         db.emit(
