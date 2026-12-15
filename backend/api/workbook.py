@@ -1,6 +1,6 @@
 """Read-only workbook inspection and verified Decimal preview for browser editing."""
 
-import asyncio
+from pydantic import TypeAdapter
 import re
 from decimal import Decimal
 from uuid import UUID
@@ -47,13 +47,22 @@ def _cell_state(book, sheet_name, sheet, protected, ref):
     )
 
 
-def build_snapshot(db, doc, version, data):
+def snapshot_cells(data):
     book = Workbook(data)
     cells = []
     for name, sheet in book.sheets.items():
         protected = sheet.root.find(X + "sheetProtection") is not None
         for ref in sheet.cells:
             cells.append(_cell_state(book, name, sheet, protected, ref))
+    return cells
+
+
+async def build_snapshot(db, doc, version, data):
+    from backend.processing import request
+
+    pinned = doc.model_copy(update={"head_version_id": version.id})
+    raw, _ = await request("snapshot", pinned, data)
+    cells = TypeAdapter(list[dict]).validate_json(raw)
     sources = []
     for item in db.current(doc.matter_id):
         if item.document.role != "source_pdf":
@@ -82,14 +91,24 @@ def build_snapshot(db, doc, version, data):
     )
 
 
-def preview_input(db, target, data, op):
+async def preview_input(db, target, data, op):
     documents = [
         item for item in db.current(target.document.matter_id)
         if not item.document.role.startswith("export_")
     ]
     ledger = db.ledgers[target.document.matter_id]
     agent = DraftingAgent(None, CitationGate(), None)
-    verify(agent, documents, target, ledger, data, op)
+    await verify(agent, documents, target, ledger, data, op)
+    from backend.processing import request
+
+    raw, _ = await request("preview", target.document, data, op.model_dump_json().encode())
+    preview = TypeAdapter(dict).validate_json(raw)
+    if preview["sheet"] != op.sheet or preview["cell_ref"] != op.cell_ref:
+        raise InvalidInput("Unexpected preview target")
+    return preview
+
+
+def calculate_preview(data, op):
     before = Workbook(data)
     after = Workbook(data)
     patch(after, op)
@@ -134,7 +153,7 @@ async def preview_model_proposal(db, target, data, scope, instruction, provider)
     )
     return dict(
         proposal=op.model_dump(mode="json"),
-        preview=preview_input(db, target, data, op),
+        preview=await preview_input(db, target, data, op),
     )
 
 
@@ -166,7 +185,7 @@ def workbook_routes(app, store):
     async def workbook_view(did: UUID, v: str):
         db, doc, version = await load(did, v)
         data = await db.read(version)
-        return await asyncio.to_thread(build_snapshot, db, doc, version, data)
+        return await build_snapshot(db, doc, version, data)
 
     @app.post("/api/documents/{did}/versions/{v}/workbook/preview")
     async def workbook_preview(did: UUID, v: str, body: a.WorkbookInput):
@@ -175,8 +194,6 @@ def workbook_routes(app, store):
             raise HTTPException(422, "Preview target mismatch")
         data = await db.read(version)
         try:
-            return await asyncio.to_thread(
-                preview_input, db, db.index[version.id], data, body
-            )
+            return await preview_input(db, db.index[version.id], data, body)
         except (InvalidInput, ValueError, ArithmeticError, TypeError) as exc:
             raise HTTPException(422, str(exc)) from None

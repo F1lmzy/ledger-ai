@@ -27,6 +27,8 @@ class Pipeline(DraftingAgent):
         self.books = {}
 
     def read_range(self, doc, sheet, cells):
+        if self.state.services.workflows:
+            return self.books[doc.id].read(sheet, cells)
         return self.commit.excel.read_range(
             self.books[doc.id], sheet=sheet, cell_range=cells
         )
@@ -36,6 +38,11 @@ class Pipeline(DraftingAgent):
             doc = item.document
             if doc.role.endswith("_xlsx"):
                 raw = await self.state.read(self.state.versions[doc.head_version_id])
+                if self.state.services.workflows:
+                    from backend.book_jobs import stage
+
+                    self.books[doc.id] = await stage(doc, raw)
+                    continue
                 data, _ = await asyncio.to_thread(
                     self.commit.excel.pre_ingest_recalc, raw
                 )
@@ -103,7 +110,13 @@ class Pipeline(DraftingAgent):
         self.seen = set()
         self.phase("Mapping clauses, exhibits and prior revisions")
         plan = Plan(self, target)
-        await asyncio.to_thread(plan.inventory, await self.commit.read_head())
+        raw = await self.commit.read_head()
+        if self.state.services.workflows:
+            from backend.layout_jobs import layout
+
+            await asyncio.to_thread(plan.inventory, layout=await layout(raw, target))
+        else:
+            await asyncio.to_thread(plan.inventory, raw)
         if isinstance(self.provider, LiteLLMProvider):
             self.phase("Model review of unresolved drafting decisions")
             await self.review(plan)
@@ -176,7 +189,11 @@ class Pipeline(DraftingAgent):
         before = await self.commit.read_head()
         intents = [(q, m) for q, m, _ in plan.pending]
         failures = {}
-        if intents:
+        if intents and self.state.services.workflows:
+            from backend.word_jobs import compile_word
+
+            after, failures = await compile_word(before, plan.target, intents)
+        elif intents:
             after, failures = await asyncio.to_thread(
                 compile_batch, before, plan.target, intents
             )

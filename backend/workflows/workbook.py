@@ -1,7 +1,5 @@
 """One explicit approval = one cell. Never restore executable agent state."""
 
-import asyncio
-
 from backend import processing
 from backend.core.agent.workbook import InvalidInput, enforce_scope, propose_from_model, verify
 from packages.contracts.api import WorkbookInput
@@ -48,7 +46,7 @@ async def plan_model_workbook(db, run, agent, documents, target, ledger, scope, 
 
 async def plan_workbook(db, run, agent, documents, target, ledger, op):
     data = await db.read(db.versions[target.document.head_version_id])
-    await asyncio.to_thread(verify, agent, documents, target, ledger, data, op)
+    await verify(agent, documents, target, ledger, data, op)
     db.emit(
         run,
         Event.EDIT_PROPOSED,
@@ -62,7 +60,7 @@ async def publish_workbook(
 ):
     op = restore_input(plan, approved=approved, scope=scope)
     before = await db.read(db.versions[target.document.head_version_id])
-    await asyncio.to_thread(verify, agent, documents, target, ledger, before, op)
+    await verify(agent, documents, target, ledger, before, op)
     after, metadata = await processing.workbook(target.document, before, op)
     metadata["citations"] = [agent.citation(ref) for ref in op.citations]
     metadata["evidence"] = agent.comment(op)

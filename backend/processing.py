@@ -3,18 +3,44 @@
 import asyncio
 import hashlib
 import os
-import signal
 import stat
-import sys
 import tempfile
-from contextlib import suppress
+from contextlib import asynccontextmanager
+from threading import Lock
 from pathlib import Path
 
 from fastapi import HTTPException
 
 from backend.core.ingest.office import MAX_BYTES, MIME
-from backend.workflows.runner import Capacity
 from packages.contracts import ConversionReport
+
+class Capacity:
+    """Review threads use private event loops. Share slots, not asyncio waiters."""
+
+    def __init__(self, limit):
+        self.limit = limit
+        self.active = self.peak = 0
+        self.lock = Lock()
+
+    def acquire(self):
+        with self.lock:
+            if self.active >= self.limit:
+                return False
+            self.active += 1
+            self.peak = max(self.peak, self.active)
+            return True
+
+    @asynccontextmanager
+    async def reserve(self):
+        async with asyncio.timeout(15):
+            while not self.acquire():
+                await asyncio.sleep(0.05)
+        try:
+            yield
+        finally:
+            with self.lock:
+                self.active -= 1
+
 
 capacity = Capacity(int(os.getenv("PROCESS_LIMIT", "2")))
 
@@ -43,69 +69,70 @@ def output(path, limit=512 * 1024**2):
 
 
 async def execute(root, doc, data, action):
-    env = {
-        "PATH": os.environ["PATH"],
-        "HOME": str(root),
-        "TMPDIR": str(root),
-        "PYTHONPATH": str(Path(__file__).resolve().parents[1]),
-        "LANG": "C.UTF-8",
-        "OPENBLAS_NUM_THREADS": "1",
-        "PYTHONDONTWRITEBYTECODE": "1",
-        "LEDGER_ENV": "processor",
-    }
+    from backend.sandbox import dispatch
+
     (root / "document").write_text(doc.model_dump_json())
     (root / "input").write_bytes(data)
-    options = {}
-    if os.getuid() == 0:
-        uid = 65534
-        for path in [*root.iterdir(), root]:
-            os.chown(path, uid, uid)
-        options.update(user=uid, group=uid, extra_groups=[])
-    proc = await asyncio.create_subprocess_exec(
-        sys.executable,
-        "-m",
-        "backend.processor",
-        action,
-        cwd=root,
-        env=env,
-        start_new_session=True,
-        stdout=asyncio.subprocess.DEVNULL,
-        stderr=asyncio.subprocess.DEVNULL,
-        **options,
-    )
+    from backend.job import Job, UnsupportedPDF
+
     try:
-        if await asyncio.wait_for(proc.wait(), 240) != 0:
-            raise HTTPException(
-                422,
-                "Cannot process file. Remove active content, external data and embedded objects or re-export a clean copy.",
-            )
+        job = Job.pin(root, doc, action)
+    except ValueError:
+        raise HTTPException(422, "Invalid processor request") from None
+    (root / "job").write_text(job.model_dump_json())
+    try:
+        await dispatch(root)
+        await asyncio.to_thread(job.accept, output(root / "receipt", 4096), root)
+    except UnsupportedPDF:
+        raise HTTPException(
+            422, "Unsupported PDF. Remove active content or provide an unencrypted static copy."
+        ) from None
     except TimeoutError:
         raise HTTPException(
             422, "Processing deadline exceeded. Split the file and retry."
         ) from None
-    finally:
-        with suppress(ProcessLookupError):
-            os.killpg(proc.pid, signal.SIGKILL)
-        await proc.wait()
+    except (OSError, ValueError, EOFError, ExceptionGroup):
+        raise HTTPException(422, "Cannot process file or isolation unavailable") from None
 
 
-async def workbook(doc, data, op):
-    """Use the same limited, credential-free child as ingestion and PDF export."""
-    from backend.core.excel import ExcelEngine
-    from backend.core.excel.batch import Unverified, verify_package
-
+async def request(action, doc, data, operation=b"", candidate=None):
+    """Internal adapter: caller owns policy, operation schema and result decoding."""
     async with capacity.reserve():
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / "operation").write_text(op.model_dump_json())
-            try:
-                await execute(root, doc, data, "workbook")
-            except HTTPException as exc:
-                raise Unverified(exc.detail) from None
-            result = output(root / "result")
-        await asyncio.to_thread(verify_package, data, result, op)
-        lineage = await asyncio.to_thread(ExcelEngine().lineage, result)
-        return result, dict(input=op.model_dump(mode="json"), lineage=lineage)
+            (root / "operation").write_bytes(operation)
+            if candidate is not None:
+                (root / "candidate").write_bytes(candidate)
+            await execute(root, doc, data, action)
+            report = root / "report"
+            return output(root / "result"), output(report) if report.exists() else None
+
+
+async def released(db, version):
+    """Recheck historical originals before download, editor access or canvas preview."""
+    doc = db.docs[version.document_id]
+    data = await db.read(version)
+    if doc.filename.lower().endswith(".pdf"):
+        pinned = doc.model_copy(update={"head_version_id": version.id})
+        digest, _ = await request("pdf_check", pinned, data)
+        if digest != version.blob_sha256.encode():
+            raise HTTPException(422, "PDF digest mismatch")
+    return data
+
+
+async def workbook(doc, data, op):
+    """Stage and independently verify in fresh jobs before publication."""
+    from pydantic import TypeAdapter
+    from backend.core.excel.batch import Unverified
+
+    operation = op.model_dump_json().encode()
+    try:
+        result, _ = await request("workbook", doc, data, operation)
+        raw, _ = await request("verify_book", doc, data, operation, result)
+        lineage = TypeAdapter(dict[str, dict]).validate_json(raw)
+    except (HTTPException, ValueError):
+        raise Unverified("Workbook processing or verification failed") from None
+    return result, dict(input=op.model_dump(mode="json"), lineage=lineage)
 
 
 async def distribution(doc, data):
@@ -126,6 +153,37 @@ async def convert(doc, data, fmt):
             )
 
 
+def checked_artifacts(root, item, doc):
+    if (
+        item.document.id != doc.id
+        or item.document.head_version_id != doc.head_version_id
+        or item.document.matter_id != doc.matter_id
+        or item.document.role != doc.role
+        or item.document.filename != doc.filename
+        or item.document.original_blob_sha256 != doc.original_blob_sha256
+        or any(c.anchor.document_id != doc.id for c in item.clauses)
+    ):
+        raise HTTPException(422, "Document mismatch")
+    artifacts = {}
+    for path in root.glob("blob-*"):
+        raw = output(path)
+        digest = hashlib.sha256(raw).hexdigest()
+        if path.name != "blob-" + digest:
+            raise HTTPException(422, "Artifact digest mismatch")
+        artifacts[digest] = raw
+    for page in item.inventory.get("pages", []):
+        raw = page.get("doclang_sha256")
+        if raw and raw not in artifacts:
+            raise HTTPException(422, "Missing OCR transcript")
+    for span in item.spans:
+        if span.version_id != doc.head_version_id:
+            raise HTTPException(422, "Evidence version mismatch")
+        crop = getattr(span.locator, "crop_blob_sha256", None)
+        if crop and crop not in artifacts:
+            raise HTTPException(422, "Missing evidence crop")
+    return artifacts
+
+
 def isolated_ingest(store):
     from backend.api.persistence import INDEX
 
@@ -140,28 +198,7 @@ def isolated_ingest(store):
                 item = await asyncio.to_thread(
                     INDEX.validate_json, output(root / "result")
                 )
-                if (
-                    item.document.id != doc.id
-                    or item.document.head_version_id != doc.head_version_id
-                    or item.document.matter_id != doc.matter_id
-                    or item.document.role != doc.role
-                    or item.document.filename != doc.filename
-                ):
-                    raise HTTPException(422, "Document mismatch")
-                artifacts = {}
-                for path in root.glob("blob-*"):
-                    raw = output(path)
-                    artifacts[hashlib.sha256(raw).hexdigest()] = raw
-                for page in item.inventory.get("pages", []):
-                    raw = page.get("doclang_sha256")
-                    if raw and raw not in artifacts:
-                        raise HTTPException(422, "Missing OCR transcript")
-                for span in item.spans:
-                    if span.version_id != doc.head_version_id:
-                        raise HTTPException(422, "Evidence version mismatch")
-                    crop = getattr(span.locator, "crop_blob_sha256", None)
-                    if crop and crop not in artifacts:
-                        raise HTTPException(422, "Missing evidence crop")
+                artifacts = checked_artifacts(root, item, doc)
                 for raw in artifacts.values():
                     await store.put_bytes(raw)
                 item.inventory["artifacts"] = list(artifacts)

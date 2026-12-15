@@ -118,15 +118,26 @@ def compile_selection(db, run, ps, events, before):
     agent.research = Research(db.current(ps.matter_id), target, agent.ledger)
     agent.scope = agent.research.clauses
     intents = [verified_intent(agent, i) for i in items]
-    result, failures = compile_batch(before, target, intents)
+    if db.services.workflows:
+        import asyncio
+        from backend.word_jobs import compile_word
+
+        result, failures = asyncio.run(compile_word(before, target, intents))
+    else:
+        result, failures = compile_batch(before, target, intents)
     if failures:
         raise ValueError("Unsafe selection: " + ", ".join(failures.values()))
-    from backend.core.word.links import link_comments
+    if db.services.workflows:
+        from backend.link_jobs import linked
 
-    result = link_comments(before, result, ps.matter_id, target, items)
-    report = verify_roundtrip(before, result, expected_text=expected)
-    if not report.passed:
-        raise ValueError(f"Projection failed: {report.mismatches}")
+        result = asyncio.run(linked(before, result, target, items))
+    else:
+        from backend.core.word.links import link_comments
+
+        result = link_comments(before, result, ps.matter_id, target, items)
+        report = verify_roundtrip(before, result, expected_text=expected)
+        if not report.passed:
+            raise ValueError(f"Projection failed: {report.mismatches}")
 
     edits = [
         dict(anchor=str(i.anchor_id), candidate_id=str(i.item_id), fact=i.fact_key,

@@ -86,6 +86,14 @@ eval-reliability:
 	$(MAKE) test-dispatch
 	$(MAKE) test-editor
 
+.PHONY: processor-image processor-broker
+processor-image:
+	docker build -t ledger-processor:6a -f backend/Dockerfile .
+
+processor-broker:
+	@test -n "$(PROCESSOR_DIR)" || (echo 'Export PROCESSOR_DIR to a private runtime directory'; exit 1)
+	$(PYTHON) -m backend.broker
+
 .PHONY: test-phase3 preflight-cf verify-cf rollback-cf
 test-phase3:
 	$(PYTHON) -m evals.phase3

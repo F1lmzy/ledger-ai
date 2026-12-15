@@ -27,6 +27,7 @@ jobs:
         with:
           node-version: '22'
       - run: pip install -r backend/requirements.txt pytest pytest-asyncio reportlab
+      - run: make processor-image
       - run: python -m pytest -q packages/contracts/tests backend/api/tests backend/workflows/tests/test_r2.py
       - run: docker compose config -q && docker compose build api
       - run: cd frontend && npm ci
@@ -56,7 +57,13 @@ jobs:
         with:
           node-version: '22'
       - run: pip install -r backend/requirements.txt reportlab
+      - run: make processor-image
       - run: make test-phase3 PYTHON=python
+      - run: |
+          export PROCESSOR_DIR="$(mktemp -d)"
+          echo "PROCESSOR_DIR=$PROCESSOR_DIR" >> "$GITHUB_ENV"
+          python -m backend.broker > "$RUNNER_TEMP/jobs.log" 2>&1 &
+          echo "BROKER_PID=$!" >> "$GITHUB_ENV"
       - run: docker compose up -d --build api worker
       - run: |
           curl --retry 30 --retry-all-errors --retry-delay 2 -fsS http://localhost:8000/_health
@@ -65,7 +72,9 @@ jobs:
           npx playwright install --with-deps chromium
           TENANT_API=1 npx playwright test tests/tenants.spec.ts
       - if: always()
-        run: docker compose stop
+        run: |
+          docker compose stop
+          if [ -n "$BROKER_PID" ]; then kill "$BROKER_PID"; fi
 
   private-regression:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -81,6 +90,11 @@ jobs:
           uv venv --python 3.12
           uv pip install -r backend/requirements.txt reportlab
           (cd frontend && npm ci && npx playwright install chromium)
+          make processor-image
+          export PROCESSOR_DIR="$(mktemp -d)"
+          .venv/bin/python -m backend.broker &
+          broker=$!
+          trap 'kill "$broker"' EXIT
           make eval-docker
           make eval-reliability
       - if: always()

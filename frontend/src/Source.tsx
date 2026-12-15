@@ -24,7 +24,8 @@ function Page({
       const pdf = await import("pdfjs-dist");
       if (disposed) return;
       pdf.GlobalWorkerOptions.workerSrc = worker;
-      task = pdf.getDocument({ url });
+      // Canvas only. Do not instantiate XFA or interactive annotation layers.
+      task = pdf.getDocument({ url, enableXfa: false });
       const doc = await task.promise;
       const page = await doc.getPage(num);
       if (disposed) return;

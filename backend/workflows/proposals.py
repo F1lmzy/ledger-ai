@@ -157,7 +157,11 @@ async def resume_pending_proposal(store, proposal_set_id: UUID) -> ProposalSet:
 
             target = db.index[db.docs[prior.document_id].head_version_id]
             raw = await db.read(db.versions[target.document.head_version_id])
-            candidate = schedule_set(db, target, raw, prior.schedule_terms, prior.impact.seed_fact_keys)
+            import asyncio
+
+            candidate = await asyncio.to_thread(
+                schedule_set, db, target, raw, prior.schedule_terms, prior.impact.seed_fact_keys
+            )
             if candidate.proposal_set_id != proposal_set_id:
                 raise HTTPException(409, "Exhibit A changed during recovery.")
             return await finalize_proposal(db, proposal_set_id, prior)

@@ -32,14 +32,14 @@ class Review:
 
 
 def review_schedule(
-    data: bytes, target, ledger, documents, reviewed: FinancingInputs, *, decisions=(), changed=()
+    data: bytes, target, ledger, documents, reviewed: FinancingInputs, *, decisions=(), changed=(), isolated=False
 ) -> Review:
     """Rebuild on every review. A changed fingerprint invalidates the entire prior group."""
     sources = CurrentSources(ledger, documents, decisions)
     if target not in sources.docs or target.document.role != "target_docx":
         raise ValueError("Expected current matter target")
     deal = current_terms(sources, reviewed)
-    candidate = propose_schedule(data, target, deal)
+    candidate = propose_schedule(data, target, deal, isolated=isolated)
     schedule = candidate.proposal
     keys = [s.key for s in deal.all_scalars() if s is not deal.max_additional_cash]
     impact = compute_impact(

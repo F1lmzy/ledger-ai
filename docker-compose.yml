@@ -4,6 +4,7 @@ x-engine: &engine
     dockerfile: backend/Dockerfile
   environment:
     LEDGER_ENV: local
+    PROCESSOR_SOCKET: /run/jobs/processor.sock
     DATABASE_URL: postgresql://ledger:ledger@postgres/ledger
     TEMPORAL_ADDRESS: temporal:7233
     BLOB_ROOT: /data/blobs
@@ -18,7 +19,9 @@ x-engine: &engine
     EVAL_MODE: offline
     OCR_BACKEND: replay
     ONLYOFFICE_JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:-local-onlyoffice-secret-not-for-staging}
-  volumes: [blobs:/data]
+  volumes:
+    - blobs:/data
+    - ${PROCESSOR_DIR:-jobs}:/run/jobs:ro
   tmpfs: ["/tmp:size=1200m,mode=1777"]
   mem_limit: 4g
   pids_limit: 256
@@ -81,6 +84,7 @@ services:
     command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
     ports: ["127.0.0.1:${UI_PORT:-5173}:5173"]
 volumes:
+  jobs:
   postgres:
   temporal:
   blobs:

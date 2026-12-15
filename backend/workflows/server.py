@@ -45,6 +45,10 @@ async def health():
     else:
         await store.exists("0" * 64)
     from backend.processing import capacity
+    from backend.probe import ready
+
+    if os.getenv("USE_DURABLE_WORKFLOWS") == "1":
+        await ready()
 
     return {
         "processing": capacity.active,

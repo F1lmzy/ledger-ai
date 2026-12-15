@@ -79,7 +79,7 @@ def _source_note(ref):
     return source
 
 
-def propose_schedule(data: bytes, target, deal: FinancingInputs, *, illustration=False) -> Candidate:
+def propose_schedule(data: bytes, target, deal: FinancingInputs, *, illustration=False, isolated=False) -> Candidate:
     settlement = settle(deal, illustration=illustration)
     proposal = Schedule(
         document_id=target.document.id, base_version_id=target.document.head_version_id,
@@ -92,7 +92,13 @@ def propose_schedule(data: bytes, target, deal: FinancingInputs, *, illustration
         proposal.tasks.append("Provide a schedule denominated in " + deal.currency + ".")
         return Candidate(proposal)
     try:
-        grid = locate_grid(data, target)
+        if isolated:
+            import asyncio
+            from backend.layout_jobs import layout
+
+            grid = asyncio.run(layout(data, target, "grid"))
+        else:
+            grid = locate_grid(data, target)
     except ValueError as exc:
         proposal.tasks.append(str(exc))
         return Candidate(proposal)
@@ -122,7 +128,12 @@ def propose_schedule(data: bytes, target, deal: FinancingInputs, *, illustration
                 text=value, input_keys=keys, calculation_steps=steps,
             ))
             intents.append((EmptyCell(cells[role], value, refs), note))
-    redline, failures = compile_batch(data, target, intents)
+    if isolated:
+        from backend.word_jobs import compile_word
+
+        redline, failures = asyncio.run(compile_word(data, target, intents))
+    else:
+        redline, failures = compile_batch(data, target, intents)
     if failures:
         raise ValueError("Reject partial Exhibit A batch")
     return Candidate(proposal, redline)

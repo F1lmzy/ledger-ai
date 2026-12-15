@@ -53,9 +53,21 @@ def inspect(data, op):
     return fmt[0] if fmt[0] in "$€£" else ""
 
 
-def verify(agent, documents, target, ledger, data, op):
+async def verify(agent, documents, target, ledger, data, op):
+    from backend.processing import request
+
     check_target(target.document, op)
-    unit = inspect(data, op)
+    from fastapi import HTTPException
+
+    try:
+        raw, _ = await request(
+            "inspect_book", target.document, data, op.model_dump_json().encode()
+        )
+    except HTTPException as exc:
+        raise InvalidInput("Cannot validate workbook input") from exc
+    unit = raw.decode()
+    if unit not in ("", "$", "€", "£"):
+        raise InvalidInput("Invalid workbook currency")
     agent.ledger = ledger
     agent.research = Research(documents, target, ledger)
     blocked = agent.blocked_evidence()
@@ -76,16 +88,34 @@ def verify(agent, documents, target, ledger, data, op):
             raise InvalidInput("Expected one matching amount and currency")
 
 
-async def propose_from_model(provider, agent, documents, target, ledger, data, scope, instruction):
+def scoped_cells(data, scope):
     book = Workbook(data)
     sheet = book.sheets.get(scope.sheet)
     if not sheet or sheet.root.find(X + "sheetProtection") is not None:
         raise InvalidInput("Missing or protected sheet")
-    cells = [
+    return [
         book.read(scope.sheet, ref).model_dump(mode="json")
         for ref in sheet.cells
         if sheet.editable(ref) and (scope.cell_ref in (None, ref))
     ]
+
+
+async def propose_from_model(provider, agent, documents, target, ledger, data, scope, instruction):
+    from pydantic import TypeAdapter
+    from backend.processing import request
+    from packages.contracts import WorkbookCellValue
+
+    from fastapi import HTTPException
+
+    check_target(target.document, scope)
+    try:
+        raw, _ = await request("scope", target.document, data, scope.model_dump_json().encode())
+    except HTTPException as exc:
+        raise InvalidInput("Cannot validate workbook scope") from exc
+    cells = TypeAdapter(list[WorkbookCellValue]).validate_json(raw)
+    if any(scope.cell_ref and c.cell_ref != scope.cell_ref for c in cells):
+        raise InvalidInput("Unexpected cell outside approved scope")
+    cells = [c.model_dump(mode="json") for c in cells]
     sources = [
         dict(span_id=str(s.id), filename=item.document.filename, text=s.text.strip())
         for item in documents if item.document.role == "source_pdf" for s in item.spans
@@ -117,5 +147,5 @@ async def propose_from_model(provider, agent, documents, target, ledger, data, s
     except (ValueError, TypeError, ValidationError):
         raise InvalidInput("Invalid model workbook proposal") from None
     enforce_scope(scope, op)
-    verify(agent, documents, target, ledger, data, op)
+    await verify(agent, documents, target, ledger, data, op)
     return op

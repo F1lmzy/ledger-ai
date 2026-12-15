@@ -51,11 +51,9 @@ def restrict():
 
 
 def main(action):
-    restrict()
     from backend.api.persistence import INDEX
     from backend.app import (
         MemoryBlobStore,
-        build_excel_engine,
         build_ocr_client,
         make_ingest,
     )
@@ -63,9 +61,100 @@ def main(action):
     from packages.contracts import DocumentRecord
 
     doc = DocumentRecord.model_validate_json(Path("document").read_bytes())
+    from backend.job import Job, Receipt, fingerprint
+
+    job = Job.model_validate_json(Path("job").read_bytes())
+    from backend.capabilities import limits
+    from backend.core.ingest.office import read_package, validate_upload
+
+    limits()
+    job.validate_input(Path("."), doc, action)
     data = Path("input").read_bytes()
+    ext = validate_upload(doc.filename, data)
+    from backend.pdf_policy import validate_pdf
+
+    if ext == "pdf":
+        try:
+            validate_pdf(data)
+        except Exception:
+            Path("receipt").write_text(Receipt(job=job, error="unsupported").model_dump_json())
+            return
+    else:
+        read_package(data, ext)
+        if Path("candidate").exists():
+            read_package(Path("candidate").read_bytes(), ext)
     ocr = build_ocr_client()
-    if action == "distribution":
+    if action == "compile":
+        from backend.word_jobs import compile_job
+
+        result = compile_job(doc, data)
+    elif action == "verify_word":
+        from backend.word_jobs import verify_job
+
+        result = verify_job(data)
+    elif action in {"layout", "grid"}:
+        from backend.layout_jobs import inspect_layout
+
+        result = inspect_layout(doc, data, action)
+    elif action == "link":
+        from backend.link_jobs import link_job
+
+        result = link_job(doc, data)
+    elif action == "compare":
+        from backend.api.collaboration import Differences, package_diff
+
+        diff = package_diff(doc.role, data, Path("candidate").read_bytes())
+        result = Differences.model_validate(diff).model_dump_json().encode()
+    elif action == "stage":
+        from backend.book_jobs import stage_ranges
+
+        result = stage_ranges(data)
+    elif action == "verify_book":
+        import json
+        from backend.core.agent.workbook import check_target
+        from backend.core.excel import ExcelEngine
+        from backend.core.excel.batch import verify_package
+        from packages.contracts.api import WorkbookInput
+
+        op = WorkbookInput.model_validate_json(Path("operation").read_bytes())
+        check_target(doc, op)
+        candidate = Path("candidate").read_bytes()
+        verify_package(data, candidate, op)
+        result = json.dumps(ExcelEngine().lineage(candidate)).encode()
+    elif action == "inspect_book":
+        from backend.core.agent.workbook import inspect
+        from packages.contracts.api import WorkbookInput
+
+        op = WorkbookInput.model_validate_json(Path("operation").read_bytes())
+        result = inspect(data, op).encode()
+    elif action == "scope":
+        import json
+        from backend.core.agent.workbook import scoped_cells
+        from packages.contracts.api import WorkbookScope
+
+        scope = WorkbookScope.model_validate_json(Path("operation").read_bytes())
+        result = json.dumps(scoped_cells(data, scope)).encode()
+    elif action == "snapshot":
+        import json
+        from backend.api.workbook import snapshot_cells
+
+        result = json.dumps(snapshot_cells(data)).encode()
+    elif action == "preview":
+        import json
+        from backend.api.workbook import calculate_preview
+        from packages.contracts.api import WorkbookInput
+
+        op = WorkbookInput.model_validate_json(Path("operation").read_bytes())
+        result = json.dumps(calculate_preview(data, op)).encode()
+    elif action == "pdf_check":
+        from hashlib import sha256
+
+        result = sha256(data).hexdigest().encode()
+    elif action == "probe":
+        from backend.capabilities import challenge
+
+        result = challenge()
+    elif action == "distribution":
         from backend.core.conversion.clean import clean_pdf
 
         result = clean_pdf(data)
@@ -80,7 +169,9 @@ def main(action):
 
             ocr = Transcripts(json.loads(Path("transcripts").read_bytes()))
         blobs = MemoryBlobStore()
-        ingest = make_ingest(blobs, ocr, build_excel_engine())
+        from backend.core.excel import ExcelEngine
+
+        ingest = make_ingest(blobs, ocr, ExcelEngine())
         item = asyncio.run(ingest(doc, data))
         for key, raw in blobs._data.items():
             Path("blob-" + key).write_bytes(raw)
@@ -100,8 +191,23 @@ def main(action):
             data, source_filename=doc.filename, target_format=action
         )
         Path("report").write_text(report.model_dump_json())
+    if action in {"pdf", "distribution"}:
+        validate_pdf(result)
     Path("result").write_bytes(result)
+    receipt = Receipt(job=job, digest=fingerprint(Path(".")))
+    Path("receipt").write_text(receipt.model_dump_json())
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    import tempfile
+    from backend.frames import receive_request, send_results
+    from backend.job import Job
+
+    restrict()
+    os.chdir(tempfile.mkdtemp())
+    receive_request(sys.stdin.buffer, Path("."))
+    request = Job.model_validate_json(Path("job").read_bytes())
+    stream = os.fdopen(os.dup(1), "wb")
+    os.dup2(2, 1)
+    main(request.action)
+    send_results(Path("."), stream)
