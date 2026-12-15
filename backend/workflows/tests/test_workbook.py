@@ -1,4 +1,9 @@
+from types import SimpleNamespace
 from uuid import uuid4
+
+from backend.core.agent.workbook import check_target, inspect
+from backend.core.excel import Workbook, X
+from evals.drafting.excel import CASE, build
 
 import pytest
 from pydantic import ValidationError
@@ -41,3 +46,32 @@ def test_precondition():
     for value in (True, "=2", "12.5", float("inf")):
         with pytest.raises(ValidationError):
             WorkbookInput(**{**payload, "new_value": value})
+
+
+def test_input_guards(tmp_path):
+    build(tmp_path)
+    path = tmp_path / CASE.target
+    data = path.read_bytes()
+    op = operation()
+    assert inspect(data, op) == "$"
+    doc = SimpleNamespace(role="target_xlsx", id=op.document_id, head_version_id=op.version_id)
+    check_target(doc, op)
+    for key in ("id", "head_version_id", "role"):
+        with pytest.raises(ValueError):
+            check_target(SimpleNamespace(**{**vars(doc), key: uuid4()}), op)
+    for change in [
+        dict(sheet="Locked"), dict(sheet="Absent"), dict(expected_old_value=9),
+        dict(cell_ref="C2"), dict(cell_ref="B4", expected_old_value=None),
+        dict(new_value=-1), dict(cell_ref="XFE1"),
+    ]:
+        with pytest.raises(ValueError):
+            inspect(data, op.model_copy(update=change))
+    book = Workbook(data)
+    formula = book.sheets["Order"].cells["C2"].find(X + "f")
+    formula.set("ref", "B2:C2")
+    with pytest.raises(ValueError):
+        inspect(book.save({"Order"}), op)
+    formula.text = "[external.xlsx]Order!B2"
+    with pytest.raises(ValueError):
+        inspect(book.save({"Order"}), op)
+    assert path.read_bytes() == data
