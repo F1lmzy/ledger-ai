@@ -54,6 +54,10 @@ def discover(get, cfg, env):
         out["editor"] = "disabled" if not secrets & OFFICE else check(OFFICE <= secrets, True)
     else:
         out.update(secrets="unknown", editor="unknown")
+    if cfg["vars"].get("EXPECTED_PROJECT"):
+        launcher = {"PROCESSOR_HOST", "PROCESSOR_IDENTITY", "PROCESSOR_PEER_CA"}
+        out["launcher"] = check(launcher <= secrets, True)
+        observe("project", lambda: bindings["EXPECTED_PROJECT"]["text"], cfg["vars"]["EXPECTED_PROJECT"])
     observe("bucket", lambda: bindings["R2_BUCKET"]["text"], bucket)
     observe("assets", lambda: bindings["ASSETS"]["type"], "assets")
     observe("workflow_binding", lambda: bindings["DRAFTING_WORKFLOW"]["workflow_name"], workflow)

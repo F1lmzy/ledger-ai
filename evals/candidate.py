@@ -52,10 +52,30 @@ def verify(base, env):
     return cfg
 
 
+def deploy(base, cfg, env):
+    from evals.pool import inspect
+    from evals.release import revision, wrangler
+
+    sha = revision()
+    require(env["REVISION"] == sha, "release revision")
+    pool = inspect(env["DATABASE_URL"])
+    require(pool["version"] // 10000 == 17 and all(pool["schema"].values()), "database")
+    message = "candidate " + sha
+    wrangler(cfg, env, message, dry=True)
+    wrangler(cfg, env, message)
+    _, observed = cloud(env, cfg)
+    require(observed.get("version") and observed["version"] != env["VERSION"], "new version")
+    verify(base, {**env, "VERSION": observed["version"], "MESSAGE": message,
+                  "DIGEST": env["ENGINE_IMAGE"].split("@")[1]})
+    print("PASS: changed version, release annotation and engine digest. Refresh private pins.")
+
+
 def main(action):
     base = serving(os.environ["SERVING_ENV"])
     env = dotenv_values(os.environ["CANDIDATE_ENV"], interpolate=False)
-    verify(base, env)
+    cfg = verify(base, env)
+    if action == "deploy":
+        return deploy(base, cfg, env)
     require(action == "preflight", "action")
     print("PASS: distinct pre-provisioned resources and pinned release")
 

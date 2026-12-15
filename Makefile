@@ -94,9 +94,12 @@ processor-broker:
 	@test -n "$(PROCESSOR_DIR)" || (echo 'Export PROCESSOR_DIR to a private runtime directory'; exit 1)
 	$(PYTHON) -m backend.broker
 
-.PHONY: inventory-cf candidate-preflight
+.PHONY: inventory-cf candidate-preflight candidate-deploy
 inventory-cf:
 	$(PYTHON) -m evals.inventory "$$SERVING_ENV"
+
+candidate-deploy: check-cf
+	$(PYTHON) -m evals.candidate deploy
 
 candidate-preflight:
 	$(PYTHON) -m evals.candidate preflight
