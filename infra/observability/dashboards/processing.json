@@ -1,0 +1,11 @@
+{
+  "title": "Ledger AI — Processing, DB Pool and Inference/OCR",
+  "uid": "ledger-processing",
+  "panels": [
+    {"title": "DB Slot Headroom & Reserve Wait (ms)", "expr": "ledger_db_pool_headroom{backend=\"postgres\"}"},
+    {"title": "DB Connect vs Transaction vs Checkpoint (ms)", "expr": "histogram_quantile(0.95, sum by (le) (rate(ledger_db_tx_ms_bucket[5m])))"},
+    {"title": "6A Isolation Slots & Wait (ms)", "expr": "ledger_isolation_slots_available{backend=\"docker\"}"},
+    {"title": "Inference Tokens & Reserved vs Settled Micro-USD", "expr": "increase(ledger_inference_settled_micros_total[1h])"},
+    {"title": "OCR Cold/Warm Latency vs 55s Limit", "expr": "ledger_ocr_http_limit_ratio"}
+  ]
+}

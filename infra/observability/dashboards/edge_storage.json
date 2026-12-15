@@ -1,0 +1,11 @@
+{
+  "title": "Ledger AI — Edge and Storage",
+  "uid": "ledger-edge-storage",
+  "panels": [
+    {"title": "HTTP Request Rate by Route & Status", "expr": "rate(ledger_op_total{op=\"http.request\"}[5m])"},
+    {"title": "HTTP Latency p50/p95/p99 (ms)", "expr": "histogram_quantile(0.95, sum by (le) (rate(ledger_op_duration_ms_bucket{op=\"http.request\"}[5m])))"},
+    {"title": "SSE Disconnects", "expr": "increase(ledger_op_total{op=\"http.sse\",status_class=\"disconnect\"}[5m])"},
+    {"title": "Storage Transfer Bytes (R2 vs Local)", "expr": "rate(ledger_storage_bytes_total[5m])"},
+    {"title": "Storage Retries & Checksum Failures", "expr": "increase(ledger_storage_retries_total[5m]) + increase(ledger_storage_checksum_failures_total[5m])"}
+  ]
+}

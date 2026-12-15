@@ -1,0 +1,38 @@
+groups:
+  - name: ledger-ai-7a
+    rules:
+      - alert: ActiveDispatchDelay
+        expr: ledger_dispatch_outbox_max_age_s > 60
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Undispatched run age exceeds 60s active threshold (confirm engine awake vs 10m cron wake)."
+          runbook: "docs/observability-runbook.md#active-dispatch-delay"
+      - alert: WorkflowNoProgress
+        expr: max_over_time(ledger_dispatch_checkpoint_ms_max[12m]) > 720000
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "Active workflow run exceeded 12 minutes without checkpoint progress."
+          runbook: "docs/observability-runbook.md#workflow-no-progress"
+      - alert: TemporalPulseMissing
+        expr: absent(ledger_worker_pulse_age_s{runtime="temporal"}) or ledger_worker_pulse_age_s{runtime="temporal"} > 45
+        for: 45s
+        labels: {severity: critical, runtime: temporal}
+        annotations:
+          summary: "Local Temporal worker heartbeat missing for >45s (Temporal path only)."
+          runbook: "docs/observability-runbook.md#temporal-pulse-missing"
+      - alert: BackupAgeApproachingRPO
+        expr: absent(ledger_backup_age_seconds) or ledger_backup_age_seconds > 64800 or ledger_backup_verify_heartbeat_age_s > 4500
+        for: 5m
+        labels: {severity: critical}
+        annotations:
+          summary: "Verified backup age >=18h (before 24h RPO) or verification proof missing."
+          runbook: "docs/observability-runbook.md#backup-age-rpo"
+      - alert: DbPoolSaturation
+        expr: increase(ledger_db_pool_timeouts_total[5m]) > 0 or (ledger_db_pool_headroom{backend="postgres"} == 0)
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "Database connection slot saturation detected (distinct from cold engine wake)."
+          runbook: "docs/observability-runbook.md#db-pool-saturation"

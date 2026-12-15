@@ -1,0 +1,11 @@
+{
+  "title": "Ledger AI — Workflows, Dispatch and Legal Gates",
+  "uid": "ledger-workflow",
+  "panels": [
+    {"title": "Outbox Max Age (s)", "expr": "ledger_dispatch_outbox_max_age_s"},
+    {"title": "Attempts vs Logical Runs vs Committed Effects", "expr": "ledger_dispatch_attempts_total / clamp_min(ledger_dispatch_committed_effects_total, 1)"},
+    {"title": "Checkpoint Duration (ms)", "expr": "histogram_quantile(0.95, sum by (le, checkpoint) (rate(ledger_dispatch_checkpoint_ms_bucket[5m])))"},
+    {"title": "Business Denials vs Terminal Infra Failures", "expr": "increase(ledger_op_total{op=\"dispatch.terminal\",outcome=\"business_denied\"}[15m])"},
+    {"title": "Legal Gate Outcomes & Approvals", "expr": "increase(ledger_legal_gate_total[15m])"}
+  ]
+}

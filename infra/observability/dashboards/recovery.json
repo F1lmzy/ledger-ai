@@ -1,0 +1,11 @@
+{
+  "title": "Ledger AI — Recovery and Isolation Readiness",
+  "uid": "ledger-recovery",
+  "panels": [
+    {"title": "Last Verified Backup Age (s)", "expr": "ledger_backup_age_seconds"},
+    {"title": "Verification Heartbeat Age (s)", "expr": "ledger_backup_verify_heartbeat_age_s"},
+    {"title": "Control Revision Lag", "expr": "ledger_control_revision_lag"},
+    {"title": "Verify & Clearance Failures", "expr": "increase(ledger_recovery_verify_failures_total[1h]) + increase(ledger_recovery_clearance_failures_total[1h])"},
+    {"title": "6A Child Cgroup Memory/Tasks Limits", "expr": "ledger_isolation_cgroup_memory_bytes{backend=\"docker\"}"}
+  ]
+}
