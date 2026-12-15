@@ -1,6 +1,7 @@
 """Bounded render protocol. Only the isolated child opens PDFs or decodes images."""
 
 import struct
+from zlib import crc32
 from hashlib import sha256
 from math import ceil
 from pathlib import Path
@@ -12,6 +13,28 @@ from pydantic import BaseModel, ConfigDict, Field
 MAX_BYTES = 64 << 20
 MAX_PAGES = 256
 DPI = 160
+
+
+def check_chunks(png):
+    """Accept only the RGB encoder's framing; never forward metadata or trailers."""
+    view = memoryview(png)
+    offset = 8
+    count = 0
+    while offset + 12 <= len(view) and count < 2048:
+        size, tag = struct.unpack_from(">I4s", view, offset)
+        end = offset + 8 + size
+        if end + 4 > len(view):
+            raise ValueError("Truncated PNG")
+        checksum = struct.unpack_from(">I", view, end)[0]
+        if crc32(view[offset + 4:end]) != checksum:
+            raise ValueError("Corrupt PNG")
+        if tag == b"IEND" and count >= 2 and size == 0 and end + 4 == len(view):
+            return
+        if tag != (b"IDAT" if count else b"IHDR"):
+            raise ValueError("Unexpected PNG chunk")
+        offset = end + 4
+        count += 1
+    raise ValueError("Invalid PNG framing")
 
 
 class Raster(BaseModel):
@@ -42,6 +65,7 @@ class Raster(BaseModel):
             or sha256(png).hexdigest() != self.digest
         ):
             raise ValueError("Invalid raster")
+        check_chunks(png)
 
 
 class Manifest(BaseModel):

@@ -163,6 +163,10 @@ def test_render_protocol(tmp_path):
     for change in ({"width": 1}, {"size": 4}, {"digest": "f" * 64}):
         with pytest.raises(ValueError):
             image.model_copy(update=change).verify(png)
+    for invalid in (png + b"trailer", png[:-12], png[:40] + b"bad" + png[43:]):
+        changes = dict(size=len(invalid), digest=sha256(invalid).hexdigest())
+        with pytest.raises(ValueError):
+            image.model_copy(update=changes).verify(invalid)
     result = tmp_path / "result"
     result.write_text(result.read_text().replace('"count":4', '"count":257'))
     with pytest.raises(ValueError):
