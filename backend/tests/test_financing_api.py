@@ -5,7 +5,7 @@ from backend.tests.test_product import matter
 from evals.benchmark import register
 
 
-def test_live_decision_changes_read_only_preview_and_preserves_raw_ledger(matter):
+def test_live_decision_changes_read_only_preview_and_preserves_raw_ledger(matter, monkeypatch):
     db, client, base, root = matter
     sheet = root / "Term Sheet.pdf"
     sheet.write_bytes(_make_pdf([
@@ -20,6 +20,13 @@ def test_live_decision_changes_read_only_preview_and_preserves_raw_ledger(matter
         path = root / f"SAFE {amount}.pdf"
         path.write_bytes(_make_pdf([f'payment by River (the "Investor") of ${amount}']))
         record = register(client, base, path)
+    snapshots = []
+    monkeypatch.setattr(
+        "backend.core.ledger.report.scenarios",
+        lambda ledger, items: snapshots.append(ledger.matter_id) or [],
+    )
+    client.get(base + "/closing-issues").raise_for_status()
+    assert len(snapshots) == 1
     before = client.get(base + "/financing-preview").raise_for_status().json()
     assert before["known_principal"] is None and before["known_cash"] == "500"
     assert before["additional_ceiling"] == "100"
@@ -39,3 +46,4 @@ def test_live_decision_changes_read_only_preview_and_preserves_raw_ledger(matter
     assert fact.normalized_value is None and not db.proposals
     report = client.get(base + "/closing-issues").raise_for_status().text
     assert "Financing review — BLOCKED" in report and "converted principal 250" in report
+    assert snapshots == [ledger.matter_id]  # No stale instrument-only sensitivity after selection.

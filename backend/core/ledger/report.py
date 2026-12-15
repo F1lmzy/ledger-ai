@@ -62,7 +62,10 @@ def scenarios(ledger, items):
             Decimal(str(facts[k].normalized_value).rstrip("%")) for k in required
         )
         dilution = sum(p / c for p, c in amounts.values())
-        if dilution >= 1 or post <= 0 or reserve < options:
+        if (
+            dilution >= 1 or post <= 0 or reserve < options or common + reserve <= 0
+            or min(common, options, lead, extra, pool) < 0
+        ):
             return []
         base = (common + reserve) / (1 - dilution)
         converts = {k: p * base / c for k, (p, c) in amounts.items()}
@@ -99,6 +102,20 @@ def scenarios(ledger, items):
                 )
             )
         return result
+
+
+def _current_scenarios(db, ledger, items):
+    # The legacy sensitivity model prices only original instrument amounts.
+    # Never display that snapshot beside a later counsel selection.
+    from backend.core.decisions import latest_decisions
+    from backend.core.financing.graph import pricing_edges
+
+    keys = {f.id: f.fact_key for f in ledger.facts}
+    pricing = set(pricing_edges(keys.values())) | {"additional_limit", "conversion"}
+    for decision in latest_decisions(db.reviews, ledger).values():
+        if keys.get(decision.fact_id) in pricing:
+            return []
+    return scenarios(ledger, items)
 
 
 def report(db, mid):
@@ -196,7 +213,7 @@ def report(db, mid):
         from backend.core.financing.preview import matter_preview, render
 
         lines.append(render(matter_preview(db, mid)))
-    rows = scenarios(ledger, items)
+    rows = _current_scenarios(db, ledger, items)
     if rows:
         lines.extend(
             [
