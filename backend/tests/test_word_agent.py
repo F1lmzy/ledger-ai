@@ -183,3 +183,15 @@ def test_replay_task_checkpoint(matter):
         matter[1].portal.call(process, plan, "Draft payment", Policy(), checkpoint)
         assert freeze(plan)["pending"][-1][1]["replacement_text"] == "50"
     assert len(saved) == 1
+
+
+def test_audit_only_keeps_head(matter):
+    db, client, base, _ = matter
+    _, target, _ = arrange(matter, "Ash shall pay $[cash].", "Ash investment: $50.")
+    before = set(db.versions)
+    response = client.post(base + "/runs", json={
+        "target_document_id": str(target.document.id), "mode": "audit_only",
+    }).raise_for_status()
+    run = client.get("/api/runs/" + response.json()["run"]["id"]).json()["run"]
+    assert run["status"] == "COMPLETED"
+    assert set(db.versions) == before

@@ -24,7 +24,7 @@ from packages.contracts.enums import EventType as Event
 
 from .budget import Exhausted, UnknownCost
 from .gateway import Denied
-from .journal import journal
+from .journal import journal, word_section
 from .policy import intent, pinned, require_current, resolve
 from .runner import Orchestrator, connect
 
@@ -268,7 +268,9 @@ async def guard(conn, db, rid, inputs):
         raise Denied
     await access.check(conn, db.mid, lock=True)
     current = await resolve(conn, access.actor().org)
-    if current != pinned(inputs):
+    if "policy" not in inputs:
+        require_current(inputs, current)
+    elif current != pinned(inputs):
         raise Denied
     if not await one(
         conn,
@@ -308,7 +310,7 @@ async def finish(db, run, index, plan):
             return True
         if row["checkpoint"] != index:
             return False
-        if row["inputs"]["request"].get("instruction"):
+        if "policy" in row["inputs"]:
             await guard(conn, db, run.id, row["inputs"])
         if done:
             await db.commit(conn, *prepared)
@@ -432,7 +434,10 @@ async def _advance(rid, index):
         i for i in db.current(db.mid) if not i.document.role.startswith("export_")
     ]
     target = db.index[db.docs[run.target_document_id].head_version_id]
-    if row["plan"] is not None:
+    if index or request.instruction:
+        async with connect() as conn:
+            await guard(conn, db, rid, inputs)
+    if index:
         plan = restore(agent, target, documents, row["plan"], emit)
         await agent.compile(plan)
     else:
@@ -440,5 +445,15 @@ async def _advance(rid, index):
             documents, target, ledger, request.authorized_assumptions, emit
         )
         if isinstance(plan, Plan):
+            if request.instruction and pinned(inputs).text == "replay":
+                from backend.core.agent.tasks import process
+
+                async def checkpoint(task, research):
+                    return await word_section(
+                        rid, pinned(inputs), task,
+                        lambda conn: guard(conn, db, rid, inputs), research,
+                    )
+
+                await process(plan, request.instruction, pinned(inputs), checkpoint)
             return await finish(db, run, index, freeze(plan))
     return await finish(db, run, index, None)
