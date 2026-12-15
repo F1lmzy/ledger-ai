@@ -26,3 +26,26 @@ def test_queue_page_and_source_boundary(matter):
     assert data["items"][0]["item_id"] == str(ps.items[500].item_id)
     assert "secret" not in response.text and "prior_operation" not in response.text
     assert data["items"][0]["ranges"][0]["proposed_text"] == "90 days"
+
+
+def test_competing_recommendations_and_stale_history(matter):
+    from concurrent.futures import ThreadPoolExecutor
+
+    ps, client, url = setup(matter)
+    vote = dict(item=str(ps.items[0].item_id), revision=0, reason="Negotiated terms")
+
+    def decide(action):
+        return client.post(url + "/recommend", json=dict(vote, action=action))
+
+    with ThreadPoolExecutor(2) as pool:
+        responses = list(pool.map(decide, ["reject", "accept"]))
+    assert sorted(r.status_code for r in responses) == [200, 409]
+    event = next(r.json() for r in responses if r.is_success)
+    assert event["principal"] and event["revision"] == 1
+    vote["revision"] = 1
+    alternative = decide("request-alternative").raise_for_status().json()
+    ps.dependency_fingerprint = "outdated"
+    data = client.get(url + "/queue").json()
+    assert data["stale"] and data["history"] == [event, alternative]
+    vote["revision"] = 2
+    assert decide("accept").status_code == 409
