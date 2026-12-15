@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from backend.app import create_integrated_app
 from evals.benchmark import register
-from evals.lifecycle import word
+from evals.lifecycle import save_branch, word
 
 
 def run():
@@ -54,6 +54,39 @@ def run():
     assert checklist()["status"] == "approved"
     assert checklist()["version"] == initial["version"]
     print("wrong digest and duplicate 409; approved", selection)
+
+    def download(who, selected):
+        return who.get(doc + "/approved/" + selected["preview"])
+
+    def confirm(selected):
+        response = download(viewer, selected).raise_for_status()
+        assert 'filename="approved-' in response.headers["Content-Disposition"]
+        key = sha256(response.content).hexdigest()
+        assert key == selected["digest"]
+        print("download SHA-256:", key)
+
+    confirm(selection)
+    outsider = TestClient(app, headers={"x-local-user": "joint"})
+    assert download(outsider, selection).status_code == 404
+    save_branch(client, app, target["id"], word("Review alternative."))
+    assert checklist()["status"] == "superseded"
+    assert download(viewer, selection).status_code == 409
+    assert checklist()["blockers"][0]["reason"] == "open_branch"
+
+    history = client.get(doc + "/history").json()
+    branch = "/api/branches/" + history["versions"][-1]["id"]
+    decision = dict(head=history["head"], dependencies=history["dependencies"],
+                    author="Counsel", action="reject")
+    client.post(branch, json=decision).raise_for_status()
+    assert not checklist()["blockers"]
+    assert client.post(doc + "/approve", json=selection).status_code == 409
+    replacement = preview()
+    assert replacement["preview"] != selection["preview"]
+    client.post(doc + "/approve", json=replacement).raise_for_status()
+    confirm(replacement)
+    assert [r["status"] for r in checklist()["history"]] == ["approved", "superseded"]
+    assert download(client, selection).status_code == 409
+    print("open branch blocked; stale 409; corrected and reapproved; historical 409")
 
 
 if __name__ == "__main__":

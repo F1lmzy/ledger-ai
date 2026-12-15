@@ -90,6 +90,18 @@ def routes(app, store):
                 WHERE document_id=%s AND fingerprint=%s""", did, body.fingerprint)
             return pdf_response(row["pdf"], row["id"], "preview-not-approved")
 
+    @app.get("/api/documents/{did}/approved/{preview_id}")
+    async def download_approved(did: UUID, preview_id: UUID):
+        async with current(store, did) as (conn, _, _, pin, blockers):
+            row = await one(conn, """SELECT digest FROM distribution_approvals
+                JOIN distribution_previews ON preview_id=id
+                WHERE preview_id=%s AND document_id=%s""", preview_id, did)
+            if not row or blockers:
+                raise HTTPException(409, "No current approval for this PDF")
+            selection = Selection(preview=preview_id, digest=row["digest"])
+            data = await selected(conn, did, digest(pin), selection)
+            return pdf_response(data, preview_id, "approved")
+
     @app.get("/api/documents/{did}/readiness")
     async def checklist(did: UUID):
         async with current(store, did) as (conn, _, doc, pin, blockers):
