@@ -55,6 +55,10 @@ async def execute(root, doc, data, action):
     }
     (root / "document").write_text(doc.model_dump_json())
     (root / "input").write_bytes(data)
+    from backend.job import Job
+
+    job = Job.pin(root, doc, action)
+    (root / "job").write_text(job.model_dump_json())
     options = {}
     if os.getuid() == 0:
         uid = 65534
@@ -79,6 +83,9 @@ async def execute(root, doc, data, action):
                 422,
                 "Cannot process file. Remove active content, external data and embedded objects or re-export a clean copy.",
             )
+        job.accept(output(root / "receipt", 4096))
+    except ValueError:
+        raise HTTPException(422, "Invalid job result") from None
     except TimeoutError:
         raise HTTPException(
             422, "Processing deadline exceeded. Split the file and retry."

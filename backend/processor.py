@@ -63,6 +63,10 @@ def main(action):
     from packages.contracts import DocumentRecord
 
     doc = DocumentRecord.model_validate_json(Path("document").read_bytes())
+    from backend.job import Job, Receipt
+
+    job = Job.model_validate_json(Path("job").read_bytes())
+    job.validate_input(Path("."), doc, action)
     data = Path("input").read_bytes()
     ocr = build_ocr_client()
     if action == "distribution":
@@ -101,6 +105,7 @@ def main(action):
         )
         Path("report").write_text(report.model_dump_json())
     Path("result").write_bytes(result)
+    Path("receipt").write_text(Receipt(job=job).model_dump_json())
 
 
 if __name__ == "__main__":

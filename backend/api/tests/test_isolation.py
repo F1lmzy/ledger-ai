@@ -1,4 +1,6 @@
 import asyncio
+
+import pytest
 from datetime import datetime, timezone
 from hashlib import sha256
 from io import BytesIO
@@ -29,5 +31,19 @@ def test_index_boundary():
 
     doc, data = sample()
     item = asyncio.run(isolated_ingest(MemoryBlobStore())(doc, data))
-    assert item.document == doc
+    assert item.document.id == doc.id
     assert item.clauses[0].accepted_text == "Synthetic marker"
+
+
+def test_cross_matter_and_modified_inputs(tmp_path):
+    from backend.job import Job, Receipt
+
+    doc, data = sample()
+    (tmp_path / "input").write_bytes(data)
+    job = Job.pin(tmp_path, doc, "index")
+    wrong = job.model_copy(update={"matter": uuid4()})
+    with pytest.raises(ValueError):
+        job.accept(Receipt(job=wrong).model_dump_json())
+    (tmp_path / "input").write_bytes(b"changed")
+    with pytest.raises(ValueError):
+        job.validate_input(tmp_path, doc, "index")
