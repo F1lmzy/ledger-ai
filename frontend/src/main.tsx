@@ -678,6 +678,17 @@ function Workspace({ mid }: { mid: string }) {
     setTab(next);
   }
 
+  function reviewFill(anchor: string, approved: boolean) {
+    void act(async () => {
+      const result = await api<{ approved_fill_anchors: string[] }>(
+        `documents/${id}/versions/${version}/fill-review`, { anchor, approved },
+      );
+      setReview(prev => prev?.version.id === version && prev
+        ? { ...prev, approved_fill_anchors: result.approved_fill_anchors } : prev);
+      refreshLedger();
+    });
+  }
+
   function applyInstruction(
     clause: C.ClauseReviewItem, instruction: string,
     assumptions?: Record<string, string>, terms?: Term[],
@@ -973,6 +984,7 @@ function Workspace({ mid }: { mid: string }) {
                 key={id}
                 busy={locked || !!pinned}
                 resolve={canReview ? actLedger : undefined}
+                onReviewFill={canReview ? reviewFill : undefined}
                 onApplyInstruction={canReview ? applyInstruction : undefined}
               />
             ) : (

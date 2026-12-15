@@ -7,7 +7,7 @@ const SRC_VER = "44444444-4444-4444-4444-444444444444";
 const SPAN_ID = "9e8abc3b-4863-5bf1-b855-49842ae37f9d";
 const ANCHOR_ID = "55555555-5555-5555-5555-555555555555";
 
-test("Margin comments hide raw UUIDs, point to edited clause, and open exact PDF line", async ({
+test("Inline sources hide raw UUIDs, identify the edit and open the exact PDF line", async ({
   page,
 }) => {
   const doc = {
@@ -140,13 +140,13 @@ test("Margin comments hide raw UUIDs, point to edited clause, and open exact PDF
   });
 
   await page.goto(`/?matter=${MID}`);
-  // Margin card renders on the right with connector arrow and NO raw UUID
+  // The fill sits in the same clause; show the redline once, not again in the note.
   const marginCard = page.locator(".margin-card").first();
   await expect(marginCard).toBeVisible();
-  await expect(marginCard.locator(".margin-arrow")).toBeAttached();
+  await expect(page.locator(".clause-row").filter({ has: marginCard })).toHaveCount(1);
   await expect(marginCard).not.toContainText(SPAN_ID);
   await expect(marginCard).toContainText("Filled from source");
-  await expect(marginCard).toContainText("[___]");
+  await expect(page.locator(".clause-body del")).toContainText("[___]");
   await expect(marginCard).toContainText("$12,000,000");
 
   // Click source chip -> opens Citation tab with exact resolved line & PDF link

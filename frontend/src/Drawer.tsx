@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CircleHelp } from "lucide-react";
+import { Check, CircleHelp, Sparkles } from "lucide-react";
 import type * as C from "../../packages/contracts/ts/contracts";
 import { api } from "./api";
 import { InlineCustomInfo, InlineIssueBox, extractUnfilledBlanks, type BlankField, type ApplyInstruction } from "./InlineBlocker";
@@ -736,6 +736,33 @@ function reviewRows(review: C.DocumentReviewResponse, ledger?: C.MatterLedgerRes
 
 type Row = ReturnType<typeof reviewRows>[number];
 
+function FillCard({ row, jump, onReviewFill, busy }: {
+  row: Row;
+} & Pick<PaperProps, "jump" | "onReviewFill" | "busy">) {
+  const { fills, fillNotes, fillRefs, c } = row;
+  const sources = [...fillNotes.flatMap(p => p.sources), ...fillRefs.map(sourceOf)];
+  const reasons = new Set(fillNotes.map(p => p.body.replace(/^Filled [“"].+?[”"] for .*? — /, "")).filter(Boolean));
+  return (
+    <div className="margin-card margin-fill">
+      <div className="margin-head">
+        <span className="margin-badge badge-fill"><Sparkles /> Filled from source</span>
+        {onReviewFill && (c.has_agent_revisions || fillRefs.length > 0) && (
+          <button className="approve-fill" disabled={busy}
+            title="Approve all source fills in this clause for this version. Does not release the document."
+            onClick={() => onReviewFill(c.anchor.id, true)}>
+            <Check /> Approve {fills.length > 1 ? fills.length + " fills" : "fill"}
+          </button>
+        )}
+      </div>
+      {!c.raw_html && c.accepted_text === c.rejected_text && fills.map((e, i) => (
+        <div className="diff-pill" key={i}><del>{e.original}</del> → <ins>{e.replacement}</ins></div>
+      ))}
+      {[...reasons].map(body => <p className="margin-body" key={body}>{body}</p>)}
+      <SourceChips sources={sources} jump={jump} />
+    </div>
+  );
+}
+
 function CounselCard({ row, actions, uniqueSlots }: {
   row: Row; actions: PaperProps; uniqueSlots: Set<string>;
 }) {
@@ -781,10 +808,67 @@ function CounselCard({ row, actions, uniqueSlots }: {
   );
 }
 
+function ClauseRow({ row, actions, uniqueSlots, reading }: {
+  row: Row; actions: PaperProps; uniqueSlots: Set<string>; reading: boolean;
+}) {
+  const [inspect, setInspect] = useState(false);
+  const { c, done, hasFill, needsCounsel, other, changed } = row;
+  const { jump, onReviewFill, busy } = actions;
+  const id = c.anchor.id;
+  const tone = needsCounsel ? "clause-flagged" : changed || hasFill ? "clause-edited" : "";
+  const label = shortSectionPath(c.anchor.section_path);
+  const refs = [...row.fillRefs, ...row.itemRefs];
+  const cited = new Set(refs.map(r => r.span_id));
+  const showFill = hasFill && !done;
+  const fields = actions.onApplyInstruction && needsCounsel ? row.blanks : [];
+  return (
+    <section className={`clause-row ${tone} ${done ? "clause-approved" : ""}`} id={id} tabIndex={-1}>
+      <div className="clause-body">
+        {(label || c.has_prior_revisions) && (
+          <small className="clause-section-path" title={c.anchor.section_path}>
+            {label}{c.has_prior_revisions && " · Prior revisions"}
+          </small>
+        )}
+        {reading && <p className="whitespace-pre-wrap">{c.accepted_text}</p>}
+        <p className="whitespace-pre-wrap" hidden={reading}>
+          <Redline clause={c} approved={done && !other.some(p => p.kind === "assumption")} fields={fields} />
+          {!done && c.cited_span_ids.filter(s => !cited.has(s)).map((s, i) => (
+            <button className="link" key={s} onClick={() => jump(s)}> [{i + 1}]</button>
+          ))}
+          {done && (
+            <button type="button" className="approved-marker" aria-label="Inspect approved source fill"
+              aria-expanded={inspect} title="Approved source fill · inspect sources"
+              onClick={() => setInspect(!inspect)}><Check /></button>
+          )}
+        </p>
+      </div>
+      <div hidden={reading}>
+      {done && inspect && (
+        <div className="approved-detail">
+          <SourceChips sources={[...row.fillRefs.map(sourceOf), ...row.fillNotes.flatMap(n => n.sources)]} jump={jump} />
+          {onReviewFill && <button className="link" disabled={busy} onClick={() => {
+            setInspect(false);
+            onReviewFill(id, false);
+          }}>Reopen fill</button>}
+        </div>
+      )}
+      {showFill && <FillCard row={row} jump={jump} busy={busy} onReviewFill={onReviewFill} />}
+      {needsCounsel && <CounselCard row={row} actions={actions} uniqueSlots={uniqueSlots} />}
+      {other.map((p, i) => (
+        <div key={i} className={`margin-card margin-${p.kind}`}>
+          <span className={`margin-badge badge-${p.kind}`}>{p.badge}</span>
+          <p className="margin-body">{p.body}</p>
+          <SourceChips sources={p.sources} jump={jump} />
+        </div>
+      ))}
+      </div>
+    </section>
+  );
+}
+
 export function Paper(actions: PaperProps) {
-  const { review, ledger, jump, onApplyInstruction } = actions;
+  const { review, ledger } = actions;
   const [changesOnly, setChangesOnly] = useState(false);
-  const [activeClause, setActiveClause] = useState<string>("");
   const rows = useMemo(() => reviewRows(review, ledger), [review, ledger]);
   const uniqueSlots = useMemo(() => {
     const counts = new Map<string, number>();
@@ -829,144 +913,9 @@ export function Paper(actions: PaperProps) {
       {!review.clauses.length && (
         <p>No structured text available. Open the original document.</p>
       )}
-      {visible.map(row => {
-        const { c, fills: clauseEdits, issues: matchedIssues, changed: hasRedline } = row;
-        const parsedComments = [...row.fillNotes, ...row.other];
-        const structuredRefs = [...row.fillRefs, ...row.itemRefs];
-        const hasCards =
-          c.comments.length > 0 ||
-          clauseEdits.length > 0 ||
-          matchedIssues.length > 0 ||
-          c.linked_issue_ids.length > 0;
-        const isActive = activeClause === c.anchor.id;
-        const sectionLabel = shortSectionPath(c.anchor.section_path);
-
-        // Attach structured citations from clauseEdits/openItems that were not parsed inline
-        const citedKeys = new Set(
-          parsedComments.flatMap((pc) =>
-            pc.sources.map((s) => `${s.span_id ?? ""}|${s.quote}`),
-          ),
-        );
-        const extraRefs: ParsedSource[] = [];
-        const seenExtra = new Set<string>();
-        for (const r of row.fillRefs) {
-          const k = `${r.span_id}|${r.verbatim_quote}`;
-          if (citedKeys.has(k) || seenExtra.has(k)) continue;
-          seenExtra.add(k);
-          extraRefs.push({
-            span_id: r.span_id,
-            version: r.version,
-            filename: r.filename || "Source document",
-            location: formatLocator(r),
-            quote: r.verbatim_quote,
-          });
-        }
-
-        const rowTone = hasRedline
-          ? "clause-edited"
-          : c.comments.length > 0 ||
-              matchedIssues.length > 0 ||
-              c.linked_issue_ids.length > 0
-            ? "clause-flagged"
-            : "";
-
-        return (
-          <section
-            className={`clause-row ${rowTone} ${isActive ? "clause-active" : ""}`}
-            key={c.anchor.id}
-            id={c.anchor.id}
-            onMouseEnter={() => hasCards && setActiveClause(c.anchor.id)}
-            onMouseLeave={() => isActive && setActiveClause("")}
-          >
-            <div className="clause-body">
-              <small
-                className="clause-section-path"
-                title={c.anchor.section_path}
-              >
-                {sectionLabel}
-                {c.has_prior_revisions && " · Prior revisions"}
-                {c.has_agent_revisions && " · Agent revisions"}
-              </small>
-              <p className="whitespace-pre-wrap">
-                <Redline clause={c} approved={false}
-                  fields={onApplyInstruction && row.needsCounsel ? row.blanks : []} />
-                {c.cited_span_ids.filter(s => !structuredRefs.some(r => r.span_id === s)).map((s, i) => (
-                  <button className="link" key={s} onClick={() => jump(s)}> [{i + 1}]</button>
-                ))}
-              </p>
-            </div>
-
-            {hasMargin && (
-              <aside className="clause-margin" aria-label="Clause comments">
-                {parsedComments.map((pc, idx) => {
-                  const cardSources =
-                    idx === 0 && extraRefs.length
-                      ? [...pc.sources, ...extraRefs]
-                      : pc.sources;
-                  const matchingEdit =
-                    pc.kind === "fill" ? clauseEdits[idx] ?? clauseEdits[0] : undefined;
-                  return (
-                    <div
-                      key={idx}
-                      className={`margin-card margin-${pc.kind}`}
-                      onClick={() => setActiveClause(c.anchor.id)}
-                    >
-                      <span className="margin-arrow" aria-hidden="true" />
-                      <div className="margin-head">
-                        <span className={`margin-badge badge-${pc.kind}`}>
-                          {pc.badge}
-                        </span>
-                        {pc.title && <strong className="margin-title">{pc.title}</strong>}
-                      </div>
-                      {matchingEdit?.original && matchingEdit?.replacement && (
-                        <div className="diff-pill">
-                          <del>{matchingEdit.original}</del>
-                          <span aria-hidden="true"> → </span>
-                          <ins>{matchingEdit.replacement}</ins>
-                        </div>
-                      )}
-                      {pc.body && <p className="margin-body">{pc.body}</p>}
-                      {cardSources.length > 0 && (
-                        <SourceChips sources={cardSources} jump={jump} />
-                      )}
-                    </div>
-                  );
-                })}
-                {!parsedComments.length && clauseEdits.length > 0 && (
-                  <div className="margin-card margin-fill">
-                    <span className="margin-arrow" aria-hidden="true" />
-                    <div className="margin-head">
-                      <span className="margin-badge badge-fill">Filled from source</span>
-                    </div>
-                    {clauseEdits.map((ed, ei) => (
-                      <div key={ei}>
-                        {ed.original && ed.replacement && (
-                          <div className="diff-pill">
-                            <del>{ed.original}</del>
-                            <span aria-hidden="true"> → </span>
-                            <ins>{ed.replacement}</ins>
-                          </div>
-                        )}
-                        <SourceChips
-                          sources={(ed.citations || []).map((r) => ({
-                            span_id: r.span_id,
-                            version: r.version,
-                            filename: r.filename || "Source PDF",
-                            location: formatLocator(r),
-                            quote: r.verbatim_quote,
-                          }))}
-                          jump={jump}
-                        />
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {row.needsCounsel && <CounselCard row={row} actions={actions} uniqueSlots={uniqueSlots} />}
-              </aside>
-            )}
-          </section>
-        );
-      })}
+      {visible.map(row => (
+        <ClauseRow key={row.c.anchor.id} row={row} actions={actions} uniqueSlots={uniqueSlots} reading={false} />
+      ))}
     </div>
   );
 }
