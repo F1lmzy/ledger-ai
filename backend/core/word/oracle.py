@@ -117,8 +117,35 @@ def comments_intact(old, new, before, after, author):
     return True
 
 
+def valid_links(old, new):
+    from .links import LINKS, R, TYPE, origin
+    from .package import REL
+    import re
+
+    if old.get(LINKS) == new.get(LINKS):
+        return True
+    if LINKS not in new or COMMENTS not in new or not (base := origin()):
+        return False
+    rels = additions(old, new, LINKS)
+    notes = additions(old, new, COMMENTS)
+    if not rels or not notes:
+        return False
+    ids = [n.get("Id") for n in parse(new[LINKS])]
+    refs = [h.get(R + "id") for c in notes for h in c.iter(W + "hyperlink")]
+    pattern = re.escape(base) + r"/\?matter=[0-9a-f-]{36}&evidence=[0-9a-f-]{36}"
+    return len(set(ids)) == len(ids) and refs == [r.get("Id") for r in rels] and all(
+        r.tag == REL + "Relationship" and r.get("TargetMode") == "External"
+        and r.get("Type") == TYPE and re.fullmatch(pattern, r.get("Target", ""))
+        for r in rels
+    )
+
+
 def untouched(old, new):
-    for name in (old.keys() | new.keys()) - {DOC, COMMENTS, RELS, TYPES}:
+    from .links import LINKS
+
+    if not valid_links(old, new):
+        return False
+    for name in (old.keys() | new.keys()) - {DOC, COMMENTS, RELS, TYPES, LINKS}:
         if name not in old or name not in new or digest(old[name]) != digest(new[name]):
             return False
     for name, attr, value in (

@@ -144,3 +144,28 @@ def test_source_added_after_decision(matter):
     register(client, matter[2], file)
     assert client.post(url + "/apply", json={"revision": 1}).status_code == 409
     assert matter[0].docs[ps.document_id].head_version_id == ps.base_version_id
+
+
+def test_comment_links_and_oracle(matter, monkeypatch):
+    from backend.core.word.links import LINKS, token
+    from backend.core.word.oracle import verify_roundtrip
+    from backend.core.word.package import COMMENTS, pack, parse, unpack
+
+    monkeypatch.setenv("PUBLIC_URL", "https://example.test")
+    ps, client, url = setup(matter)
+    item = ps.items[0]
+    client.post(url + "/recommend", json=dict(
+        revision=0, item=str(item.item_id), action="accept", reason="Confirmed",
+    )).raise_for_status()
+    vid = client.post(url + "/apply", json={"revision": 1}).raise_for_status().json()["version"]
+    before = client.get(f"/api/download/{ps.base_version_id}").content
+    after = client.get(f"/api/download/{vid}").content
+    parts = unpack(after)
+    rels = parse(parts[LINKS])
+    ref = item.citations[0]
+    key = token(ref.version_id, ref.span_id)
+    assert rels[0].get("Target") == f"https://example.test/?matter={ps.matter_id}&evidence={key}"
+    assert ref.filename.encode() in parts[COMMENTS]
+    assert verify_roundtrip(before, after).passed
+    rels[0].set("Target", "https://other.test")
+    assert not verify_roundtrip(before, pack(after, {LINKS: rels})).passed
