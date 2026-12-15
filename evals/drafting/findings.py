@@ -18,14 +18,18 @@ def contains(text, phrase):
 
 def cited(ref, notes):
     # A correct amount in a different role or at another location is not support.
-    location = re.escape(ref.location)
+    address = location = re.escape(ref.location)
     if re.fullmatch(r"p\d+", ref.location):
+        address = rf"p\. {ref.location[1:]}"
         location = rf"p\.{ref.location[1:]} · [^:\n]+"
     pattern = rf"(?<!\w){re.escape(ref.file)} · {location}(?: =[^“\n]+)?: “(.+?)”(?: \[|$)"
+    source_line = rf"^Source: {re.escape(ref.file)} \({address}\) — “(.+)”$"
     # A source excerpt can end just before the closing quote of a defined term.
     required = ref.quote.rstrip('”"') or ref.quote
     for note in notes:
-        for quote in re.findall(pattern, note, re.MULTILINE):
+        quotes = re.findall(pattern, note, re.MULTILINE)
+        quotes.extend(re.findall(source_line, note, re.MULTILINE))
+        for quote in quotes:
             if contains(quote, required):
                 return True
     return False

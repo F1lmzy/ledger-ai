@@ -76,7 +76,7 @@ def read_word(data):
             for note in xml.fromstring(doc.read("word/comments.xml")):
                 if note.get(W + "author") == AGENT:
                     comments[note.get(W + "id")] = "\n".join(
-                        "".join(p.itertext()) for p in note.iter(W + "p")
+                        "".join(value for _, value in runs(p)) for p in note.iter(W + "p")
                     )
         root = xml.fromstring(doc.read("word/document.xml"))
     return [project(p, comments) for p in root.iter(W + "p")]
