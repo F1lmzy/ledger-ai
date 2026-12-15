@@ -33,7 +33,19 @@ KINDS = {
     "FORMULA_ERROR": Reason.STALE,
     "SOURCE_MISSING": Reason.SCHEDULE,
 }
-PLACEHOLDER = re.compile(r"\[\s*(?:[•●_…]+|TBD|insert\b[^\]]*)?\s*\]|_{3,}|\bTBD\b", re.I)
+PLACEHOLDER = re.compile(r"_{3,}|\b(?:TBD|TBC)\b|\[\s*\]", re.I)
+REFERENCE = re.compile(r"\[(?:\d+|(?:Section|Article|Exhibit|Schedule) [0-9.()a-z]+)\]", re.I)
+
+
+def material_blank(text):
+    # Target templates deliberately bypass source execution audits at ingestion.
+    # Inventory unresolved choices too, but permit citations like [Section 5] and [1].
+    if PLACEHOLDER.search(text):
+        return True
+    for slot in re.findall(r"\[[^\[\]]*\]", text):
+        if not REFERENCE.fullmatch(slot):
+            return True
+    return False
 
 
 def findings(ledger, reviews):
@@ -70,7 +82,7 @@ def readiness(ledger, reviews, items, target, versions, *, stale=False):
         for comment in clause.comments:
             if comment.get("text", "").startswith("Agent Assumption:"):
                 result.append(Blocker(Reason.ASSUMPTION, str(clause.anchor.id), comment["text"]))
-        if PLACEHOLDER.search(clause.accepted_text):
+        if material_blank(clause.accepted_text):
             result.append(Blocker(Reason.BLANK, str(clause.anchor.id), clause.accepted_text))
     for blank in target.document.execution_audit.unfilled_brackets:
         # Non-material cross-references can be cleared through the execution finding.
@@ -128,8 +140,11 @@ def binding(db, doc):
 
 
 def calculation_inputs(db, mid):
-    sources = {str(d.id): str(d.head_version_id) for d in db.docs.values()
-               if d.matter_id == mid and not d.role.startswith("export_") and d.role != "target_docx"}
+    sources = {
+        str(d.id): str(d.head_version_id)
+        for d in db.docs.values()
+        if d.matter_id == mid and not d.role.startswith("export_") and d.role != "target_docx"
+    }
     events = [r for r in db.reviews if "reading" in r or "decision" in r or "issue" in r]
     return digest([sources, events])
 

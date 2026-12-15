@@ -82,3 +82,24 @@ def test_published_schedule_tasks_and_agent_assumptions_survive_clean_projection
     blockers = assess(db, doc)
     assert {b.reason for b in blockers} == {Reason.SCHEDULE, Reason.ASSUMPTION}
     assert all(b.evidence == str(anchor) for b in blockers)
+
+
+def test_named_word_slots_without_source_execution_audit():
+    from backend.core.approval import material_blank
+
+    assert material_blank("Payment: [amount] on [Closing Date].")
+    assert material_blank("Notice period [ten / thirty] days.")
+    assert material_blank("Amount: [•]")
+    assert not material_blank("Refer to [Section 5.2(a)], [Exhibit A] and [2].")
+
+
+def test_recorded_helioform_findings_block_distribution():
+    from pathlib import Path
+    from backend.core.approval import findings
+    from packages.contracts.api import MatterLedgerResponse
+
+    path = Path(__file__).resolve().parents[2] / "outputs/Deal_Integrity_Report.json"
+    recorded = MatterLedgerResponse.model_validate_json(path.read_bytes())
+    blockers = list(findings(recorded, []))
+    assert {Reason.CONFLICT, Reason.SCHEDULE, Reason.PRIOR} <= {b.reason for b in blockers}
+    assert any("Foxglove" in b.message for b in blockers)
