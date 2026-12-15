@@ -1,7 +1,7 @@
 """Opt-in real PostgreSQL tests: run pytest on this file with Docker."""
 from cryptography.exceptions import InvalidTag
 
-from backend import vault
+from backend import backup, vault
 import os
 import time
 from pathlib import Path
@@ -71,3 +71,37 @@ def test_freshness(cluster, tmp_path, monkeypatch):
     path.write_bytes(path.read_bytes()[:-1])
     with pytest.raises(InvalidTag):
         vault.current(path, head)
+
+
+@pytest.fixture
+def media(cluster, tmp_path, monkeypatch):
+    secret = tmp_path / "key"
+    secret.write_bytes(os.urandom(32))
+    secret.chmod(0o600)
+    monkeypatch.setenv("LEDGER_BACKUP_KEY", str(secret))
+    dest = tmp_path / "sets"
+    dest.mkdir()
+
+    def dump(snapshot):
+        return command("exec", cluster, "pg_dump", "-U", "ledger", "-Fc",
+                       "--snapshot", snapshot, "ledger")
+
+    return dest, dump
+
+
+def test_complete_only(media):
+    dest, dump = media
+    images = ["sha256:" + "1" * 64]
+
+    def interrupt(snapshot):
+        raise InterruptedError
+
+    with pytest.raises(InterruptedError):
+        op(backup.capture, None, dest, images, 1, interrupt)
+    assert not list(dest.glob("*/complete"))
+    folder = op(backup.capture, None, dest, images, 1, dump)
+    cipher = vault.key("BACKUP")
+    meta = backup.manifest(folder, cipher)
+    assert meta["schema"] == backup.schema() and meta["images"] == images
+    assert meta["database"] == backup.digest(backup.read(folder, cipher, "database"))
+    assert b"PGDMP" not in (folder / "database").read_bytes()
