@@ -118,19 +118,26 @@ def _remote(backend, model, png):
     url = base + (
         "/chat/completions" if base.endswith("/v1") else "/v1/chat/completions"
     )
+    return _post(url, granite_request(model, png))
+
+
+def granite_request(model, png):
     encoded = base64.b64encode(png).decode("ascii")
     content = [
         {"type": "image_url", "image_url": {"url": "data:image/png;base64," + encoded}},
         {"type": "text", "text": PROMPT},
     ]
     # The OpenAI client's extra_body is flattened on the wire.
-    payload = {
+    return {
         "model": model,
         "messages": [{"role": "user", "content": content}],
         "temperature": 0.0,
         "skip_special_tokens": False,
         "max_tokens": 8192,
     }
+
+
+def _post(url, payload):
     headers = {"Content-Type": "application/json"}
     if key := (os.getenv("OCR_API_KEY") or os.getenv("RUNPOD_API_KEY")):
         headers["Authorization"] = "Bearer " + key
