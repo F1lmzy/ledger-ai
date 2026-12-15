@@ -48,12 +48,12 @@ async def post(host, key, payload):
             return json.loads(body)
 
 
-async def infer(policy, png, authorize, send=post):
+async def infer(policy, png, authorize, send=None):
     host, _, key, _ = settings(policy.ocr)
     if await authorize() != policy:
         raise Denied
     try:
-        result = await send(host, key, granite_request(MODEL, png))
+        result = await (send or post)(host, key, granite_request(MODEL, png))
         usage = result["usage"]["total_tokens"]
         choice = result["choices"][0]
         raw = choice["message"]["content"]

@@ -106,6 +106,9 @@ def isolated_ingest(store):
         async with capacity.reserve():
             with tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
+                from backend.scans import prepare
+
+                await prepare(doc, data, root / "transcripts")
                 await execute(root, doc, data, "index")
                 item = await asyncio.to_thread(
                     INDEX.validate_json, output(root / "result")
@@ -120,7 +123,13 @@ def isolated_ingest(store):
                 for path in root.glob("blob-*"):
                     raw = output(path)
                     artifacts[hashlib.sha256(raw).hexdigest()] = raw
+                for page in item.inventory.get("pages", []):
+                    raw = page.get("doclang_sha256")
+                    if raw and raw not in artifacts:
+                        raise HTTPException(422, "Missing OCR transcript")
                 for span in item.spans:
+                    if span.version_id != doc.head_version_id:
+                        raise HTTPException(422, "Evidence version mismatch")
                     crop = getattr(span.locator, "crop_blob_sha256", None)
                     if crop and crop not in artifacts:
                         raise HTTPException(422, "Missing evidence crop")
