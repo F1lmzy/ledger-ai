@@ -17,6 +17,8 @@ RESULTS = {
     "verify_book": "lineage",
     "inspect_book": "unit",
     "scope": "cells",
+    "snapshot": "cells",
+    "preview": "calculation",
     "probe": "capabilities",
     "index": "index", "render": "rasters", "distribution": "pdf",
     "pdf": "pdf", "docx": "docx", "workbook": "xlsx",

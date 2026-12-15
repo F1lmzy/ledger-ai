@@ -127,6 +127,18 @@ def main(action):
 
         scope = WorkbookScope.model_validate_json(Path("operation").read_bytes())
         result = json.dumps(scoped_cells(data, scope)).encode()
+    elif action == "snapshot":
+        import json
+        from backend.api.workbook import snapshot_cells
+
+        result = json.dumps(snapshot_cells(data)).encode()
+    elif action == "preview":
+        import json
+        from backend.api.workbook import calculate_preview
+        from packages.contracts.api import WorkbookInput
+
+        op = WorkbookInput.model_validate_json(Path("operation").read_bytes())
+        result = json.dumps(calculate_preview(data, op)).encode()
     elif action == "probe":
         from backend.capabilities import challenge
 
