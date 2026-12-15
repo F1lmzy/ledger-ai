@@ -5,7 +5,7 @@ import time
 
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
-from backend import backup, ops, vault
+from backend import backup, ops, telemetry as tel, vault
 
 
 def load(raw):
@@ -63,9 +63,25 @@ async def apply(db, state, meta, store, folder, cipher):
 
 async def clearance(db):
     receipt = await ops.one(db, "SELECT restored_from FROM recovery_head")
-    if not receipt or not receipt["restored_from"] or receipt["restored_from"] != vault.latest():
+    try:
+        latest = vault.latest()
+    except Exception:
+        tel.metrics.gauge("ledger_control_revision_lag", None)
+        tel.metrics.inc("ledger_recovery_clearance_failures_total")
+        tel.emit("recovery.clearance", "unknown")
+        raise
+    applied = receipt["restored_from"] if receipt else None
+    if applied and isinstance(applied.get("revision"), int) and isinstance(latest.get("revision"), int):
+        lag = max(0, latest["revision"] - applied["revision"])
+        tel.metrics.gauge("ledger_control_revision_lag", lag)
+    else:
+        tel.metrics.gauge("ledger_control_revision_lag", None)
+    if not applied or applied != latest:
+        tel.metrics.inc("ledger_recovery_clearance_failures_total")
+        tel.emit("recovery.clearance", "business_denied")
         raise ValueError("Missing receipt or changed controls; keep fenced")
-    return {"fresh": True, "ingress": "closed", "revision": receipt["restored_from"]["revision"]}
+    tel.emit("recovery.clearance", "ok", fields={"revision": applied["revision"]})
+    return {"fresh": True, "ingress": "closed", "revision": applied["revision"]}
 
 
 async def restore(folder, control, images, store, loader=load):
@@ -87,7 +103,10 @@ async def restore(folder, control, images, store, loader=load):
             stamp=gen_random_uuid(), revision=greatest(revision,%s)+1,
             restored_from=%s::jsonb""",
                          (state["head"]["revision"], vault.encode(state["head"]).decode()))
-    return dict(ingress="closed", age_s=time.time() - meta["started"],
-                verified=verified, reconciled=pending, revision=state["head"]["revision"],
-                preflight_s=checked-start, database_s=loaded-checked,
-                objects_guard_s=copied-loaded, reconcile_s=time.monotonic()-copied)
+    report = dict(ingress="closed", age_s=time.time() - meta["started"],
+                  verified=verified, reconciled=pending, revision=state["head"]["revision"],
+                  preflight_s=checked-start, database_s=loaded-checked,
+                  objects_guard_s=copied-loaded, reconcile_s=time.monotonic()-copied)
+    tel.emit("recovery.restore", "ok", duration_ms=(time.monotonic() - start) * 1000.0,
+             fields={"verified": verified, "reconciled": pending, "age_s": round(report["age_s"], 3)})
+    return report
