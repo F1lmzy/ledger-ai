@@ -62,10 +62,16 @@ def pending(ps, events):
 
 
 def current(db, ps, revision):
+    from backend import telemetry as tel
+
     events = history(db, ps.proposal_set_id)
     if ps.stale or ps.status != "READY":
+        tel.metrics.inc("ledger_legal_gate_total", op="legal.proposal", gate="stale_proposal")
+        tel.emit("legal.proposal", "conflict", gate="stale_proposal")
         raise HTTPException(409, "Stale proposal. Rebuild against current sources and draft.")
     if len(events) != revision:
+        tel.metrics.inc("ledger_legal_gate_total", op="legal.proposal", gate="stale_proposal")
+        tel.emit("legal.proposal", "conflict", gate="stale_proposal")
         raise HTTPException(409, "Another reviewer changed this selection. Reload before deciding.")
     return events
 

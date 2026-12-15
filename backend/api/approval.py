@@ -8,6 +8,7 @@ from fastapi import HTTPException, Response
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
+from backend import telemetry as tel
 from backend.access import actor, audit, check
 from backend.core.approval import Status, assess, binding, digest, status
 from backend.core.storage.ledger import one
@@ -30,6 +31,8 @@ async def current(store, did, *, lead=False):
     db = await store.workspace(did=did, heads=True)
     doc = db.docs[did]
     if doc.role != "target_docx":
+        tel.metrics.inc("ledger_legal_gate_total", op="legal.export", gate="unsupported_format")
+        tel.emit("legal.export", "unsupported", gate="unsupported_format")
         raise HTTPException(422, "Distribution requires a Word target")
     async with connect() as conn:
         await check(conn, db.mid, lock=True)
@@ -81,8 +84,18 @@ def routes(app, store):
         try:
             data = await distribution(doc, raw)
         except HTTPException as error:
-            raise HTTPException(422, "Cannot verify a clean PDF. Use plain ASCII Word paragraphs "
-                                "without tables, fields, hidden text or complex formatting.") from error
+            if error.status_code == 422:
+                tel.metrics.inc("ledger_legal_gate_total", op="legal.export", gate="complex_doc_refusal")
+                tel.emit("legal.export", "unsupported", gate="complex_doc_refusal")
+                raise HTTPException(422, "Cannot verify a clean PDF. Use plain ASCII Word paragraphs "
+                                    "without tables, fields, hidden text or complex formatting.") from error
+            tel.metrics.inc("ledger_legal_gate_total", op="legal.export", gate="conversion_crash")
+            tel.emit("legal.export", "internal_error", gate="conversion_crash")
+            raise
+        except Exception:
+            tel.metrics.inc("ledger_legal_gate_total", op="legal.export", gate="conversion_crash")
+            tel.emit("legal.export", "internal_error", gate="conversion_crash")
+            raise
         async with current(store, did, lead=True) as (conn, _, doc, refreshed, _):
             if refreshed != pin:
                 raise Stale()
@@ -101,9 +114,16 @@ def routes(app, store):
                 JOIN distribution_previews ON preview_id=id
                 WHERE preview_id=%s AND document_id=%s""", preview_id, did)
             if not row or blockers:
+                tel.metrics.inc("ledger_legal_gate_total", op="legal.approval", gate="superseded_download")
+                tel.emit("legal.approval", "conflict", gate="superseded_download")
                 raise HTTPException(409, "No current approval for this PDF")
             selection = Selection(preview=preview_id, digest=row["digest"])
-            data = await selected(conn, did, digest(pin), selection)
+            try:
+                data = await selected(conn, did, digest(pin), selection)
+            except Stale:
+                tel.metrics.inc("ledger_legal_gate_total", op="legal.approval", gate="superseded_download")
+                tel.emit("legal.approval", "conflict", gate="superseded_download")
+                raise
             return pdf_response(data, preview_id, "approved")
 
     @app.get("/api/documents/{did}/readiness")
@@ -129,4 +149,6 @@ def routes(app, store):
             if not receipt:
                 raise HTTPException(409, "Already approved")
             await audit(conn, "distribution.approve", body.preview)
+            tel.metrics.inc("ledger_legal_gate_total", op="legal.approval", gate="approved")
+            tel.emit("legal.approval", "ok", gate="approved")
             return dict(**receipt, digest=body.digest, version=doc.head_version_id, status=Status.APPROVED)

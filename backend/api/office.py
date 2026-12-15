@@ -87,6 +87,10 @@ def office_routes(app, store):
         fmt = body.target_format
         extension = doc.filename.rsplit(".", 1)[-1].lower()
         if (extension, fmt) not in [("docx", "pdf"), ("xlsx", "pdf"), ("pdf", "docx")]:
+            from backend import telemetry as tel
+
+            tel.metrics.inc("ledger_legal_gate_total", op="legal.export", gate="unsupported_format")
+            tel.emit("legal.export", "unsupported", gate="unsupported_format")
             raise HTTPException(422, "Unsupported conversion")
         if not svc.conversion:
             raise HTTPException(503, "Conversion engine unavailable")
@@ -118,6 +122,10 @@ def office_routes(app, store):
             or report.source_blob_sha256 != v.blob_sha256
             or report.output_blob_sha256 != sha256(data).hexdigest()
         ):
+            from backend import telemetry as tel
+
+            tel.metrics.inc("ledger_legal_gate_total", op="legal.export", gate="conversion_crash")
+            tel.emit("legal.export", "dependency_error", gate="conversion_crash")
             raise HTTPException(502, "Invalid conversion report")
         name = f"review-draft-{v.id}.{fmt}"
         mime = (

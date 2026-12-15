@@ -131,6 +131,10 @@ async def workbook(doc, data, op):
         raw, _ = await request("verify_book", doc, data, operation, result)
         lineage = TypeAdapter(dict[str, dict]).validate_json(raw)
     except (HTTPException, ValueError):
+        from backend import telemetry as tel
+
+        tel.metrics.inc("ledger_legal_gate_total", op="legal.excel", gate="excel_recalc_error")
+        tel.emit("legal.excel", "business_denied", gate="excel_recalc_error")
         raise Unverified("Workbook processing or verification failed") from None
     return result, dict(input=op.model_dump(mode="json"), lineage=lineage)
 
