@@ -115,8 +115,7 @@ def proposal_routes(app, store):
             ]
         return {"proposals": [with_staleness(db, p)[0].model_dump(mode="json") for p in raw]}
 
-    @app.get("/api/proposals/{pid}")
-    async def get_proposal(pid: UUID, require_fresh: bool = False):
+    async def load(pid: UUID):
         if durable:
             async with connect() as conn:
                 row = await one(
@@ -133,7 +132,15 @@ def proposal_routes(app, store):
             if not ps or ps.status in ("PENDING", "FAILED"):
                 raise HTTPException(404)
             db = store
-        checked, current_fp = with_staleness(db, ps)
+        return db, with_staleness(db, ps)[0]
+
+    from .review import review_routes
+
+    review_routes(app, load, durable)
+
+    @app.get("/api/proposals/{pid}")
+    async def get_proposal(pid: UUID, require_fresh: bool = False):
+        db, checked = await load(pid)
         if require_fresh and checked.stale:
-            raise HTTPException(409, stale_detail(checked, current_fp))
+            raise HTTPException(409, stale_detail(checked, with_staleness(db, checked)[1]))
         return checked.model_dump(mode="json")
