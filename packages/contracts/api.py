@@ -102,9 +102,19 @@ class WorkbookInput(ProposeExcelInputInput):
         return self
 
 
+class WorkbookScope(ContractModel):
+    """Explicit sheet/cell boundary for an authorized model workbook proposal."""
+
+    document_id: UUID
+    version_id: UUID
+    sheet: str = Field(..., min_length=1, max_length=64)
+    cell_ref: str | None = Field(default=None, pattern=r"^[A-Z]{1,3}[1-9][0-9]{0,6}$")
+
+
 # POST /api/matters/{id}/runs | GET /api/runs/{id}
 class StartRunRequest(ContractModel):
     workbook: WorkbookInput | None = None
+    workbook_scope: WorkbookScope | None = None
 
     @model_validator(mode="after")
     def scoped(self):
@@ -113,8 +123,16 @@ class StartRunRequest(ContractModel):
             or self.mode != "draft_only"
             or self.authorized_assumptions
             or self.instruction
+            or self.workbook_scope
         ):
             raise ValueError("Expected a single scoped workbook edit")
+        if self.workbook_scope and (
+            self.workbook_scope.document_id != self.target_document_id
+            or self.mode != "draft_only"
+            or self.authorized_assumptions
+            or not self.instruction
+        ):
+            raise ValueError("Expected a scoped draft_only workbook instruction")
         return self
 
     instruction: str | None = Field(None, min_length=1, max_length=2000)

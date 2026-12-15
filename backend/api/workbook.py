@@ -8,7 +8,7 @@ from uuid import UUID
 from fastapi import HTTPException
 
 from backend.core.agent import DraftingAgent
-from backend.core.agent.workbook import InvalidInput, verify
+from backend.core.agent.workbook import InvalidInput, propose_from_model, verify
 from backend.core.evidence import CitationGate
 from backend.core.excel import Workbook, X, check_links, patch
 from backend.core.excel.oracle import Oracle
@@ -119,6 +119,22 @@ def preview_input(db, target, data, op):
         new_value=str(op.new_value),
         number_format=current.number_format or "General",
         dependents=dependents,
+    )
+
+
+async def preview_model_proposal(db, target, data, scope, instruction, provider):
+    documents = [
+        item for item in db.current(target.document.matter_id)
+        if not item.document.role.startswith("export_")
+    ]
+    ledger = db.ledgers[target.document.matter_id]
+    agent = DraftingAgent(None, CitationGate(), None)
+    op = await propose_from_model(
+        provider, agent, documents, target, ledger, data, scope, instruction
+    )
+    return dict(
+        proposal=op.model_dump(mode="json"),
+        preview=preview_input(db, target, data, op),
     )
 
 

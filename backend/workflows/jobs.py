@@ -28,7 +28,7 @@ from .gateway import Denied
 from .journal import journal
 from .policy import intent, pinned, require_current, resolve
 from .runner import Orchestrator, connect
-from .workbook import plan_workbook, publish_workbook
+from .workbook import plan_model_workbook, plan_workbook, publish_workbook
 
 ACTIVE = ("QUEUED", "RUNNING")
 PROPOSALS = {
@@ -408,7 +408,7 @@ async def _advance(rid, index):
         )
 
     request = a.StartRunRequest(**inputs["request"])
-    if request.instruction and index == 0:
+    if request.instruction and not request.workbook_scope and index == 0:
         await journal(
             rid,
             pinned(inputs),
@@ -435,15 +435,35 @@ async def _advance(rid, index):
     ]
     target = db.index[db.docs[run.target_document_id].head_version_id]
     if target.document.role == "target_xlsx":
-        if not request.workbook:
+        if not (request.workbook or request.workbook_scope):
             raise InvalidInput("Workbook draft requires an explicit input change")
         if row["plan"] is None:
-            plan = await plan_workbook(
-                db, run, agent, documents, target, ledger, request.workbook
-            )
+            if request.workbook_scope:
+                policy = pinned(inputs)
+                if policy.text not in ("private", "remote"):
+                    raise InvalidInput(
+                        "Model workbook proposals require an authorized network policy; use explicit offline input editing without keys."
+                    )
+                from .gateway import complete
+
+                class _Authorized:
+                    async def complete_with_tools(self, *, messages, tools):
+                        async with connect() as conn:
+                            await guard(conn, db, rid, inputs)
+                        return await complete(policy, messages, tools=tools)
+
+                plan = await plan_model_workbook(
+                    db, run, agent, documents, target, ledger,
+                    request.workbook_scope, request.instruction, _Authorized(),
+                )
+            else:
+                plan = await plan_workbook(
+                    db, run, agent, documents, target, ledger, request.workbook
+                )
             return await finish(db, run, index, plan)
         await publish_workbook(
-            db, run, agent, documents, target, ledger, row["plan"], request.workbook
+            db, run, agent, documents, target, ledger, row["plan"],
+            approved=request.workbook, scope=request.workbook_scope,
         )
         return await finish(db, run, index, None)
     if row["plan"] is not None:

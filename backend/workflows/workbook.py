@@ -3,7 +3,7 @@
 import asyncio
 
 from backend import processing
-from backend.core.agent.workbook import InvalidInput, verify
+from backend.core.agent.workbook import InvalidInput, enforce_scope, propose_from_model, verify
 from packages.contracts.api import WorkbookInput
 from packages.contracts.enums import EventType as Event
 
@@ -20,13 +20,30 @@ def freeze_inputs(candidates):
     return dict(kind="xlsx-v1", pending=[op.model_dump(mode="json")])
 
 
-def restore_input(plan, approved):
+def restore_input(plan, approved=None, scope=None):
     if plan.get("kind") != "xlsx-v1" or len(plan.get("pending", [])) != 1:
         raise InvalidInput("Invalid workbook checkpoint")
     op = WorkbookInput.model_validate(plan["pending"][0])
-    if op != approved:
+    if approved is not None and op != approved:
         raise InvalidInput("Input outside approved scope")
+    if scope is not None:
+        enforce_scope(scope, op)
+    if approved is None and scope is None:
+        raise InvalidInput("Missing workbook approval scope")
     return op
+
+
+async def plan_model_workbook(db, run, agent, documents, target, ledger, scope, instruction, provider):
+    data = await db.read(db.versions[target.document.head_version_id])
+    op = await propose_from_model(
+        provider, agent, documents, target, ledger, data, scope, instruction
+    )
+    db.emit(
+        run,
+        Event.EDIT_PROPOSED,
+        {"tool": "propose_excel_input", "sheet": op.sheet, "cell_ref": op.cell_ref},
+    )
+    return freeze_inputs([op])
 
 
 async def plan_workbook(db, run, agent, documents, target, ledger, op):
@@ -40,8 +57,10 @@ async def plan_workbook(db, run, agent, documents, target, ledger, op):
     return freeze_inputs([op])
 
 
-async def publish_workbook(db, run, agent, documents, target, ledger, plan, approved):
-    op = restore_input(plan, approved)
+async def publish_workbook(
+    db, run, agent, documents, target, ledger, plan, approved=None, scope=None
+):
+    op = restore_input(plan, approved=approved, scope=scope)
     before = await db.read(db.versions[target.document.head_version_id])
     await asyncio.to_thread(verify, agent, documents, target, ledger, before, op)
     after, metadata = await processing.workbook(target.document, before, op)

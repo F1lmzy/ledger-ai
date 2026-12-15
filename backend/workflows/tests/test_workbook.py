@@ -135,3 +135,61 @@ def test_workbook_inspection_and_preview(tmp_path, monkeypatch):
         bad = {**payload, "new_value": 99.0}
         assert client.post(f"/api/documents/{did}/versions/{vid}/workbook/preview", json=bad).status_code == 422
         assert len(app.state.db.versions) == 2
+
+
+def test_scoped_model_proposal(tmp_path, monkeypatch):
+    import asyncio
+    import json
+    from uuid import UUID
+
+    from fastapi.testclient import TestClient
+
+    from backend.api.workbook import preview_model_proposal
+    from backend.app import create_integrated_app
+    from backend.core.agent.providers import ReplayProvider
+    from backend.core.agent.workbook import InvalidInput
+    from evals.benchmark import register
+    from packages.contracts.api import WorkbookScope
+
+    monkeypatch.setenv("EVAL_MODE", "offline")
+    monkeypatch.setenv("BLOB_ROOT", "")
+    monkeypatch.delenv("USE_DURABLE_WORKFLOWS", raising=False)
+    build(tmp_path)
+    app = create_integrated_app()
+    with TestClient(app) as client:
+        mid = client.post("/api/matters", json={"name": "Cedar Model"}).json()["matter"]["id"]
+        base = "/api/matters/" + mid
+        target = register(client, base, tmp_path / CASE.target, "target_xlsx")
+        register(client, base, tmp_path / CASE.sources[0], "source_pdf")
+        did, vid = UUID(target["id"]), UUID(target["head_version_id"])
+        view = client.get(f"/api/documents/{did}/versions/{vid}/workbook").raise_for_status().json()
+        sid = view["sources"][0]["span_id"]
+        db = app.state.db
+        data = asyncio.run(db.read(db.versions[vid]))
+        scope = WorkbookScope(document_id=did, version_id=vid, sheet="Order", cell_ref="B2")
+        assert StartRunRequest(target_document_id=did, mode="draft_only", instruction="Update price", workbook_scope=scope).workbook_scope == scope
+
+        def reply(name="propose_excel_input", **overrides):
+            args = {
+                "document_id": str(did), "sheet": "Order", "cell_ref": "B2",
+                "expected_old_value": 10, "new_value": 12.5,
+                "citations": [dict(span_id=sid, verbatim_quote=QUOTE, citation_kind="VERBATIM")],
+                **overrides,
+            }
+            return ReplayProvider([{"tool_calls": [{"id": "1", "function": {"name": name, "arguments": json.dumps(args)}}]}])
+
+        out = asyncio.run(preview_model_proposal(db, db.index[vid], data, scope, CASE.instruction, reply()))
+        assert float(out["preview"]["dependents"][0]["new_value"]) == 37.5
+        plan = freeze_inputs([WorkbookInput(**out["proposal"])])
+        assert restore_input(plan, scope=scope).cell_ref == "B2"
+
+        for bad in [
+            reply(sheet="Locked"),
+            reply(cell_ref="A2", expected_old_value=3),
+            reply(document_id=str(uuid4())),
+            reply(new_value=99.0),
+            reply(name="propose_clause_redline"),
+        ]:
+            with pytest.raises(InvalidInput):
+                asyncio.run(preview_model_proposal(db, db.index[vid], data, scope, CASE.instruction, bad))
+        assert len(db.versions) == 2
