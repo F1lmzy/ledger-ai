@@ -265,6 +265,8 @@ def make_agent_factory(excel_engine: ExcelEngine):
             proposal: t.StrictToolModel,
             comment: str,
         ) -> t.GateDecision:
+            if state.services.workflows:
+                raise RuntimeError("Direct engine publication disabled")
             metadata = {}
             if isinstance(proposal, t.ProposeExcelInputInput):
                 metadata = {
@@ -283,12 +285,14 @@ def make_agent_factory(excel_engine: ExcelEngine):
         ) -> tuple[bytes, t.GateDecision]:
             return word_engine.flag_open_item(before, proposal)
 
+        # Durable paths publish only verified batch results via State.publish.
+        direct = not state.services.workflows
         commit = EngineCommit(
             read_head=read_head,
             publish=publish,
-            word=word_engine,
-            excel=excel_engine,
-            attach_comment=attach_comment,
+            word=word_engine if direct else None,
+            excel=excel_engine if direct else None,
+            attach_comment=attach_comment if direct else None,
         )
 
         use_live = (

@@ -32,6 +32,12 @@ def challenge():
     import json
     import time
 
+    import shutil
+    import subprocess
+
+    if not shutil.which("soffice"):
+        raise RuntimeError("Office unavailable")
+    subprocess.run(["/usr/bin/python3", "-I", "-c", "import uno"], check=True)
     own, peer, marker = Path("operation").read_text().splitlines()
     Path("/tmp", own).write_text("private")
     start = time.time()

@@ -26,6 +26,20 @@ def sample():
     ), data
 
 
+def test_durable_agent_has_no_direct_engine():
+    from types import SimpleNamespace
+    from backend.app import make_agent_factory
+    from backend.api.state import Services, State
+
+    doc, _ = sample()
+    db = State(Services(workflows=object()))
+    db.docs[doc.id] = doc
+    db.versions[doc.head_version_id] = SimpleNamespace(id=doc.head_version_id)
+    db.index[doc.head_version_id] = SimpleNamespace(clauses=[])
+    agent = make_agent_factory(object())(db, SimpleNamespace(target_document_id=doc.id))
+    assert agent.commit.excel is agent.commit.word is agent.commit.attach_comment is None
+
+
 def test_index_boundary():
     from backend.app import MemoryBlobStore
 

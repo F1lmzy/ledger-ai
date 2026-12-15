@@ -54,7 +54,6 @@ def main(action):
     from backend.api.persistence import INDEX
     from backend.app import (
         MemoryBlobStore,
-        build_excel_engine,
         build_ocr_client,
         make_ingest,
     )
@@ -170,7 +169,9 @@ def main(action):
 
             ocr = Transcripts(json.loads(Path("transcripts").read_bytes()))
         blobs = MemoryBlobStore()
-        ingest = make_ingest(blobs, ocr, build_excel_engine())
+        from backend.core.excel import ExcelEngine
+
+        ingest = make_ingest(blobs, ocr, ExcelEngine())
         item = asyncio.run(ingest(doc, data))
         for key, raw in blobs._data.items():
             Path("blob-" + key).write_bytes(raw)
