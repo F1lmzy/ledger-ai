@@ -209,3 +209,36 @@ def test_historical_review_binds_result_anchor_and_source(matter):
     assert edit["citations"][0]["version"] == str(original.citations[0].version_id)
     before = client.get(base + str(ps.base_version_id) + "/review").json()
     assert not before["clauses"][0]["cited_span_ids"]
+
+
+def test_missing_fact_dependency_rejects_selection(matter):
+    import pytest
+    from backend.core.selection import verified_intent
+    from packages.contracts.domain import EvidenceLink
+
+    agent, _, ps = same_paragraph(matter)
+    item = ps.items[0]
+    agent.ledger.evidence_links.append(EvidenceLink(
+        fact_id=item.fact_id, span_id=uuid4(), relationship="DEPENDS_ON",
+    ))
+    with pytest.raises(ValueError, match="Missing evidence dependencies"):
+        verified_intent(agent, item)
+
+
+def test_definition_with_downstream_reference_cannot_be_orphaned(matter):
+    import pytest
+    from backend.core.selection import validate_base
+
+    _, target, ps = same_paragraph(matter)
+    clause = target.clauses[0]
+    clause.accepted_text = '“Window” means 90 days.'
+    downstream = clause.model_copy(deep=True)
+    downstream.anchor.id = uuid4()
+    downstream.accepted_text = "Notice is due during the Window."
+    target.clauses.append(downstream)
+    item = ps.items[0]
+    change = item.ranges[0]
+    change.start, change.end = 1, 7
+    change.old_text, change.proposed_text = "Window", "Period"
+    with pytest.raises(ValueError, match="references: Window"):
+        validate_base(target, ps, [item])

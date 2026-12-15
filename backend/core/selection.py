@@ -51,8 +51,10 @@ def validate_base(target, ps, items):
         left, right = change.start, change.end
         if not 0 <= left < right <= len(text) or text[left:right] != change.old_text:
             raise ValueError("Original text no longer matches.")
-        if cascade(rows, clause.anchor, text, (left, right)):
-            raise ValueError("Review dependent definitions and references together.")
+        warning = cascade(rows, clause.anchor, text, (left, right))
+        if warning:
+            labels = [*warning.orphaned_terms, *warning.broken_section_refs]
+            raise ValueError("Review dependent definitions and references: " + ", ".join(labels))
         spans[item.anchor_id].append((left, right, change.proposed_text))
 
     projected = []
@@ -71,6 +73,12 @@ def verified_intent(agent, item):
     from packages.contracts.tools import CitationRef, ProposeClauseRedlineInput
     from backend.core.word.engine import locate
 
+    fact = agent.effective_facts().get(item.fact_key)
+    if not fact or fact.fact_id != item.fact_id or fact.decision_id != item.decision_id:
+        raise ValueError("Fact or evidence decision changed.")
+    cited = {c.span_id for c in item.citations}
+    if not set(fact.dependency_span_ids) <= cited:
+        raise ValueError("Missing evidence dependencies for " + item.fact_key)
     change = item.ranges[0]
     refs = []
     for citation in item.citations:
