@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type * as C from "../../packages/contracts/ts/contracts";
 import { api } from "./api";
-import { InlineCustomInfo, InlineIssueBox } from "./InlineBlocker";
+import { InlineCustomInfo, InlineIssueBox, extractUnfilledBlanks, type ApplyInstruction } from "./InlineBlocker";
 import { IssueActions, type ProposalSet } from "./IssueActions";
 
 type Jump = (id: string, quote?: string, version?: string) => void;
@@ -672,10 +672,7 @@ export function Paper({
   ledger?: C.MatterLedgerResponse;
   busy?: boolean;
   resolve?: Resolve;
-  onApplyInstruction?: (
-    instruction: string,
-    assumptions?: Record<string, string>,
-  ) => void;
+  onApplyInstruction?: (clause: C.ClauseReviewItem, ...args: Parameters<ApplyInstruction>) => Promise<boolean>;
 }) {
   const [changesOnly, setChangesOnly] = useState(false);
   const [activeClause, setActiveClause] = useState<string>("");
@@ -917,9 +914,11 @@ export function Paper({
                           sectionLabel={sectionLabel}
                           title={pc.title}
                           clauseText={c.accepted_text}
-                          uniqueSlot={uniqueSlot}
+                          uniqueSlots={new Set(uniqueSlot ? [uniqueSlot] : [])}
+                          anchor={c.anchor.id} blanks={extractUnfilledBlanks(c.accepted_text)}
+                          tracked={!!review.edit_dependencies}
                           busy={busy}
-                          onApplyInstruction={onApplyInstruction}
+                          onApplyInstruction={(...args) => onApplyInstruction(c, ...args)}
                         />
                       )}
                     </div>
@@ -987,9 +986,11 @@ export function Paper({
                       <InlineCustomInfo
                         sectionLabel={sectionLabel}
                         clauseText={c.accepted_text}
-                        uniqueSlot={uniqueSlot}
+                        uniqueSlots={new Set(uniqueSlot ? [uniqueSlot] : [])}
+                          anchor={c.anchor.id} blanks={extractUnfilledBlanks(c.accepted_text)}
+                          tracked={!!review.edit_dependencies}
                         busy={busy}
-                        onApplyInstruction={onApplyInstruction}
+                        onApplyInstruction={(...args) => onApplyInstruction(c, ...args)}
                       />
                     )}
                   </div>

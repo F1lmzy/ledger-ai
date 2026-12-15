@@ -21,6 +21,7 @@ import type * as C from "../../packages/contracts/ts/contracts";
 import { api, lookup, upload } from "./api";
 import { Ingestions, useIngestions } from "./Ingestions";
 import { Paper, Facts, Issues } from "./Drawer";
+import type { Term } from "./InlineBlocker";
 import type { ProposalSet } from "./IssueActions";
 import { Approval, useReadiness, type Blocker } from "./Approval";
 import { Queue } from "./Queue";
@@ -384,6 +385,7 @@ function Workspace({ mid }: { mid: string }) {
   const refresh = useCallback(() => bump((r) => r + 1), []);
   const refreshLedger = useCallback(() => bumpLedger((r) => r + 1), []);
   const [updating, setUpdating] = useState(false);
+  const [savedHead, setSavedHead] = useState("");
   const ingestion = useIngestions(base, !!session?.async_ingestion, refresh);
   const indexing = pending.length > 0 || ingestion.processing;
   useEffect(() => {
@@ -542,6 +544,7 @@ function Workspace({ mid }: { mid: string }) {
       .finally(() => {
         if (ctrl.signal.aborted) return;
         setUpdating(false);
+        setSavedHead("");
       });
     return () => ctrl.abort();
   }, [id, version, revision]);
@@ -675,6 +678,39 @@ function Workspace({ mid }: { mid: string }) {
     setTab(next);
   }
 
+  function applyInstruction(
+    clause: C.ClauseReviewItem, instruction: string,
+    assumptions?: Record<string, string>, terms?: Term[],
+  ) {
+    return act(async () => {
+      if (terms?.length && current?.edit_dependencies) {
+        const text = Array.from(clause.accepted_text);
+        for (const term of terms.slice().reverse()) {
+          text.splice(term.start, Array.from(term.expected).length, term.value);
+        }
+        const saved = await api<C.DocumentVersion>("documents/" + id + "/edits", {
+          operation_id: crypto.randomUUID(), base: version, anchor: clause.anchor.id,
+          expected: clause.accepted_text, replacement: text.join(""), terms,
+          author: session?.name || "Counsel", dependencies: current.edit_dependencies,
+        });
+        setSavedHead(saved.id);
+        setInventory(prev => prev && ({
+          ...prev,
+          documents: prev.documents.map(doc => doc.id === id ? { ...doc, head_version_id: saved.id } : doc),
+        }));
+        setUpdating(true);
+        refresh();
+        return;
+      }
+      const query = policy ? "?policy_revision=" + policy.revision : "";
+      const response = await api<C.RunResponse>(base + "/runs" + query, {
+        instruction: instruction.trim(), mode: "draft_only", target_document_id: id,
+        authorized_assumptions: assumptions,
+      });
+      setRun(response.run);
+    });
+  }
+
   const drawer = useRef<HTMLElement>(null);
   useEffect(() => {
     if (tab === "Document") return;
@@ -690,7 +726,9 @@ function Workspace({ mid }: { mid: string }) {
       drawer.current?.scrollIntoView({ block: "nearest" });
   }, [tab, focus]);
   const current = review?.version.id === version ? review : undefined;
-  const paper = current;
+  // Keep other clauses' unsent inputs mounted while loading a saved term revision.
+  const savingTerms = savedHead === version && review?.document.id === id && updating;
+  const paper = current ?? (savingTerms ? review : undefined);
   const canReview = !!editable && word && !pinned && !!paper && accessLoaded;
   const baseVersion = runs.find((r) => r.id === run?.id)?.base_version;
   const runAction = (verb: string) =>
@@ -935,29 +973,7 @@ function Workspace({ mid }: { mid: string }) {
                 key={id}
                 busy={locked || !!pinned}
                 resolve={canReview ? actLedger : undefined}
-                onApplyInstruction={
-                  canReview
-                    ? (customInstruction, assumptions) =>
-                        act(async () => {
-                          const query = policy
-                            ? "?policy_revision=" + policy.revision
-                            : "";
-                          const response = await api<C.RunResponse>(
-                            base + "/runs" + query,
-                            {
-                              instruction: customInstruction.trim(),
-                              mode: "draft_only",
-                              target_document_id: id,
-                              ...(assumptions && Object.keys(assumptions).length
-                                ? { authorized_assumptions: assumptions }
-                                : {}),
-                            },
-                          );
-                          setRun(response.run);
-                          setTab("Activity");
-                        })
-                    : undefined
-                }
+                onApplyInstruction={canReview ? applyInstruction : undefined}
               />
             ) : (
               <div className="empty">

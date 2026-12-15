@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import type * as C from "../../packages/contracts/ts/contracts";
 import { api } from "./api";
 
@@ -493,171 +493,82 @@ export type ApplyInstruction = (
 ) => Promise<boolean>;
 
 export function InlineCustomInfo({
-  sectionLabel,
-  title,
-  clauseText,
-  uniqueSlot,
-  busy,
-  onApplyInstruction,
+  sectionLabel, title, clauseText, blanks, busy, onApplyInstruction, tracked, uniqueSlots, anchor,
 }: {
   sectionLabel: string;
   title?: string;
   clauseText: string;
-  uniqueSlot?: string;
+  blanks: BlankField[];
   busy?: boolean;
-  onApplyInstruction: (instruction: string, assumptions?: Record<string, string>) => void;
+  onApplyInstruction: ApplyInstruction;
+  tracked: boolean;
+  uniqueSlots: Set<string>;
+  anchor: string;
 }) {
-  const blanks = extractUnfilledBlanks(clauseText);
-  const uid = useId();
   const [values, setValues] = useState<Record<string, string>>({});
-  const [submitted, setSubmitted] = useState<Record<string, boolean>>({});
-  const [generalValue, setGeneralValue] = useState("");
-
+  const [submitted, setSubmitted] = useState(false);
+  const filled = blanks.filter(b => values[b.id]?.trim());
   const scope = title ? `${sectionLabel} (${title})` : sectionLabel;
+  const general = values.note?.trim();
 
-  const applyBlank = (blank: BlankField) => {
-    const trimmed = (values[blank.id] ?? "").trim();
-    if (!trimmed) return;
-    const instruction = `For ${scope}, fill ${blank.label} with "${trimmed}"`;
-    const assumptions =
-      uniqueSlot && blank.raw === uniqueSlot ? { [uniqueSlot]: trimmed } : undefined;
-    onApplyInstruction(instruction, assumptions);
-    setSubmitted((prev) => ({ ...prev, [blank.id]: true }));
-    setValues((prev) => ({ ...prev, [blank.id]: "" }));
-  };
-
-  const filledBlanks = blanks.filter((b) => (values[b.id] ?? "").trim().length > 0);
-
-  const applyAllFilled = () => {
-    if (!filledBlanks.length) return;
-    const parts = filledBlanks.map(
-      (b) => `${b.label} = "${(values[b.id] ?? "").trim()}"`,
-    );
-    const instruction = `For ${scope}, fill: ${parts.join("; ")}`;
-    const assumptions =
-      filledBlanks.length === 1 && uniqueSlot && filledBlanks[0].raw === uniqueSlot
-        ? { [uniqueSlot]: (values[filledBlanks[0].id] ?? "").trim() }
-        : undefined;
-    onApplyInstruction(instruction, assumptions);
-    const nextSubmitted = { ...submitted };
-    const nextValues = { ...values };
-    for (const b of filledBlanks) {
-      nextSubmitted[b.id] = true;
-      nextValues[b.id] = "";
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    if (busy || (!filled.length && !general)) return;
+    const assumptions: Record<string, string> = {};
+    const terms = filled.map(b => {
+      let value = values[b.id].trim();
+      if (/\$\s*$/.test(clauseText.slice(0, b.start))) value = value.replace(/^\$\s*(?=\d)/, "");
+      if (uniqueSlots.has(b.raw)) assumptions[b.raw] = value;
+      return { start: Array.from(clauseText.slice(0, b.start)).length, expected: b.raw, value };
+    });
+    const parts = filled.map(b => `${b.label} (slot ${blanks.indexOf(b) + 1}) = "${values[b.id].trim()}"`);
+    const instruction = `For ${scope}: ${general || parts.join("; ")}`;
+    if (await onApplyInstruction(instruction, assumptions, terms)) {
+      setSubmitted(true);
+      setValues({});
     }
-    setSubmitted(nextSubmitted);
-    setValues(nextValues);
-  };
-
-  if (blanks.length > 0) {
-    return (
-      <div
-        className="inline-custom-block"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <span className="inline-section-label">
-          Fill missing term{blanks.length > 1 ? `s (${blanks.length})` : ""}
-        </span>
-        <div className="inline-blanks-list">
-          {blanks.map((b, i) => {
-            const val = values[b.id] ?? "";
-            return (
-              <form
-                key={b.id}
-                className="inline-blank-row"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  applyBlank(b);
-                }}
-              >
-                <label
-                  className="inline-blank-label"
-                  htmlFor={`${uid}-${b.id}`}
-                >
-                  <span>
-                    {blanks.length > 1 ? `${i + 1}. ` : ""}
-                    {b.label}
-                  </span>
-                  {submitted[b.id] && <span className="inline-sent-tag">Sent</span>}
-                </label>
-                <div className="inline-blank-controls">
-                  <input
-                    id={`${uid}-${b.id}`}
-                    type="text"
-                    className="inline-input"
-                    aria-label={`Fill blank ${i + 1}: ${b.label}`}
-                    placeholder={b.placeholder}
-                    disabled={busy}
-                    value={val}
-                    onChange={(e) =>
-                      setValues((prev) => ({ ...prev, [b.id]: e.target.value }))
-                    }
-                  />
-                  <button
-                    type="submit"
-                    className="inline-btn-secondary inline-blank-apply"
-                    disabled={busy || !val.trim()}
-                  >
-                    Apply
-                  </button>
-                </div>
-              </form>
-            );
-          })}
-        </div>
-        {filledBlanks.length > 1 && (
-          <div className="inline-actions-row">
-            <button
-              type="button"
-              className="primary inline-submit"
-              disabled={busy}
-              onClick={applyAllFilled}
-            >
-              Apply all filled ({filledBlanks.length})
-            </button>
-          </div>
-        )}
-      </div>
-    );
   }
 
-  const submitGeneral = (e: React.FormEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const trimmed = generalValue.trim();
-    if (!trimmed) return;
-    const instruction = `For ${scope}: ${trimmed}`;
-    const assumptions = uniqueSlot ? { [uniqueSlot]: trimmed } : undefined;
-    onApplyInstruction(instruction, assumptions);
-    setGeneralValue("");
-  };
+  function change(key: string, value: string) {
+    setSubmitted(false);
+    setValues(prev => ({ ...prev, [key]: value }));
+  }
 
+  const direct = tracked && blanks.length > 0;
   return (
-    <form
-      className="inline-custom-block"
-      onSubmit={submitGeneral}
-      onClick={(e) => e.stopPropagation()}
-    >
-      <label className="inline-section-label">
-        Custom information for this clause
-        <textarea
-          rows={2}
-          className="inline-input inline-textarea"
+    <form className="inline-custom-block" onSubmit={submit}>
+      {blanks.length ? (
+        <div className="inline-blanks-list">
+          {blanks.map((b, i) => (
+            <label key={b.id} className="inline-blank-row">
+              <span className="inline-blank-label">
+                <b>{i + 1}</b> {b.label}
+              </span>
+              <input
+                id={anchor + "-" + b.id}
+                type="text"
+                maxLength={500}
+                pattern={b.label.includes("last two digits") ? "[0-9]{2}" : undefined}
+                aria-label={`Fill blank ${i + 1}: ${b.label}`}
+                placeholder={b.placeholder}
+                disabled={busy}
+                value={values[b.id] ?? ""}
+                onChange={e => change(b.id, e.target.value)}
+              />
+            </label>
+          ))}
+        </div>
+      ) : (
+        <textarea rows={2} className="inline-input inline-textarea" maxLength={1500}
           aria-label={`Custom information for ${title || sectionLabel}`}
-          placeholder="Enter custom info or drafting instruction…"
-          disabled={busy}
-          value={generalValue}
-          onChange={(e) => setGeneralValue(e.target.value)}
-        />
-      </label>
+          placeholder="Suggest a drafting instruction…" disabled={busy}
+          value={values.note ?? ""} onChange={e => change("note", e.target.value)} />
+      )}
       <div className="inline-actions-row">
-        <button
-          type="submit"
-          className="inline-btn-secondary"
-          disabled={busy || !generalValue.trim()}
-        >
-          Apply to draft
+        <span>{submitted ? (direct ? "Changes saved" : "Sent for drafting") :
+          direct ? "Saves as tracked counsel edits" : "Drafting guidance · review the result"}</span>
+        <button type="submit" className="primary" disabled={busy || (!general && !filled.length)}>
+          {direct ? "Apply changes" : "Send instruction"}{filled.length > 1 && ` (${filled.length})`}
         </button>
       </div>
     </form>

@@ -535,7 +535,7 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
 
   const firstBlank = customBox.locator(".inline-blank-row").first();
   await firstBlank.getByRole("textbox").fill("$0.0001");
-  await firstBlank.getByRole("button", { name: "Apply" }).click();
+  await customBox.getByRole("button", { name: "Send instruction" }).click();
   await expect.poll(() => runPayloads.length).toBe(1);
   expect(runPayloads[0]).toMatchObject({
     mode: "draft_only",
@@ -544,5 +544,6 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
   expect(String(runPayloads[0].instruction)).toContain("Issue prices");
   expect(String(runPayloads[0].instruction)).toContain("Preferred Stock par value");
   expect(String(runPayloads[0].instruction)).toContain("$0.0001");
-  await expect(firstBlank).toContainText("Sent");
+  await expect(customBox).toContainText("Sent for drafting");
+  await expect(page.locator(".drawer")).toHaveCount(0);
 });
