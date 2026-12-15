@@ -34,10 +34,34 @@ async def probe():
             return json.loads(output(root / "result", 1024))
 
     with tempfile.NamedTemporaryFile() as marker:
-        left, right = await asyncio.gather(run(a, b, marker.name), run(b, a, marker.name))
+        async with asyncio.TaskGroup() as pair:
+            first = pair.create_task(run(a, b, marker.name))
+            second = pair.create_task(run(b, a, marker.name))
+        left, right = first.result(), second.result()
     if max(left["start"], right["start"]) >= min(left["end"], right["end"]):
         raise RuntimeError("No probe overlap")
     return [left, right]
+
+
+_valid_until = 0.0
+_lock = asyncio.Lock()
+
+
+async def ready():
+    """Avoid spawning two containers on every orchestrator poll."""
+    from time import monotonic
+    from fastapi import HTTPException
+
+    global _valid_until
+    async with _lock:
+        if monotonic() < _valid_until:
+            return
+        try:
+            async with asyncio.timeout(30):
+                await probe()
+        except Exception:
+            raise HTTPException(503, "Document isolation unavailable") from None
+        _valid_until = monotonic() + 300
 
 
 if __name__ == "__main__":

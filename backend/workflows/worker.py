@@ -68,6 +68,10 @@ async def main():
 
     validate_environment()
     from backend.app import app  # noqa: F401 - initialize services before accepting work
+    from backend.probe import ready
+
+    if os.getenv("USE_DURABLE_WORKFLOWS") == "1":
+        await ready()
     client = await Client.connect(os.getenv("TEMPORAL_ADDRESS", "localhost:7233"))
     worker = Worker(
         client,
