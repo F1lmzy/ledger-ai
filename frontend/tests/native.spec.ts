@@ -45,7 +45,7 @@ test("ONLYOFFICE: save the SPA, review the branch and reconcile its text", async
   await page
     .locator("input[type=file]")
     .first()
-    .setInputFiles(root + readdirSync(root).find((p) => p.endsWith(".docx")));
+    .setInputFiles(process.env.REVIEW_NATIVE || root + readdirSync(root).find((p) => p.endsWith(".docx")));
   await page.getByRole("button", { name: "Edit in ONLYOFFICE" }).click();
   const office = page.frameLocator("iframe").first();
   await office.locator("#editor_sdk canvas").first().waitFor();
