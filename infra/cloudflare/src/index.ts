@@ -106,8 +106,10 @@ export class OnlyOfficeContainer extends Container<Env> {
   defaultPort = 80;
   sleepAfter = "30m";
   envVars = {
+    JWT_ENABLED: "true",
     JWT_SECRET: this.env.ONLYOFFICE_JWT_SECRET,
     JWT_HEADER: "Authorization",
+    ALLOW_PRIVATE_IP_ADDRESS: "true",
     PLUGINS_ENABLED: "false",
   };
 }
@@ -300,7 +302,10 @@ export default {
       const clean = new Request(request);
       for (const name of ["Cookie", "Cf-Access-Jwt-Assertion", "Authorization"])
         clean.headers.delete(name);
-      return getContainer(env.ONLYOFFICE_CONTAINER, "office").fetch(clean);
+      clean.headers.set("X-Forwarded-Proto", "https");
+      clean.headers.set("X-Forwarded-Host", new URL(request.url).host);
+      const officeSlot = "office-" + (env.ONLYOFFICE_JWT_SECRET || "none").slice(0, 8);
+      return getContainer(env.ONLYOFFICE_CONTAINER, officeSlot).fetch(clean);
     }
     if (pathname === "/_internal/start") return start(request, env);
     if (pathname === "/_internal/metrics") {

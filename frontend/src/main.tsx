@@ -510,7 +510,7 @@ function Workspace({ mid }: { mid: string }) {
     setPending((prev) => [...prev, ...files]);
     for (const file of files) {
       queue.current.push({ file, draft });
-      if (workers.current < 1) void processNextUpload();
+      if (workers.current < 2) void processNextUpload();
     }
   }
   const request = useRef(0);

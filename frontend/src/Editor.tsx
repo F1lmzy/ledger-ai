@@ -45,6 +45,7 @@ export function Editor({
   const [status, setStatus] = useState<"loading" | "ready" | "error">(
     "loading",
   );
+  const [detail, setDetail] = useState("");
   useEffect(() => {
     let stopped = false;
     let instance: EditorInstance | undefined;
@@ -56,15 +57,23 @@ export function Editor({
       if (!stopped)
         instance = new window.DocsAPI!.DocEditor("office", {
           ...config,
+          width: "100%",
+          height: "100%",
           token,
           events: {
             onDocumentReady: () => setStatus("ready"),
-            onError: () => setStatus("error"),
+            onError: (ev?: { data?: { errorDescription?: string } }) => {
+              setDetail(ev?.data?.errorDescription?.replace(/<[^>]+>/g, " ") || "");
+              setStatus("error");
+            },
           },
         });
     }
-    open().catch(() => {
-      if (!stopped) setStatus("error");
+    open().catch((err) => {
+      if (!stopped) {
+        setDetail(String(err));
+        setStatus("error");
+      }
     });
     return () => {
       stopped = true;
@@ -72,7 +81,7 @@ export function Editor({
     };
   }, [session]);
   return (
-    <div className="relative h-full bg-white">
+    <div className="relative h-full min-h-[75vh] bg-white">
       {status === "loading" && (
         <div className="absolute top-0 z-10 pointer-events-none" role="status">
           Opening ONLYOFFICE…
@@ -80,11 +89,11 @@ export function Editor({
       )}
       {status === "error" && (
         <div role="alert">
-          ONLYOFFICE unavailable.{" "}
+          ONLYOFFICE unavailable.{detail ? " " + detail : ""}{" "}
           <button onClick={close}>Return to review</button>
         </div>
       )}
-      <div id="office" />
+      <div id="office" className="h-full min-h-[75vh]" />
     </div>
   );
 }
