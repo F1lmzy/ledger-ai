@@ -93,8 +93,12 @@ def isolation(health):
     left, right = health["isolation"]
     assert max(left["start"], right["start"]) < min(left["end"], right["end"])
     for row in (left, right):
-        assert 0 < row["tasks"] <= 64 and 0 < row["cpu"] <= 1
-        assert 0 < row["memory"] <= 3 << 30 and 0 < row["tmp"] <= 1200 << 20
+        if row.get("runtime") == "cloudflare":
+            assert row.get("seccomp") is True and row.get("uid", 0) != 0
+            assert 0 < row["memory"] <= 3 << 30 and row["tmp"] > 0
+        else:
+            assert 0 < row["tasks"] <= 64 and 0 < row["cpu"] <= 1
+            assert 0 < row["memory"] <= 3 << 30 and 0 < row["tmp"] <= 1200 << 20
     return [left, right]
 
 

@@ -118,10 +118,16 @@ candidate-preflight:
 test-phase3:
 	$(PYTHON) -m evals.phase3
 
-.PHONY: test-recovery6b
+.PHONY: test-recovery6b demo-7a-local demo-7a-candidate
 test-recovery6b:
 	$(PYTHON) -m pytest -q backend/tests/test_recovery.py evals/test_recovery_pg.py
 	$(PYTHON) -m evals.recovery6b
+
+demo-7a-local:
+	$(PYTHON) -m evals.observability_demo --mode local
+
+demo-7a-candidate:
+	$(PYTHON) -m evals.observability_demo --mode candidate --target "$$CANDIDATE_URL" --confirm "$$CONFIRM_CANDIDATE_URL" --serving-env "$$SERVING_ENV"
 
 check-cf:
 	cd frontend && npm run build

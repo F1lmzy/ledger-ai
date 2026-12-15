@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import os
+import time
 from dataclasses import asdict
 from pathlib import Path
 from uuid import uuid4, uuid5
@@ -11,7 +12,7 @@ from fastapi import HTTPException
 from psycopg.types.json import Jsonb
 from pydantic import TypeAdapter
 
-from backend import access
+from backend import access, telemetry as tel
 from backend.core.agent.candidate import Candidate
 from backend.core.agent.plan import Plan
 from backend.core.agent.research import Research
@@ -148,6 +149,7 @@ class Jobs(Orchestrator):
                 )
                 if not previous or intent(previous["inputs"]) != intent(inputs):
                     raise HTTPException(409, "Run key reused with different inputs")
+                tel.metrics.inc("ledger_dispatch_dedup_total", reason="duplicate")
                 return d.WorkflowRun(**previous)
             await conn.execute(
                 """INSERT INTO run_snapshots(run_id,inputs,initiator,grant_id,correlation)
@@ -161,6 +163,8 @@ class Jobs(Orchestrator):
                 ),
             )
             await access.audit(conn, "enqueue." + policy.text, rid)
+            tel.metrics.inc("ledger_dispatch_logical_runs_total")
+            tel.emit("dispatch.enqueue", "ok", correlation=access.correlation.get())
         return d.WorkflowRun(**row)
 
     async def events_after(self, workflow_id, cursor):
@@ -176,18 +180,32 @@ class Jobs(Orchestrator):
             try:
                 async with connect() as conn:
                     rows = await (
-                        await conn.execute("""SELECT run_id,r.matter_id,generation,correlation,o.org FROM run_snapshots
+                        await conn.execute("""SELECT run_id,r.matter_id,generation,correlation,o.org,
+                        greatest(0, extract(epoch FROM now()-r.created_at)) AS outbox_age_s FROM run_snapshots
                         JOIN workflow_runs r ON id=run_id JOIN ownership o ON o.matter_id=r.matter_id
                         WHERE dispatched_at IS NULL AND status IN ('QUEUED','RUNNING') AND initiator IS NOT NULL
                         ORDER BY created_at LIMIT 25""")
                     ).fetchall()
-                for row in rows:
+                tel.metrics.gauge(
+                    "ledger_dispatch_outbox_max_age_s",
+                    max((float(r["outbox_age_s"]) for r in rows), default=0.0),
+                )
+                from backend.admission import fair_order
+
+                for row in fair_order(rows):
+                    age_s = float(row["outbox_age_s"])
+                    tel.metrics.observe("ledger_dispatch_outbox_age_s", age_s)
+                    send_start = time.monotonic()
                     await asyncio.wait_for(
                         self.dispatch(
                             row["run_id"], row["matter_id"], row["generation"]
                         ),
                         10,
                     )
+                    send_ms = (time.monotonic() - send_start) * 1000.0
+                    tel.metrics.observe("ledger_dispatch_start_ms", send_ms, outcome="ok")
+                    tel.emit("dispatch.send", "ok", duration_ms=send_ms, correlation=row["correlation"],
+                             fields={"outbox_age_s": round(age_s, 3)})
                     async with connect() as conn:
                         access.correlation.set(row["correlation"])
                         await access.audit(
@@ -305,6 +323,7 @@ async def finish(db, run, index, plan):
             run, Event.PHASE_CHANGED, {"phase": run.current_phase, **run.progress_json}
         )
 
+    cp_start = time.monotonic()
     async with connect() as conn:
         row = await one(
             conn,
@@ -342,6 +361,13 @@ async def finish(db, run, index, plan):
         )
         for item in db.events[run.id]:
             await event(conn, run.id, item.event_type, item.redacted_payload_json)
+    cp_ms = (time.monotonic() - cp_start) * 1000.0
+    cp_lbl = str(index) if index in (0, 1) else "other"
+    tel.metrics.observe("ledger_db_checkpoint_ms", cp_ms, backend="postgres", checkpoint=cp_lbl)
+    tel.emit("db.checkpoint", "ok", duration_ms=cp_ms, correlation=access.correlation.get(),
+             backend="postgres", checkpoint=cp_lbl)
+    if done:
+        tel.metrics.inc("ledger_dispatch_committed_effects_total", checkpoint=cp_lbl)
     await barrier("published" if done else "planned")
     return done
 
@@ -359,6 +385,10 @@ async def barrier(stage):
 async def advance(rid, index):
     token = access.identity.set(None)
     trace = access.correlation.set(None)
+    cp_lbl = "terminal" if index == -1 else (str(index) if index in (0, 1) else "other")
+    started = time.monotonic()
+    tel.metrics.inc("ledger_dispatch_attempts_total", checkpoint=cp_lbl)
+    outcome, reason = "ok", "other"
     try:
         return await _advance(rid, index)
     except (Denied, Exhausted, UnknownCost) as exc:
@@ -367,16 +397,31 @@ async def advance(rid, index):
             Exhausted: "Inference budget exhausted.",
             UnknownCost: "Inference cost unknown. Check charges before starting another run.",
         }
+        outcome = "business_denied"
+        reason = {Denied: "stale_evidence", Exhausted: "budget_exhausted", UnknownCost: "unknown_cost"}[type(exc)]
+        tel.emit("dispatch.terminal", outcome, correlation=access.correlation.get(), checkpoint=cp_lbl, reason=reason)
         return await terminal(rid, "FAILED", messages[type(exc)], Event.RUN_FAILED)
     except (InvalidInput, Unverified) as exc:
+        outcome, reason = "business_denied", "stale_evidence"
+        tel.emit("dispatch.terminal", outcome, correlation=access.correlation.get(), checkpoint=cp_lbl, reason=reason)
         return await terminal(rid, "FAILED", str(exc), Event.RUN_FAILED)
     except HTTPException as exc:
         if exc.status_code not in (401, 403, 404):
+            outcome = "internal_error"
             raise
+        outcome, reason = "business_denied", "revoked_grant"
+        tel.emit("dispatch.terminal", outcome, correlation=access.correlation.get(), checkpoint=cp_lbl, reason=reason)
         return await terminal(
             rid, "FAILED", "Assignment expired. Start a new run.", Event.RUN_FAILED
         )
+    except Exception:
+        outcome = "internal_error"
+        raise
     finally:
+        cp_ms = (time.monotonic() - started) * 1000.0
+        tel.metrics.observe("ledger_dispatch_checkpoint_ms", cp_ms, checkpoint=cp_lbl, outcome=outcome)
+        tel.emit("dispatch.checkpoint", outcome, duration_ms=cp_ms, correlation=access.correlation.get(),
+                 checkpoint=cp_lbl, reason=reason)
         access.identity.reset(token)
         access.correlation.reset(trace)
 
@@ -386,9 +431,13 @@ async def _advance(rid, index):
     if row is None:
         return None
     if row["status"] not in ACTIVE:
+        tel.metrics.inc("ledger_dispatch_dedup_total", reason="duplicate")
         return True
     access.correlation.set(row["correlation"] or uuid4())
     if index == -1:
+        tel.metrics.inc("ledger_dispatch_terminal_failures_total", checkpoint="terminal")
+        tel.emit("dispatch.terminal", "dependency_error", correlation=access.correlation.get(),
+                 checkpoint="terminal", reason="retry")
         return await terminal(
             rid,
             "FAILED",
@@ -396,6 +445,7 @@ async def _advance(rid, index):
             Event.RUN_FAILED,
         )
     if index < row["checkpoint"]:
+        tel.metrics.inc("ledger_dispatch_dedup_total", reason="duplicate")
         return False
     if index != row["checkpoint"]:
         raise ValueError("Out of order drafting activity")
@@ -410,6 +460,8 @@ async def _advance(rid, index):
         or decisions(db) != inputs["decisions"]
         or config() != inputs["config"]
     ):
+        tel.emit("dispatch.terminal", "business_denied", correlation=access.correlation.get(),
+                 checkpoint=str(index) if index in (0, 1) else "other", reason="stale_evidence")
         return await terminal(
             rid,
             "FAILED",
@@ -465,7 +517,21 @@ async def _advance(rid, index):
                     async def complete_with_tools(self, *, messages, tools):
                         async with connect() as conn:
                             await guard(conn, db, rid, inputs)
-                        return await complete(policy, messages, tools=tools)
+                        started = time.monotonic()
+                        tel.metrics.inc("ledger_inference_billable_attempts_total", work_kind="excel_scoped")
+                        try:
+                            res = await complete(policy, messages, tools=tools)
+                        except Exception:
+                            tel.emit("inference.call", "dependency_error",
+                                     duration_ms=(time.monotonic() - started) * 1000.0,
+                                     work_kind="excel_scoped")
+                            raise
+                        toks = int((res.get("usage") or {}).get("total_tokens") or 0)
+                        if toks:
+                            tel.metrics.inc("ledger_inference_tokens_total", toks, work_kind="excel_scoped")
+                        tel.emit("inference.call", "ok", duration_ms=(time.monotonic() - started) * 1000.0,
+                                 work_kind="excel_scoped", fields={"tokens": toks})
+                        return res
 
                 plan = await plan_model_workbook(
                     db, run, agent, documents, target, ledger,

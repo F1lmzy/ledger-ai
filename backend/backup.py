@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 from uuid import uuid4
 
-from backend import ops, vault
+from backend import ops, telemetry as tel, vault
 from backend.core.storage.ledger import one
 
 
@@ -99,22 +99,39 @@ def verify(folder, cipher, meta):
 
 
 def monitor(destination):
-    cipher = vault.key("BACKUP")
-    now = time.time()
-    newest = None
-    expired = 0
-    verified = 0
-    for marker in destination.glob("*/complete"):
-        meta = manifest(marker.parent, cipher)
-        if meta["expires"] <= now:
-            expired += 1
-            continue
-        verify(marker.parent, cipher, meta)
-        verified += 1
-        age = now - meta["started"]
-        if age < 0:
-            raise ValueError("Clock mismatch")
-        newest = age if newest is None else min(newest, age)
-    if newest is None or newest > 86400:
-        raise ValueError("No verified unexpired backup within RPO")
-    return dict(verified=verified, expired=expired, age_s=round(newest, 2))
+    started = time.monotonic()
+    try:
+        cipher = vault.key("BACKUP")
+        now = time.time()
+        newest = None
+        expired = 0
+        verified = 0
+        for marker in destination.glob("*/complete"):
+            meta = manifest(marker.parent, cipher)
+            if meta["expires"] <= now:
+                expired += 1
+                continue
+            verify(marker.parent, cipher, meta)
+            verified += 1
+            age = now - meta["started"]
+            if age < 0:
+                raise ValueError("Clock mismatch")
+            newest = age if newest is None else min(newest, age)
+        if newest is None or newest > 86400:
+            raise ValueError("No verified unexpired backup within RPO")
+        result = dict(verified=verified, expired=expired, age_s=round(newest, 2), verified_at=round(now, 3))
+        if hb := os.getenv("LEDGER_VERIFY_HEARTBEAT"):
+            hb_path = Path(hb)
+            tmp = hb_path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(result, sort_keys=True))
+            os.replace(tmp, hb_path)
+        tel.metrics.gauge("ledger_backup_age_seconds", round(newest, 2))
+        tel.metrics.gauge("ledger_backup_verified_sets", verified)
+        tel.emit("recovery.verify", "ok", duration_ms=(time.monotonic() - started) * 1000.0,
+                 fields={"age_s": round(newest, 2), "verified": verified, "expired": expired})
+        return dict(verified=verified, expired=expired, age_s=round(newest, 2))
+    except Exception:
+        tel.metrics.gauge("ledger_backup_age_seconds", None)
+        tel.metrics.inc("ledger_recovery_verify_failures_total")
+        tel.emit("recovery.verify", "dependency_error", duration_ms=(time.monotonic() - started) * 1000.0)
+        raise

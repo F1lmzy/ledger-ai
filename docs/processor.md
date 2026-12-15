@@ -97,6 +97,14 @@ An active form is **not** a passive exhibit. HTTP 422 requires a separate
 static copy; never silently rewrite the signed original. This is a parser
 policy, not proof of identical behavior in every third-party PDF viewer.
 
+## Cloudflare-native processor mode
+
+To host the entire application on Cloudflare without an external Linux Docker VM, bind `PROCESSOR_CONTAINER` (`LedgerProcessorContainer` in `infra/cloudflare/src/index.ts`) and supply a distinct 32+ character `PROCESSOR_TOKEN` secret.
+
+- Each job invokes `POST /_internal/process/{uuid}` with `Authorization: Bearer $PROCESSOR_TOKEN`, spawns a fresh internet-disabled (`enableInternet = false`), secret-free `LedgerProcessorContainer` microVM running `python -m backend.processor_http` on port `8001`, and destroys the microVM when the response stream finishes or cancels.
+- Inside the microVM, `backend.processor_http` drops privileges to UID/GID `65534` and spawns one `python -m backend.processor` child per job with scrubbed env, `RLIMIT_AS=3 GiB`, `RLIMIT_CPU=180 s`, `RLIMIT_FSIZE=512 MiB`, `RLIMIT_NOFILE=256`, `RLIMIT_CORE=0`, and `libseccomp` denying non-Unix sockets.
+- `backend.capabilities.limits()` verifies non-root UID, absent `/var/run/docker.sock`, `seccomp` IP denial, and zero leaked secrets under `PROCESSOR_RUNTIME=cloudflare`. Memory/CPU sizing is governed by the Cloudflare container `instance_type` (`standard-2`) plus child `RLIMIT_AS`, rather than Docker CLI `--tmpfs`/`--pids-limit` flags.
+
 ## Capability handoff to 6C
 
 Local: overlapping Linux OCI probe passed with the above cgroup limits.

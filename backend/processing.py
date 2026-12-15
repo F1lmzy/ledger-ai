@@ -5,12 +5,14 @@ import hashlib
 import os
 import stat
 import tempfile
+import time
 from contextlib import asynccontextmanager
 from threading import Lock
 from pathlib import Path
 
 from fastapi import HTTPException
 
+from backend import telemetry as tel
 from backend.core.ingest.office import MAX_BYTES, MIME
 from packages.contracts import ConversionReport
 
@@ -31,15 +33,31 @@ class Capacity:
             return True
 
     @asynccontextmanager
-    async def reserve(self):
-        async with asyncio.timeout(15):
-            while not self.acquire():
-                await asyncio.sleep(0.05)
+    async def reserve(self, timeout=15.0):
+        wait_start = time.monotonic()
+        try:
+            async with asyncio.timeout(timeout):
+                while not self.acquire():
+                    await asyncio.sleep(0.05)
+        except TimeoutError:
+            wait_ms = (time.monotonic() - wait_start) * 1000.0
+            tel.metrics.observe("ledger_isolation_wait_ms", wait_ms, backend="docker", outcome="timeout")
+            tel.metrics.inc("ledger_isolation_timeouts_total", backend="docker", reason="pool_timeout")
+            tel.emit("isolation.job", "timeout", duration_ms=wait_ms, backend="docker", reason="pool_timeout")
+            raise
+        wait_ms = (time.monotonic() - wait_start) * 1000.0
+        tel.metrics.observe("ledger_isolation_wait_ms", wait_ms, backend="docker", outcome="ok")
+        tel.metrics.gauge("ledger_isolation_slots_available", self.limit - self.active, backend="docker")
+        tel.metrics.gauge("ledger_isolation_slots_active", self.active, backend="docker")
         try:
             yield
         finally:
             with self.lock:
                 self.active -= 1
+                avail = self.limit - self.active
+                act = self.active
+            tel.metrics.gauge("ledger_isolation_slots_available", avail, backend="docker")
+            tel.metrics.gauge("ledger_isolation_slots_active", act, backend="docker")
 
 
 capacity = Capacity(int(os.getenv("PROCESS_LIMIT", "2")))
@@ -80,18 +98,30 @@ async def execute(root, doc, data, action):
     except ValueError:
         raise HTTPException(422, "Invalid processor request") from None
     (root / "job").write_text(job.model_dump_json())
+    started = time.monotonic()
+    backend = (
+        "cloudflare" if os.getenv("PROCESSOR_URL")
+        else ("broker" if (os.getenv("PROCESSOR_HOST") or os.getenv("PROCESSOR_SOCKET")) else "docker")
+    )
     try:
         await dispatch(root)
         await asyncio.to_thread(job.accept, output(root / "receipt", 4096), root)
+        tel.emit("isolation.job", "ok", duration_ms=(time.monotonic() - started) * 1000.0, backend=backend)
     except UnsupportedPDF:
+        tel.emit("isolation.job", "unsupported", duration_ms=(time.monotonic() - started) * 1000.0, backend=backend)
         raise HTTPException(
             422, "Unsupported PDF. Remove active content or provide an unencrypted static copy."
         ) from None
     except TimeoutError:
+        tel.metrics.inc("ledger_isolation_timeouts_total", backend=backend)
+        tel.emit("isolation.job", "timeout", duration_ms=(time.monotonic() - started) * 1000.0, backend=backend)
         raise HTTPException(
             422, "Processing deadline exceeded. Split the file and retry."
         ) from None
     except (OSError, ValueError, EOFError, ExceptionGroup):
+        tel.metrics.inc("ledger_isolation_capability_failures_total", backend=backend, reason="capability")
+        tel.emit("isolation.job", "dependency_error", duration_ms=(time.monotonic() - started) * 1000.0,
+                 backend=backend, reason="capability")
         raise HTTPException(422, "Cannot process file or isolation unavailable") from None
 
 
@@ -131,6 +161,10 @@ async def workbook(doc, data, op):
         raw, _ = await request("verify_book", doc, data, operation, result)
         lineage = TypeAdapter(dict[str, dict]).validate_json(raw)
     except (HTTPException, ValueError):
+        from backend import telemetry as tel
+
+        tel.metrics.inc("ledger_legal_gate_total", op="legal.excel", gate="excel_recalc_error")
+        tel.emit("legal.excel", "business_denied", gate="excel_recalc_error")
         raise Unverified("Workbook processing or verification failed") from None
     return result, dict(input=op.model_dump(mode="json"), lineage=lineage)
 

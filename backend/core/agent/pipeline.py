@@ -7,6 +7,7 @@ from collections import Counter
 from hashlib import sha256
 from uuid import UUID
 
+from backend import telemetry as tel
 from backend.core.ledger import issue
 from backend.core.word.batch import compile_batch
 from packages.contracts import tools as t
@@ -235,7 +236,14 @@ class Pipeline(DraftingAgent):
             if "candidate" in row:
                 row["candidate"]["disposition"] = row["disposition"]
         for entry in plan.rejected:
+            code = entry.get("code", "other")
+            gate = code if code in ("PROTECTED_REVISION", "ANCHOR_STALE_CONFLICT", "SUBSTRING_NOT_FOUND", "CASCADE_WARNING") else "citation_rejected"
+            tel.metrics.inc("ledger_legal_gate_total", op="legal.redline", gate=gate)
+            tel.emit("legal.redline", "business_denied", gate=gate)
             self.emit(EventType.EDIT_REJECTED, entry)
+        if edits:
+            tel.metrics.inc("ledger_legal_gate_total", len(edits), op="legal.redline", gate="applied")
+            tel.emit("legal.redline", "ok", gate="applied", fields={"edits": len(edits)})
         metadata = dict(coverage=plan.rows, edits=edits, open_items=open_items, rejected=plan.rejected)
         if len(intents) > len(failures):
             self.phase("Publishing verified version")

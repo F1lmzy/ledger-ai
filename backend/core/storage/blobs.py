@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 from urllib.parse import urlencode
 
+from backend import telemetry as tel
 from packages.contracts.domain import BlobRef
 from packages.contracts.sql import sha256_bytes
 
@@ -30,6 +31,8 @@ def staging(key):
 
 def verify(data, expected):
     if sha256_bytes(data) != digest(expected):
+        tel.metrics.inc("ledger_storage_checksum_failures_total")
+        tel.emit("storage.checksum", "checksum_mismatch", fields={"bytes": len(data)})
         raise ValueError("Blob checksum mismatch")
     return data
 
@@ -53,16 +56,21 @@ def publish(path, data):
 
 
 class Store:
+    backend_name = "local"
+
     async def put_bytes(self, data: bytes, *, content_type=BINARY):
         key = sha256_bytes(data)
-        if os.getenv("USE_DURABLE_WORKFLOWS") == "1":
-            from backend.workflows.runner import connect
-            # GC holds the exclusive counterpart until physical removal completes.
-            async with connect() as conn:
-                await conn.execute("SELECT pg_advisory_xact_lock_shared(38004)")
-                await conn.execute("""INSERT INTO blob_leases VALUES (%s,now()+interval '1 hour')
-                    ON CONFLICT (digest) DO UPDATE SET expires=excluded.expires""", (key,))
-        await asyncio.to_thread(self.write, key, data, content_type)
+        with tel.timer("storage.put", backend=self.backend_name) as st:
+            st["fields"]["bytes"] = len(data)
+            if os.getenv("USE_DURABLE_WORKFLOWS") == "1":
+                from backend.workflows.runner import connect
+                # GC holds the exclusive counterpart until physical removal completes.
+                async with connect() as conn:
+                    await conn.execute("SELECT pg_advisory_xact_lock_shared(38004)")
+                    await conn.execute("""INSERT INTO blob_leases VALUES (%s,now()+interval '1 hour')
+                        ON CONFLICT (digest) DO UPDATE SET expires=excluded.expires""", (key,))
+            await asyncio.to_thread(self.write, key, data, content_type)
+            tel.metrics.inc("ledger_storage_bytes_total", len(data), op="storage.put", backend=self.backend_name)
         return BlobRef(
             sha256=key,
             storage_uri=self.uri(key),
@@ -71,7 +79,18 @@ class Store:
         )
 
     async def get_bytes(self, sha256):
-        return verify(await asyncio.to_thread(self.read, digest(sha256)), sha256)
+        with tel.timer("storage.get", backend=self.backend_name) as st:
+            try:
+                raw = verify(await asyncio.to_thread(self.read, digest(sha256)), sha256)
+                st["fields"]["bytes"] = len(raw)
+                tel.metrics.inc("ledger_storage_bytes_total", len(raw), op="storage.get", backend=self.backend_name)
+                return raw
+            except ValueError:
+                st["outcome"] = "checksum_mismatch"
+                raise
+            except Exception:
+                st["outcome"] = "dependency_error"
+                raise
 
     async def promote(self, object_key, sha256, *, content_type=BINARY):
         data = await asyncio.to_thread(self.read, staging(object_key))
@@ -115,6 +134,8 @@ class LocalBlobStore(Store):
 
 
 class R2BlobStore(Store):
+    backend_name = "r2"
+
     def __init__(self, bucket, client):
         self.bucket = bucket
         self.client = client
@@ -138,7 +159,9 @@ class R2BlobStore(Store):
             )
         except ClientError as exc:
             if exc.response["ResponseMetadata"]["HTTPStatusCode"] != 412:
+                tel.metrics.inc("ledger_storage_retries_total", backend="r2", outcome="dependency_error")
                 raise
+            tel.metrics.inc("ledger_storage_retries_total", backend="r2", outcome="ok")
             verify(self.read(key), key)
 
     async def exists(self, sha256):

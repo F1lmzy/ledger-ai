@@ -41,13 +41,14 @@ def create_app(services=None, *, state=None):
 
     @asynccontextmanager
     async def lifespan(app):
-        if durable and os.getenv("EXPECTED_PROJECT"):
-            from backend.workflows.server import health
+        async def fenced_dispatch():
+            if os.getenv("EXPECTED_PROJECT"):
+                from backend.workflows.server import health
 
-            await health()
-        dispatcher = (
-            asyncio.create_task(svc.workflows.dispatch_pending()) if durable else None
-        )
+                await health()
+            await svc.workflows.dispatch_pending()
+
+        dispatcher = asyncio.create_task(fenced_dispatch()) if durable else None
         try:
             yield
         finally:
@@ -55,12 +56,12 @@ def create_app(services=None, *, state=None):
                 dispatcher.cancel()
                 await asyncio.gather(dispatcher, return_exceptions=True)
 
-    from backend import access
+    from backend import access, admission
 
     app = FastAPI(
         title="Ledger AI",
         lifespan=lifespan,
-        dependencies=[Depends(access.authorize)] if durable else [],
+        dependencies=[Depends(access.authorize), Depends(admission.admit)] if durable else [],
     )
     if durable:
         app.add_middleware(access.Boundary)
@@ -435,33 +436,54 @@ def create_app(services=None, *, state=None):
         await status(rid)
 
         async def stream():
+            from backend import telemetry as tel
+            import time as _time
+
             cursor = last_event_id
             loop = asyncio.get_running_loop()
-            while True:
-                if durable and not await access.still_assigned():
-                    return
-                checked_at = loop.time()
-                run = await status(rid)
-                batch = (
-                    await svc.events_after(run.workflow_id, cursor)
-                    if svc.events_after
-                    else store.events[rid]
+            started, sent_events, sent_bytes, disconnected = _time.monotonic(), 0, 0, False
+            try:
+                while True:
+                    if durable and not await access.still_assigned():
+                        return
+                    checked_at = loop.time()
+                    run = await status(rid)
+                    batch = (
+                        await svc.events_after(run.workflow_id, cursor)
+                        if svc.events_after
+                        else store.events[rid]
+                    )
+                    for event in batch:
+                        if durable and loop.time() - checked_at >= 0.25:
+                            if not await access.still_assigned():
+                                return
+                            checked_at = loop.time()
+                        if event.id > cursor and event.workflow_id == run.workflow_id:
+                            cursor = event.id
+                            frame = f"id: {cursor}\nevent: {event.event_type.value}\ndata: {event.model_dump_json()}\n\n"
+                            sent_events += 1
+                            sent_bytes += len(frame.encode())
+                            yield frame
+                    if run.status in (
+                        e.RunStatus.COMPLETED,
+                        e.RunStatus.FAILED,
+                        e.RunStatus.CANCELLED,
+                    ):
+                        return
+                    await asyncio.sleep(0.25)
+            except asyncio.CancelledError:
+                disconnected = True
+                raise
+            finally:
+                tel.emit(
+                    "http.sse",
+                    "client_error" if disconnected else "ok",
+                    duration_ms=(_time.monotonic() - started) * 1000.0,
+                    correlation=access.correlation.get(),
+                    fields={"events": sent_events, "bytes": sent_bytes, "disconnect": disconnected},
+                    route="events",
+                    status_class="disconnect" if disconnected else "2xx",
                 )
-                for event in batch:
-                    if durable and loop.time() - checked_at >= 0.25:
-                        if not await access.still_assigned():
-                            return
-                        checked_at = loop.time()
-                    if event.id > cursor and event.workflow_id == run.workflow_id:
-                        cursor = event.id
-                        yield f"id: {cursor}\nevent: {event.event_type.value}\ndata: {event.model_dump_json()}\n\n"
-                if run.status in (
-                    e.RunStatus.COMPLETED,
-                    e.RunStatus.FAILED,
-                    e.RunStatus.CANCELLED,
-                ):
-                    return
-                await asyncio.sleep(0.25)
 
         return StreamingResponse(
             stream(),

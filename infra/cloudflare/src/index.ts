@@ -6,11 +6,13 @@ import {
   type WorkflowStep,
 } from "cloudflare:workers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { classifyRoute, correlationId, defaultEmit, observeResponse, safeEmit, statusClass } from "./telemetry";
 
 type Plan = { id: string; matter: string; generation: number };
 interface Env {
   ENGINE_CONTAINER: DurableObjectNamespace<LedgerAIEngineContainer>;
   ONLYOFFICE_CONTAINER: DurableObjectNamespace<OnlyOfficeContainer>;
+  PROCESSOR_CONTAINER?: DurableObjectNamespace<LedgerProcessorContainer>;
   MATTER_COORDINATOR: DurableObjectNamespace<MatterCoordinatorDO>;
   DRAFTING_WORKFLOW: Workflow<Plan>;
   ASSETS: Fetcher;
@@ -23,6 +25,7 @@ interface Env {
   PROCESSOR_HOST?: string;
   PROCESSOR_IDENTITY?: string;
   PROCESSOR_PEER_CA?: string;
+  PROCESSOR_TOKEN?: string;
   STEP_TOKEN: string;
   WORKFLOW_TOKEN: string;
   OFFICE_FETCH_TOKEN: string;
@@ -52,6 +55,8 @@ export class LedgerAIEngineContainer extends Container<Env> {
     PROCESSOR_HOST: this.env.PROCESSOR_HOST || "",
     PROCESSOR_IDENTITY: this.env.PROCESSOR_IDENTITY || "",
     PROCESSOR_PEER_CA: this.env.PROCESSOR_PEER_CA || "",
+    PROCESSOR_URL: this.env.PROCESSOR_TOKEN ? this.env.PUBLIC_URL : "",
+    PROCESSOR_TOKEN: this.env.PROCESSOR_TOKEN || "",
     PROCESSOR_CANARY: "synthetic",
     STEP_TOKEN: this.env.STEP_TOKEN,
     WORKFLOW_TOKEN: this.env.WORKFLOW_TOKEN,
@@ -77,6 +82,23 @@ export class OnlyOfficeContainer extends Container<Env> {
   };
 }
 
+export class LedgerProcessorContainer extends Container<Env> {
+  defaultPort = 8001;
+  sleepAfter = "1m";
+  enableInternet = false;
+  entrypoint = ["python", "-m", "backend.processor_http"];
+  envVars = {
+    LEDGER_ENV: "processor",
+    PROCESSOR_RUNTIME: "cloudflare",
+    HOME: "/tmp",
+    TMPDIR: "/tmp",
+    PYTHONPATH: "/app",
+    LANG: "C.UTF-8",
+    OPENBLAS_NUM_THREADS: "1",
+    PYTHONDONTWRITEBYTECODE: "1",
+  };
+}
+
 // All projections, including SSE, go through the same authenticated ASGI app.
 // PostgreSQL grant locks and revision/checkpoint CAS, not DO arrival order, decide commits.
 export class MatterCoordinatorDO extends DurableObject<Env> {
@@ -92,6 +114,8 @@ export class DraftingWorkflow extends WorkflowEntrypoint<Env, Plan> {
   async run(event: WorkflowEvent<Plan>, step: WorkflowStep) {
     const { id, matter, generation } = event.payload;
     const perform = async (index: number) => {
+      const cid = crypto.randomUUID();
+      const start = Date.now();
       const response = await gateway(this.env).fetch(
         `https://engine/_internal/step/${id}/${index}`,
         {
@@ -100,9 +124,20 @@ export class DraftingWorkflow extends WorkflowEntrypoint<Env, Plan> {
             Authorization: "Bearer " + this.env.STEP_TOKEN,
             "X-Matter": matter,
             "X-Generation": String(generation),
+            "X-Request-ID": cid,
           },
         },
       );
+      safeEmit(defaultEmit, {
+        op: "dispatch.deliver",
+        route: "internal_step",
+        outcome: response.ok ? "ok" : "dependency_error",
+        status_class: statusClass(response.status),
+        correlation: cid,
+        edge_ms: Date.now() - start,
+        upstream_ms: Date.now() - start,
+        bytes: 0,
+      });
       if (!response.ok) throw new Error("Checkpoint status " + response.status);
       return (await response.json<{ done: boolean }>()).done;
     };
@@ -183,8 +218,44 @@ async function authorized(request: Request, env: Env) {
   }
 }
 
+async function processJob(
+  request: Request,
+  env: Env,
+  ctx: ExecutionContext,
+  jobId: string,
+) {
+  if (
+    request.method !== "POST" ||
+    !service(request, env.PROCESSOR_TOKEN || "") ||
+    !uuid.test(jobId)
+  )
+    return denied();
+  if (!env.PROCESSOR_CONTAINER) return new Response(null, { status: 503 });
+  const edgeStart = Date.now();
+  const cid = correlationId(request);
+  const proc = getContainer(env.PROCESSOR_CONTAINER, jobId);
+  const destroy = () => ctx.waitUntil(proc.destroy().catch(() => {}));
+  const upstreamStart = Date.now();
+  try {
+    const res = await proc.fetch("http://processor/process", {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream", "X-Request-ID": cid },
+      body: request.body,
+    });
+    return observeResponse(
+      res,
+      { cid, route: "internal_process", edgeStart, upstreamMs: Math.max(0, Date.now() - upstreamStart) },
+      defaultEmit,
+      destroy,
+    );
+  } catch {
+    destroy();
+    return new Response(null, { status: 503 });
+  }
+}
+
 export default {
-  async fetch(request: Request, env: Env) {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const { pathname, origin } = new URL(request.url);
     const office = origin === env.ONLYOFFICE_PUBLIC_URL;
     if (!office && origin !== env.PUBLIC_URL) return denied();
@@ -200,6 +271,13 @@ export default {
       return getContainer(env.ONLYOFFICE_CONTAINER, "office").fetch(clean);
     }
     if (pathname === "/_internal/start") return start(request, env);
+    if (pathname === "/_internal/metrics") {
+      if (request.method !== "GET" || !service(request, env.STEP_TOKEN))
+        return denied();
+      return gateway(env).fetch(new Request(request));
+    }
+    if (pathname.startsWith("/_internal/process/"))
+      return processJob(request, env, ctx, pathname.slice("/_internal/process/".length));
     if (pathname.startsWith("/_internal") || pathname.startsWith("/_blobs"))
       return denied();
     const editor =
@@ -211,9 +289,20 @@ export default {
       pathname === "/_health" ||
       pathname === "/_live"
     ) {
+      const edgeStart = Date.now();
+      const cid = correlationId(request);
+      const route = classifyRoute(pathname);
       const forwarded = new Request(request);
       forwarded.headers.delete("x-local-user");
-      return gateway(env).fetch(forwarded);
+      forwarded.headers.set("X-Request-ID", cid);
+      const upstreamStart = Date.now();
+      const res = await gateway(env).fetch(forwarded);
+      return observeResponse(res, {
+        cid,
+        route,
+        edgeStart,
+        upstreamMs: Math.max(0, Date.now() - upstreamStart),
+      });
     }
     return env.ASSETS.fetch(request);
   },

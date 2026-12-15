@@ -33,13 +33,31 @@ def configure(base, env):
     cfg["vars"] = {"R2_BUCKET": env["BUCKET"], "EXPECTED_PROJECT": ref}
     if env.get("REHEARSE_DELIVERY") == "synthetic":
         cfg["vars"]["REHEARSE_DELIVERY"] = "synthetic"
+    if env.get("PROCESSOR_MODE") == "cloudflare":
+        cfg["containers"].append({
+            "class_name": "LedgerProcessorContainer",
+            "image": "../../backend/Dockerfile",
+            "instance_type": "standard-2",
+            "max_instances": 10,
+            "image_build_context": "../..",
+        })
+        cfg["durable_objects"]["bindings"].append({
+            "name": "PROCESSOR_CONTAINER",
+            "class_name": "LedgerProcessorContainer",
+        })
+        cfg["migrations"].append({
+            "tag": "v2",
+            "new_sqlite_classes": ["LedgerProcessorContainer"],
+        })
+    if env.get("OBSERVABILITY_ENABLED") == "1":
+        cfg["observability"] = {"enabled": True}
     cfg["routes"] = [{"pattern": host, "custom_domain": True}]
     return cfg
 
 
 def separate(old, new):
     left, right = (set(x["namespaces"].values()) for x in (old, new))
-    require(len(left) == len(right) == 3 and left.isdisjoint(right), "DO namespaces")
+    require(len(left) >= 3 and len(right) >= 3 and left.isdisjoint(right), "DO namespaces")
 
 
 def verify(base, env):

@@ -62,7 +62,9 @@ Use a percent-encoded Supabase pooler URI (role.project, postgres database, port
 Use a separate owner on the session pooler, port 5432. The engine resolves verify-full
 with /app/backend/certs/supabase-ca.crt; a missing CA or project mismatch blocks it.
 
-Follow [processor.md](processor.md) on a dedicated private Linux launcher. Pin the
+For Cloudflare-native 6A (no external Linux Docker VM), set `PROCESSOR_MODE=cloudflare` in `CANDIDATE_ENV`, bind `PROCESSOR_CONTAINER` (`LedgerProcessorContainer`) via `v2` migration, and supply a distinct random 32+ character `PROCESSOR_TOKEN` secret. `evals.candidate` pins `PROCESSOR_IMAGE` (or reuses the pinned `ENGINE_IMAGE`).
+
+Alternatively, to run an external private Linux launcher, follow [processor.md](processor.md) on a dedicated private Linux launcher. Pin the
 processor image by immutable ID, preload it and supervise the broker. Bind only an
 isolated private address via PROCESSOR_BIND, port 9443, firewall to engine egress.
 Use TLS 1.3, separate dedicated peer CAs, matching hostname SAN and client/server EKUs.

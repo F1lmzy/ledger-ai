@@ -12,8 +12,9 @@ def pin(cfg, env):
     account = env["CLOUDFLARE_ACCOUNT_ID"]
     if not re.fullmatch("[a-f0-9]{32}", account):
         raise ValueError("account")
-    for container, key in zip(cfg["containers"], ("ENGINE", "OFFICE"), strict=True):
-        image = env[key + "_IMAGE"]
+    keys = ("ENGINE", "OFFICE", "PROCESSOR")[: len(cfg["containers"])]
+    for container, key in zip(cfg["containers"], keys, strict=True):
+        image = env.get("PROCESSOR_IMAGE", env["ENGINE_IMAGE"]) if key == "PROCESSOR" else env[key + "_IMAGE"]
         pattern = rf"registry\.cloudflare\.com/{account}/[a-z0-9_-]+@sha256:[0-9a-f]{{64}}"
         if not re.fullmatch(pattern, image):
             raise ValueError("immutable image required")

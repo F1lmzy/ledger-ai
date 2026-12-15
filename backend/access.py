@@ -16,6 +16,7 @@ from psycopg.conninfo import conninfo_to_dict
 from starlette.datastructures import MutableHeaders
 from starlette.responses import JSONResponse
 
+from backend import telemetry as tel
 from backend.core.storage.ledger import one
 from backend.workflows.runner import connect
 
@@ -64,6 +65,9 @@ def validate_environment():
     db = conninfo_to_dict(os.environ["DATABASE_URL"])
     secrets = [os.getenv(k, "") for k in ("STEP_TOKEN", "WORKFLOW_TOKEN")]
     urls = ["PUBLIC_URL", "ACCESS_ISSUER", "R2_ENDPOINT", "WORKFLOW_GATEWAY"]
+    if os.getenv("PROCESSOR_URL") or os.getenv("PROCESSOR_TOKEN"):
+        secrets.append(os.getenv("PROCESSOR_TOKEN", ""))
+        urls.append("PROCESSOR_URL")
     if os.getenv("ONLYOFFICE_PUBLIC_URL") or os.getenv("ONLYOFFICE_JWT_SECRET"):
         secrets += [os.getenv("ONLYOFFICE_JWT_SECRET", ""), os.getenv("OFFICE_FETCH_TOKEN", "")]
         urls += ["EDITOR_API_URL", "ONLYOFFICE_PUBLIC_URL", "ONLYOFFICE_INTERNAL_URL"]
@@ -268,17 +272,20 @@ class Boundary:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
+        hdrs = dict(scope.get("headers") or ())
+        incoming = tel.valid_correlation(hdrs.get(b"x-request-id", b"").decode("latin1"))
         principal = identity.set(None)
-        trace = correlation.set(uuid4())
+        trace = correlation.set(UUID(incoming) if incoming else uuid4())
         started = False
         begin = time.monotonic()
+        status_code, resp_bytes, action = 500, 0, "other"
 
         async def respond(message):
-            nonlocal started
+            nonlocal started, status_code, resp_bytes, action
             if message["type"] == "http.response.start":
-                status = message["status"]
-                action = getattr(scope.get("route"), "name", "unknown")
-                await audit_response(scope, action, status)
+                status_code = message["status"]
+                action = getattr(scope.get("route"), "name", "other")
+                await audit_response(scope, action, status_code)
                 headers = MutableHeaders(scope=message)
                 headers["Cache-Control"] = "private, no-store"
                 headers["Referrer-Policy"] = "no-referrer"
@@ -288,15 +295,26 @@ class Boundary:
                     "request=%s action=%s status=%s ms=%d",
                     correlation.get(),
                     action,
-                    status,
+                    status_code,
                     1000 * (time.monotonic() - begin),
                 )
                 started = True
+            elif message["type"] == "http.response.body":
+                resp_bytes += len(message.get("body", b""))
             await send(message)
 
+        outcome = "ok"
         try:
             await self.app(scope, receive, respond)
+            if status_code >= 500:
+                outcome = "internal_error"
+            elif status_code >= 400:
+                outcome = "conflict" if status_code == 409 else "client_error"
+        except asyncio.CancelledError:
+            outcome = "client_error"
+            raise
         except Exception as exc:  # noqa: BLE001 - suppress sensitive downstream exception details
+            outcome = "internal_error"
             logging.getLogger("uvicorn.error").error(
                 "request=%s failure=%s", correlation.get(), type(exc).__name__
             )
@@ -305,5 +323,14 @@ class Boundary:
                     scope, receive, respond
                 )
         finally:
+            s_class = (
+                "5xx" if status_code >= 500 else "4xx" if status_code >= 400
+                else "3xx" if status_code >= 300 else "2xx"
+            )
+            tel.emit(
+                "http.request", outcome, duration_ms=(time.monotonic() - begin) * 1000.0,
+                correlation=correlation.get(), fields={"bytes": resp_bytes},
+                route=action, status_class=s_class,
+            )
             identity.reset(principal)
             correlation.reset(trace)

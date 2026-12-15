@@ -34,6 +34,21 @@ async def live():
     return {"ok": True}
 
 
+@app.get("/_internal/metrics")
+async def internal_metrics(request: Request, format: str = "prom"):
+    from backend import telemetry as tel
+
+    token = os.getenv("STEP_TOKEN")
+    if os.getenv("LEDGER_ENV") != "local":
+        if not token or not hmac.compare_digest(
+            request.headers.get("authorization", ""), "Bearer " + token
+        ):
+            raise HTTPException(403)
+    if format == "json":
+        return JSONResponse(tel.metrics.snapshot())
+    return Response(tel.metrics.prometheus(), media_type="text/plain; version=0.0.4")
+
+
 @app.get("/_health")
 async def health():
     async with connect() as db:
@@ -98,6 +113,10 @@ async def execute(request: Request, run_id: UUID, index: int):
             int(request.headers["x-generation"]),
         ):
             raise HTTPException(404)
+    from backend import telemetry as tel
+
+    cp = "terminal" if index == -1 else (str(index) if index in (0, 1) else "other")
+    tel.emit("dispatch.deliver", "ok", correlation=request.headers.get("x-request-id"), checkpoint=cp)
     return {"done": await advance(run_id, index)}
 
 
