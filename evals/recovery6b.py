@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from backend import backup, restore, retention, vault
-from evals.phase3 import command, create, main, op, ops, sql, upload
+from evals.phase3 import command, main, op, ops, sql, upload
 
 
 def approval(client):
@@ -25,7 +25,7 @@ def approval(client):
     key = preview.headers["X-Preview"]
     digest = hashlib.sha256(preview.content).hexdigest()
     client.post(doc + "/approve", json=dict(preview=key, digest=digest)).raise_for_status()
-    return doc, key, digest
+    return mid, doc, key, digest
 
 
 class Drill:
@@ -39,6 +39,7 @@ class Drill:
             os.environ[f"LEDGER_{domain}_KEY"] = str(key)
         os.environ["LEDGER_WITNESS_DSN"] = os.environ["DATABASE_URL"]
         self.approved = approval(partner)
+        self.changed = approval(partner)
         sql("UPDATE ownership SET held=false WHERE matter_id=%s", (alder,))
         self.images = [command("inspect", "-f", "{{.Image}}", pg).decode().strip()]
         self.before = sql("SELECT count(*) FROM document_versions")[0][0]
@@ -54,7 +55,9 @@ class Drill:
         self.folder = op(backup.capture, ops.blob_store(), sets, self.images, 1, dump)
         assert backup.monitor(sets)["verified"] == 1
         sql("UPDATE ownership SET held=true WHERE matter_id=%s", (alder,))
-        upload(partner, create(partner, "After backup"), word("Not in this snapshot."))
+        head = vault.latest()
+        upload(partner, self.changed[0], word("Not in this snapshot."), "source_docx")
+        assert head != vault.latest()
 
     def load(self, raw):
         command("exec", "-i", self.target, "pg_restore", "-U", "ledger", "-e",
@@ -96,7 +99,10 @@ class Drill:
         assert not sql("SELECT FROM editor_sessions")
         assert sql("SELECT count(*) FROM audit_log WHERE action='published' AND resource=%s",
                    (done,)) == [(1,)]
-        doc, key, digest = self.approved
+        _, old, stale, _ = self.changed
+        assert client.get(old + "/readiness").json()["status"] == "superseded"
+        assert client.get(old + "/approved/" + stale).status_code == 409
+        _, doc, key, digest = self.approved
         assert client.get(doc + "/readiness").json()["status"] == "approved"
         pdf = client.get(doc + "/approved/" + key).raise_for_status()
         assert hashlib.sha256(pdf.content).hexdigest() == digest

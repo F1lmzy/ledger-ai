@@ -35,13 +35,17 @@ async def current(store, did, *, lead=False):
         await check(conn, db.mid, lock=True)
         if lead and actor().role != "lead":
             raise HTTPException(403, "Lead authority required")
-        if not await one(conn, """SELECT 1 FROM workspaces
-                WHERE matter_id=%s AND revision=%s FOR UPDATE""", db.mid, db.revision):
+        row = await one(conn, """SELECT recovery_epoch FROM workspaces
+                WHERE matter_id=%s AND revision=%s FOR UPDATE""", db.mid, db.revision)
+        if not row:
             raise Stale()
         blockers = assess(db, doc)
         if lead and blockers:
             raise HTTPException(409, "Resolve the release checklist first")
-        yield conn, db, doc, binding(db, doc), blockers
+        pin = binding(db, doc)
+        if row["recovery_epoch"]:
+            pin["recovery_epoch"] = str(row["recovery_epoch"])
+        yield conn, db, doc, pin, blockers
 
 
 async def selected(conn, did, fingerprint, body):

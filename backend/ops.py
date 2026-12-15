@@ -195,6 +195,9 @@ async def control(db):
         "members": """SELECT org,principal,issuer,subject FROM memberships
                       JOIN principals USING(principal)""",
         "owners": "SELECT matter_id,org FROM ownership",
+        "approvals": """SELECT preview_id,revision FROM distribution_approvals
+            JOIN distribution_previews p ON preview_id=p.id
+            JOIN documents d ON d.id=p.document_id JOIN workspaces USING(matter_id)""",
         "admins": "SELECT org,principal FROM memberships WHERE administrator",
         "held": "SELECT matter_id FROM ownership WHERE held",
         "erased": "SELECT matter_id FROM audit_log WHERE action='erased'",
@@ -248,6 +251,16 @@ async def guard(db, state):
         mid = UUID(row["matter_id"])
         await db.execute("DELETE FROM ownership WHERE matter_id=%s", (mid,))
         await audit(db, "erased", mid, mid=mid)
+    # Preserve history but require a new preview and lead sign-off after lost review changes.
+    await db.execute(
+        """UPDATE workspaces w SET recovery_epoch=gen_random_uuid() WHERE EXISTS (
+            SELECT FROM distribution_approvals a JOIN distribution_previews p ON a.preview_id=p.id
+            JOIN documents d ON d.id=p.document_id WHERE d.matter_id=w.matter_id
+            AND NOT EXISTS (SELECT FROM jsonb_to_recordset(%s::jsonb)
+                AS current_state(preview_id uuid, revision bigint)
+                WHERE current_state.preview_id=a.preview_id AND current_state.revision=w.revision))""",
+        (json.dumps(state["approvals"]),),
+    )
     await db.execute("DELETE FROM editor_sessions")
     await db.execute("DELETE FROM upload_tickets")
     await audit(db, "restore.quarantine")
