@@ -203,12 +203,17 @@ class ResolveIssueRequest(ContractModel):
     state: IssueState = IssueState.RESOLVED
     resolution_note: str = Field(..., min_length=1)
     selected_value: Any = None
+    evidence_span_ids: list[UUID] = Field(default_factory=list)
     authorize_assumption: bool = False
+    expected_state: IssueState | None = None
+    expected_decision_id: UUID | None = None
+    dependency_fingerprint: str | None = None
     resolved_by: str = "counsel"
 
 
 class ResolveIssueResponse(ContractModel):
     issue: LedgerIssue
+    decision: dict[str, Any] | None = None
 
 
 # POST /api/editor/config | POST /api/editor/callback (ONLYOFFICE JWT)

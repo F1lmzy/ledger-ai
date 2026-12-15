@@ -419,12 +419,17 @@ export interface ResolveIssueRequest {
   state?: IssueState;
   resolution_note: string;
   selected_value?: unknown;
+  evidence_span_ids?: UUID[];
   authorize_assumption?: boolean;
+  expected_state?: IssueState | null;
+  expected_decision_id?: UUID | null;
+  dependency_fingerprint?: string | null;
   resolved_by?: string;
 }
 
 export interface ResolveIssueResponse {
   issue: LedgerIssue;
+  decision?: Record<string, unknown> | null;
 }
 
 export interface EditorConfigRequest {

@@ -2761,6 +2761,50 @@
           "title": "Authorize Assumption",
           "type": "boolean"
         },
+        "dependency_fingerprint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dependency Fingerprint"
+        },
+        "evidence_span_ids": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Evidence Span Ids",
+          "type": "array"
+        },
+        "expected_decision_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected Decision Id"
+        },
+        "expected_state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IssueState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "resolution_note": {
           "minLength": 1,
           "title": "Resolution Note",
@@ -2919,6 +2963,19 @@
         }
       },
       "properties": {
+        "decision": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decision"
+        },
         "issue": {
           "$ref": "#/$defs/LedgerIssue"
         }
