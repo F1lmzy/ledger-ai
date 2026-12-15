@@ -37,6 +37,19 @@ def test_cloudflare_processor_candidate_config_and_pinning():
     separate({"namespaces": dict(a=1, b=2, c=3)}, {"namespaces": dict(a=4, b=5, c=6, d=7)})
 
 
+def test_ingestion_is_opt_in_and_scoped_to_candidate():
+    base, env = _candidate_env()
+    assert "queues" not in configure(base, env)
+    env.update(ENGINE_LOCATION_HINT="weur", INGESTION_QUEUE="ledger-cand-ingestion")
+    cfg = configure(base, env)
+    assert cfg["vars"]["ENGINE_LOCATION_HINT"] == "weur"
+    consumer, = cfg["queues"]["consumers"]
+    assert consumer["max_batch_size"] == 1 and consumer["max_concurrency"] == 2
+    assert consumer["queue"] == cfg["queues"]["producers"][0]["queue"]
+    with pytest.raises(ValueError):
+        configure(base, dict(env, INGESTION_QUEUE="serving-ingestion"))
+
+
 def test_inventory_accepts_cloudflare_processor_launcher():
     base, env = _candidate_env()
     cfg = configure(base, env)

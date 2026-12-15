@@ -6,6 +6,7 @@ import {
   type WorkflowStep,
 } from "cloudflare:workers";
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import { acceptedToken, deliver, recover } from "./ingestion";
 import { classifyRoute, correlationId, defaultEmit, observeResponse, safeEmit, statusClass } from "./telemetry";
 
 type Plan = { id: string; matter: string; generation: number };
@@ -16,6 +17,8 @@ interface Env {
   MATTER_COORDINATOR: DurableObjectNamespace<MatterCoordinatorDO>;
   DRAFTING_WORKFLOW: Workflow<Plan>;
   ASSETS: Fetcher;
+  INGESTION_QUEUE?: Queue<string>;
+  ENGINE_LOCATION_HINT?: "weur";
   ACCESS_ISSUER: string;
   ACCESS_AUD: string;
   PUBLIC_URL: string;
@@ -58,6 +61,7 @@ export class LedgerAIEngineContainer extends Container<Env> {
   envVars = {
     LEDGER_ENV: "staging",
     USE_DURABLE_WORKFLOWS: "1",
+    ASYNC_INGESTION: this.env.INGESTION_QUEUE ? "1" : "0",
     API_APP: "backend.app:app",
     EVAL_MODE: "offline",
     STORAGE_MODE: "r2",
@@ -135,11 +139,19 @@ export class LedgerProcessorContainer extends Container<Env> {
 // PostgreSQL grant locks and revision/checkpoint CAS, not DO arrival order, decide commits.
 export class MatterCoordinatorDO extends DurableObject<Env> {
   fetch(request: Request) {
-    return getContainer(this.env.ENGINE_CONTAINER, "staging").fetch(request);
+    const engine = this.env.ENGINE_CONTAINER;
+    const locationHint = this.env.ENGINE_LOCATION_HINT;
+    if (locationHint) {
+      return engine.getByName("engine-" + locationHint, { locationHint }).fetch(request);
+    }
+    return getContainer(engine, "staging").fetch(request);
   }
 }
 function gateway(env: Env) {
-  return env.MATTER_COORDINATOR.getByName("staging");
+  const locationHint = env.ENGINE_LOCATION_HINT;
+  return locationHint
+    ? env.MATTER_COORDINATOR.getByName("coordinator-" + locationHint, { locationHint })
+    : env.MATTER_COORDINATOR.getByName("staging");
 }
 
 export class DraftingWorkflow extends WorkflowEntrypoint<Env, Plan> {
@@ -267,7 +279,10 @@ async function processJob(
   const cid = correlationId(request);
   const disposable = request.headers.get("X-Isolation-Disposable") === "1";
   const slot = disposable ? jobId : `proc-slot-${parseInt(jobId[0], 16) & 1}`;
-  const proc = getContainer(env.PROCESSOR_CONTAINER, slot);
+  const locationHint = env.ENGINE_LOCATION_HINT;
+  const proc = locationHint
+    ? env.PROCESSOR_CONTAINER.getByName(locationHint + "-" + slot, { locationHint })
+    : getContainer(env.PROCESSOR_CONTAINER, slot);
   const destroy = disposable ? () => ctx.waitUntil(proc.destroy().catch(() => {})) : () => {};
   const upstreamStart = Date.now();
   try {
@@ -334,6 +349,12 @@ export default {
       forwarded.headers.set("X-Request-ID", cid);
       const upstreamStart = Date.now();
       const res = await gateway(env).fetch(forwarded);
+      const token = acceptedToken(request.method, pathname, res.status);
+      if (token && env.INGESTION_QUEUE) {
+        ctx.waitUntil(env.INGESTION_QUEUE.send(token).catch(() => {
+          console.warn("ingestion.notification_deferred");
+        }));
+      }
       return observeResponse(res, {
         cid,
         route,
@@ -343,7 +364,16 @@ export default {
     }
     return env.ASSETS.fetch(request);
   },
+  async queue(batch: MessageBatch<unknown>, env: Env) {
+    if (!env.INGESTION_QUEUE) throw Error("Queue disabled");
+    for (const message of batch.messages) {
+      await deliver(message, gateway(env), env.STEP_TOKEN);
+    }
+  },
   async scheduled(_controller: ScheduledController, env: Env) {
+    if (env.INGESTION_QUEUE) {
+      await recover(env.INGESTION_QUEUE, gateway(env), env.STEP_TOKEN);
+    }
     // Wake the durable dispatch loop even if the last request died before delivery.
     const res = await gateway(env).fetch("https://engine/_health");
     if (!res.ok) throw new Error("Dispatch wake failed");

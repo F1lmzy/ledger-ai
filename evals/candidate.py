@@ -49,6 +49,20 @@ def configure(base, env):
             "tag": "v2",
             "new_sqlite_classes": ["LedgerProcessorContainer"],
         })
+    if env.get("ENGINE_LOCATION_HINT"):
+        require(env["ENGINE_LOCATION_HINT"] == "weur", "engine placement")
+        cfg["vars"]["ENGINE_LOCATION_HINT"] = "weur"
+    if env.get("INGESTION_QUEUE"):
+        queue = env["INGESTION_QUEUE"]
+        require(queue == env["WORKER"] + "-ingestion", "candidate queue name")
+        require(env.get("PROCESSOR_MODE") == "cloudflare", "isolated processor")
+        cfg["queues"] = {
+            "producers": [{"binding": "INGESTION_QUEUE", "queue": queue}],
+            "consumers": [{
+                "queue": queue, "max_batch_size": 1, "max_batch_timeout": 1,
+                "max_concurrency": 2, "max_retries": 3, "retry_delay": 30,
+            }],
+        }
     if env.get("OBSERVABILITY_ENABLED") == "1":
         cfg["observability"] = {"enabled": True}
     cfg["routes"] = [{"pattern": host, "custom_domain": True}]
