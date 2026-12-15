@@ -57,7 +57,7 @@ def test_decision_reprices_pending_group_without_modifying_the_agreement():
     assert "1,950,000" not in accept_all(data) and "$[__]" in accept_all(data)
 
 
-def test_trusted_schedule_selection_rebuilds_all_cells():
+def test_trusted_schedule_selection_rebuilds_all_cells(monkeypatch):
     import pytest
     from types import SimpleNamespace
     from backend.core.financing.queue import schedule_set
@@ -82,7 +82,14 @@ def test_trusted_schedule_selection_rebuilds_all_cells():
     votes = [dict(item=str(i.item_id), action="accept") for i in ps.items]
     with pytest.raises(ValueError, match="together"):
         compile_selection(db, None, ps, votes[:-1], data)
+    monkeypatch.setenv("PUBLIC_URL", "https://example.test")
     result, edits = compile_selection(db, None, ps, votes, data)
+    from backend.core.word.links import LINKS
+    from backend.core.word.package import parse, unpack
+
+    links = parse(unpack(result)[LINKS])
+    assert len(links) == sum(len(i.citations) for i in ps.items)
+    assert all(r.get("Target").startswith("https://example.test/?matter=") for r in links)
     assert "1,950,000" in accept_all(result) and len(edits) == len(votes)
     ps.schedule_fingerprint = "changed"
     with pytest.raises(ValueError, match="Exhibit A changed"):

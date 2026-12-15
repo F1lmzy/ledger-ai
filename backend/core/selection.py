@@ -98,7 +98,7 @@ def verified_intent(agent, item):
     if failure := agent.verify(q):
         raise ValueError(f"Evidence gate: {failure.error_code}")
     notes = [f"{c.filename}: {c.verbatim_quote}" for c in item.citations]
-    return q, "\n".join([q.reason + " · " + item.item_id.hex, *notes])
+    return q, "\n".join([q.reason, *notes])
 
 
 def compile_selection(db, run, ps, events, before):
@@ -123,8 +123,7 @@ def compile_selection(db, run, ps, events, before):
         raise ValueError("Unsafe selection: " + ", ".join(failures.values()))
     from backend.core.word.links import link_comments
 
-    notes = {msg.split("\n", 1)[0]: i.citations for i, (_, msg) in zip(items, intents)}
-    result = link_comments(before, result, ps.matter_id, notes)
+    result = link_comments(before, result, ps.matter_id, target, items)
     report = verify_roundtrip(before, result, expected_text=expected)
     if not report.passed:
         raise ValueError(f"Projection failed: {report.mismatches}")

@@ -71,4 +71,11 @@ def compile_schedule(db, target, ps, items, before):
              ])
         for i in items
     ]
-    return review.redline, edits
+    from backend.core.word.links import link_comments
+    from backend.core.word.oracle import accept_all, verify_roundtrip
+
+    linked = link_comments(before, review.redline, ps.matter_id, target, items)
+    report = verify_roundtrip(before, linked, expected_text=accept_all(review.redline))
+    if not report.passed:
+        raise ValueError("Exhibit A evidence links failed round-trip validation.")
+    return linked, edits

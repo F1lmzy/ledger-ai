@@ -28,7 +28,8 @@ def origin():
     return raw
 
 
-def link_comments(before, result, mid, notes):
+def link_comments(before, result, mid, target, items):
+    """Match new notes by the batch compiler's paragraph and right-to-left order."""
     base = origin()
     if not base:
         return result
@@ -40,9 +41,15 @@ def link_comments(before, result, mid, notes):
         REL + "Relationships", nsmap={None: REL[1:-1]}
     )
     used = {r.get("Id") for r in rels}
-    for comment in comments[start:]:
-        message = comment.findtext(".//" + W + "t")
-        refs = notes[message]
+    order = {c.anchor.id: n for n, c in enumerate(target.clauses)}
+    expected = sorted(items, key=lambda i: (
+        order[i.anchor_id], -i.ranges[0].start if i.ranges else 0,
+    ))
+    for comment, item in zip(comments[start:], expected, strict=True):
+        refs = item.citations
+        text = "".join(comment.itertext())
+        if not refs or any(ref.filename not in text for ref in refs):
+            raise ValueError("Could not bind Word comment to its sources.")
         p = comment.find(W + "p")
         for ordinal, ref in enumerate(refs, 1):
             rid = "ledger" + str(len(rels))
