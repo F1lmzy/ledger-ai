@@ -7,6 +7,7 @@ from uuid import UUID
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend import telemetry as tel
 from backend.access import actor, check
 from backend.core.readings import binding, latest, latest_crosscheck, project, reading
 from backend.workflows import crosscheck
@@ -46,10 +47,11 @@ def routes(app, store):
         db = await store.workspace(vid=vid)
         item, span = locate(db, vid, sid)
         active = db.docs[item.document.id].head_version_id == vid
-        return dict(
-            **reading(item, span, latest(db.reviews), quote, latest_crosscheck(db.reviews)),
-            writable=active and actor().role in ("contributor", "lead"),
-        )
+        view = reading(item, span, latest(db.reviews), quote, latest_crosscheck(db.reviews))
+        state = view.get("status", "pending")
+        if state in ("pending", "disputed", "confirmed"):
+            tel.metrics.inc("ledger_reading_states_total", reading_state=state)
+        return dict(**view, writable=active and actor().role in ("contributor", "lead"))
 
     @app.post(path)
     async def review_reading(vid: UUID, sid: UUID, body: Decision):
@@ -73,6 +75,8 @@ def routes(app, store):
         project(item, decisions)
         await asyncio.to_thread(db.refresh, db.mid)
         await db.flush()
+        tel.metrics.inc("ledger_reading_states_total", reading_state=body.action)
+        tel.emit("reading.state", "ok", reading_state=body.action)
         return dict(**reading(item, span, decisions, checks=latest_crosscheck(db.reviews)), writable=True)
 
     @app.post(path + "/crosscheck")

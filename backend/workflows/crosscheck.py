@@ -4,9 +4,11 @@ import base64
 import json
 import os
 import re
+import time
 
 import httpx
 
+from backend import telemetry as tel
 from .gateway import Denied
 from .vision import TOKENS, LiveUnavailable
 
@@ -84,6 +86,8 @@ async def verify_crop(policy, png, original, authorize, send=None):
     if await authorize() != policy:
         raise Denied
     body = payload(model, png)
+    started = time.monotonic()
+    tel.metrics.inc("ledger_inference_billable_attempts_total", work_kind="crop_crosscheck")
     try:
         result = await (send or post)(endpoint, key, body)
         usage = result["usage"]["total_tokens"]
@@ -98,9 +102,18 @@ async def verify_crop(policy, png, original, authorize, send=None):
         cleaned = text.strip()
         if not 0 < len(cleaned) <= TEXT_MAX_CHARS:
             raise LiveUnavailable
+        verdict = compare(original, cleaned)
+        # Never report a model match as human confirmation.
+        r_state = "crosscheck_match" if verdict == "match" else "crosscheck_mismatch"
+        tel.metrics.inc("ledger_inference_tokens_total", usage, work_kind="crop_crosscheck")
+        tel.metrics.inc("ledger_reading_states_total", reading_state=r_state)
+        tel.emit("ocr.crosscheck", "ok", duration_ms=(time.monotonic() - started) * 1000.0,
+                 work_kind="crop_crosscheck", reading_state=r_state, fields={"tokens": usage})
         return dict(
-            status=compare(original, cleaned), text=cleaned,
+            status=verdict, text=cleaned,
             model=model, revision=revision, tokens=usage,
         )
     except Exception:
+        tel.emit("ocr.crosscheck", "dependency_error",
+                 duration_ms=(time.monotonic() - started) * 1000.0, work_kind="crop_crosscheck")
         raise LiveUnavailable from None
