@@ -29,6 +29,7 @@ class EvidenceRef(BaseModel):
     document_id: UUID | None = None
     filename: str
     locator: str = ""
+    formula: str | None = None
     quote: str = ""
     value: str | None = None
 
