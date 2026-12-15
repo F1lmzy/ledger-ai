@@ -41,6 +41,28 @@ def test_active_form(action):
         validate_pdf(exhibit(action))
 
 
+def test_release_rechecks_legacy_bytes():
+    import asyncio
+    from hashlib import sha256
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from fastapi import HTTPException
+    from backend.api.tests.test_isolation import sample
+    from backend.processing import released
+
+    doc, _ = sample()
+    doc = doc.model_copy(update={"filename": "exhibit.pdf", "role": "source_pdf"})
+    data = exhibit()
+    version = SimpleNamespace(
+        id=doc.head_version_id, document_id=doc.id, blob_sha256=sha256(data).hexdigest()
+    )
+    db = SimpleNamespace(docs={doc.id: doc}, read=AsyncMock(return_value=data))
+    assert asyncio.run(released(db, version)) == data
+    db.read.return_value = exhibit("/Launch")
+    with pytest.raises(HTTPException, match="Unsupported PDF"):
+        asyncio.run(released(db, version))
+
+
 def test_external_handler():
     with pytest.raises(ValueError):
         validate_pdf(exhibit(uri="file:///tmp/test"))

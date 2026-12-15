@@ -19,6 +19,7 @@ RESULTS = {
     "scope": "cells",
     "snapshot": "cells",
     "preview": "calculation",
+    "pdf_check": "digest",
     "probe": "capabilities",
     "index": "index", "render": "rasters", "distribution": "pdf",
     "pdf": "pdf", "docx": "docx", "workbook": "xlsx",
@@ -61,8 +62,14 @@ class Job(BaseModel):
 
     def accept(self, raw):
         receipt = Receipt.model_validate_json(raw)
+        if receipt.job == self and receipt.error == "unsupported":
+            raise UnsupportedPDF()
         if receipt.job != self or receipt.error:
             raise ValueError("Processor result mismatch or invalid input")
+
+
+class UnsupportedPDF(ValueError):
+    pass
 
 
 class Receipt(BaseModel):

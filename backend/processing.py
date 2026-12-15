@@ -44,7 +44,7 @@ async def execute(root, doc, data, action):
 
     (root / "document").write_text(doc.model_dump_json())
     (root / "input").write_bytes(data)
-    from backend.job import Job
+    from backend.job import Job, UnsupportedPDF
 
     try:
         job = Job.pin(root, doc, action)
@@ -54,6 +54,10 @@ async def execute(root, doc, data, action):
     try:
         await launch(root)
         job.accept(output(root / "receipt", 4096))
+    except UnsupportedPDF:
+        raise HTTPException(
+            422, "Unsupported PDF. Remove active content or provide an unencrypted static copy."
+        ) from None
     except (OSError, ValueError, ExceptionGroup):
         raise HTTPException(422, "Cannot process file or isolation unavailable") from None
     except TimeoutError:
@@ -73,6 +77,18 @@ async def request(action, doc, data, operation=b"", candidate=None):
             await execute(root, doc, data, action)
             report = root / "report"
             return output(root / "result"), output(report) if report.exists() else None
+
+
+async def released(db, version):
+    """Recheck historical originals before download, editor access or canvas preview."""
+    doc = db.docs[version.document_id]
+    data = await db.read(version)
+    if doc.filename.lower().endswith(".pdf"):
+        pinned = doc.model_copy(update={"head_version_id": version.id})
+        digest, _ = await request("pdf_check", pinned, data)
+        if digest != version.blob_sha256.encode():
+            raise HTTPException(422, "PDF digest mismatch")
+    return data
 
 
 async def workbook(doc, data, op):

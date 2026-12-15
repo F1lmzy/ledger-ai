@@ -72,7 +72,15 @@ def main(action):
     job.validate_input(Path("."), doc, action)
     data = Path("input").read_bytes()
     ext = validate_upload(doc.filename, data)
-    if ext != "pdf":
+    from backend.pdf_policy import validate_pdf
+
+    if ext == "pdf":
+        try:
+            validate_pdf(data)
+        except Exception:
+            Path("receipt").write_text(Receipt(job=job, error="unsupported").model_dump_json())
+            return
+    else:
         read_package(data, ext)
         if Path("candidate").exists():
             read_package(Path("candidate").read_bytes(), ext)
@@ -139,6 +147,10 @@ def main(action):
 
         op = WorkbookInput.model_validate_json(Path("operation").read_bytes())
         result = json.dumps(calculate_preview(data, op)).encode()
+    elif action == "pdf_check":
+        from hashlib import sha256
+
+        result = sha256(data).hexdigest().encode()
     elif action == "probe":
         from backend.capabilities import challenge
 
@@ -178,6 +190,8 @@ def main(action):
             data, source_filename=doc.filename, target_format=action
         )
         Path("report").write_text(report.model_dump_json())
+    if action in {"pdf", "distribution"}:
+        validate_pdf(result)
     Path("result").write_bytes(result)
     Path("receipt").write_text(Receipt(job=job).model_dump_json())
 

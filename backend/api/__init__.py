@@ -213,8 +213,11 @@ def create_app(services=None, *, state=None):
         disposition = "attachment"
         if v.op_batch_id and v.op_batch_id.startswith("review-export:"):
             disposition += f'; filename="{db.docs[v.document_id].filename}"'
+        from backend.processing import released
+
+        data = await released(db, v) if store.services.workflows else await db.read(v)
         return Response(
-            await db.read(v),
+            data,
             media_type="application/octet-stream",
             headers={"Content-Disposition": disposition},
         )

@@ -104,7 +104,8 @@ def office_routes(app, store):
         if durable:
             from backend.processing import convert
 
-            data, report = await convert(doc, raw, fmt)
+            pinned = doc.model_copy(update={"head_version_id": v.id})
+            data, report = await convert(pinned, raw, fmt)
         else:
             data, report = await run_in_threadpool(
                 svc.conversion.convert,
@@ -224,8 +225,10 @@ def office_routes(app, store):
         if saved["status"] == 2:
             raise HTTPException(404)
         db = await store.workspace(vid=saved["base"])
+        from backend.processing import released
+
         return Response(
-            await db.read(db.versions[saved["base"]]),
+            await released(db, db.versions[saved["base"]]),
             media_type="application/octet-stream",
         )
 
