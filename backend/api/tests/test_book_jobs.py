@@ -31,3 +31,35 @@ def test_calc_ranges(order):
     assert amount.number_format.startswith("$")
     assert total.formula and total.value == Decimal(30)
     assert book.read("Order", "Z7")[0].value is None
+
+
+def test_mutation_and_lineage(order):
+    from backend.processing import workbook
+    from backend.core.excel import Workbook
+
+    doc, data, op = order
+    result, meta = asyncio.run(workbook(doc, data, op))
+    assert Decimal(meta["lineage"]["Order!C2"]["decimal"]) == Decimal("37.5")
+    before, after = Workbook(data), Workbook(result)
+    for ref in ["B2", "C2"]:
+        a, b = before.read("Order", ref), after.read("Order", ref)
+        assert (a.formula, a.number_format) == (b.formula, b.number_format)
+
+
+def test_failed_calc_has_no_result(order, monkeypatch):
+    from backend import sandbox
+    from backend.core.excel.batch import Unverified
+    from backend.processing import workbook
+
+    doc, data, op = order
+    command = sandbox.command
+
+    def broken(name):
+        args = command(name)
+        args.insert(-3, "UNO_PYTHON=/bin/false")
+        return args
+
+    monkeypatch.setattr(sandbox, "command", broken)
+    with pytest.raises(Unverified):
+        asyncio.run(workbook(doc, data, op))
+    assert doc.head_version_id == op.version_id

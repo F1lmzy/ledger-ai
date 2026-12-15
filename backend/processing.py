@@ -76,22 +76,18 @@ async def request(action, doc, data, operation=b"", candidate=None):
 
 
 async def workbook(doc, data, op):
-    """Use the same limited, credential-free child as ingestion and PDF export."""
-    from backend.core.excel import ExcelEngine
-    from backend.core.excel.batch import Unverified, verify_package
+    """Stage and independently verify in fresh jobs before publication."""
+    from pydantic import TypeAdapter
+    from backend.core.excel.batch import Unverified
 
-    async with capacity.reserve():
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / "operation").write_text(op.model_dump_json())
-            try:
-                await execute(root, doc, data, "workbook")
-            except HTTPException as exc:
-                raise Unverified(exc.detail) from None
-            result = output(root / "result")
-        await asyncio.to_thread(verify_package, data, result, op)
-        lineage = await asyncio.to_thread(ExcelEngine().lineage, result)
-        return result, dict(input=op.model_dump(mode="json"), lineage=lineage)
+    operation = op.model_dump_json().encode()
+    try:
+        result, _ = await request("workbook", doc, data, operation)
+        raw, _ = await request("verify_book", doc, data, operation, result)
+        lineage = TypeAdapter(dict[str, dict]).validate_json(raw)
+    except (HTTPException, ValueError):
+        raise Unverified("Workbook processing or verification failed") from None
+    return result, dict(input=op.model_dump(mode="json"), lineage=lineage)
 
 
 async def distribution(doc, data):

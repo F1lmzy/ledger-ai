@@ -102,6 +102,18 @@ def main(action):
         from backend.book_jobs import stage_ranges
 
         result = stage_ranges(data)
+    elif action == "verify_book":
+        import json
+        from backend.core.agent.workbook import check_target
+        from backend.core.excel import ExcelEngine
+        from backend.core.excel.batch import verify_package
+        from packages.contracts.api import WorkbookInput
+
+        op = WorkbookInput.model_validate_json(Path("operation").read_bytes())
+        check_target(doc, op)
+        candidate = Path("candidate").read_bytes()
+        verify_package(data, candidate, op)
+        result = json.dumps(ExcelEngine().lineage(candidate)).encode()
     elif action == "probe":
         from backend.capabilities import challenge
 

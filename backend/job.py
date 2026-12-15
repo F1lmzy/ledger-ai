@@ -14,6 +14,7 @@ RESULTS = {
     "link": "docx",
     "compare": "differences",
     "stage": "ranges",
+    "verify_book": "lineage",
     "probe": "capabilities",
     "index": "index", "render": "rasters", "distribution": "pdf",
     "pdf": "pdf", "docx": "docx", "workbook": "xlsx",
