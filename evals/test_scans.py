@@ -92,6 +92,51 @@ def test_review(durable, simulated):
     assert original["text"] == span.text and not original["verified_against_image"]
 
 
+def test_word_crop_restart(durable, simulated):
+    import subprocess
+    import sys
+    from hashlib import sha256
+
+    from backend.api.persistence import decode
+    from backend.core.evidence import CitationGate
+    from evals.citations import draft
+    from packages.contracts import CitationRef
+
+    mid = create(durable, "Word")
+    vid = upload(durable, mid, mixed(), "source_pdf")["head_version_id"]
+    item = decode(sql("SELECT projection FROM version_indexes WHERE version_id=%s", (vid,))[0][0])
+    span = next(s for s in item.spans if s.text == "$18,250")
+    url = f"/api/sources/{vid}/spans/{span.id}/reading"
+    status = durable.get(url).raise_for_status().json()
+    body = dict(action="confirmed", fingerprint=status["fingerprint"])
+    durable.post(url, json=body).raise_for_status()
+    ref = CitationRef(span_id=span.id, verbatim_quote=span.text)
+    original, engine, proposal = draft(span.text, [ref])
+    assert CitationGate().verify_redline_citations(proposal, {span.id: span}).allowed
+    result, decision = engine.apply_redline(original, proposal)
+    assert decision.allowed
+    # Child receives the Word bytes and version hint, not the span or the quote.
+    program = "from evals.test_scans import open_comment; open_comment()"
+    png = subprocess.check_output([sys.executable, "-c", program, vid], input=result)
+    assert sha256(png).hexdigest() == span.locator.crop_blob_sha256
+
+
+def open_comment():
+    import re
+    import sys
+    from evals.drafting.word import read_word
+
+    note = read_word(sys.stdin.buffer.read())[0].notes[0][2]
+    sid, quote = re.search(r"([0-9a-f-]{36}) : (.+)$", note).groups()
+    api = client()
+    path = f"/api/sources/{sys.argv[1]}/spans/{sid}"
+    detail = api.get(path, params={"quote": quote}).raise_for_status().json()
+    assert detail["span"]["verified_against_image"]
+    crop = api.get(detail["crop_image_url"]).raise_for_status()
+    assert crop.headers["content-type"] == "image/png"
+    sys.stdout.buffer.write(crop.content)
+
+
 def test_resume_and_offline(durable, simulated, monkeypatch):
     import asyncio
     from concurrent.futures import CancelledError
