@@ -1,0 +1,28 @@
+from .findings import cited, finding
+from .schema import Evidence
+
+
+def test_same_value_different_role():
+    ref = Evidence(file="terms.pdf", location="p1", quote="Investment: $750,000")
+    note = "terms.pdf · p.1 · native: “Investment: $750,000” [span]"
+    assert cited(ref, [note])
+    assert not cited(ref, [note.replace("Investment", "Facility")])
+    assert not cited(ref, [note.replace("p.1", "p.2")])
+
+
+def test_holder_and_link_not_just_aggregate():
+    issue = dict(issue_type="ROW_RECONCILIATION_MISMATCH", severity="BLOCKING",
+                 state="OPEN", description="Mei Chen: 25 vs 15", fact_id="f")
+    link = dict(fact_id="f", metadata_json={"version_id": "v"}, span_id="s")
+    ledger = dict(issues=[issue], evidence_links=[link, dict(link, fact_id="other")])
+
+    def lookup(v, s):
+        assert (v, s) == ("v", "s")
+        loc = dict(kind="xlsx", sheet="Awards", cell_ref="B3")
+        return dict(filename="cap.xlsx", span=dict(locator=loc, text="25"))
+
+    assert not finding("Sam Ruiz", ledger, lookup).value
+    match = finding("Mei Chen", ledger, lookup)
+    assert [r.location for r in match.links] == ["Awards!B3"]
+    ledger["issues"].append(issue)
+    assert finding("Mei Chen", ledger, lookup).error == "ambiguous_issue"

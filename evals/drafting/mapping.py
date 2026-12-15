@@ -4,12 +4,15 @@ import re
 from collections import defaultdict
 from dataclasses import dataclass
 
+from .schema import Evidence
+
 
 @dataclass
 class Reading:
     value: str = ""
     notes: tuple[str, ...] = ()
     error: str = ""
+    links: tuple[Evidence, ...] = ()
 
 
 def locate(slot, paragraphs):
