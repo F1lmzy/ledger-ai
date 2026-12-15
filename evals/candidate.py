@@ -82,6 +82,10 @@ def main(action):
         from evals.staging import hosted_suite
 
         return hosted_suite(env)
+    if action == "migrate":
+        from evals.owner import apply
+
+        return apply(env)
     if action == "deploy":
         return deploy(base, cfg, env)
     require(action == "preflight", "action")
