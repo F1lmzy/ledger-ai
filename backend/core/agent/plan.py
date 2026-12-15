@@ -125,10 +125,42 @@ class Plan:
         for l in agent.ledger.evidence_links:
             self.links[l.fact_id].append(l)
         self.facts = {f.fact_key: f for f in agent.ledger.facts}
+        self.effective = agent.effective_facts() if hasattr(agent, "effective_facts") else {}
         self.notes = defaultdict(list)
         self.rejected = []
 
+    def _format(self, key, raw):
+        value = str(raw)
+        if key in ("common_outstanding", "options_outstanding", "plan_reserve", "lead_cash"):
+            value = f"{Decimal(value):,.0f}"
+        return "$" + value if key == "lead_cash" else value
+
+    def _ref(self, span, quote=None):
+        loc = span.locator
+        formula = getattr(loc, "formula", None)
+        return t.CitationRef(
+            span_id=span.id,
+            verbatim_quote=quote or span.text,
+            formula_cell_ref=f"{loc.sheet}!{loc.cell_ref}" if formula else None,
+            citation_kind="CALCULATED_LINEAGE" if formula else "VERBATIM",
+        )
+
     def get(self, key):
+        ef = self.effective.get(key)
+        if ef and ef.effective_status == "selected_evidence" and ef.effective_value is not None:
+            refs = []
+            for opt in ef.supporting_evidence:
+                s = self.agent.research.spans.get(opt.span_id)
+                if not s or s.version_id != opt.version_id:
+                    return None
+                refs.append(self._ref(s, opt.quote))
+            for sid in ef.dependency_span_ids:
+                if any(r.span_id == sid for r in refs):
+                    continue
+                if not (s := self.agent.research.spans.get(sid)):
+                    return None
+                refs.append(self._ref(s))
+            return (self._format(key, ef.effective_value), refs) if refs else None
         f = self.facts.get(key)
         if not f or f.status not in ("verified", "calculated"):
             return None
@@ -141,28 +173,9 @@ class Plan:
             s = self.agent.research.spans.get(link.span_id)
             if not s:
                 return None
-            loc = s.locator
-            formula = getattr(loc, "formula", None)
-            refs.append(
-                t.CitationRef(
-                    span_id=s.id,
-                    verbatim_quote=link.metadata_json.get("quote") or s.text,
-                    formula_cell_ref=f"{loc.sheet}!{loc.cell_ref}" if formula else None,
-                    citation_kind="CALCULATED_LINEAGE" if formula else "VERBATIM",
-                )
-            )
+            refs.append(self._ref(s, link.metadata_json.get("quote")))
         if refs:
-            value = str(f.normalized_value)
-            if key in (
-                "common_outstanding",
-                "options_outstanding",
-                "plan_reserve",
-                "lead_cash",
-            ):
-                value = f"{Decimal(value):,.0f}"
-            if key == "lead_cash":
-                value = "$" + value
-            return value, refs
+            return self._format(key, f.normalized_value), refs
 
     def row(self, i, c, token, offset, status, key=""):
         row = dict(
@@ -256,6 +269,9 @@ class Plan:
     def resolve(self, text, m):
         key = key_for(text, m)
         if key and key in self.facts:
+            ef = self.effective.get(key)
+            if ef and ef.effective_status == "explicit_assumption" and ef.effective_value is not None:
+                return "assumption", (self._format(key, ef.effective_value), [])
             return key, self.get(key)
         if not key and (binding := binding_for(self.agent, text, m)):
             return binding

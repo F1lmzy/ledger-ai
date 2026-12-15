@@ -244,11 +244,15 @@ class DraftingAgent:
                 if sum(p.accepted_text.count(q.expected_substring) for p in self.research.target.clauses)!=1:
                     return reject("MISSING_CITATION")
                 allowed = self.assumptions.get(q.expected_substring)
-                return (
-                    None
-                    if allowed is not None and str(allowed) == q.replacement_text
-                    else reject("MISSING_CITATION")
-                )
+                if allowed is not None and str(allowed) == q.replacement_text:
+                    return None
+                if any(
+                    ef.effective_status == "explicit_assumption"
+                    and ef.effective_value == q.replacement_text
+                    for ef in self.effective_facts().values()
+                ):
+                    return None
+                return reject("MISSING_CITATION")
         if failure := self.verify_sources(q):
             return failure
         return self.verify_claim(q)
@@ -316,34 +320,36 @@ class DraftingAgent:
             inputs.update(deps)
         return inputs
 
+    def effective_facts(self):
+        from backend.core.decisions import latest_decisions
+        from backend.core.effective import derive_effective_facts
+
+        reviews = getattr(getattr(self, "state", None), "reviews", ())
+        docs = getattr(self.research, "items", [self.research.target])
+        return derive_effective_facts(self.ledger, docs, latest_decisions(reviews, self.ledger))
+
     def blocked_evidence(self):
         # Closing a ticket alone is not approval to cite either side.
-        # Only source-vs-source conflicts block citation; a target draft default
-        # conflicting with unanimous source evidence still logs a ledger conflict
-        # while permitting a tracked-change proposal citing the governing source.
         target_spans = {s.id for s in self.research.target.spans}
-        choices = {
-            i.fact_id: i.resolution_json.get("selected_value")
-            if i.state == "RESOLVED"
-            else None
-            for i in self.ledger.issues
-            if i.fact_id
-        }
+        by_id = {ef.fact_id: ef for ef in self.effective_facts().values()}
+        issue_facts = {i.fact_id for i in self.ledger.issues if i.fact_id}
         source_values = defaultdict(set)
         for link in self.ledger.evidence_links:
-            if link.fact_id in choices and link.span_id not in target_spans:
-                val = link.metadata_json.get("value")
-                if val is not None:
+            if link.fact_id in issue_facts and link.span_id not in target_spans:
+                if (val := link.metadata_json.get("value")) is not None:
                     source_values[link.fact_id].add(str(val))
         blocked = set()
         for link in self.ledger.evidence_links:
-            if link.fact_id not in choices:
+            if link.fact_id not in issue_facts:
                 continue
-            choice = choices[link.fact_id]
-            if choice is None and len(source_values[link.fact_id]) == 1 and link.span_id not in target_spans:
+            ef = by_id.get(link.fact_id)
+            if ef and ef.effective_status == "selected_evidence":
+                if link.span_id not in {o.span_id for o in ef.supporting_evidence}:
+                    blocked.add(link.span_id)
                 continue
-            if choice is None or str(choice) != link.metadata_json.get("value"):
-                blocked.add(link.span_id)
+            if len(source_values[link.fact_id]) == 1 and link.span_id not in target_spans:
+                continue
+            blocked.add(link.span_id)
         return blocked
 
     async def protect_revision(self, q):

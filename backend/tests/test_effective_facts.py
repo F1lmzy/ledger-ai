@@ -7,6 +7,7 @@ from backend.core.decisions import ChosenEvidence, Decision
 from backend.core.effective import derive_effective_facts
 from backend.core.evidence import make_span
 from backend.core.ledger import Claim, IndexedDocument, build_ledger
+from backend.tests.test_product import matter
 from packages.contracts.domain import DocumentRecord, PdfSpanLocator
 from packages.contracts.enums import FactStatus, IssueState
 
@@ -67,3 +68,34 @@ def test_effective_fact_non_mutating_duplicates_withdrawal_and_absent_value():
     # 4. Closed ticket without authority stays blocked.
     closed = derive_effective_facts(ledger, [a, b1, b2], [_decision(iid, raw_fact.id, authority="none", value=None)])["closing_days"]
     assert closed.effective_value is None and closed.blocked_reason == "closed_without_authority"
+
+
+def test_plan_get_uses_selected_evidence_with_quote_and_version(matter):
+    from uuid import UUID
+    from backend.core.agent.plan import Plan
+    from backend.tests.test_app_integration import _make_pdf
+    from backend.tests.test_product import arrange
+    from evals.benchmark import register
+
+    db, client, base, root = matter
+    agent, target, span_a = arrange(
+        matter,
+        "Additional closings: [___ days] after Initial Closing.",
+        "Additional closings within 90 days of the Initial Closing.",
+    )
+    second = root / "TermSheet.pdf"
+    second.write_bytes(_make_pdf(["Additional closings within 120 days of the Lead Investor's closing."]))
+    src_b = register(client, base, second)
+    span_b = db.index[UUID(src_b["head_version_id"])].spans[0]
+    conflict = next(i for i in client.get(base + "/ledger").json()["issues"] if i["issue_type"] == "CROSS_DOCUMENT_CONFLICT")
+    client.post(f"/api/issues/{conflict['id']}/resolve", json={
+        "resolution_note": "Use Term Sheet", "evidence_span_ids": [str(span_b.id)],
+    }).raise_for_status()
+    agent.ledger = db.ledgers[target.document.matter_id]
+    agent.research.items = db.current(target.document.matter_id)
+    agent.research.spans[span_b.id] = span_b
+    agent.research.sources[span_b.id] = db.docs[UUID(src_b["id"])]
+    val, refs = Plan(agent, target).get("additional_closing_days")
+    assert val == "120" and len(refs) == 1
+    assert refs[0].span_id == span_b.id and "120" in refs[0].verbatim_quote
+    assert span_a.id in agent.blocked_evidence() and span_b.id not in agent.blocked_evidence()
