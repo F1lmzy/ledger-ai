@@ -44,3 +44,21 @@ def test_legacy_and_supersession():
     heads["source"] = "v1"
     db.reviews.append({"action": "reverse"})
     assert digest(binding(db, doc)) != initial
+
+
+def test_calculation_stamp_ignores_own_publication_not_changed_inputs():
+    from backend.core.approval import calculation_inputs
+
+    mid = uuid4()
+    docs = {role: NS(id=uuid4(), role=role, matter_id=mid, head_version_id=uuid4())
+            for role in ("source_xlsx", "target_docx", "export_pdf")}
+    db = NS(docs=docs, reviews=[])
+    initial = calculation_inputs(db, mid)
+    docs["target_docx"].head_version_id = uuid4()
+    docs["export_pdf"].head_version_id = uuid4()
+    assert calculation_inputs(db, mid) == initial
+    docs["source_xlsx"].head_version_id = uuid4()
+    changed = calculation_inputs(db, mid)
+    assert changed != initial
+    db.reviews.append({"reading": {"span": "crop"}, "action": "disputed"})
+    assert calculation_inputs(db, mid) != changed

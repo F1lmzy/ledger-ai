@@ -100,6 +100,10 @@ async def publish(db, ps, revision):
         origin="review", review_set=str(ps.proposal_set_id),
         dependency_fingerprint=ps.dependency_fingerprint, recommendations=events, edits=edits,
     )
+    if ps.schedule_terms:
+        from backend.core.approval import calculation_inputs
+
+        metadata["schedule_inputs"] = calculation_inputs(db, ps.matter_id)
     result = await db.publish(run, before, after, metadata)
     if not result.allowed:
         raise HTTPException(409, result.message)

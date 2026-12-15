@@ -115,3 +115,31 @@ def binding(db, doc):
         ).values()],
         branches=sorted(str(v.id) for v in db.versions.values() if v.metadata_json.get("branch")),
     )
+
+
+def calculation_inputs(db, mid):
+    sources = {str(d.id): str(d.head_version_id) for d in db.docs.values()
+               if d.matter_id == mid and not d.role.startswith("export_") and d.role != "target_docx"}
+    events = [r for r in db.reviews if "reading" in r or "decision" in r or "issue" in r]
+    return digest([sources, events])
+
+
+def assess(db, doc):
+    from backend.core.financing.preview import matter_preview
+
+    mid = doc.matter_id
+    ledger = db.ledgers[mid]
+    version = db.versions[doc.head_version_id]
+    stamp = version.metadata_json.get("schedule_inputs")
+    stale = stamp is not None and stamp != calculation_inputs(db, mid)
+    target = db.index[version.id]
+    items = [i for i in db.current(mid) if not i.document.role.startswith("export_")]
+    blockers = readiness(ledger, db.reviews, items, target, db.versions.values(), stale=stale)
+    if not stamp and any(f.fact_key.startswith(("lead_cash", "safe:", "cash:", "convertible:", "note:"))
+                         for f in ledger.facts):
+        preview = matter_preview(db, mid)
+        if preview.bracketed:
+            blockers.append(Blocker(Reason.SCHEDULE, str(doc.id), ", ".join(preview.bracketed)))
+        for term in preview.assumptions:
+            blockers.append(Blocker(Reason.ASSUMPTION, str(doc.id), term))
+    return blockers
