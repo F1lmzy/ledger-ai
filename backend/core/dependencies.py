@@ -10,6 +10,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.core.financing.graph import clause_references, pricing_edges
 from backend.core.agent.plan import NOTE_KEYS, SLOT, key_for
 
 CELL_REF = re.compile(r"(?:(?:'([^']+)'|([A-Za-z0-9_]+))!)?\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?")
@@ -92,6 +93,8 @@ def _graph_facts_and_formulas(ledger, docs, seeds, extra_fact_edges):
     by_key = {f.fact_key: f for f in ledger.facts}
     span_doc = {s.id: (s, item.document) for item in docs for s in item.spans}
     fact_edges: dict[str, set[str]] = defaultdict(set)
+    for src, targets in pricing_edges(by_key).items():
+        fact_edges[src].update(targets)
     for src, targets in (extra_fact_edges or {}).items():
         fact_edges[src].update(targets)
     span_facts: dict[UUID, set[str]] = defaultdict(set)
@@ -183,6 +186,9 @@ def _affected_clauses(ledger, docs, span_doc, affected_facts, affected_fids, iss
             if "additional_closing_days" in affected_set and re.search(r"additional closings?|closing window", c.accepted_text, re.I):
                 reasons.append("prior_revision" if c.has_prior_revisions else "clause_reference")
                 vias.add("additional_closing_days")
+            if refs := set(clause_references(c.accepted_text, affected_set)):
+                reasons.append("financing_reference")
+                vias.update(refs)
             comment_blob = "\n".join(str(m.get("text", "")) for m in c.comments)
             if comment_blob and (
                 (set(c.cited_span_ids) & affected_spans)
@@ -193,6 +199,8 @@ def _affected_clauses(ledger, docs, span_doc, affected_facts, affected_fids, iss
             if not reasons:
                 continue
             ex_m = EXHIBIT_RE.search(c.anchor.section_path) or EXHIBIT_RE.search(comment_blob)
+            if not ex_m and "exhibit_a" in vias:
+                ex_m = EXHIBIT_RE.match(c.accepted_text.strip())
             clauses.append(AffectedClause(
                 document_id=item.document.id, version_id=item.document.head_version_id,
                 anchor_id=c.anchor.id, para_id=c.anchor.para_id, section_path=c.anchor.section_path,
