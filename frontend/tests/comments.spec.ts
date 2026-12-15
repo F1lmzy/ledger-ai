@@ -438,9 +438,9 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
                 "PURCHASE AND SALE OF PREFERRED STOCK. / SALE AND ISSUANCE OF PREFERRED STOCK. / SUBJECT TO THE TERMS AND CONDITIONS OF THIS AGREEMENT EACH PURCHASER AGREES TO PURCHASE A VERY LONG PARAGRAPH THAT SHOULD BE HIDDEN FROM THE HEADING",
             },
             accepted_text:
-              "Series A Preferred Stock, $[__] par value per share, at a purchase price of $[__] per share.",
+              "Series A Preferred Stock, $[__] par value per share, at a purchase price of $[__] per share [or, as applicable, a purchase price of $[___] per share with respect to the shares of Series [____] Preferred Stock being issued pursuant to conversion of Convertible Securities].",
             rejected_text:
-              "Series [___] Preferred Stock, $[__] par value per share, at a purchase price of $[__] per share.",
+              "Series [___] Preferred Stock, $[__] par value per share, at a purchase price of $[__] per share [or, as applicable, a purchase price of $[___] per share with respect to the shares of Series [____] Preferred Stock being issued pursuant to conversion of Convertible Securities].",
             raw_html: "",
             has_agent_revisions: true,
             has_prior_revisions: false,
@@ -523,9 +523,16 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
   });
   expect(reviewFetches).toBe(initialReviewFetches);
 
-  // Multi-blank clause splits into one input box per unfilled blank so counsel can clear one at a time
+  // Multi-blank clause renders clear human field names (no chopped mid-sentence fragments)
   const customBox = issuePriceClause.locator(".inline-custom-block").first();
-  await expect(customBox.locator(".inline-blank-row")).toHaveCount(2);
+  await expect(customBox.locator(".inline-blank-row")).toHaveCount(4);
+  await expect(customBox).toContainText("Preferred Stock par value (per share)");
+  await expect(customBox).toContainText("Purchase price per share");
+  await expect(customBox).toContainText("Conversion / shadow-series price (per share)");
+  await expect(customBox).toContainText("Shadow series designation");
+  await expect(customBox).not.toContainText("(the");
+  await expect(customBox).not.toContainText("[or, as applicable");
+
   const firstBlank = customBox.locator(".inline-blank-row").first();
   await firstBlank.getByRole("textbox").fill("$0.0001");
   await firstBlank.getByRole("button", { name: "Apply" }).click();
@@ -535,6 +542,7 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
     target_document_id: DOC,
   });
   expect(String(runPayloads[0].instruction)).toContain("Issue prices");
+  expect(String(runPayloads[0].instruction)).toContain("Preferred Stock par value");
   expect(String(runPayloads[0].instruction)).toContain("$0.0001");
   await expect(firstBlank).toContainText("Sent");
 });

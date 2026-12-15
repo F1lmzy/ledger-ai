@@ -318,23 +318,141 @@ export type BlankField = {
   id: string;
   raw: string;
   label: string;
+  placeholder: string;
   context: string;
 };
 
-function trimStartWord(s: string): string {
-  const cleaned = s.replace(/\s+/g, " ").trimStart();
-  if (cleaned.length <= 26) return cleaned;
-  const tail = cleaned.slice(-26);
-  const space = tail.indexOf(" ");
-  return space > 0 && space < 14 ? tail.slice(space + 1) : tail;
+function cleanFragment(s: string): string {
+  return s
+    .replace(/\s+/g, " ")
+    .replace(/[\[(][^\]\)]*$/g, "")
+    .replace(/\b(?:the|a|an|of|to|in|for|with|respect|as|or|and|by|at|on)\s*$/i, "")
+    .replace(/[,;:\-–—(]+\s*$/, "")
+    .trim();
 }
 
-function trimEndWord(s: string): string {
-  const cleaned = s.replace(/\s+/g, " ").trimEnd();
-  if (cleaned.length <= 32) return cleaned;
-  const head = cleaned.slice(0, 32);
-  const space = head.lastIndexOf(" ");
-  return space > 12 ? head.slice(0, space) : head;
+function describeBlank(
+  raw: string,
+  beforeFull: string,
+  afterFull: string,
+  index: number,
+): { label: string; placeholder: string } {
+  const left = beforeFull.slice(-90).toLowerCase();
+  const right = afterFull.slice(0, 120).toLowerCase();
+  const near = `${left} ${right}`;
+  const isDollar = /\$\s*$/.test(beforeFull.slice(-4));
+
+  // 1. Named bracket placeholders like [Name of Company Counsel], [Date], [State]
+  if (!raw.includes("_")) {
+    const inner = raw
+      .slice(1, -1)
+      .replace(/^(?:insert|specify|list)\s+/i, "")
+      .trim();
+    if (inner) {
+      const titled = inner.charAt(0).toUpperCase() + inner.slice(1);
+      return { label: titled, placeholder: `Enter ${inner.toLowerCase()}…` };
+    }
+  }
+
+  // 2. Semantic rules for standard financing / corporate agreement blanks
+  if (isDollar && /^\s*par value per share/i.test(right)) {
+    if (left.includes("common stock")) {
+      return { label: "Common Stock par value (per share)", placeholder: "e.g. 0.0001" };
+    }
+    if (left.includes("preferred")) {
+      return { label: "Preferred Stock par value (per share)", placeholder: "e.g. 0.0001" };
+    }
+    return { label: "Par value per share", placeholder: "e.g. 0.0001" };
+  }
+
+  if (isDollar && /purchase price of\s*\$\s*$/i.test(left)) {
+    const immediateRight = afterFull.slice(0, 60).toLowerCase();
+    if (
+      /^\s*per share\s+with respect to\b/i.test(immediateRight) ||
+      /conversion|convertible/i.test(immediateRight) ||
+      /or,\s*as applicable,?\s*a purchase price of\s*\$\s*$/i.test(left)
+    ) {
+      return {
+        label: "Conversion / shadow-series price (per share)",
+        placeholder: "e.g. 1.92",
+      };
+    }
+    return { label: "Purchase price per share", placeholder: "e.g. 2.40" };
+  }
+
+  if (/series\s*$/i.test(left) && /^\s*preferred stock/i.test(right)) {
+    if (
+      /convert|convertible|being issued|shadow/i.test(near)
+    ) {
+      return { label: "Shadow series designation", placeholder: "e.g. A-1" };
+    }
+    return { label: "Preferred series designation", placeholder: "e.g. A" };
+  }
+
+  if (/^\s*shares of preferred stock/i.test(right)) {
+    return { label: "Authorized Preferred Stock shares", placeholder: "e.g. 10,000,000" };
+  }
+  if (/^\s*shares of common stock/i.test(right)) {
+    return { label: "Authorized Common Stock shares", placeholder: "e.g. 20,000,000" };
+  }
+  if (/of which\s*$/i.test(left) && /^\s*shares have been designated/i.test(right)) {
+    return { label: "Designated Series A shares", placeholder: "e.g. 5,000,000" };
+  }
+  if (/aggregate of\s*$/i.test(left) && /^\s*shares/i.test(right)) {
+    if (near.includes("convert")) {
+      return { label: "Convertible Securities share count", placeholder: "e.g. 1,250,000" };
+    }
+    return { label: "Aggregate share count", placeholder: "e.g. 1,000,000" };
+  }
+  if (/^\s*shares\b/i.test(right) && /issued and outstanding/i.test(right)) {
+    return { label: "Issued and outstanding shares", placeholder: "e.g. 10,000,000" };
+  }
+  if (/^\s*shares\b/i.test(right) && /reserved/i.test(left)) {
+    return { label: "Reserved option pool shares", placeholder: "e.g. 1,500,000" };
+  }
+  if (/^\s*days\b/i.test(right) && /additional closing|closing/i.test(near)) {
+    return { label: "Additional closing window (days)", placeholder: "e.g. 90" };
+  }
+  if (isDollar && /fees|expenses?/i.test(near)) {
+    return { label: "Legal expense cap", placeholder: "e.g. 50,000" };
+  }
+  if (isDollar && /minimum/i.test(near)) {
+    return { label: "Minimum closing amount", placeholder: "e.g. 5,000,000" };
+  }
+  if (isDollar && /in excess of|exceed/i.test(left)) {
+    return { label: "Materiality threshold", placeholder: "e.g. 50,000" };
+  }
+  if (/dated as of|made as of|effective as of/i.test(left)) {
+    return { label: "Execution / closing date", placeholder: "e.g. May 20, 2026" };
+  }
+  if (/board of directors/i.test(near) && /shall be\s*$/i.test(left)) {
+    return { label: "Board size (directors)", placeholder: "e.g. 4" };
+  }
+  if (isDollar) {
+    return { label: `Dollar amount #${index + 1}`, placeholder: "e.g. 100,000" };
+  }
+  if (/^\s*shares\b/i.test(right)) {
+    return { label: `Share count #${index + 1}`, placeholder: "e.g. 1,000,000" };
+  }
+  if (/^\s*percent|%/i.test(right)) {
+    return { label: `Percentage #${index + 1}`, placeholder: "e.g. 50%" };
+  }
+  if (/^\s*days?\b/i.test(right)) {
+    return { label: `Number of days #${index + 1}`, placeholder: "e.g. 30" };
+  }
+
+  // 3. Clean fallback: concise phrase without broken brackets or trailing articles
+  const shortAfter = cleanFragment(afterFull.slice(0, 42));
+  const shortBefore = cleanFragment(beforeFull.slice(-28));
+  const phrase = shortAfter
+    ? `${isDollar ? "$" : ""}[blank] ${shortAfter}`
+    : shortBefore
+      ? `${shortBefore} ${isDollar ? "$" : ""}[blank]`
+      : `Missing term #${index + 1}`;
+  return {
+    label: phrase.charAt(0).toUpperCase() + phrase.slice(1),
+    placeholder: "Enter value…",
+  };
 }
 
 export function extractUnfilledBlanks(clauseText: string): BlankField[] {
@@ -345,17 +463,17 @@ export function extractUnfilledBlanks(clauseText: string): BlankField[] {
   while ((m = SLOT_RE.exec(clauseText)) !== null) {
     const raw = m[0];
     if (!MATERIAL_SLOT_RE.test(raw)) continue;
-    const before = trimStartWord(clauseText.slice(Math.max(0, m.index - 36), m.index));
-    const after = trimEndWord(
-      clauseText.slice(m.index + raw.length, m.index + raw.length + 44),
-    );
-    const shortSlot = raw.includes("_") ? "[___]" : raw;
-    const context = `${before}${raw}${after}`.replace(/\s+/g, " ").trim();
-    const label = `${before}${shortSlot}${after}`.replace(/\s+/g, " ").trim();
+    const beforeFull = clauseText.slice(0, m.index);
+    const afterFull = clauseText.slice(m.index + raw.length);
+    const { label, placeholder } = describeBlank(raw, beforeFull, afterFull, idx);
+    const ctxLeft = beforeFull.slice(-30).replace(/\s+/g, " ").trimStart();
+    const ctxRight = afterFull.slice(0, 36).replace(/\s+/g, " ").trimEnd();
+    const context = `${ctxLeft}${raw}${ctxRight}`.trim();
     blanks.push({
       id: `blank-${idx++}`,
       raw,
       label,
+      placeholder,
       context,
     });
   }
@@ -426,7 +544,7 @@ export function InlineCustomInfo({
         onClick={(e) => e.stopPropagation()}
       >
         <span className="inline-section-label">
-          Fill unfilled blank{blanks.length > 1 ? `s (${blanks.length})` : ""}
+          Fill missing term{blanks.length > 1 ? `s (${blanks.length})` : ""}
         </span>
         <div className="inline-blanks-list">
           {blanks.map((b, i) => {
@@ -441,9 +559,15 @@ export function InlineCustomInfo({
                   applyBlank(b);
                 }}
               >
-                <label className="inline-blank-label" htmlFor={`${uid}-${b.id}`}>
-                  {blanks.length > 1 ? `${i + 1}. ` : ""}
-                  {b.label}
+                <label
+                  className="inline-blank-label"
+                  htmlFor={`${uid}-${b.id}`}
+                  title={b.context}
+                >
+                  <span>
+                    {blanks.length > 1 ? `${i + 1}. ` : ""}
+                    {b.label}
+                  </span>
                   {submitted[b.id] && <span className="inline-sent-tag">Sent</span>}
                 </label>
                 <div className="inline-blank-controls">
@@ -452,7 +576,7 @@ export function InlineCustomInfo({
                     type="text"
                     className="inline-input"
                     aria-label={`Fill blank ${i + 1}: ${b.label}`}
-                    placeholder="Enter value…"
+                    placeholder={b.placeholder}
                     disabled={busy}
                     value={val}
                     onChange={(e) =>
