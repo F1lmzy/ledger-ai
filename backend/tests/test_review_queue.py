@@ -191,3 +191,21 @@ def test_supersede_pending_wording_only(matter):
     client.post(url + "/apply", json={"revision": 3}).raise_for_status()
     assert ps.items[0].proposed_value == "90 days"
     assert matter[0].docs[ps.document_id].head_version_id != ps.base_version_id
+
+
+def test_historical_review_binds_result_anchor_and_source(matter):
+    ps, client, url = setup(matter)
+    original = ps.items[0]
+    client.post(url + "/recommend", json=dict(
+        revision=0, item=str(original.item_id), action="accept", reason="Confirmed",
+    )).raise_for_status()
+    vid = client.post(url + "/apply", json={"revision": 1}).raise_for_status().json()["version"]
+    base = f"/api/documents/{ps.document_id}/versions/"
+    review = client.get(base + vid + "/review").raise_for_status().json()
+    edit = review["version"]["metadata_json"]["edits"][0]
+    clause = review["clauses"][0]
+    assert edit["result_anchor"] == clause["anchor"]["id"]
+    assert clause["cited_span_ids"] == [edit["citations"][0]["span_id"]]
+    assert edit["citations"][0]["version"] == str(original.citations[0].version_id)
+    before = client.get(base + str(ps.base_version_id) + "/review").json()
+    assert not before["clauses"][0]["cited_span_ids"]

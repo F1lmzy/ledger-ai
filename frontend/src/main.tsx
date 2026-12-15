@@ -488,7 +488,7 @@ function Workspace({ mid }: { mid: string }) {
     setSource(undefined);
     setTab("Citation");
     setError("");
-    lookup(span, docs, versionHint ?? hint, quote)
+    lookup(span, versionHint ? [] : docs, versionHint ?? hint, quote)
       .then((detail) => {
         if (token === request.current) setSource({ ...detail, matched: !!quote });
       })
