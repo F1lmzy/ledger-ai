@@ -11,7 +11,7 @@ type Card = {
 type Vote = { item: string; principal: string; action: string; reason: string };
 type Page = {
   items: Card[]; base: string; history: Vote[]; writable: boolean;
-  lead: boolean; stale: string[]; total: number;
+  publication?: { version: string }; lead: boolean; stale: string[]; total: number;
 };
 type Props = {
   mid: string; refresh: () => void;
@@ -53,7 +53,7 @@ async function pages(path: string) {
   return page;
 }
 
-function Review({ pid, jump }: Props & { pid: string }) {
+function Review({ pid, jump, refresh }: Props & { pid: string }) {
   const path = "proposals/" + pid;
   const [page, show] = useState<Page>();
   const [filter, apply] = useState("All");
@@ -79,11 +79,19 @@ function Review({ pid, jump }: Props & { pid: string }) {
     explain("");
     sessionStorage.setItem(pid, String(n));
   }
+  const accepted = page.items.filter(i => votes.get(i.item_id) === "accept");
+  const finance = page.items.filter(i => i.group === "financing");
   async function decide(action: string) {
     wait(true);
     fail("");
     try {
-      await api(path + "/recommend", { item: item.item_id, action, reason, revision: page!.history.length });
+      const revision = page!.history.length;
+      if (action === "apply") {
+        await api(path + "/apply", { revision });
+        refresh();
+      } else {
+        await api(path + "/recommend", { item: item.item_id, action, reason, revision });
+      }
       show(await pages(path));
       explain("");
     } catch (e) { fail(String(e)); }
@@ -93,7 +101,20 @@ function Review({ pid, jump }: Props & { pid: string }) {
     <p>Base {page.base.slice(0, 8)} · {pending.length} remaining</p>
     {!!page.stale.length && <p role="alert">Stale — {page.stale.join(", ")}</p>}
     {error && <p role="alert">{error}</p>}
-    <button disabled={busy} onClick={() => { show(undefined); fail(""); reload(epoch + 1); }}>Reload queue</button>
+    {page.publication ? <p role="status">Published tracked version {page.publication.version}</p>
+      : page.lead && !page.stale.length && <details>
+        <summary>Publish selection ({accepted.length})</summary>
+        <p>Only these accepted changes will be tracked in a new version:</p>
+        {accepted.map(i => <p key={i.item_id}>{i.para_id}: {i.old_value} → {i.proposed_value}</p>)}
+        <button disabled={busy || !accepted.length} onClick={() => decide("apply")}>
+          Publish tracked changes
+        </button>
+      </details>}
+    <button disabled={busy} onClick={() => {
+      show(undefined);
+      fail("");
+      reload(epoch + 1);
+    }}>Reload queue</button>
     <select disabled={busy} aria-label="Filter changes" value={filter} onChange={e => { apply(e.target.value); go(0); }}>
       {["All", "Remaining", "ready", "branch_review", "blocked", "conflict", "accept", "reject", "request-alternative"]
         .map(f => <option key={f}>{f}</option>)}
@@ -108,6 +129,7 @@ function Review({ pid, jump }: Props & { pid: string }) {
         <b>{item.fact_key} · {item.para_id}</b>
         <p><del>{item.old_value}</del> → <ins>{item.proposed_value ?? "Unresolved"}</ins></p>
         <p>{item.rationale} · Group: {item.group}</p>
+        {item.group === "financing" && <p>Review together: {finance.map(i => i.fact_key).join(", ")}</p>}
         <p>{item.blocked_reasons.join(", ")} {item.branch_guidance}</p>
         {item.citations.map(c => <button key={c.span_id} className="link"
           onClick={() => jump(c.span_id, c.verbatim_quote, c.version_id)}>{c.filename} ↗</button>)}
