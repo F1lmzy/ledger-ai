@@ -51,7 +51,15 @@ def verify(base, env):
             "serving identity")
     require(report.pop("editor") == "disabled", "editor")
     require(all(v == "match" for v in report.values()), "release inventory")
+    from evals.pool import inspect
+
+    check_pool(inspect(env["DATABASE_URL"]))
     return cfg
+
+
+def check_pool(result):
+    require(result["restricted"] and result["transaction"] and result["version"] // 10000 == 17,
+            "expected non-owner PG17 transaction pooler")
 
 
 def deploy(base, cfg, env):

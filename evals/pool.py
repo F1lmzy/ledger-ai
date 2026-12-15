@@ -26,8 +26,16 @@ def inspect(dsn):
         with conn.transaction():
             conn.execute("SET TRANSACTION READ ONLY")
             schema = capabilities({x for x, in conn.execute(COLUMNS)})
+            login, unsafe = conn.execute("""
+                SELECT current_user, rolsuper OR rolbypassrls OR
+                    pg_has_role(current_user, (SELECT relowner FROM pg_class
+                        WHERE oid='public.assignments'::regclass), 'MEMBER')
+                FROM pg_roles WHERE rolname=current_user
+            """).fetchone()
+            role = psycopg.conninfo.conninfo_to_dict(url)["user"].split(".")[0]
+            restricted = login == role and not unsafe
         return dict(version=conn.info.server_version, transaction=conn.info.port == 6543,
-                    repeated=8, negative_ca=True, schema=schema)
+                    repeated=8, negative_ca=True, restricted=restricted, schema=schema)
 
 
 if __name__ == "__main__":

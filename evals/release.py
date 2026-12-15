@@ -14,7 +14,7 @@ def pin(cfg, env):
         raise ValueError("account")
     for container, key in zip(cfg["containers"], ("ENGINE", "OFFICE"), strict=True):
         image = env[key + "_IMAGE"]
-        pattern = rf"registry.cloudflare.com/{account}/[a-z0-9_-]+@sha256:[0-9a-f]{{64}}"
+        pattern = rf"registry\.cloudflare\.com/{account}/[a-z0-9_-]+@sha256:[0-9a-f]{{64}}"
         if not re.fullmatch(pattern, image):
             raise ValueError("immutable image required")
         container.pop("image_build_context", None)

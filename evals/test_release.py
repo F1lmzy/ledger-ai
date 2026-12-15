@@ -37,6 +37,16 @@ def test_rollback_requires_current_evidence():
             target({**env, key: "changed"}, proof)
 
 
+def test_pool_identity():
+    from evals.candidate import check_pool
+
+    result = dict(restricted=True, transaction=True, version=170012)
+    check_pool(result)
+    for change in (dict(restricted=False), dict(transaction=False), dict(version=160000)):
+        with pytest.raises(ValueError):
+            check_pool({**result, **change})
+
+
 def test_mutable():
     cfg, env = fixture()
     env["ENGINE_IMAGE"] = "engine:latest"
