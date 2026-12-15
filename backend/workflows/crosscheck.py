@@ -27,15 +27,15 @@ PROMPT = (
 def settings(mode):
     if mode not in ("private", "remote"):
         raise Denied
-    host = "inference.internal" if mode == "private" else os.getenv("DURABLE_OCR_CROSSCHECK_HOST", "api.deepseek.com")
-    path = "" if mode == "private" else os.getenv("DURABLE_OCR_CROSSCHECK_PATH", "").rstrip("/")
-    model = os.getenv("DURABLE_OCR_CROSSCHECK_MODEL", "deepseek-flash")
-    revision = os.getenv("DURABLE_OCR_CROSSCHECK_REVISION", "v1")
-    key = os.getenv("DURABLE_OCR_CROSSCHECK_KEY")
+    host = "inference.internal" if mode == "private" else (os.getenv("DURABLE_OCR_CROSSCHECK_HOST") or "api.deepseek.com")
+    path = "" if mode == "private" else (os.getenv("DURABLE_OCR_CROSSCHECK_PATH") or "").rstrip("/")
+    model = os.getenv("DURABLE_OCR_CROSSCHECK_MODEL") or "deepseek-flash"
+    revision = os.getenv("DURABLE_OCR_CROSSCHECK_REVISION") or "v1"
+    key = os.getenv("DURABLE_OCR_CROSSCHECK_KEY") or ""
     if not (
         re.fullmatch(r"[A-Za-z0-9.-]+", host)
         and re.fullmatch(r"(?:/[A-Za-z0-9][A-Za-z0-9_-]{0,63}){0,6}", path)
-        and re.fullmatch(r"[A-Za-z0-9._/-]{1,128}", model)
+        and re.fullmatch(r"[A-Za-z0-9._/:-]{1,128}", model)
         and re.fullmatch(r"[A-Za-z0-9._-]{1,128}", revision)
         and key
     ):
@@ -123,9 +123,10 @@ async def verify_crop(policy, png, original, authorize, send=None):
             model=model, revision=revision, tokens=usage,
         )
     except Exception as exc:
+        reason = f"HTTP_{exc.response.status_code}" if isinstance(exc, httpx.HTTPStatusError) else type(exc).__name__
         tel.emit("ocr.crosscheck", "dependency_error",
                  duration_ms=(time.monotonic() - started) * 1000.0, work_kind="crop_crosscheck",
-                 reason=type(exc).__name__)
+                 reason=reason)
         raise LiveUnavailable from None
 
 

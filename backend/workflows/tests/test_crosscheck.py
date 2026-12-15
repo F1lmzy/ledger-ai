@@ -55,6 +55,11 @@ async def test_crosscheck_guards(monkeypatch):
     with pytest.raises(LiveUnavailable):
         await verify_crop(policy, b"not-a-png", "$1", authorize)
 
+    monkeypatch.setenv("DURABLE_OCR_CROSSCHECK_KEY", "secret")
+    monkeypatch.setenv("DURABLE_OCR_CROSSCHECK_HOST", "")
+    monkeypatch.setenv("DURABLE_OCR_CROSSCHECK_MODEL", "")
+    monkeypatch.setenv("DURABLE_OCR_CROSSCHECK_REVISION", "")
+    assert settings("remote") == ("api.deepseek.com", "deepseek-flash", "v1", "secret")
     monkeypatch.setenv("DURABLE_OCR_CROSSCHECK_PATH", "/../bad")
     with pytest.raises(LiveUnavailable):
         settings("remote")
