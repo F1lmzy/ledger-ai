@@ -75,7 +75,7 @@ def config():
 
 
 def decisions(db):
-    return [r for r in db.reviews if "issue" in r]
+    return [r for r in db.reviews if "issue" in r or "reading" in r]
 
 
 async def event(conn, rid, kind, payload):

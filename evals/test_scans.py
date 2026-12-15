@@ -55,6 +55,33 @@ def test_mixed(durable, simulated):
                (doc["head_version_id"],)) == [(2,)]
 
 
+def test_review(durable, simulated):
+    from evals.phase3 import assign
+    from backend.api.persistence import decode
+
+    mid = create(durable, "Review")
+    vid = upload(durable, mid, mixed(), "source_pdf")["head_version_id"]
+    item = decode(sql("SELECT projection FROM version_indexes WHERE version_id=%s", (vid,))[0][0])
+    span = next(s for s in item.spans if s.text == "$18,250")
+    path = f"/api/sources/{vid}/spans/{span.id}"
+    url = path + "/reading"
+    viewer = client("viewer")
+    assign(durable, mid, viewer.get("/api/me").json()["principal"], "viewer")
+    status = viewer.get(url, params={"quote": span.text}).json()
+    assert not status["writable"] and status["quote"] == "matched"
+    decision = dict(action="confirmed", fingerprint=status["fingerprint"])
+    assert viewer.post(url, json=decision).status_code == 403
+    saved = durable.post(url, json=decision).raise_for_status().json()
+    assert saved["actor"] == durable.get("/api/me").json()["principal"]
+    assert client().get(path).json()["span"]["verified_against_image"]
+    assert durable.post(url, json=decision).status_code == 409
+    decision.update(action="disputed", previous=saved["at"], correction="$18,520")
+    durable.post(url, json=decision).raise_for_status()
+    assert client().get(url).json()["correction"] == "$18,520"
+    original = client().get(path).json()["span"]
+    assert original["text"] == span.text and not original["verified_against_image"]
+
+
 def test_resume_and_offline(durable, simulated, monkeypatch):
     import asyncio
     from concurrent.futures import CancelledError

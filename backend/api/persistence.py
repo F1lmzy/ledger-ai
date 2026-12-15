@@ -68,8 +68,12 @@ class Workspace(State):
         self.docs = {r["id"]: d.DocumentRecord(**r) for r in docs}
         self.versions = {r["id"]: d.DocumentVersion(**r) for r in versions}
         self.original = set(self.versions)
+        from backend.core.readings import latest, project
+
+        decisions = latest(self.reviews)
         for r in indexes:
             item = decode(r["projection"])
+            project(item, decisions)
             doc = self.docs[item.document.id]
             if doc.head_version_id == r["version_id"]:
                 item.document = doc

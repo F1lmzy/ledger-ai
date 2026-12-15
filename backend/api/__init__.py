@@ -68,6 +68,9 @@ def create_app(services=None, *, state=None):
         from .workspace import routes
 
         routes(app, store)
+        from . import readings
+
+        readings.routes(app, store)
     app.state.db = store
     office_routes(app, store)
 
