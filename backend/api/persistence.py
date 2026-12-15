@@ -69,12 +69,13 @@ class Workspace(State):
         self.docs = {r["id"]: d.DocumentRecord(**r) for r in docs}
         self.versions = {r["id"]: d.DocumentVersion(**r) for r in versions}
         self.original = set(self.versions)
-        from backend.core.readings import latest, project
+        from backend.core.readings import latest, latest_crosscheck, project
 
         decisions = latest(self.reviews)
+        checks = latest_crosscheck(self.reviews)
         for r in indexes:
             item = decode(r["projection"])
-            project(item, decisions)
+            project(item, decisions, checks)
             doc = self.docs[item.document.id]
             if doc.head_version_id == r["version_id"]:
                 item.document = doc
@@ -361,12 +362,61 @@ class Repository:
         version.op_batch_id = str(ticket["token"])
         return stage.refs, item, version
 
+    async def _auto_crosscheck(self, mid, item):
+        from backend.core.readings import binding
+        from backend.workflows import crosscheck
+        from backend.workflows.gateway import Denied
+        from backend.workflows.policy import resolve
+        from backend.workflows.vision import LiveUnavailable
+        from .state import now
+
+        pending_spans = [
+            (span, pin)
+            for span in item.spans
+            if (pin := binding(item, span)) is not None
+        ]
+        if not pending_spans or not self.services.blobs:
+            return []
+
+        async def authorize():
+            async with connect() as conn:
+                await check(conn, mid)
+                return await resolve(conn, actor().org)
+
+        try:
+            policy = await authorize()
+            crosscheck.settings(policy.ocr)
+        except (Denied, LiveUnavailable, HTTPException):
+            return []
+
+        crops = []
+        for span, pin in pending_spans:
+            try:
+                png = await self.services.blobs.get_bytes(span.locator.crop_blob_sha256)
+            except Exception:
+                continue
+            crops.append((str(span.id), str(item.document.id), pin, span.text, png))
+        if not crops:
+            return []
+
+        verified, _ = await crosscheck.verify_crops(policy, crops, authorize)
+        ts = now().isoformat()
+        who = str(actor().principal)
+        return [
+            dict(document_id=doc_id, crosscheck=pin, actor=who, at=ts, **res)
+            for _, doc_id, pin, res in verified
+        ]
+
     async def register(self, mid, ticket, body, data):
+        from backend.core.readings import latest, latest_crosscheck, project
+
         token = ticket["token"]
         attempt_id = ticket["ingest_attempt"]
+        auto_checks = []
         # Do not hold a growing matter snapshot in memory during OCR or R2 I/O.
         if not ticket["result"]:
             refs, item, v = await self.prepare_upload(mid, ticket, body, data)
+            auto_checks = await self._auto_crosscheck(mid, item)
 
         for attempt in range(10):
             if vid := ticket["result"]:
@@ -380,6 +430,13 @@ class Repository:
                     db.index[v.id] = item
                     db.versions[v.id] = v
                     db.docs[item.document.id] = item.document
+                    if auto_checks:
+                        existing = latest_crosscheck(db.reviews)
+                        for rec in auto_checks:
+                            sid = rec["crosscheck"]["span"]
+                            if existing.get(sid, {}).get("crosscheck") != rec["crosscheck"]:
+                                db.reviews.append(rec)
+                        project(item, latest(db.reviews), latest_crosscheck(db.reviews))
                     await asyncio.to_thread(db.refresh, mid)
                     db.ticket = (v.id, token, attempt_id)
                     await db.flush()

@@ -331,6 +331,11 @@ export default {
         return denied();
       return gateway(env).fetch(new Request(request));
     }
+    if (pathname.startsWith("/_internal/matters/")) {
+      if (request.method !== "POST" || !service(request, env.STEP_TOKEN))
+        return denied();
+      return gateway(env).fetch(new Request(request));
+    }
     if (pathname.startsWith("/_internal/process/"))
       return processJob(request, env, ctx, pathname.slice("/_internal/process/".length));
     if (pathname.startsWith("/_internal") || pathname.startsWith("/_blobs"))

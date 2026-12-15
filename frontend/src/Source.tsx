@@ -84,6 +84,7 @@ type CrossCheck = {
 
 type Reading = {
   human: "pending" | "confirmed" | "disputed";
+  verified?: boolean;
   writable: boolean;
   correction?: string;
   fingerprint: string;
@@ -138,6 +139,7 @@ function Inspect({ detail, refresh }: Props) {
         fingerprint: state?.fingerprint,
       });
       setState(result);
+      refresh();
     } catch (err) {
       setError(String(err));
     } finally {
@@ -150,7 +152,14 @@ function Inspect({ detail, refresh }: Props) {
       <img src={crop!} alt="Scanned evidence crop" onLoad={() => setReady(true)}
         onError={() => setError("Crop unavailable. Open the original.")} />
       <small>OCR confidence: {span.confidence ?? "not supplied"} · Quote: {detail.matched ? "matched" : "unchecked"}</small>
-      {state && <p role="status">Image reading: {state.human}</p>}
+      {state && (
+        <p role="status">
+          Image reading:{" "}
+          {state.verified && state.human === "pending"
+            ? "auto-verified (crosscheck match)"
+            : state.human}
+        </p>
+      )}
       {state?.crosscheck && (
         <p>
           Cross-check ({state.crosscheck.model}): {state.crosscheck.status} — {state.crosscheck.text}

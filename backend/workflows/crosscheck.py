@@ -1,5 +1,6 @@
 """Single-attempt text-only cross-check on a cropped evidence PNG."""
 
+import asyncio
 import base64
 import json
 import os
@@ -77,8 +78,16 @@ async def post(endpoint, key, body):
             return json.loads(raw)
 
 
+_TYPO_MAP = str.maketrans({
+    "\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"',
+    "\u2013": "-", "\u2014": "-", "\u00a0": " ",
+})
+
+
 def compare(original, checked):
-    return "match" if " ".join(original.split()) == " ".join(checked.split()) else "mismatch"
+    left = " ".join(original.translate(_TYPO_MAP).split())
+    right = " ".join(checked.translate(_TYPO_MAP).split())
+    return "match" if left == right else "mismatch"
 
 
 async def verify_crop(policy, png, original, authorize, send=None):
@@ -113,7 +122,30 @@ async def verify_crop(policy, png, original, authorize, send=None):
             status=verdict, text=cleaned,
             model=model, revision=revision, tokens=usage,
         )
-    except Exception:
+    except Exception as exc:
         tel.emit("ocr.crosscheck", "dependency_error",
-                 duration_ms=(time.monotonic() - started) * 1000.0, work_kind="crop_crosscheck")
+                 duration_ms=(time.monotonic() - started) * 1000.0, work_kind="crop_crosscheck",
+                 reason=type(exc).__name__)
         raise LiveUnavailable from None
+
+
+async def verify_crops(policy, crops, authorize, *, concurrency=None, send=None):
+    """Run bounded parallel cross-checks; individual failures never abort siblings."""
+    limit = max(1, min(12, int(concurrency or os.getenv("CROSSCHECK_CONCURRENCY", "6"))))
+    sem = asyncio.Semaphore(limit)
+
+    async def one_crop(entry):
+        span_id, doc_id, pin, text, png = entry
+        async with sem:
+            res = await verify_crop(policy, png, text, authorize, send=send)
+            return span_id, doc_id, pin, res
+
+    outcomes = await asyncio.gather(*(one_crop(c) for c in crops), return_exceptions=True)
+    verified = []
+    failed = 0
+    for item in outcomes:
+        if isinstance(item, Exception):
+            failed += 1
+        else:
+            verified.append(item)
+    return verified, failed

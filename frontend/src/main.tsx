@@ -911,6 +911,7 @@ function Workspace({ mid }: { mid: string }) {
                 targetDocId={docs.find((d) => d.role === "target_docx")?.id}
                 proposals={proposals}
                 openHistory={() => setTab("History")}
+                refresh={refresh}
               />
             )}
             {tab === "Queue" && <Queue mid={mid} jump={jump} refresh={refresh} />}

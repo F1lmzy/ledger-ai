@@ -48,19 +48,22 @@ def reading(item, span, decisions, quote=None, checks=None):
     match = "unchecked"
     if quote is not None:
         match = "matched" if align_quote(span.text, quote) else "mismatch"
+    human = prior.get("action", "pending")
+    cc_status = (check or {}).get("status")
     return dict(
         fingerprint=fingerprint(pin), quote=match, confidence=span.confidence,
-        human=prior.get("action", "pending"), correction=prior.get("correction"),
+        human=human, correction=prior.get("correction"),
         actor=prior.get("actor"), at=prior.get("at"), crosscheck=check,
+        verified=bool(human == "confirmed" or (human != "disputed" and cc_status == "match")),
     )
 
 
-def project(item, decisions):
+def project(item, decisions, checks=None):
     for span in item.spans:
         if not getattr(span.locator, "crop_blob_sha256", None):
             continue
-        status = reading(item, span, decisions)
-        span.verified_against_image = bool(status and status["human"] == "confirmed")
+        status = reading(item, span, decisions, checks=checks)
+        span.verified_against_image = bool(status and status["verified"])
 
 
 def eligible(item):
@@ -76,13 +79,18 @@ def review_items(ledger, items, reviews):
     from packages.contracts import IssueType
 
     decisions = latest(reviews)
+    checks = latest_crosscheck(reviews)
     for item in items:
         for span in item.spans:
-            status = reading(item, span, decisions)
-            if not status or status["human"] == "confirmed":
+            status = reading(item, span, decisions, checks=checks)
+            if not status or status["verified"]:
                 continue
             label = f"{item.document.filename} p.{span.locator.page}"
-            message = f"{label}: {status['human']} image reading. Inspect the source crop."
+            cc = status.get("crosscheck") or {}
+            if cc.get("status") == "mismatch" and status["human"] == "pending":
+                message = f"{label}: OCR mismatch ({cc.get('model', 'crosscheck')}). Inspect the source crop."
+            else:
+                message = f"{label}: {status['human']} image reading. Inspect the source crop."
             # Include the span in the stable issue identity, not as a Word anchor.
             finding = issue(ledger, IssueType.OPEN_ITEM, message, identity=str(span.id))
             finding.resolution_json = {"reading": str(span.id), "version": str(span.version_id)}

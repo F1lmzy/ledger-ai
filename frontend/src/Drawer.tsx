@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type * as C from "../../packages/contracts/ts/contracts";
+import { api } from "./api";
 import { IssueActions, type ProposalSet } from "./IssueActions";
 
 type Jump = (id: string, quote?: string, version?: string) => void;
@@ -97,6 +98,7 @@ export function Issues({
   targetDocId,
   proposals,
   openHistory,
+  refresh,
 }: {
   ledger: C.MatterLedgerResponse;
   jump: Jump;
@@ -107,9 +109,63 @@ export function Issues({
   targetDocId?: string;
   proposals?: ProposalSet[];
   openHistory?: () => void;
+  refresh?: () => void;
 }) {
+  const [verifying, setVerifying] = useState(false);
+  const [verifyMsg, setVerifyMsg] = useState("");
+  const pendingCrops = ledger.issues.filter(
+    (i) =>
+      i.state === "OPEN" &&
+      typeof i.resolution_json.reading === "string" &&
+      i.description.includes("pending image reading"),
+  ).length;
+
+  async function verifyAllCrops() {
+    if (!mid || verifying) return;
+    setVerifying(true);
+    setVerifyMsg("Running DeepSeek OCR cross-check…");
+    let totalMatched = 0;
+    let totalMismatched = 0;
+    let totalFailed = 0;
+    try {
+      for (let round = 0; round < 10; round++) {
+        const res = await api<{
+          checked: number;
+          matched: number;
+          mismatched: number;
+          failed: number;
+          remaining: number;
+          model: string;
+        }>(`matters/${mid}/crosscheck?limit=40`, {});
+        totalMatched += res.matched;
+        totalMismatched += res.mismatched;
+        totalFailed += res.failed;
+        setVerifyMsg(
+          `Verified (${res.model}): ${totalMatched} matched, ${totalMismatched} mismatches${totalFailed ? `, ${totalFailed} unavailable` : ""}${res.remaining ? ` · ${res.remaining} left…` : ""}`,
+        );
+        refresh?.();
+        if (res.remaining === 0 || res.checked === 0) break;
+      }
+    } catch (err) {
+      setVerifyMsg(String(err));
+    } finally {
+      setVerifying(false);
+    }
+  }
+
   return (
     <>
+      {pendingCrops > 0 && mid && !busy && (
+        <article>
+          <button disabled={verifying} onClick={verifyAllCrops}>
+            {verifying
+              ? "Verifying OCR crops…"
+              : `Auto-verify ${pendingCrops} OCR crops with DeepSeek`}
+          </button>
+          {verifyMsg && <p role="status">{verifyMsg}</p>}
+        </article>
+      )}
+      {!pendingCrops && verifyMsg && <p role="status">{verifyMsg}</p>}
       {!ledger.issues.length && <p>No issues reported.</p>}
       {ledger.issues
         .slice()
