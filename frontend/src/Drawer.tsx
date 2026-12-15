@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type * as C from "../../packages/contracts/ts/contracts";
 import { api } from "./api";
 import { InlineCustomInfo, InlineIssueBox, extractUnfilledBlanks, type BlankField, type ApplyInstruction } from "./InlineBlocker";
@@ -347,13 +347,6 @@ function SourceChips({
   );
 }
 
-function sourceOf(r: Ref): ParsedSource {
-  return {
-    span_id: r.span_id, version: r.version,
-    filename: r.filename || "Source document", location: formatLocator(r), quote: r.verbatim_quote,
-  };
-}
-
 function factText(f: C.DealFact) {
   const alternatives = f.metadata_json?.values;
   if (f.status === "conflicting" && Array.isArray(alternatives) && alternatives.length > 1) {
@@ -452,7 +445,7 @@ export function Issues({
     (i) =>
       i.state === "OPEN" &&
       typeof i.resolution_json.reading === "string" &&
-      i.description.includes("pending image reading"),
+      i.description?.includes("pending image reading"),
   ).length;
 
   async function verifyAllCrops() {
@@ -596,27 +589,6 @@ function shortSectionPath(path: string): string {
   return joined.length > 110 ? joined.slice(0, 107).trimEnd() + "…" : joined;
 }
 
-const SLOT_RE = /\[[^\[\]\n]{0,160}\]/g;
-
-function uniqueClauseSlot(
-  clauseText: string,
-  allClauses: C.ClauseReviewItem[],
-): string | undefined {
-  const slots = Array.from(new Set(clauseText.match(SLOT_RE) ?? []));
-  if (slots.length !== 1) return undefined;
-  const slot = slots[0];
-  let total = 0;
-  for (const item of allClauses) {
-    let idx = item.accepted_text.indexOf(slot);
-    while (idx !== -1) {
-      total++;
-      if (total > 1) return undefined;
-      idx = item.accepted_text.indexOf(slot, idx + slot.length);
-    }
-  }
-  return total === 1 ? slot : undefined;
-}
-
 function matchClauseIssues(
   clause: C.ClauseReviewItem,
   parsedComments: ParsedComment[],
@@ -687,6 +659,69 @@ function matchClauseIssues(
   });
 }
 
+function sourceOf(r: Ref): ParsedSource {
+  return {
+    span_id: r.span_id, version: r.version,
+    filename: r.filename || "Source document", location: formatLocator(r), quote: r.verbatim_quote,
+  };
+}
+
+function groupByAnchor<T extends { result_anchor?: string; anchor: string }>(entries: T[]) {
+  const groups = new Map<string, T[]>();
+  for (const entry of entries) {
+    const id = entry.result_anchor || entry.anchor;
+    const items = groups.get(id) ?? [];
+    items.push(entry);
+    groups.set(id, items);
+  }
+  return groups;
+}
+
+function reviewRows(review: C.DocumentReviewResponse, ledger?: C.MatterLedgerResponse) {
+  const meta = review.version.metadata_json;
+  const edits = groupByAnchor((meta?.edits as Edit[]) ?? []);
+  const openItems = groupByAnchor((meta?.open_items as OpenItemMeta[]) ?? []);
+  const approved = new Set(review.approved_fill_anchors);
+  const links = meta?.review_links as Record<string, { fill?: Ref[]; item?: Ref[] }> | undefined;
+  const byId = new Map(ledger?.issues.map(i => [i.id, i]));
+  return review.clauses.map(c => {
+    const id = c.anchor.id;
+    const items = openItems.get(id) ?? [];
+    const changes = edits.get(id) ?? [];
+    const fills = changes.filter(e => e.disposition !== "EXPLICIT_ASSUMPTION");
+    const fillRefs = [...(links?.[id]?.fill ?? []), ...fills.flatMap(e => e.citations ?? [])];
+    const itemRefs = [...(links?.[id]?.item ?? []), ...items.flatMap(o => o.citations ?? [])];
+    const refs = [...fillRefs, ...itemRefs];
+    const comments = c.comments.filter((m, index, list) => {
+      const generated = m.author === "ledger-ai" || (
+        String(m.author).startsWith("Counsel: ") && m.text === "Human amendment; not evidence verified"
+      );
+      return !generated || list.findIndex(n => n.author === m.author && n.text === m.text) === index;
+    }).map(m => parseComment(String(m.text ?? ""), String(m.author || "Comment"), refs));
+    const fillNotes = comments.filter(p => p.kind === "fill");
+    const other = comments.filter(p => p.kind === "assumption" || p.kind === "counsel");
+    const linked = c.linked_issue_ids.map(key => byId.get(key));
+    const tickets = linked.filter(i => i?.issue_type === "OPEN_ITEM" && !i.fact_id);
+    const notes = comments.filter(p => p.kind === "open_item" && !tickets.some(i =>
+      i && i.state !== "OPEN" && i.description.trim() === p.original.trim(),
+    ));
+    const issues = matchClauseIssues(c, notes, items, ledger);
+    const hasFill = fills.length > 0 || fillNotes.length > 0 || fillRefs.length > 0;
+    const done = hasFill && approved.has(id);
+    const unknown = c.linked_issue_ids.filter(key => !byId.has(key));
+    const blanks = extractUnfilledBlanks(c.accepted_text);
+    const needsCounsel = !!(notes.length || issues.length || unknown.length ||
+      (blanks.length && review.document.role === "target_docx"));
+    const pending = needsCounsel || (hasFill && !done) || other.some(p => p.kind === "assumption");
+    const changed = c.has_agent_revisions || c.accepted_text !== c.rejected_text;
+    const annotated = pending || changed || done || other.length > 0;
+    return {
+      c, fills, fillNotes, fillRefs, itemRefs, notes, other, issues, unknown, hasFill, done,
+      needsCounsel, pending, changed, annotated, blanks,
+    };
+  });
+}
+
 export function Paper({
   review,
   jump,
@@ -706,17 +741,15 @@ export function Paper({
 }) {
   const [changesOnly, setChangesOnly] = useState(false);
   const [activeClause, setActiveClause] = useState<string>("");
-  const allEdits = (review.version.metadata_json?.edits as Edit[] | undefined) ?? [];
-  const allOpenItems =
-    (review.version.metadata_json?.open_items as OpenItemMeta[] | undefined) ?? [];
-
-  const annotated = review.clauses.filter(
-    (c) =>
-      c.has_agent_revisions ||
-      c.accepted_text !== c.rejected_text ||
-      c.comments.length > 0 ||
-      c.linked_issue_ids.length > 0,
-  );
+  const rows = useMemo(() => reviewRows(review, ledger), [review, ledger]);
+  const uniqueSlots = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of rows) {
+      for (const { raw } of row.blanks) counts.set(raw, (counts.get(raw) ?? 0) + 1);
+    }
+    return new Set([...counts].filter(([, count]) => count === 1).map(([raw]) => raw));
+  }, [rows]);
+  const annotated = rows.filter(r => r.annotated);
   const redlines = review.clauses.filter(
     (c) => c.has_agent_revisions || c.accepted_text !== c.rejected_text,
   ).length;
@@ -725,7 +758,7 @@ export function Paper({
     0,
   );
   const hasMargin = annotated.length > 0;
-  const visible = changesOnly ? annotated : review.clauses;
+  const visible = changesOnly ? annotated : rows;
 
   return (
     <div className={hasMargin ? "paper paper-with-margin" : "paper"}>
@@ -752,36 +785,15 @@ export function Paper({
       {!review.clauses.length && (
         <p>No structured text available. Open the original document.</p>
       )}
-      {visible.map((c) => {
-        const clauseEdits = allEdits.filter(
-          (e) => (e.result_anchor ?? e.anchor) === c.anchor.id,
-        );
-        const clauseOpenItems = allOpenItems.filter(
-          (o) => (o.result_anchor ?? o.anchor) === c.anchor.id,
-        );
-        const structuredRefs: Ref[] = [
-          ...clauseEdits.flatMap((e) => e.citations || []),
-          ...clauseOpenItems.flatMap((o) => o.citations || []),
-        ];
-        const parsedComments = c.comments.map((m) =>
-          parseComment(
-            String(m.text ?? JSON.stringify(m)),
-            String(m.author ?? "Comment"),
-            structuredRefs,
-          ),
-        );
-        const matchedIssues = matchClauseIssues(
-          c,
-          parsedComments,
-          clauseOpenItems,
-          ledger,
-        );
+      {visible.map(row => {
+        const { c, fills: clauseEdits, issues: matchedIssues, changed: hasRedline } = row;
+        const parsedComments = [...row.fillNotes, ...row.notes, ...row.other];
+        const structuredRefs = [...row.fillRefs, ...row.itemRefs];
         const matchedIds = new Set(matchedIssues.map((i) => i.id));
         const hasOpenComment = parsedComments.some((pc) => pc.kind === "open_item");
         const firstOpenCommentIdx = parsedComments.findIndex(
           (pc) => pc.kind === "open_item",
         );
-        const hasRedline = c.has_agent_revisions || c.accepted_text !== c.rejected_text;
         const hasCards =
           c.comments.length > 0 ||
           clauseEdits.length > 0 ||
@@ -789,7 +801,6 @@ export function Paper({
           c.linked_issue_ids.length > 0;
         const isActive = activeClause === c.anchor.id;
         const sectionLabel = shortSectionPath(c.anchor.section_path);
-        const uniqueSlot = uniqueClauseSlot(c.accepted_text, review.clauses);
 
         // Attach structured citations from clauseEdits/openItems that were not parsed inline
         const citedKeys = new Set(
@@ -906,7 +917,7 @@ export function Paper({
                           sectionLabel={sectionLabel}
                           title={pc.title}
                           clauseText={c.accepted_text}
-                          uniqueSlots={new Set(uniqueSlot ? [uniqueSlot] : [])}
+                          uniqueSlots={uniqueSlots}
                           anchor={c.anchor.id} blanks={extractUnfilledBlanks(c.accepted_text)}
                           tracked={!!review.edit_dependencies}
                           busy={busy}
@@ -978,7 +989,7 @@ export function Paper({
                       <InlineCustomInfo
                         sectionLabel={sectionLabel}
                         clauseText={c.accepted_text}
-                        uniqueSlots={new Set(uniqueSlot ? [uniqueSlot] : [])}
+                        uniqueSlots={uniqueSlots}
                           anchor={c.anchor.id} blanks={extractUnfilledBlanks(c.accepted_text)}
                           tracked={!!review.edit_dependencies}
                         busy={busy}
