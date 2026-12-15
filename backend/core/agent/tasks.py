@@ -1,12 +1,35 @@
 """Internal task seam: only verified local results leave the journal callback."""
 
 import json
+import os
 import re
 
 from .plan import Plan
 from .processor import REDLINE, propose, research, review
-from .providers import ReplayProvider
+from .providers import LiteLLMProvider, ReplayProvider
 from .subscription import cash, duration
+
+
+async def standalone(plan, instruction):
+    """In-process benchmark only. Durable workers use process with word_section."""
+    from backend.workflows.policy import Policy
+
+    provider = plan.agent.provider
+    factory = local_replay
+    policy = Policy()
+    if isinstance(provider, LiteLLMProvider):
+        if os.getenv("WORD_BENCHMARK_DISCLOSURE") != "authorized":
+            return
+        policy = Policy(text="benchmark", model=provider.model)
+        factory = lambda *_: provider
+
+    async def authorize():
+        return policy
+
+    async def checkpoint(key, run):
+        return await run(authorize)
+
+    await process(plan, instruction, policy, checkpoint, factory)
 
 
 def tool(name, **payload):

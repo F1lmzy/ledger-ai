@@ -273,3 +273,38 @@ def test_unfamiliar_role_retrieved_in_replay(matter):
     assert "17 months" in calls[1][-1]["content"]
     assert plan.pending[-1][0].replacement_text == "17 months"
     assert plan.pending[-1][2]["candidate"]["origin"] == "planner"
+
+
+def test_instruction_to_atomic_batch(matter):
+    from backend.core.word.oracle import accept_all, reject_agent_only
+
+    db, client, base, _ = matter
+    agent, target, span = arrange(matter, "Escrow period: [term].", "Escrow period: 14 days.")
+    before = client.portal.call(agent.commit.read_head)
+    versions = set(db.versions)
+    body = dict(target_document_id=str(target.document.id), instruction="Fill escrow period.")
+    result = client.post(base + "/runs", json=body).raise_for_status().json()
+    rid = result["run"]["id"]
+    assert client.get("/api/runs/" + rid).json()["run"]["status"] == "COMPLETED"
+    vid, = set(db.versions) - versions
+    version = db.versions[vid]
+    after = client.portal.call(db.read, version)
+    assert accept_all(after) == "Escrow period: 14 days."
+    assert reject_agent_only(after) == accept_all(before)
+    edit, = version.metadata_json["edits"]
+    assert edit["candidate"]["origin"] == "planner"
+    url = edit["citations"][0]["url"]
+    assert client.get(url).raise_for_status().json()["span"]["id"] == str(span.id)
+
+
+def test_no_implicit_benchmark_consent(matter, monkeypatch):
+    from backend.core.agent.providers import LiteLLMProvider
+    from backend.workflows.gateway import Denied, word_turn
+    from backend.workflows.policy import Policy
+
+    provider = object.__new__(LiteLLMProvider)
+    provider.model = "test"
+    monkeypatch.delenv("WORD_BENCHMARK_DISCLOSURE", raising=False)
+    with pytest.raises(Denied):
+        matter[1].portal.call(word_turn, Policy(text="benchmark", model="test"),
+                              None, provider, [], [])

@@ -17,6 +17,7 @@ from .research import Research
 
 
 class Pipeline(DraftingAgent):
+    instruction = None
     range_protection = True  # The batch compiler checks the actual runs for overlap.
 
     def __init__(self, state, run, provider, gate, commit):
@@ -69,6 +70,10 @@ class Pipeline(DraftingAgent):
     async def draft(self, documents, target, ledger, assumptions=None, emit=lambda *_: None):
         plan = await self.prepare(documents, target, ledger, assumptions, emit)
         if isinstance(plan, Plan):
+            if self.instruction:
+                from .tasks import standalone
+
+                await standalone(plan, self.instruction)
             await self.compile(plan)
 
     async def prepare(

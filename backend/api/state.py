@@ -305,6 +305,10 @@ class State:
                     emit(e.EventType.PHASE_CHANGED, {"phase": "draft"})
                     doc = self.docs[run.target_document_id]
                     agent: DraftingAgent = self.services.agent_factory(self, run)
+                    from backend.core.agent.pipeline import Pipeline
+
+                    if isinstance(agent, Pipeline):
+                        agent.instruction = request.instruction
                     await agent.draft(
                         self.current(run.matter_id),
                         self.index[doc.head_version_id],

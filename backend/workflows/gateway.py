@@ -6,7 +6,7 @@ from collections.abc import Awaitable, Callable
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend.core.agent.providers import ReplayProvider
+from backend.core.agent.providers import LiteLLMProvider, ReplayProvider
 
 from .policy import Policy
 
@@ -23,9 +23,15 @@ class Denied(Exception):
 
 async def word_turn(policy, authorize, provider, messages, tools):
     # Advisory consent never authorizes exporting matter text.
-    if policy.text != "replay" or not isinstance(provider, ReplayProvider):
-        raise Denied
-    if await authorize() != policy:
+    replay = policy.text == "replay" and isinstance(provider, ReplayProvider)
+    benchmark = (
+        policy.text == "benchmark" and not policy.org
+        and isinstance(provider, LiteLLMProvider) and provider.model == policy.model
+        and os.getenv("EVAL_MODE") == "live"
+        and os.getenv("WORD_BENCHMARK_DISCLOSURE") == "authorized"
+        and os.getenv("USE_DURABLE_WORKFLOWS", "0") == "0"
+    )
+    if not (replay or benchmark) or await authorize() != policy:
         raise Denied
     response = await provider.complete_with_tools(messages=messages, tools=tools)
     return response["choices"][0]["message"] if "choices" in response else response
