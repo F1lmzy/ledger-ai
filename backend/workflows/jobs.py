@@ -12,6 +12,7 @@ from psycopg.types.json import Jsonb
 from pydantic import TypeAdapter
 
 from backend import access
+from backend.core.agent.candidate import Candidate
 from backend.core.agent.plan import Plan
 from backend.core.agent.research import Research
 from backend.core.storage.ledger import one
@@ -66,7 +67,12 @@ def restore(agent, target, documents, data, emit):
         q = PROPOSALS[kind].validate_python(payload)
         if isinstance(q, EmptyCell):
             q.citations = [t.CitationRef(**ref) for ref in q.citations]
-        plan.pending.append((q, msg, None if i is None else plan.rows[i]))
+        row = None if i is None else plan.rows[i]
+        if row and "candidate" in row:
+            candidate = Candidate.model_validate(row["candidate"])
+            candidate.check(target, row, q)
+            q = candidate.proposal
+        plan.pending.append((q, msg, row))
     return plan
 
 

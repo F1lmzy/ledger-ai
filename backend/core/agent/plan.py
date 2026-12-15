@@ -4,6 +4,7 @@ import re
 from collections import defaultdict
 from decimal import Decimal
 
+from .candidate import Candidate
 from backend.core.word.batch import EmptyCell
 from packages.contracts import tools as t
 
@@ -205,6 +206,10 @@ class Plan:
                 )
             )
             return
+        if isinstance(q, t.ProposeClauseRedlineInput):
+            candidate = Candidate.capture(self.agent, q, row["offset"], "rule")
+            candidate.attach(row)
+            q = candidate.proposal
         message = self.agent.comment(q)
         if label := LABELS.get(row["fact"]):
             message = label + "\n" + message
