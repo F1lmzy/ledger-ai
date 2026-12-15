@@ -100,6 +100,8 @@ class Workspace(State):
 
     async def commit(self, conn, ledger, projections):
         await check(conn, self.mid, lock=True)
+        if projections:
+            await conn.execute("SELECT pg_advisory_xact_lock_shared(38004)")
         if self.editor_save:
             key, status = self.editor_save
             saved = await one(

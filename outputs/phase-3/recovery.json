@@ -1,0 +1,39 @@
+{
+  "runs": {
+    "reference": {
+      "committed_edits": 58,
+      "events": 67,
+      "seconds": {
+        "ingestion": 360.354,
+        "draft": 22.994,
+        "pdf": 7.543
+      }
+    },
+    "recovered": {
+      "committed_edits": 58,
+      "events": 67,
+      "seconds": {
+        "ingestion": 360.436,
+        "draft": 44.792,
+        "pdf": 6.464,
+        "plan_crash_to_publish": 38.713,
+        "publish_crash_to_ack": 5.895
+      }
+    }
+  },
+  "decisions": 292,
+  "lost": 0,
+  "extra": 0,
+  "matching": {
+    "accepted": true,
+    "rejected": true,
+    "changes": true,
+    "comments": true,
+    "citations": true,
+    "operations": true,
+    "issues": true,
+    "facts": true
+  },
+  "citation_lookups": 32,
+  "restart_seconds": 11.119
+}

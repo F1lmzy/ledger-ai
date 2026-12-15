@@ -55,6 +55,13 @@ def publish(path, data):
 class Store:
     async def put_bytes(self, data: bytes, *, content_type=BINARY):
         key = sha256_bytes(data)
+        if os.getenv("USE_DURABLE_WORKFLOWS") == "1":
+            from backend.workflows.runner import connect
+            # GC holds the exclusive counterpart until physical removal completes.
+            async with connect() as conn:
+                await conn.execute("SELECT pg_advisory_xact_lock_shared(38004)")
+                await conn.execute("""INSERT INTO blob_leases VALUES (%s,now()+interval '1 hour')
+                    ON CONFLICT (digest) DO UPDATE SET expires=excluded.expires""", (key,))
         await asyncio.to_thread(self.write, key, data, content_type)
         return BlobRef(
             sha256=key,
