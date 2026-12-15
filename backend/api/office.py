@@ -153,7 +153,10 @@ def office_routes(app, store):
             access.actor().write = body.mode == "edit"
             body.user_id = str(access.actor().principal)
             body.user_name = access.actor().display_name
-        db = await store.workspace(did=body.document_id)
+        db = (
+            await store.document(did=body.document_id, vid=body.version_id)
+            if durable else await store.workspace(did=body.document_id)
+        )
         doc, v = source(db, body.document_id, body.version_id)
         if not all((svc.editor_url, svc.editor_secret, svc.api_url)):
             raise HTTPException(503, "Editor unavailable")
@@ -232,7 +235,7 @@ def office_routes(app, store):
         saved = await session(claims["key"])
         if saved["status"] == 2:
             raise HTTPException(404)
-        db = await store.workspace(vid=saved["base"])
+        db = await store.document(vid=saved["base"])
         from backend.processing import released
 
         return Response(

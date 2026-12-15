@@ -95,10 +95,11 @@ def proposal_routes(app, store):
 
     @app.get("/api/matters/{mid}/proposals")
     async def list_proposals(mid: UUID):
-        db = await store.workspace(mid=mid, heads=True)
-        require(db.matters, mid)
         if durable:
+            from backend.access import check
+
             async with connect() as conn:
+                await check(conn, mid)
                 rows = await (
                     await conn.execute(
                         """SELECT payload_json FROM proposal_sets
@@ -107,6 +108,11 @@ def proposal_routes(app, store):
                         (mid,),
                     )
                 ).fetchall()
+            if not rows:
+                return {"proposals": []}
+        db = await store.workspace(mid=mid, heads=True)
+        require(db.matters, mid)
+        if durable:
             raw = [ProposalSet.model_validate(r["payload_json"]) for r in rows]
         else:
             raw = [

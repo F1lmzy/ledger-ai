@@ -254,6 +254,30 @@ class Repository:
             who.mid = matter.id
             await audit(conn, "grant.lead", who.principal)
 
+    async def document(self, *, did=None, vid=None):
+        """Load only the authorized version needed for editor config or source."""
+        if did is None and vid is None:
+            raise HTTPException(404)
+        async with connect() as conn:
+            row = await one(
+                conn,
+                """SELECT to_jsonb(d) AS doc, to_jsonb(v) AS version
+                FROM documents d JOIN document_versions v ON v.document_id=d.id
+                WHERE d.id=coalesce(%s::uuid,d.id)
+                AND v.id=coalesce(%s::uuid,d.head_version_id)""",
+                did, vid,
+            )
+            if not row:
+                raise HTTPException(404)
+            doc = d.DocumentRecord(**row["doc"])
+            await check(conn, doc.matter_id)
+        version = d.DocumentVersion(**row["version"])
+        db = State(self.services)
+        db.mid = doc.matter_id
+        db.docs[doc.id] = doc
+        db.versions[version.id] = version
+        return db
+
     async def workspace(
         self, *, mid=None, did=None, vid=None, iid=None, heads=False, extra=()
     ):
@@ -269,28 +293,29 @@ class Repository:
             elif iid:
                 mid = await lookup(conn, "iid", iid)
             await check(conn, mid)
-            row = await one(
-                conn,
-                """SELECT m.*,w.* FROM matters m JOIN workspaces w
-                ON m.id=w.matter_id WHERE m.id=%s""",
-                mid,
-            )
+            # One round trip for independent reads in the same authorized snapshot.
+            async with conn.pipeline():
+                matter = await conn.execute(
+                    """SELECT m.*,w.* FROM matters m JOIN workspaces w
+                    ON m.id=w.matter_id WHERE m.id=%s""",
+                    (mid,), binary=True,
+                )
+                documents = await conn.execute(
+                    """SELECT *,execution_audit_json AS execution_audit
+                    FROM documents WHERE matter_id=%s ORDER BY created_at,id""",
+                    (mid,),
+                )
+                history = await conn.execute(
+                    """SELECT v.* FROM document_versions v
+                    JOIN documents d ON d.id=v.document_id
+                    WHERE d.matter_id=%s ORDER BY version_num""",
+                    (mid,),
+                )
+            row = await matter.fetchone()
             if not row:
                 raise HTTPException(404)
-            docs = await (
-                await conn.execute(
-                    """SELECT *,execution_audit_json AS execution_audit
-                FROM documents WHERE matter_id=%s ORDER BY created_at,id""",
-                    (mid,),
-                )
-            ).fetchall()
-            versions = await (
-                await conn.execute(
-                    """SELECT v.* FROM document_versions v
-                JOIN documents d ON d.id=v.document_id WHERE d.matter_id=%s ORDER BY version_num""",
-                    (mid,),
-                )
-            ).fetchall()
+            docs = await documents.fetchall()
+            versions = await history.fetchall()
             ids = [d["head_version_id"] for d in docs if heads]
             ids.extend(v for v in extra if any(row["id"] == v for row in versions))
             indexes = (
@@ -299,7 +324,7 @@ class Repository:
                         """SELECT version_id,
                 CASE WHEN %s THEN coalesce(summary,projection) ELSE projection END AS projection
                 FROM version_indexes WHERE version_id=ANY(%s)""",
-                        (heads, ids),
+                        (heads, ids), binary=True,
                     )
                 ).fetchall()
                 if ids

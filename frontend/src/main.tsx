@@ -441,16 +441,25 @@ function Workspace({ mid }: { mid: string }) {
         ctrl.signal,
       ),
       api<C.MatterLedgerResponse>(base + "/ledger", undefined, ctrl.signal),
-      api<{ proposals: ProposalSet[] }>(base + "/proposals", undefined, ctrl.signal).catch(() => ({ proposals: [] })),
     ])
-      .then(([inv, l, p]) => {
+      .then(([inv, l]) => {
         setInventory(inv);
         setLedger(l);
-        setProposals(p.proposals ?? []);
       })
       .catch((err) => {
         if (!ctrl.signal.aborted) setError(String(err));
       });
+    return () => ctrl.abort();
+  }, [base, revision]);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    setProposals([]);
+    api<{ proposals: ProposalSet[] }>(base + "/proposals", undefined, ctrl.signal)
+      .then((p) => {
+        if (!ctrl.signal.aborted) setProposals(p.proposals ?? []);
+      })
+      .catch(() => {});
     return () => ctrl.abort();
   }, [base, revision]);
 
