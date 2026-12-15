@@ -6,18 +6,18 @@ from importlib import import_module
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from . import Prerequisite
+
 PUBLIC = ("juniper", "quarry")
 CODES = {"PASS": 0, "QUALITY_FAIL": 1, "BLOCKED": 2, "ERROR": 3}
-
-
-class Prerequisite(Exception):
-    pass
 
 
 def run(name, folder):
     module = import_module(f".{name}", __package__)
     from .adapter import evaluate
 
+    if name == "helioform":
+        folder = module.private_room()
     case = module.prepare(folder)
     return evaluate(case, folder)
 
@@ -43,8 +43,9 @@ def display(metric):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--helioform", action="store_true", help="Also run the private local room")
     args = parser.parse_args(argv)
-    names = list(PUBLIC)
+    names = [*PUBLIC, "helioform"] if args.helioform else PUBLIC
     args.out.mkdir(parents=True, exist_ok=True)
     rows = []
     for name in names:
