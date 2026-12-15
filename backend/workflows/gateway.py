@@ -21,6 +21,16 @@ class Denied(Exception):
     pass
 
 
+async def word_turn(policy, authorize, provider, messages, tools):
+    # Advisory consent never authorizes exporting matter text.
+    if policy.text != "replay" or not isinstance(provider, ReplayProvider):
+        raise Denied
+    if await authorize() != policy:
+        raise Denied
+    response = await provider.complete_with_tools(messages=messages, tools=tools)
+    return response["choices"][0]["message"] if "choices" in response else response
+
+
 class Advice(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid")
     answer: str = Field(min_length=1, max_length=1024, pattern=r"\S")

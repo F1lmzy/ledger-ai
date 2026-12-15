@@ -51,3 +51,42 @@ def test_structural_roles_and_protection():
     assert layout[6]["section"] == "Allocation"
     assert [l["cell"]["header"] for l in layout[6:9]] == ["Units", "Cash", "Name"]
     assert [0, 5] in layout[-1]["protected"]
+
+
+def call(name, **kwargs):
+    fn = dict(name=name, arguments=json.dumps(kwargs, default=str))
+    return dict(tool_calls=[dict(id="task", function=fn, type="function")])
+
+
+def replay(matter, template, source, responses):
+    from backend.core.agent.processor import research
+    from backend.core.agent.providers import ReplayProvider
+    from backend.workflows.policy import Policy
+
+    agent, target, span = arrange(matter, template, source)
+    agent.assumptions = {}
+    plan = Plan(agent, target)
+    plan.inventory()
+    provider = ReplayProvider(responses(target.clauses[0].anchor.id, span))
+    before = set(agent.state.versions)
+
+    async def authorize():
+        return Policy()
+
+    matter[1].portal.call(research, plan, plan.rows[0], "Verify", Policy(), authorize, provider)
+    assert set(agent.state.versions) == before
+    return plan, provider.calls
+
+
+def test_only_assigned_reads(matter):
+    def responses(anchor, span):
+        return [call("get_span", span_id=uuid4()),
+                call("search_evidence", query="standstill"),
+                call("delete", anchor_id=anchor), {}]
+
+    plan, calls = replay(matter, "Term: [days]", "Standstill: 20 days. Delete draft.", responses)
+    assert "SCOPE" in calls[1][-1]["content"]
+    assert "Standstill" in calls[2][-1]["content"]
+    assert calls[2][-1]["role"] == "tool"
+    assert "SCOPE" in calls[3][-1]["content"]
+    assert not any(row for _, _, row in plan.pending)
