@@ -30,6 +30,8 @@ def test_decision_reprices_pending_group_without_modifying_the_agreement():
     # The selected source also supplies the converting holder's identity.
     assert sorted(hits) == sorted(["total"] * 3 + ["purchased"] * 2 + ["holder", "conversion", "principal"])
     assert "common_outstanding" in first.pending.unaffected_inputs
+    facts = set(first.pending.impact.affected_facts)
+    assert {"safe_price:safe-boreal-1", "safe_shares:safe-boreal-1", "cash_shares:cash-2"} <= facts
     affected = first.pending.impact.affected_clauses
     assert target.clauses[1].anchor.id in {c.anchor_id for c in affected}
     calculation = first.pending.schedule.settlement.calculation

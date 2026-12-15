@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from backend.core.dependencies import ImpactReport, compute_impact
 
 from .binding import CurrentSources
+from .graph import allocation_edges
 from .models import FinancingInputs
 from .schedule import Schedule, propose_schedule
 from .terms import current_terms
@@ -43,6 +44,7 @@ def review_schedule(
     keys = [s.key for s in deal.all_scalars() if s is not deal.max_additional_cash]
     impact = compute_impact(
         ledger, sources.docs, fact_keys=changed or keys, decisions=decisions,
+        extra_fact_edges=allocation_edges(deal),
     )
     affected = set(impact.affected_facts)
     hits = [c.anchor_id for c in schedule.cells if affected.intersection(c.input_keys)]
