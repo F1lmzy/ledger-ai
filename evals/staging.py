@@ -61,6 +61,13 @@ def smoke(clients, hosted):
     return dict(id=rid, matter=mid, generation=0)
 
 
+def product(clients, hosted):
+    lead, contributor, viewer, _ = clients
+    from evals import stage_word as word
+
+    word.verify(lead, hosted, *word.plan(lead))
+
+
 def hosted_suite(env):
     origin = env["PUBLIC_URL"]
     with ExitStack() as stack:
@@ -80,6 +87,7 @@ def hosted_suite(env):
             for _ in range(2):
                 assert service.post("/_internal/start", json=plan, headers=auth).status_code == 202
         print("PASS: noninteractive idempotent dispatch")
+        product(clients, True)
 
 
 def local_suite():
@@ -89,3 +97,4 @@ def local_suite():
     clients = [TestClient(app, headers={"x-local-user": user})
                for user in ("partner", "counsel", "viewer", "birch")]
     smoke(clients, False)
+    product(clients, False)
