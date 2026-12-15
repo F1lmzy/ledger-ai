@@ -1,38 +1,8 @@
-from datetime import UTC, datetime
-from uuid import uuid4
-
 from backend.core.decisions import ChosenEvidence
-from backend.core.financing.examples import build_solstice_inputs
 from backend.core.financing.review import review_schedule
-from backend.core.ledger import IndexedDocument, build_ledger
 from backend.core.word.oracle import accept_all
-from backend.tests.test_effective_facts import _decision, _doc
-from backend.tests.test_financing_layout import snapshot, template
-from packages.contracts.api import ClauseReviewItem
-from packages.contracts.domain import DocumentRecord
-
-
-def closing():
-    mid = uuid4()
-    deal = build_solstice_inputs()
-    doc, _ = template()
-    doc.add_paragraph("The price per share is $[__].")
-    data, item = snapshot(doc)
-    target = IndexedDocument(DocumentRecord(
-        id=item.document.id, head_version_id=item.document.head_version_id,
-        matter_id=mid, filename="SPA.docx", role="target_docx",
-        original_blob_sha256="0" * 64, created_at=datetime.now(UTC),
-    ), clauses=[ClauseReviewItem(
-        anchor=c.anchor, accepted_text=c.accepted_text, rejected_text=c.accepted_text
-    ) for c in item.clauses])
-    docs = [target]
-    for s in deal.all_scalars():
-        value = str(s.value)
-        quote = f"{s.key} = {value}"
-        docs.append(_doc(mid, s.key + ".pdf", quote, s.key, value, quote))
-    key = deal.convertibles[0].principal.key
-    docs.append(_doc(mid, "Second.pdf", "Updated 1100000", key, "1100000", "Updated 1100000"))
-    return data, target, build_ledger(mid, docs), docs, deal, key
+from backend.tests.test_effective_facts import _decision
+from evals.financing import closing
 
 
 def test_decision_reprices_pending_group_without_modifying_the_agreement():
@@ -52,7 +22,7 @@ def test_decision_reprices_pending_group_without_modifying_the_agreement():
         return decision
 
     assert not preview([]).redline
-    selected = select(next(d for d in docs if d.document.filename == key + ".pdf"), "1000000")
+    selected = select(next(d for d in docs if d.document.filename == "SAFE_Boreal_Angels.pdf"), "1000000")
     first = preview([selected])
     assert first.pending.group_id == preview([selected]).pending.group_id
     assert "1,950,000" in accept_all(first.redline)
@@ -61,7 +31,10 @@ def test_decision_reprices_pending_group_without_modifying_the_agreement():
     assert sorted(hits) == sorted(["total"] * 3 + ["purchased"] * 2 + ["holder", "conversion", "principal"])
     assert "common_outstanding" in first.pending.unaffected_inputs
     affected = first.pending.impact.affected_clauses
-    assert target.clauses[-1].anchor.id in {c.anchor_id for c in affected}
+    assert target.clauses[1].anchor.id in {c.anchor_id for c in affected}
+    calculation = first.pending.schedule.settlement.calculation
+    common = next(t for t in calculation.input_traces if t.key == "common_outstanding")
+    assert [e.locator for e in common.evidence] == ["Summary!B6", "Summary!B2", "Summary!B3"]
 
     from backend.app import project_word_clauses
     source = selected.evidence[0]
