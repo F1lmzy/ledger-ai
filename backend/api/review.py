@@ -7,16 +7,7 @@ from fastapi import HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
 
 from backend import access
-from backend.core.financing.graph import pricing_edges
-
-
-def group(key):
-    edges = pricing_edges({"safe:instrument", "lead_cash"})
-    if key in edges or key.startswith(("safe:", "cash:", "cap:", "position:", "safe_", "cash_")):
-        return "financing"
-    if key in {"exhibit_a", "new_plan_reserve"}:
-        return "financing"
-    return key
+from backend.core.selection import group
 
 
 def card(item, versions):

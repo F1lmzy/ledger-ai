@@ -69,3 +69,26 @@ def test_distinct_operations_in_one_paragraph(matter):
     _, _, ps = same_paragraph(matter)
     assert len({i.item_id for i in ps.items}) == 3
     assert [i.ranges[0].start for i in ps.items] == [21, 38, 55]
+
+
+def test_selection_unit(matter):
+    import pytest
+    from backend.core.selection import selected, validate_base
+
+    _, target, ps = same_paragraph(matter)
+    a, b, c = ps.items
+    accept = dict(action="accept", item=str(a.item_id))
+    assert selected(ps, [accept]) == [a]
+    with pytest.raises(ValueError, match="Missing"):
+        selected(ps, [dict(accept, item=str(uuid4()))])
+    with pytest.raises(ValueError, match="Overlapping"):
+        validate_base(target, ps, [a, a])
+    b.status = "branch_review"
+    with pytest.raises(ValueError, match="protected"):
+        validate_base(target, ps, [b])
+    c.ranges[0].old_text = "changed"
+    with pytest.raises(ValueError, match="matches"):
+        validate_base(target, ps, [c])
+    a.fact_key, b.fact_key = "lead_cash", "pool_percent"
+    with pytest.raises(ValueError, match="pool_percent"):
+        selected(ps, [accept])
