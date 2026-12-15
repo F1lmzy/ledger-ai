@@ -6,7 +6,7 @@ GRANT USAGE ON SCHEMA public TO :"runtime";
 GRANT SELECT ON principals,memberships,organizations TO :"runtime";
 GRANT SELECT,INSERT ON ownership,matters,document_versions,version_indexes,blobs,run_events TO :"runtime";
 GRANT SELECT,INSERT,UPDATE ON documents,workspaces,upload_tickets,
-    editor_sessions,run_snapshots,workflow_runs,blob_leases,worker_pulse TO :"runtime";
+    editor_sessions,run_snapshots,workflow_runs,blob_leases,worker_pulse,proposal_sets TO :"runtime";
 GRANT SELECT,INSERT,DELETE ON assignments TO :"runtime";
 -- SELECT FOR SHARE on immutable policy rows needs UPDATE on at least one column.
 GRANT UPDATE (policy_lock) ON organizations TO :"runtime";
