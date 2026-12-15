@@ -60,6 +60,26 @@ def binding_for(agent, text, match):
             return "subscription_cash", payment
 
 
+def independent_cash(agent, q, ref):
+    """A PDF page may contain both an undisputed payment and a disputed window."""
+    if not CASH.fullmatch(ref.verbatim_quote) or len(q.citations) != 1:
+        return False
+    text = agent.scope[q.anchor_id].accepted_text
+    if text.count(q.expected_substring) != 1:
+        return False
+    if cash(agent, text.split(q.expected_substring)[0]) != (q.replacement_text, [ref]):
+        return False
+    disputed = {i.fact_id for i in agent.ledger.issues if i.fact_id}
+    keys = {f.id: f.fact_key for f in agent.ledger.facts}
+    links = [link for link in agent.ledger.evidence_links
+             if link.span_id == ref.span_id and link.fact_id in disputed]
+    return bool(links) and all(
+        keys.get(link.fact_id) == "additional_closing_days"
+        and re.fullmatch(r"\d+[ -]days?", link.metadata_json.get("quote") or "", re.I)
+        for link in links
+    )
+
+
 def cash(agent, before):
     binding = unique(agent, CASH)
     if not binding:

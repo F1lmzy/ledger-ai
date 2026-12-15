@@ -12,7 +12,7 @@ from packages.contracts import tools as t
 
 SLOT = re.compile(r"\[[^\[\]\n]{0,160}\]")
 MATERIAL = re.compile(
-    r"_|^(\[)?(?:insert|specify|list|name|date|price|amount|company name|state|jurisdiction)\b",
+    r"_|^(\[)?(?:insert|specify|list|name|date|execution date|days|price|amount|company name|state|jurisdiction)\b",
     re.I,
 )
 SHADOW = re.compile(
@@ -301,12 +301,21 @@ class Plan:
             quote = link.metadata_json.get("quote") or link.metadata_json.get("value")
             if not span or not quote:
                 continue
+            if fact.fact_key == "additional_closing_days":
+                lines = [s for s in span.text.splitlines() if quote in s and len(s) <= 200]
+                if len(lines) == 1:
+                    quote = lines[0]
             ref = t.CitationRef(span_id=span.id, verbatim_quote=quote)
             if self.agent.gate.verify_citation(ref, span).allowed:
                 yield self.agent.reference(ref)
 
     def instruction(self, i, text, slots):
         title, note = unresolved(text, slots)
+        window = self.facts.get("additional_closing_days")
+        if (window and window.status == "conflicting"
+                and re.search(r"additional closings?|closing window", text, re.I)):
+            title = "Closing window conflict"
+            note = "Reconcile the competing periods.\n" + "\n".join(self.references(window))
         if title == "Conversion":
             for f in self.facts.values():
                 if f.fact_key.startswith("safe:") and f.status == "conflicting":

@@ -263,8 +263,13 @@ class DraftingAgent:
         for ref in q.citations:
             span = self.research.spans.get(ref.span_id)
             dependency = ref.span_id in dependencies
-            if not span or (ref.span_id in conflicts and not dependency) or not ref.verbatim_quote.strip():
+            if not span or not ref.verbatim_quote.strip():
                 return reject("QUOTE_MISMATCH")
+            if ref.span_id in conflicts and not dependency:
+                from .subscription import independent_cash
+
+                if not isinstance(q, t.ProposeClauseRedlineInput) or not independent_cash(self, q, ref):
+                    return reject("QUOTE_MISMATCH")
             result = self.gate.verify_citation(ref, span)
             if not result.allowed:
                 return result

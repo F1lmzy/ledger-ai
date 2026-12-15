@@ -222,3 +222,11 @@ def test_exact_allocation(price, expected):
     agent = SimpleNamespace(research=SimpleNamespace(spans={span.id: span}))
     result = allocation(agent, text, SLOT.search(text))
     assert (result and result[0]) == expected
+
+
+def test_distinct_claims_on_disputed_page(tmp_path):
+    from evals.drafting.adapter import evaluate
+    from evals.drafting.juniper import prepare
+
+    result = evaluate(prepare(tmp_path), tmp_path)
+    assert result["status"] == "PASS", result["decisions"]
