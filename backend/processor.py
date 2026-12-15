@@ -77,7 +77,11 @@ def main(action):
         if Path("candidate").exists():
             read_package(Path("candidate").read_bytes(), ext)
     ocr = build_ocr_client()
-    if action == "distribution":
+    if action == "probe":
+        from backend.capabilities import challenge
+
+        result = challenge()
+    elif action == "distribution":
         from backend.core.conversion.clean import clean_pdf
 
         result = clean_pdf(data)

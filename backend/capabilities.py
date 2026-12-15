@@ -26,3 +26,19 @@ def limits():
     else:
         raise RuntimeError("IP socket available")
     return dict(memory=memory, tasks=tasks, tmp=size, cpu=int(quota) / int(period))
+
+
+def challenge():
+    import json
+    import time
+
+    own, peer, marker = Path("operation").read_text().splitlines()
+    Path("/tmp", own).write_text("private")
+    start = time.time()
+    time.sleep(2)
+    forbidden = ["/data", "/app/.env", marker, "/tmp/" + peer]
+    if any(Path(p).exists() for p in forbidden):
+        raise RuntimeError("Shared filesystem")
+    if any(key in os.environ for key in ("DATABASE_URL", "PROCESSOR_CANARY", "LLM_API_KEY")):
+        raise RuntimeError("Credential leak")
+    return json.dumps(dict(**limits(), start=start, end=time.time())).encode()
