@@ -73,7 +73,10 @@ class Case(Record):
             if len(set(values)) != len(values):
                 raise ValueError(f"duplicate {kind}")
         for d in self.decisions:
-            if any(r.file not in self.sources for r in d.requires):
+            if any(r.file not in self.sources and not (
+                d.action == "flag_conflict" and r.file == self.target
+                and r.location == "original" and d.slots
+            ) for r in d.requires):
                 raise ValueError("unknown evidence source")
             if d.answers and any(s.anchor in p and s.original in p
                                  for s in d.slots for p in self.forbidden):
