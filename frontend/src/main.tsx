@@ -332,10 +332,12 @@ function PanelTabs({ tab, word, status, issues, show }: {
 function Workspace({ mid }: { mid: string }) {
   const session = useSession();
   const [role, setRole] = useState<string>();
+  const [accessLoaded, setAccessLoaded] = useState(false);
   useEffect(() => {
     api<{ id: string; role: string }[]>("matters")
       .then((rows) => setRole(rows.find((row) => row.id === mid)?.role))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setAccessLoaded(true));
   }, [mid]);
   const readOnly = role === "viewer";
   const base = "matters/" + encodeURIComponent(mid);
@@ -381,7 +383,7 @@ function Workspace({ mid }: { mid: string }) {
   const [ledgerRevision, bumpLedger] = useState(0);
   const refresh = useCallback(() => bump((r) => r + 1), []);
   const refreshLedger = useCallback(() => bumpLedger((r) => r + 1), []);
-  const lastReviewKey = useRef("");
+  const [updating, setUpdating] = useState(false);
   const ingestion = useIngestions(base, !!session?.async_ingestion, refresh);
   const indexing = pending.length > 0 || ingestion.processing;
   useEffect(() => {
@@ -430,7 +432,7 @@ function Workspace({ mid }: { mid: string }) {
     : "not verified";
   const uploadsLocked = readOnly || busy || !!office || !!active(run);
   const working = busy || indexing;
-  const locked = uploadsLocked || indexing;
+  const locked = uploadsLocked || indexing || updating;
 
   useEffect(() => {
     const query = new URLSearchParams({ matter: mid, tab });
@@ -520,12 +522,10 @@ function Workspace({ mid }: { mid: string }) {
   }, [base, revision, ledgerRevision, tab]);
 
   useEffect(() => {
-    const nextKey = `${id ?? ""}:${version ?? ""}`;
-    if (lastReviewKey.current !== nextKey) {
-      lastReviewKey.current = nextKey;
-      setReview(undefined);
-      setOutput(undefined);
-    }
+    setOutput(undefined);
+  }, [id, version]);
+
+  useEffect(() => {
     if (!id || !version) return;
     const ctrl = new AbortController();
     api<C.DocumentReviewResponse>(
@@ -533,9 +533,15 @@ function Workspace({ mid }: { mid: string }) {
       undefined,
       ctrl.signal,
     )
-      .then(setReview)
+      .then(next => {
+        if (!ctrl.signal.aborted) setReview(next);
+      })
       .catch((err) => {
         if (!ctrl.signal.aborted) setError(String(err));
+      })
+      .finally(() => {
+        if (ctrl.signal.aborted) return;
+        setUpdating(false);
       });
     return () => ctrl.abort();
   }, [id, version, revision]);
@@ -545,8 +551,10 @@ function Workspace({ mid }: { mid: string }) {
     setError("");
     try {
       await job();
+      return true;
     } catch (err) {
       setError(String(err));
+      return false;
     } finally {
       setBusy(false);
       if (reload) refresh();
@@ -561,7 +569,10 @@ function Workspace({ mid }: { mid: string }) {
       setError(String(err));
     } finally {
       setBusy(false);
-      refreshLedger();
+      if (review?.edit_dependencies) {
+        setUpdating(true);
+        refresh();
+      } else refreshLedger();
     }
   }
   async function processNextUpload() {
@@ -679,6 +690,8 @@ function Workspace({ mid }: { mid: string }) {
       drawer.current?.scrollIntoView({ block: "nearest" });
   }, [tab, focus]);
   const current = review?.version.id === version ? review : undefined;
+  const paper = current;
+  const canReview = !!editable && word && !pinned && !!paper && accessLoaded;
   const baseVersion = runs.find((r) => r.id === run?.id)?.base_version;
   const runAction = (verb: string) =>
     run &&
@@ -898,8 +911,8 @@ function Workspace({ mid }: { mid: string }) {
                 locked={locked}
                 pinned={!!pinned}
                 jump={jump}
-                apply={(workbook: WorkbookOp) =>
-                  act(async () => {
+                apply={async (workbook: WorkbookOp) => {
+                  await act(async () => {
                     const response = await api<C.RunResponse>(base + "/runs", {
                       mode: "draft_only",
                       target_document_id: id,
@@ -907,22 +920,23 @@ function Workspace({ mid }: { mid: string }) {
                     });
                     setRun(response.run);
                     setTab("Activity");
-                  })
-                }
+                  });
+                }}
               />
-            ) : current ? (
+            ) : paper ? (
               <Paper
-                review={current}
+                review={paper}
                 jump={jump}
                 issue={(s) => {
                   setFocus(s);
                   setTab("Issues");
                 }}
                 ledger={ledger}
-                busy={locked || readOnly}
-                resolve={actLedger}
+                key={id}
+                busy={locked || !!pinned}
+                resolve={canReview ? actLedger : undefined}
                 onApplyInstruction={
-                  editable && !pinned
+                  canReview
                     ? (customInstruction, assumptions) =>
                         act(async () => {
                           const query = policy
