@@ -19,6 +19,7 @@ interface Env {
   PUBLIC_URL: string;
   DATABASE_URL: string;
   EXPECTED_PROJECT?: string;
+  REHEARSE_DELIVERY?: string;
   PROCESSOR_HOST?: string;
   PROCESSOR_IDENTITY?: string;
   PROCESSOR_PEER_CA?: string;
@@ -114,10 +115,18 @@ export class DraftingWorkflow extends WorkflowEntrypoint<Env, Plan> {
               retries: { limit: 4, delay: "5 seconds", backoff: "exponential" },
               timeout: "10 minutes",
             },
-            () => perform(index),
+            async () => {
+              if (this.env.REHEARSE_DELIVERY === "synthetic") {
+                // Discard the first acknowledgement, then redeliver the same checkpoint.
+                await perform(index);
+              }
+              return perform(index);
+            },
           )
         )
           return;
+        if (index === 0 && this.env.REHEARSE_DELIVERY === "synthetic")
+          await step.sleep("revocation-window", "30 seconds");
       }
       throw new Error("Incomplete publication");
     } catch (error) {

@@ -31,6 +31,8 @@ def configure(base, env):
     cfg["name"] = env["WORKER"]
     cfg["workflows"][0]["name"] = env["WORKFLOW"]
     cfg["vars"] = {"R2_BUCKET": env["BUCKET"], "EXPECTED_PROJECT": ref}
+    if env.get("REHEARSE_DELIVERY") == "synthetic":
+        cfg["vars"]["REHEARSE_DELIVERY"] = "synthetic"
     cfg["routes"] = [{"pattern": host, "custom_domain": True}]
     return cfg
 
@@ -76,6 +78,7 @@ def main(action):
     cfg = verify(base, env)
     require(__debug__, "assertions required")
     if action == "verify":
+        require("REHEARSE_DELIVERY" in cfg["vars"], "delivery rehearsal must be enabled")
         from evals.staging import hosted_suite
 
         return hosted_suite(env)

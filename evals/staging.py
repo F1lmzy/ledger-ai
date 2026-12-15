@@ -78,6 +78,9 @@ def product(clients, hosted):
     from evals import stage_approval as approval
 
     approval.verify(lead, viewer)
+    from evals.stage_revoke import revoke
+
+    revoke(lead, contributor, hosted)
 
 
 def hosted_suite(env):

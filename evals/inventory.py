@@ -58,6 +58,8 @@ def discover(get, cfg, env):
         launcher = {"PROCESSOR_HOST", "PROCESSOR_IDENTITY", "PROCESSOR_PEER_CA"}
         out["launcher"] = check(launcher <= secrets, True)
         observe("project", lambda: bindings["EXPECTED_PROJECT"]["text"], cfg["vars"]["EXPECTED_PROJECT"])
+    if "REHEARSE_DELIVERY" in cfg["vars"]:
+        observe("delivery", lambda: bindings["REHEARSE_DELIVERY"]["text"], "synthetic")
     observe("bucket", lambda: bindings["R2_BUCKET"]["text"], bucket)
     observe("assets", lambda: bindings["ASSETS"]["type"], "assets")
     observe("workflow_binding", lambda: bindings["DRAFTING_WORKFLOW"]["workflow_name"], workflow)
