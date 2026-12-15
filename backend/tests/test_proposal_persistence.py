@@ -49,3 +49,81 @@ def test_proposal_dedup_canonical_unchanged_and_source_invalidation(matter):
     assert any(r.startswith("SOURCE_ADDED:") for r in stale_view["stale_reasons"])
     stale_409 = client.get(f"/api/proposals/{p1['proposal_set_id']}?require_fresh=1")
     assert stale_409.status_code == 409 and stale_409.json()["detail"]["error_code"] == "PROPOSAL_STALE"
+
+
+def test_revoked_grant_and_worker_restart_before_visibility(matter, monkeypatch):
+    from contextlib import asynccontextmanager
+    from uuid import uuid4
+    import pytest
+    from fastapi import HTTPException
+    from backend.access import Actor, identity
+    from backend.core.proposals import build_proposal_preview
+    from backend.workflows import proposals as wp
+
+    db, client, _, _ = matter
+    _, target, _ = arrange(matter, "Company: [Company Name].", "Term Sheet. Company: Acme, Inc., a Delaware corporation.")
+    mid = target.document.matter_id
+    db.mid, db.revision = mid, 1
+    ps = build_proposal_preview(db, mid, target.document.id, fact_keys=["company"])
+    rows, revoked = {}, {"flag": False}
+
+    class FakeConn:
+        async def execute(self, sql, params=()):
+            if "INSERT INTO proposal_sets" in sql:
+                pid = params[0]
+                rows.setdefault(pid, dict(
+                    proposal_set_id=pid, matter_id=params[1], document_id=params[2],
+                    base_version_id=params[3], issue_id=params[4], grant_id=params[9],
+                    status="PENDING", payload_json=params[10].obj,
+                ))
+            elif "SET status='FAILED'" in sql:
+                rows[params[0]]["status"] = "FAILED"
+            elif "SET status='READY'" in sql:
+                rows[params[1]]["status"], rows[params[1]]["payload_json"] = "READY", params[0].obj
+
+    @asynccontextmanager
+    async def fake_connect():
+        yield FakeConn()
+
+    async def fake_one(conn, sql, *params):
+        if "FROM workspaces" in sql:
+            return {"?column?": 1}
+        if "WHERE proposal_set_id=" in sql:
+            return rows.get(params[0])
+        return next((r for r in rows.values() if r["status"] in ("PENDING", "READY")), None)
+
+    async def fake_check(conn, m, lock=False):
+        if revoked["flag"]:
+            raise HTTPException(404)
+
+    async def fake_delegated(conn, grant_id, m, service):
+        if revoked["flag"]:
+            raise HTTPException(404)
+        identity.set(Actor(uuid4(), "Partner", "Alder", grant_id=grant_id, mid=m, write=True))
+
+    async def fake_audit(*a, **k):
+        return None
+
+    monkeypatch.setattr(wp, "connect", fake_connect)
+    monkeypatch.setattr(wp, "one", fake_one)
+    monkeypatch.setattr(wp.access, "check", fake_check)
+    monkeypatch.setattr(wp.access, "delegated", fake_delegated)
+    monkeypatch.setattr(wp.access, "audit", fake_audit)
+
+    tok = identity.set(Actor(uuid4(), "Partner", "Alder", grant_id=uuid4(), mid=mid, write=True))
+    try:
+        staged, needs = client.portal.call(wp.stage_proposal, db, ps)
+        assert needs and rows[staged.proposal_set_id]["status"] == "PENDING"
+        revoked["flag"] = True
+        with pytest.raises(HTTPException) as exc:
+            client.portal.call(wp.finalize_proposal, db, staged.proposal_set_id, ps)
+        assert exc.value.status_code == 403 and rows[staged.proposal_set_id]["status"] == "FAILED"
+
+        rows.clear(); revoked["flag"] = False
+        staged2, _ = client.portal.call(wp.stage_proposal, db, ps)
+        assert rows[staged2.proposal_set_id]["status"] == "PENDING"
+        resumed = client.portal.call(wp.resume_pending_proposal, db, staged2.proposal_set_id)
+        assert resumed.proposal_set_id == staged2.proposal_set_id and resumed.status == "READY"
+        assert len(rows) == 1 and rows[staged2.proposal_set_id]["status"] == "READY"
+    finally:
+        identity.reset(tok)
