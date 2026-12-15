@@ -99,7 +99,10 @@ async def execute(root, doc, data, action):
         raise HTTPException(422, "Invalid processor request") from None
     (root / "job").write_text(job.model_dump_json())
     started = time.monotonic()
-    backend = "broker" if (os.getenv("PROCESSOR_HOST") or os.getenv("PROCESSOR_SOCKET")) else "docker"
+    backend = (
+        "cloudflare" if os.getenv("PROCESSOR_URL")
+        else ("broker" if (os.getenv("PROCESSOR_HOST") or os.getenv("PROCESSOR_SOCKET")) else "docker")
+    )
     try:
         await dispatch(root)
         await asyncio.to_thread(job.accept, output(root / "receipt", 4096), root)

@@ -34,7 +34,7 @@ LABELS: dict[str, frozenset[str]] = {
         "upload_url", "put_upload", "register", "download", "events", "start",
         "run_status", "review", "span", "crop_image", "inventory", "ledger",
         "resolve", "health", "live", "me", "matters", "proposals", "approval",
-        "export", "editor", "internal_step", "internal_metrics", "other",
+        "export", "editor", "internal_step", "internal_process", "internal_metrics", "other",
     }),
     "status_class": frozenset({"2xx", "3xx", "4xx", "5xx", "disconnect", "error"}),
     "backend": frozenset({"r2", "local", "memory", "postgres", "cloudflare", "temporal", "docker", "broker", "other"}),

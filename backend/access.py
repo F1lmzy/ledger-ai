@@ -65,6 +65,9 @@ def validate_environment():
     db = conninfo_to_dict(os.environ["DATABASE_URL"])
     secrets = [os.getenv(k, "") for k in ("STEP_TOKEN", "WORKFLOW_TOKEN")]
     urls = ["PUBLIC_URL", "ACCESS_ISSUER", "R2_ENDPOINT", "WORKFLOW_GATEWAY"]
+    if os.getenv("PROCESSOR_URL") or os.getenv("PROCESSOR_TOKEN"):
+        secrets.append(os.getenv("PROCESSOR_TOKEN", ""))
+        urls.append("PROCESSOR_URL")
     if os.getenv("ONLYOFFICE_PUBLIC_URL") or os.getenv("ONLYOFFICE_JWT_SECRET"):
         secrets += [os.getenv("ONLYOFFICE_JWT_SECRET", ""), os.getenv("OFFICE_FETCH_TOKEN", "")]
         urls += ["EDITOR_API_URL", "ONLYOFFICE_PUBLIC_URL", "ONLYOFFICE_INTERNAL_URL"]
