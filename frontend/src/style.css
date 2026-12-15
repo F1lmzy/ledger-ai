@@ -172,34 +172,96 @@ header {
 }
 .workspace {
   height: 100dvh;
+  background: #f2f5f4;
+}
+.workspace nav {
+  padding: .7rem 1.4rem;
+  gap: .75rem;
+}
+.workspace nav .brand {
+  padding-right: 1.2rem;
+  margin-right: 0;
+  border-right: 1px solid var(--line);
+}
+.workspace > header {
+  padding: .45rem 1.4rem;
+  border-bottom: 1px solid var(--line);
+  background: #f7faf9;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.workspace > header[role="alert"] { background: #fff1eb; }
+.workspace .instruction-bar small {
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.workspace nav :is(button, select), .bar :is(button, select), .workspace > header :is(input, button) {
+  font-size: 13px;
+  padding: .44rem .75rem;
+}
+.panel-tabs, .bar, .drawer-title {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .55rem 1.4rem;
+  border-bottom: 1px solid var(--line);
+  background: white;
+  font-size: 13px;
+}
+.panel-tabs {
+  flex: none;
+  overflow-x: auto;
+  padding-block: 0;
+  gap: .25rem;
+  scrollbar-width: thin;
+}
+.panel-tabs button {
+  white-space: nowrap;
+  gap: .4rem;
+  padding: .8rem;
+  color: #506764;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+.panel-tabs button:hover { background: #f0f7f4; }
+.panel-tabs [aria-pressed="true"] {
+  color: var(--green);
+  font-weight: 650;
+  background: white;
+  border-color: var(--green);
+}
+.panel-tabs .release-status {
+  margin-left: auto;
+  font-size: 12px;
+}
+.bar {
+  flex-wrap: wrap;
+  background: #fafcfb;
+}
+.bar select {
+  max-width: 100%;
+  font-weight: 600;
+  color: var(--ink);
 }
 .split {
   flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(400px, 34vw, 700px);
   min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(390px, 35vw, 680px);
 }
+.split.document-only { grid-template-columns: minmax(0, 1fr); }
 .drawer {
-  background: #fcfdfc;
+  background: #fbfcfc;
   border-left: 1px solid var(--line);
 }
-.bar {
-  padding: 0.75rem 1rem;
-  flex-wrap: wrap;
-  min-height: 65px;
-  border-bottom: 1px solid var(--line);
-  background: white;
+.drawer-title {
+  min-height: 52px;
+  justify-content: space-between;
 }
-.drawer .bar {
-  justify-content: space-evenly;
-  padding: 0.6rem;
-  gap: 0.2rem;
-}
-.drawer button[aria-pressed] {
-  font-size: 13px;
-  border: 0;
-  padding: 0.65rem 0.45rem;
-}
+.drawer-title button, .review-nav button { padding: .45rem; }
+.drawer :is(select, input, textarea) { max-width: 100%; }
 .scroll {
   overflow: auto;
   flex: 1;
@@ -847,24 +909,33 @@ canvas {
   border: 1px solid var(--line);
 }
 @media (max-width: 900px) {
-  nav {
-    padding: 0.75rem;
-  }
-  .workspace {
-    height: auto;
-  }
-  .welcome,
-  .split {
-    grid-template-columns: 100%;
-  }
-  .draft,
+  .workspace nav, .workspace > header, .bar, .panel-tabs { padding-inline: .65rem; }
+  .workspace nav { gap: .4rem; }
+  .workspace nav > strong { min-width: 5rem; }
+  .workspace nav > button:not([aria-label]) svg { display: none; }
+  .workspace nav :is(button, select) { padding: .4rem .45rem; font-size: 12px; gap: .25rem; }
+  .workspace nav .brand { padding-right: .6rem; font-size: 22px; }
+  .workspace nav > small:nth-child(3) { display: none; }
+  .workspace nav small { font-size: 10px; }
+  .workspace .instruction-bar small { display: none; }
+  .workspace { height: auto; min-height: 100dvh; }
+  .welcome, .split { grid-template-columns: 100%; }
+  .draft { min-height: 72dvh; }
+  .draft > .scroll { overflow: visible; }
   .drawer {
-    height: 75dvh;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 68dvh;
+    z-index: 6;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -8px 40px #0c383328;
+    overflow: hidden;
   }
-  .drawer {
-    height: 65dvh;
-  }
-  .paper {
-    margin: 1rem auto;
-  }
+  .drawer .scroll { overscroll-behavior: contain; }
+  .bar { overflow-x: auto; flex-wrap: nowrap; }
+  .bar > * { white-space: nowrap; flex-shrink: 0; }
+  .bar select { min-width: 12rem; }
+  .paper { margin: 1rem auto; }
 }

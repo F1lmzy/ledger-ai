@@ -12,6 +12,10 @@ import {
   Activity,
   TriangleAlert,
   PanelsTopLeft,
+  History as HistoryIcon,
+  ListChecks,
+  ShieldCheck,
+  FileText,
 } from "lucide-react";
 import type * as C from "../../packages/contracts/ts/contracts";
 import { api, lookup, upload } from "./api";
@@ -294,11 +298,37 @@ const tabs = {
   Issues: TriangleAlert,
   Activity: Activity,
   Files: Files,
-  History: BookOpen,
-  Queue: BookOpen,
-  Approval: BookOpen,
+  History: HistoryIcon,
+  Queue: ListChecks,
+  Approval: ShieldCheck,
 };
-type Tab = keyof typeof tabs | "Citation";
+type Tab = keyof typeof tabs | "Citation" | "Document";
+function PanelTabs({ tab, word, status, issues, show }: {
+  tab: Tab; word: boolean; status: string; issues: number; show: (tab: Tab) => void;
+}) {
+  return (
+    <div className="panel-tabs">
+      <button aria-pressed={tab === "Document"} onClick={() => show("Document")}>
+        <FileText /> Document
+      </button>
+      {Object.entries(tabs).map(([name, Icon]) => {
+        if (word && name === "Approval") return null;
+        return (
+          <button key={name} aria-pressed={tab === name}
+            onClick={() => show(tab === name ? "Document" : name as Tab)}>
+            <Icon /> {name}{name === "Issues" && " " + issues}
+          </button>
+        );
+      })}
+      {word && (
+        <button className="release-status" aria-pressed={tab === "Approval"} onClick={() => show("Approval")}>
+          <ShieldCheck /> Review draft · {status}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function Workspace({ mid }: { mid: string }) {
   const session = useSession();
   const [role, setRole] = useState<string>();
@@ -333,7 +363,7 @@ function Workspace({ mid }: { mid: string }) {
   const [evidence] = useState(params.get("evidence"));
   const initialTab = params.get("tab");
   const [tab, setTab] = useState<Tab>(
-    initialTab && initialTab in tabs ? (initialTab as Tab) : "Integrity",
+    initialTab && Object.hasOwn(tabs, initialTab) ? (initialTab as Tab) : "Document",
   );
   const [focus, setFocus] = useState("");
   const [run, setRun] = useState<C.WorkflowRun | null>(null);
@@ -628,7 +658,22 @@ function Workspace({ mid }: { mid: string }) {
     );
     setOutput(result);
   }
+  function showPanel(next: Tab) {
+    request.current++;
+    setFocus("");
+    setTab(next);
+  }
+
   const drawer = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (tab === "Document") return;
+    function dismiss(event: KeyboardEvent) {
+      if (event.key === "Escape" && !event.defaultPrevented) showPanel("Document");
+    }
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, [tab]);
+
   useEffect(() => {
     if (focus || tab === "Citation")
       drawer.current?.scrollIntoView({ block: "nearest" });
@@ -700,7 +745,7 @@ function Workspace({ mid }: { mid: string }) {
         </button>
       </nav>
       {policy && !readOnly && (
-        <header className="flex-wrap">
+        <header className="instruction-bar flex-wrap">
           <label htmlFor="instruction">Drafting instruction</label>
           <input
             id="instruction"
@@ -740,9 +785,9 @@ function Workspace({ mid }: { mid: string }) {
           <header>
             <strong>Requires counsel review</strong>
             <span>
-              {String(run.progress_json.edits)} edits ·{" "}
-              {String(run.progress_json.open_comments)} open comments ·{" "}
-              {String(run.progress_json.rejected)} rejected
+              Last run: {String(run.progress_json.edits)} edits ·{" "}
+              {String(run.progress_json.open_comments ?? 0)} comments ·{" "}
+              {String(run.progress_json.rejected ?? 0)} rejected
             </span>
             <button onClick={() => setTab("Issues")}>
               {ledger?.issues.filter(
@@ -771,7 +816,14 @@ function Workspace({ mid }: { mid: string }) {
           </button>
         </header>
       )}
-      <div className="split">
+      <PanelTabs
+        tab={tab}
+        word={word}
+        status={pinned ? "Historical view" : "Distribution: " + distributionStatus}
+        issues={ledger?.issues.filter(i => i.state === "OPEN").length ?? 0}
+        show={showPanel}
+      />
+      <div className={tab === "Document" ? "split document-only" : "split"}>
         <div className="draft">
           <div className="bar">
             <select
@@ -835,12 +887,6 @@ function Workspace({ mid }: { mid: string }) {
               </>
             )}
           </div>
-          {word && (
-            <button onClick={() => setTab("Approval")}>
-              Review draft · {pinned ? "Historical view" :
-                "Distribution: " + distributionStatus}
-            </button>
-          )}
           {output && <ExportResult output={output} />}
           <div className="scroll">
             {office ? (
@@ -914,27 +960,11 @@ function Workspace({ mid }: { mid: string }) {
             )}
           </div>
         </div>
-        <aside ref={drawer} className="drawer">
-          <div className="bar">
-            {Object.entries(tabs).map(([name, Icon]) => (
-              <button
-                key={name}
-                aria-pressed={tab === name}
-                onClick={() => {
-                  request.current++;
-                  setFocus("");
-                  setTab(name as Tab);
-                }}
-              >
-                <Icon />
-                {name}
-                {name === "Issues" &&
-                  " " +
-                    (ledger?.issues.filter((i) => i.state === "OPEN").length ??
-                      0)}
-              </button>
-            ))}
-          </div>
+        {tab !== "Document" && <aside ref={drawer} className="drawer" aria-label={tab}>
+          <header className="drawer-title">
+            <strong>{tab === "Citation" ? "Source preview" : tab}</strong>
+            <button aria-label="Close panel" onClick={() => showPanel("Document")}><X /></button>
+          </header>
           <div
             className="scroll p-5"
             key={tab + focus + (source?.span.id ?? "")}
@@ -1090,7 +1120,7 @@ function Workspace({ mid }: { mid: string }) {
               </>
             )}
           </div>
-        </aside>
+        </aside>}
       </div>
     </main>
   );
