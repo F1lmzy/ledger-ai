@@ -8,7 +8,10 @@ from fastapi.testclient import TestClient
 from backend.core.ingest.tests.test_scans import mixed, transcript
 from evals.phase3 import create, sql, upload
 
-pytestmark = pytest.mark.skipif(not os.getenv("TEST_DATABASE_URL"), reason="Needs PostgreSQL")
+pytestmark = pytest.mark.skipif(
+    not os.getenv("SCAN_CHECK_DB") or os.getenv("SCAN_CHECK_DB") != os.getenv("TEST_DATABASE_URL"),
+    reason="Use python -m evals.scan_check with its disposable local organization",
+)
 
 
 def client(user="partner"):
