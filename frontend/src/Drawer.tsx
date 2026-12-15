@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type * as C from "../../packages/contracts/ts/contracts";
-import { api } from "./api";
+import { IssueActions, type ProposalSet } from "./IssueActions";
 
 type Jump = (id: string, quote?: string, version?: string) => void;
 
@@ -86,56 +86,6 @@ export function Facts({
 }
 
 type Resolve = (job: () => Promise<void>) => void;
-function Decision({
-  issue: i,
-  resolve,
-  busy,
-}: {
-  issue: C.LedgerIssue;
-  resolve: Resolve;
-  busy: boolean;
-}) {
-  return (
-    <form
-      className="space-y-2"
-      onSubmit={(e) => {
-        e.preventDefault();
-        const data = new FormData(e.currentTarget);
-        resolve(async () => {
-          await api<C.ResolveIssueResponse>("issues/" + i.id + "/resolve", {
-            state: data.get("state"),
-            selected_value: data.get("value") || undefined,
-            resolution_note: String(data.get("note")).trim(),
-          });
-        });
-      }}
-    >
-      {i.fact_id && (
-        <input
-          className="w-full"
-          name="value"
-          aria-label="Selected value"
-          placeholder="Selected value (optional)"
-        />
-      )}
-      <textarea
-        className="w-full"
-        required
-        name="note"
-        aria-label="Resolution note"
-        placeholder="Resolution note"
-      />
-      <header>
-        <select aria-label="Decision" name="state">
-          <option value="RESOLVED">Resolve</option>
-          <option value="DEFERRED">Defer</option>
-          <option value="DISMISSED">Dismiss</option>
-        </select>
-        <button disabled={busy}>Save decision</button>
-      </header>
-    </form>
-  );
-}
 
 export function Issues({
   ledger,
@@ -143,12 +93,20 @@ export function Issues({
   resolve,
   busy,
   focus,
+  mid,
+  targetDocId,
+  proposals,
+  openHistory,
 }: {
   ledger: C.MatterLedgerResponse;
   jump: Jump;
   resolve: Resolve;
   busy: boolean;
   focus: string;
+  mid?: string;
+  targetDocId?: string;
+  proposals?: ProposalSet[];
+  openHistory?: () => void;
 }) {
   return (
     <>
@@ -166,27 +124,23 @@ export function Issues({
             </header>
             <strong>{i.issue_type.replaceAll("_", " ")}</strong>
             <p>{i.description}</p>
-            {ledger.evidence_links
-              .filter((l) => l.fact_id === i.fact_id)
-              .map((e, n) => (
-                <button
-                  className="link"
-                  key={n}
-                  onClick={() => jump(e.span_id)}
-                >
-                  Source {n + 1} ↗
-                </button>
-              ))}
             {typeof i.resolution_json.reading === "string" ? (
               <button onClick={() => jump(
                 String(i.resolution_json.reading), undefined, String(i.resolution_json.version)
               )}>
                 Inspect crop
               </button>
-            ) : ["OPEN", "DEFERRED"].includes(i.state) ? (
-              <Decision issue={i} resolve={resolve} busy={busy} />
             ) : (
-              <p>{String(i.resolution_json.resolution_note ?? "")}</p>
+              <IssueActions
+                issue={i}
+                mid={mid}
+                targetDocId={targetDocId}
+                savedProposal={proposals?.find((p) => p.issue_id === i.id)}
+                jump={jump}
+                openHistory={openHistory}
+                resolve={resolve}
+                busy={busy}
+              />
             )}
           </article>
         ))}
