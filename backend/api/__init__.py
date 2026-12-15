@@ -41,13 +41,14 @@ def create_app(services=None, *, state=None):
 
     @asynccontextmanager
     async def lifespan(app):
-        if durable and os.getenv("EXPECTED_PROJECT"):
-            from backend.workflows.server import health
+        async def fenced_dispatch():
+            if os.getenv("EXPECTED_PROJECT"):
+                from backend.workflows.server import health
 
-            await health()
-        dispatcher = (
-            asyncio.create_task(svc.workflows.dispatch_pending()) if durable else None
-        )
+                await health()
+            await svc.workflows.dispatch_pending()
+
+        dispatcher = asyncio.create_task(fenced_dispatch()) if durable else None
         try:
             yield
         finally:
