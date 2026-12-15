@@ -11,6 +11,10 @@ HEADERS = {
     "name of purchaser": "holder",
     "name and address of purchaser": "holder",
     "name of investor": "holder",
+    "name and address of investor": "holder",
+    "convertible shares": "conversion",
+    "convertible principal": "principal",
+    "shares for cash": "purchased",
     "invested in convertible securities ($)": "principal",
     "convertible security shares": "conversion",
     "total cash purchase price ($)": "cash",
@@ -35,14 +39,20 @@ class Grid:
 
 
 def _exhibit(table):
+    schedule_title = False
     for sibling in table.itersiblings(preceding=True):
         if sibling.tag != W + "p":
             break
         title = " ".join(view(sibling)[0].lower().split())
-        if not title or title == "schedule of purchasers":
+        if not title:
             continue
+        if title == "schedule of purchasers":
+            schedule_title = True
+            continue
+        if schedule_title and not title.startswith("exhibit"):
+            return True
         return re.fullmatch(r"exhibit a(?:\s*[—:–-]?\s*schedule of purchasers)?", title)
-    return False
+    return schedule_title
 
 
 def _roles(row):
@@ -71,6 +81,10 @@ def locate_grid(data, target):
             raise ValueError("Word snapshot changed")
         ids[p] = a.id
 
+    return find_grid(root, ids)
+
+
+def find_grid(root, ids):
     candidates = []
     for table in root.find(W + "body").findall(W + "tbl"):
         header = table.find(W + "tr")

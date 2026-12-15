@@ -54,6 +54,20 @@ def test_protected_blank_is_not_an_empty_target(tag):
         locate_grid(*snapshot(doc))
 
 
+def test_lead_only_planner_uses_the_same_grid_and_rejects_fields():
+    from backend.core.agent.structure import structure
+
+    doc, table = template(1)
+    doc.paragraphs[0].text = "Schedule of Purchasers"
+    rows = list(structure(*snapshot(doc)))
+    lead = [r["cell"] for r in rows if (r["cell"] or {}).get("lead_key")]
+    assert [c["lead_key"] for c in lead] == ["lead_cash", "lead"]
+    assert all(c["header_index"] == 1 for c in lead)
+
+    table.cell(1, 0).paragraphs[0]._p.append(OxmlElement("w:fldSimple"))
+    assert not any((r["cell"] or {}).get("lead_key") for r in structure(*snapshot(doc)))
+
+
 def test_no_tranche_or_duplicate_columns():
     for label in ("Tranche Shares", "Total Shares"):
         doc, _ = template(headers=HEADERS + [label])
