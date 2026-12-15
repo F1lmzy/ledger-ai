@@ -20,7 +20,7 @@ revocation, changed evidence, stale form revision and a retry with saved intent.
 
 Stop old publishers. Apply all numbered migrations in order, including 005 and 006,
 then reapply `infra/runtime.sql` as owner. Do not use a database owner as runtime.
-Keep `EVAL_MODE=offline` for deterministic drafting and ingestion. The isolated
+Keep `EVAL_MODE=offline` for durable work. Set `ocr_provider=offline` for deterministic ingestion. The isolated
 benchmark's provider variables do not enable the advisory.
 
 Only the owner changes organizations.provider (offline, disabled, private, remote)
@@ -30,8 +30,7 @@ For example, in an isolated synthetic installation:
     UPDATE organizations SET provider='disabled' WHERE org='Birch';
     UPDATE organizations SET provider='offline',ocr_provider='offline' WHERE org='Alder';
 
-Changes to either permission rotate the shared revision. OCR permission is a ceiling:
-ingestion still only uses replay. Restore guard disables network-enabled firms.
+Changes to either permission rotate the shared revision. [Durable OCR](scan-review.md) requires migration 007 and separate API settings. Restore guard disables network-enabled firms.
 Reconcile external charges and authorize new runs before re-enabling them.
 
 Network mode requires worker-only ADVISORY_PRIVATE_KEY or ADVISORY_REMOTE_KEY and the
