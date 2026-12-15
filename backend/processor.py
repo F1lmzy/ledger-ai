@@ -51,7 +51,6 @@ def restrict():
 
 
 def main(action):
-    restrict()
     from backend.api.persistence import INDEX
     from backend.app import (
         MemoryBlobStore,
@@ -109,4 +108,15 @@ def main(action):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    import tempfile
+    from backend.frames import receive_request, send_results
+    from backend.job import Job
+
+    restrict()
+    os.chdir(tempfile.mkdtemp())
+    receive_request(sys.stdin.buffer, Path("."))
+    request = Job.model_validate_json(Path("job").read_bytes())
+    stream = os.fdopen(os.dup(1), "wb")
+    os.dup2(2, 1)
+    main(request.action)
+    send_results(Path("."), stream)

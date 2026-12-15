@@ -3,11 +3,8 @@
 import asyncio
 import hashlib
 import os
-import signal
 import stat
-import sys
 import tempfile
-from contextlib import suppress
 from pathlib import Path
 
 from fastapi import HTTPException
@@ -43,57 +40,23 @@ def output(path, limit=512 * 1024**2):
 
 
 async def execute(root, doc, data, action):
-    env = {
-        "PATH": os.environ["PATH"],
-        "HOME": str(root),
-        "TMPDIR": str(root),
-        "PYTHONPATH": str(Path(__file__).resolve().parents[1]),
-        "LANG": "C.UTF-8",
-        "OPENBLAS_NUM_THREADS": "1",
-        "PYTHONDONTWRITEBYTECODE": "1",
-        "LEDGER_ENV": "processor",
-    }
+    from backend.sandbox import launch
+
     (root / "document").write_text(doc.model_dump_json())
     (root / "input").write_bytes(data)
     from backend.job import Job
 
     job = Job.pin(root, doc, action)
     (root / "job").write_text(job.model_dump_json())
-    options = {}
-    if os.getuid() == 0:
-        uid = 65534
-        for path in [*root.iterdir(), root]:
-            os.chown(path, uid, uid)
-        options.update(user=uid, group=uid, extra_groups=[])
-    proc = await asyncio.create_subprocess_exec(
-        sys.executable,
-        "-m",
-        "backend.processor",
-        action,
-        cwd=root,
-        env=env,
-        start_new_session=True,
-        stdout=asyncio.subprocess.DEVNULL,
-        stderr=asyncio.subprocess.DEVNULL,
-        **options,
-    )
     try:
-        if await asyncio.wait_for(proc.wait(), 240) != 0:
-            raise HTTPException(
-                422,
-                "Cannot process file. Remove active content, external data and embedded objects or re-export a clean copy.",
-            )
+        await launch(root)
         job.accept(output(root / "receipt", 4096))
-    except ValueError:
-        raise HTTPException(422, "Invalid job result") from None
+    except (OSError, ValueError, ExceptionGroup):
+        raise HTTPException(422, "Cannot process file or isolation unavailable") from None
     except TimeoutError:
         raise HTTPException(
             422, "Processing deadline exceeded. Split the file and retry."
         ) from None
-    finally:
-        with suppress(ProcessLookupError):
-            os.killpg(proc.pid, signal.SIGKILL)
-        await proc.wait()
 
 
 async def workbook(doc, data, op):
