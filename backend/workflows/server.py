@@ -113,6 +113,10 @@ async def execute(request: Request, run_id: UUID, index: int):
             int(request.headers["x-generation"]),
         ):
             raise HTTPException(404)
+    from backend import telemetry as tel
+
+    cp = "terminal" if index == -1 else (str(index) if index in (0, 1) else "other")
+    tel.emit("dispatch.deliver", "ok", correlation=request.headers.get("x-request-id"), checkpoint=cp)
     return {"done": await advance(run_id, index)}
 
 
