@@ -46,6 +46,8 @@ test("review a cited redline, resolve a conflict, follow the run and open a bran
     const path = new URL(req.url()).pathname.slice(5);
     const send = (json: unknown) => route.fulfill({ json });
     switch (path) {
+      case "me":
+        return send({ name: "Lead", organizations: ["Firm"], native_editor: true });
       case "matters":
         return send({ matter: { id: "m" } });
       case "matters/m/inventory":
@@ -206,6 +208,12 @@ test("review a cited redline, resolve a conflict, follow the run and open a bran
   await expect(page.getByRole("alert")).toContainText("ONLYOFFICE unavailable");
   await page.getByText("Return to review").click();
   await expect(page.getByLabel("Document", { exact: true })).toHaveValue("source");
+  await page.route("/api/me", (r) =>
+    r.fulfill({ json: { name: "Viewer", organizations: ["Firm"], native_editor: false } }),
+  );
+  await page.reload();
+  await expect(page.getByText(/Viewer ·/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /in ONLYOFFICE/ })).toHaveCount(0);
 });
 
 test("accepts more uploads while a scanned PDF is processing", async ({

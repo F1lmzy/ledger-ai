@@ -50,6 +50,11 @@ def smoke(clients, hosted):
         assign(lead, mid, actor["principal"], role)
     data = word("Synthetic notice.")
     doc = upload(contributor, mid, data, other=outside)
+    assert actors[0]["native_editor"] is False
+    assert lead.post("/api/editor/config", json={"document_id": doc["id"]}).status_code == 503
+    assert lead.get("/api/editor/source?ticket=synthetic").status_code == 404
+    callback = lead.post("/api/editor/callback", json={"key": "synthetic", "status": 2})
+    assert callback.status_code == 503
     path = "/api/download/" + doc["head_version_id"]
     assert viewer.get(path).raise_for_status().content == data
     assert outside.get(path).status_code == 404
