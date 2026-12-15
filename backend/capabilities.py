@@ -90,7 +90,7 @@ def challenge():
     own, peer, marker = Path("operation").read_text().splitlines()
     Path("/tmp", own).write_text("private")
     start = time.time()
-    time.sleep(2)
+    time.sleep(6 if os.getenv("PROCESSOR_RUNTIME") == "cloudflare" else 2)
     forbidden = ["/data", "/app/.env", marker, "/tmp/" + peer]
     if any(Path(p).exists() for p in forbidden):
         raise RuntimeError("Shared filesystem")

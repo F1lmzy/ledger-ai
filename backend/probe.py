@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import tempfile
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -73,7 +74,7 @@ async def ready():
         if monotonic() < _valid_until:
             return _evidence
         try:
-            async with asyncio.timeout(30):
+            async with asyncio.timeout(45 if os.getenv("PROCESSOR_URL") else 30):
                 _evidence = await probe()
         except Exception:
             _record_probe(None)
