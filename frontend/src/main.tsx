@@ -20,9 +20,11 @@ import { Source } from "./Source";
 import { Editor, type OfficeSession } from "./Editor";
 import { ReviewHistory, type History } from "./History";
 import { active, useTimeline } from "./Timeline";
+import { Advice, type Policy } from "./Advice";
 import "./style.css";
 
 type Session = {
+  policy?: Policy;
   name: string;
   organization: string;
   organizations: string[];
@@ -325,6 +327,8 @@ function Workspace({ mid }: { mid: string }) {
   const [focus, setFocus] = useState("");
   const [run, setRun] = useState<C.WorkflowRun | null>(null);
   const [mode, setMode] = useState("full");
+  const [instruction, setInstruction] = useState("");
+  const policy = session?.policy;
   const [error, setError] = useState("");
   const [pending, setPending] = useState<File[]>([]);
   const latestDraft = useRef<File | null>(null);
@@ -550,10 +554,13 @@ function Workspace({ mid }: { mid: string }) {
           disabled={!editable || locked || !!pinned}
           onClick={() =>
             act(async () => {
-              const response = await api<C.RunResponse>(base + "/runs", {
+              const query = instruction && policy ? "?policy_revision=" + policy.revision : "";
+              const response = await api<C.RunResponse>(base + "/runs" + query, {
+                instruction: instruction.trim() || undefined,
                 mode,
                 target_document_id: id,
               });
+              setInstruction("");
               setRun(response.run);
               setTab("Activity");
             })
@@ -563,6 +570,24 @@ function Workspace({ mid }: { mid: string }) {
           {active(run) ? run?.status : "Run"}
         </button>
       </nav>
+      {policy && !readOnly && (
+        <header className="flex-wrap">
+          <label htmlFor="instruction">Drafting instruction</label>
+          <input
+            id="instruction"
+            className="flex-1 min-w-48"
+            placeholder="Optional · advisory only, not an assumption"
+            disabled={locked || policy.text === "disabled"}
+            maxLength={2000}
+            value={instruction}
+            onChange={(event) => setInstruction(event.target.value)}
+          />
+          <small>
+            Text: {policy.text === "replay" ? "offline replay" : policy.text}
+            {" "}{policy.model} · OCR: replay (permission: {policy.ocr})
+          </small>
+        </header>
+      )}
       {pinned && (
         <header>
           Historical or branch version · v{current?.version.version_num}{" "}
@@ -785,6 +810,9 @@ function Workspace({ mid }: { mid: string }) {
                 )}
                 {run && (
                   <>
+                    {!readOnly && !active(run) && policy && (
+                      <Advice key={run.id} id={run.id} />
+                    )}
                     {!readOnly && active(run) && (
                       <button onClick={() => runAction("cancel")}>
                         Cancel run
@@ -792,9 +820,13 @@ function Workspace({ mid }: { mid: string }) {
                     )}
                     {!readOnly &&
                       ["FAILED", "CANCELLED"].includes(run.status) && (
-                        <button onClick={() => runAction("retry")}>
-                          Retry with latest inputs
-                        </button>
+                        <>
+                          <p>Retry reuses the saved instruction and assumptions with current evidence.
+                            Policy changes require a new run. A retry can incur a new charge.</p>
+                          <button onClick={() => runAction("retry")}>
+                            Retry with latest inputs
+                          </button>
+                        </>
                       )}
                     <article>
                       <a href={"/api/runs/" + run.id + "/report"} download>
