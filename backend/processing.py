@@ -153,6 +153,37 @@ async def convert(doc, data, fmt):
             )
 
 
+def checked_artifacts(root, item, doc):
+    if (
+        item.document.id != doc.id
+        or item.document.head_version_id != doc.head_version_id
+        or item.document.matter_id != doc.matter_id
+        or item.document.role != doc.role
+        or item.document.filename != doc.filename
+        or item.document.original_blob_sha256 != doc.original_blob_sha256
+        or any(c.anchor.document_id != doc.id for c in item.clauses)
+    ):
+        raise HTTPException(422, "Document mismatch")
+    artifacts = {}
+    for path in root.glob("blob-*"):
+        raw = output(path)
+        digest = hashlib.sha256(raw).hexdigest()
+        if path.name != "blob-" + digest:
+            raise HTTPException(422, "Artifact digest mismatch")
+        artifacts[digest] = raw
+    for page in item.inventory.get("pages", []):
+        raw = page.get("doclang_sha256")
+        if raw and raw not in artifacts:
+            raise HTTPException(422, "Missing OCR transcript")
+    for span in item.spans:
+        if span.version_id != doc.head_version_id:
+            raise HTTPException(422, "Evidence version mismatch")
+        crop = getattr(span.locator, "crop_blob_sha256", None)
+        if crop and crop not in artifacts:
+            raise HTTPException(422, "Missing evidence crop")
+    return artifacts
+
+
 def isolated_ingest(store):
     from backend.api.persistence import INDEX
 
@@ -167,28 +198,7 @@ def isolated_ingest(store):
                 item = await asyncio.to_thread(
                     INDEX.validate_json, output(root / "result")
                 )
-                if (
-                    item.document.id != doc.id
-                    or item.document.head_version_id != doc.head_version_id
-                    or item.document.matter_id != doc.matter_id
-                    or item.document.role != doc.role
-                    or item.document.filename != doc.filename
-                ):
-                    raise HTTPException(422, "Document mismatch")
-                artifacts = {}
-                for path in root.glob("blob-*"):
-                    raw = output(path)
-                    artifacts[hashlib.sha256(raw).hexdigest()] = raw
-                for page in item.inventory.get("pages", []):
-                    raw = page.get("doclang_sha256")
-                    if raw and raw not in artifacts:
-                        raise HTTPException(422, "Missing OCR transcript")
-                for span in item.spans:
-                    if span.version_id != doc.head_version_id:
-                        raise HTTPException(422, "Evidence version mismatch")
-                    crop = getattr(span.locator, "crop_blob_sha256", None)
-                    if crop and crop not in artifacts:
-                        raise HTTPException(422, "Missing evidence crop")
+                artifacts = checked_artifacts(root, item, doc)
                 for raw in artifacts.values():
                     await store.put_bytes(raw)
                 item.inventory["artifacts"] = list(artifacts)

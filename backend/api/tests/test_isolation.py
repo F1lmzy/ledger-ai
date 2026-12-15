@@ -49,6 +49,23 @@ def test_index_boundary():
     assert item.clauses[0].accepted_text == "Synthetic marker"
 
 
+def test_index_refuses_unrelated_anchor_or_artifact(tmp_path):
+    from fastapi import HTTPException
+    from backend.app import MemoryBlobStore, make_ingest
+    from backend.processing import checked_artifacts
+
+    doc, data = sample()
+    item = asyncio.run(make_ingest(MemoryBlobStore(), None, None)(doc, data))
+    artifact = tmp_path / ("blob-" + "0" * 64)
+    artifact.write_bytes(b"substitution")
+    with pytest.raises(HTTPException, match="Artifact digest"):
+        checked_artifacts(tmp_path, item, doc)
+    artifact.unlink()
+    item.clauses[0].anchor.document_id = uuid4()
+    with pytest.raises(HTTPException, match="Document mismatch"):
+        checked_artifacts(tmp_path, item, doc)
+
+
 def test_cross_matter_and_modified_inputs(tmp_path):
     from backend.job import Job, Receipt, fingerprint
 
