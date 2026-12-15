@@ -349,8 +349,15 @@ class Repository:
 
                 context = registration.set(ticket)
                 try:
+                    # The ticket pins the verified immutable object until publication.
+                    ref = d.BlobRef(
+                        sha256=ticket["digest"],
+                        storage_uri=self.services.blobs.uri(ticket["digest"]),
+                        byte_size=body.byte_size,
+                        content_type=body.mime_type,
+                    )
                     item, v = await db.save(
-                        mid, body.filename, body.role, body.mime_type, data
+                        mid, body.filename, body.role, body.mime_type, data, staged_ref=ref
                     )
                 finally:
                     registration.reset(context)

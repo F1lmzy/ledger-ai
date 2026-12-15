@@ -9,7 +9,7 @@ from fastapi import HTTPException
 
 from backend.access import actor, check
 from backend.core.storage.ledger import one
-from backend.processing import execute
+from backend.processing import capacity, execute
 from backend.raster import receive
 from backend.workflows.budget import Exhausted, UnknownCost
 from backend.workflows.gateway import Denied
@@ -47,7 +47,8 @@ async def prepare(doc, data, destination):
         return
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
-        await execute(root, doc, data, "render")
+        async with capacity.reserve():
+            await execute(root, doc, data, "render")
         try:
             images = receive(root, doc, data)
         except (ValueError, OSError):

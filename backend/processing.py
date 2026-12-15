@@ -218,26 +218,36 @@ def checked_artifacts(root, item, doc):
     return artifacts
 
 
+async def store_artifacts(store, artifacts):
+    # Every failure cancels sibling writes and prevents publication.
+    pending = iter(artifacts.values())
+
+    async def writer():
+        for raw in pending:
+            await store.put_bytes(raw)
+
+    async with asyncio.TaskGroup() as group:
+        for _ in range(min(4, len(artifacts))):
+            group.create_task(writer())
+
+
 def isolated_ingest(store):
     from backend.api.persistence import INDEX
 
     async def ingest(doc, data):
-        async with capacity.reserve():
-            with tempfile.TemporaryDirectory() as directory:
-                root = Path(directory)
-                from backend.scans import prepare
+        from backend.scans import prepare
 
-                await prepare(doc, data, root / "transcripts")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            await prepare(doc, data, root / "transcripts")
+            async with capacity.reserve():
                 await execute(root, doc, data, "index")
-                item = await asyncio.to_thread(
-                    INDEX.validate_json, output(root / "result")
-                )
-                artifacts = checked_artifacts(root, item, doc)
-                for raw in artifacts.values():
-                    await store.put_bytes(raw)
-                item.inventory["artifacts"] = list(artifacts)
-                doc.execution_audit = item.document.execution_audit
-                item.document = doc
-                return item
+            item = await asyncio.to_thread(INDEX.validate_json, output(root / "result"))
+            artifacts = await asyncio.to_thread(checked_artifacts, root, item, doc)
+            await store_artifacts(store, artifacts)
+            item.inventory["artifacts"] = list(artifacts)
+            doc.execution_audit = item.document.execution_audit
+            item.document = doc
+            return item
 
     return ingest

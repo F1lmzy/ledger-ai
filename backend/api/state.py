@@ -237,8 +237,10 @@ class State:
             details={"version_id": str(version.id)},
         )
 
-    async def save(self, mid, filename, role, mime, data, parent=None):
+    async def save(self, mid, filename, role, mime, data, parent=None, *, staged_ref=None):
         digest = sha256(data).hexdigest()
+        if staged_ref and (staged_ref.sha256 != digest or staged_ref.byte_size != len(data)):
+            raise HTTPException(422, "Staged object mismatch")
         version = d.DocumentVersion(
             id=uuid4(),
             document_id=parent.document_id if parent else uuid4(),
@@ -269,7 +271,9 @@ class State:
             raise HTTPException(503, "Ingestion not configured")
         if item.document.id != doc.id or item.document.head_version_id != version.id:
             raise ValueError("Ingestion returned the wrong version")
-        if self.services.blobs:
+        if staged_ref:
+            self.refs[digest] = staged_ref
+        elif self.services.blobs:
             self.refs[digest] = await self.services.blobs.put_bytes(
                 data, content_type=mime
             )
