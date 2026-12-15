@@ -1,9 +1,11 @@
 """Durable only: immutable snapshots, serialized against workspace publication."""
 from contextlib import asynccontextmanager
 from hashlib import sha256
-from uuid import UUID
+from typing import Literal
+from uuid import UUID, uuid4
 
-from fastapi import HTTPException
+from fastapi import HTTPException, Response
+from psycopg.types.json import Jsonb
 from pydantic import BaseModel
 
 from backend.access import actor, audit, check
@@ -11,6 +13,11 @@ from backend.core.approval import Status, assess, binding, digest, status
 from backend.core.storage.ledger import one
 from backend.workflows.runner import connect
 from .persistence import Stale
+
+
+class Preview(BaseModel):
+    fingerprint: str
+    disposition: Literal["accept_all_inline_revisions"]
 
 
 class Selection(BaseModel):
@@ -46,7 +53,43 @@ async def selected(conn, did, fingerprint, body):
     return row["pdf"]
 
 
+def pdf_response(data, preview, name):
+    return Response(data, media_type="application/pdf", headers={
+        "Content-Disposition": f'attachment; filename="{name}-{preview}.pdf"',
+        "Cache-Control": "private, no-store",
+        "X-Preview": str(preview),
+        "X-SHA256": sha256(data).hexdigest(),
+    })
+
+
 def routes(app, store):
+    @app.post("/api/documents/{did}/distribution-preview")
+    async def preview(did: UUID, body: Preview):
+        from backend.processing import distribution
+
+        async with current(store, did, lead=True) as (_, db, doc, pin, _):
+            if body.fingerprint != digest(pin):
+                raise Stale()
+            version = db.versions[doc.head_version_id]
+        raw = await db.read(version)
+        if sha256(raw).hexdigest() != version.blob_sha256:
+            raise Stale()
+        try:
+            data = await distribution(doc, raw)
+        except HTTPException as error:
+            raise HTTPException(422, "Cannot verify a clean PDF. Use plain ASCII Word paragraphs "
+                                "without tables, fields, hidden text or complex formatting.") from error
+        async with current(store, did, lead=True) as (conn, _, doc, refreshed, _):
+            if refreshed != pin:
+                raise Stale()
+            await conn.execute("""INSERT INTO distribution_previews
+                (id,document_id,version_id,fingerprint,binding,digest,pdf)
+                VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
+                (uuid4(), did, version.id, body.fingerprint, Jsonb(pin), sha256(data).hexdigest(), data))
+            row = await one(conn, """SELECT id,pdf FROM distribution_previews
+                WHERE document_id=%s AND fingerprint=%s""", did, body.fingerprint)
+            return pdf_response(row["pdf"], row["id"], "preview-not-approved")
+
     @app.get("/api/documents/{did}/readiness")
     async def checklist(did: UUID):
         async with current(store, did) as (conn, _, doc, pin, blockers):

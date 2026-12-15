@@ -65,7 +65,11 @@ def main(action):
     doc = DocumentRecord.model_validate_json(Path("document").read_bytes())
     data = Path("input").read_bytes()
     ocr = build_ocr_client()
-    if action == "render":
+    if action == "distribution":
+        from backend.core.conversion.clean import clean_pdf
+
+        result = clean_pdf(data)
+    elif action == "render":
         from backend.raster import render
 
         result = render(data, doc)

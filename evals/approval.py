@@ -1,4 +1,5 @@
 """Synthetic only. Run against the isolated local recovery stack."""
+from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -34,6 +35,25 @@ def run():
     assert viewer.post(doc + "/approve", json=stale).status_code == 403
     assert not viewer.get(doc + "/readiness").json()["lead"]
     print("viewer 403; unknown preview 409")
+
+    def preview():
+        request = dict(fingerprint=checklist()["fingerprint"])
+        url = doc + "/distribution-preview"
+        assert client.post(url, json=request).status_code == 422
+        request.update(disposition="accept_all_inline_revisions")
+        response = client.post(url, json=request).raise_for_status()
+        key = sha256(response.content).hexdigest()
+        assert key == response.headers["X-SHA256"]
+        return dict(preview=response.headers["X-Preview"], digest=key)
+
+    selection = preview()
+    assert not checklist()["history"]
+    assert client.post(doc + "/approve", json={**selection, "digest": stale["digest"]}).status_code == 409
+    client.post(doc + "/approve", json=selection).raise_for_status()
+    assert client.post(doc + "/approve", json=selection).status_code == 409
+    assert checklist()["status"] == "approved"
+    assert checklist()["version"] == initial["version"]
+    print("wrong digest and duplicate 409; approved", selection)
 
 
 if __name__ == "__main__":

@@ -108,6 +108,14 @@ async def workbook(doc, data, op):
         return result, dict(input=op.model_dump(mode="json"), lineage=lineage)
 
 
+async def distribution(doc, data):
+    async with capacity.reserve():
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            await execute(root, doc, data, "distribution")
+            return output(root / "result")
+
+
 async def convert(doc, data, fmt):
     async with capacity.reserve():
         with tempfile.TemporaryDirectory() as directory:

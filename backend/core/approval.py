@@ -106,7 +106,7 @@ def digest(value):
 
 def binding(db, doc):
     return dict(
-        policy="plain-word-v1",
+        policy="plain-word-v1", disposition="accept_all_inline_revisions",
         version=str(doc.head_version_id),
         heads=db.dependencies(),
         reviews=digest(db.reviews),
