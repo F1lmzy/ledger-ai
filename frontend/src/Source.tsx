@@ -4,6 +4,7 @@ import type {
   SpanDetailResponse,
 } from "../../packages/contracts/ts/contracts";
 import { api } from "./api";
+import { SheetPreview } from "./SheetPreview";
 import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
 function Page({
@@ -266,23 +267,25 @@ export function Source({ detail, refresh }: Props) {
         </p>
       )}
       {l.kind === "xlsx" && (
-        <p>
-          {l.sheet}!{l.cell_ref} · {l.formula} {l.cached_value}
-        </p>
+        <>
+          <SheetPreview detail={detail} locator={l} />
+          {quote && !detail.matched && (
+            <p className="warning">The quote did not match. Check the original cell before relying on it.</p>
+          )}
+        </>
       )}
       {l.kind === "docx" && (
         <p>
           {l.section_path} · ¶ {l.para_id}
         </p>
       )}
-      {l.kind !== "pdf" && <small>Extraction: {span.extraction_mode}</small>}
-      {quote && (
-        <div className="resolved-line-box">
-          <small>Exact resolved line</small>
-          <p>“{quote}”</p>
+      {l.kind === "docx" && <small>Extraction: {span.extraction_mode}</small>}
+      {l.kind !== "xlsx" && (
+        <div className={quote ? "resolved-line-box" : undefined}>
+          {quote && <small>Cited passage</small>}
+          <HighlightedExcerpt text={span.text} quote={quote} />
         </div>
       )}
-      <HighlightedExcerpt text={span.text} quote={quote} />
       {url && l.kind !== "pdf" && (
         <a href={url} target="_blank" rel="noreferrer">
           Open original ↗
@@ -290,7 +293,7 @@ export function Source({ detail, refresh }: Props) {
       )}
       {l.kind === "pdf" && (
         <>
-          {!crop && (span.kind.includes("ocr") || span.verified_against_image) && (
+          {!crop && (span.kind?.includes("ocr") || span.verified_against_image) && (
             <p>
               <small>
                 {span.verified_against_image

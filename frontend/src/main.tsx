@@ -585,7 +585,7 @@ function Workspace({ mid }: { mid: string }) {
     setError("");
     lookup(span, versionHint ? [] : docs, versionHint ?? hint, quote)
       .then((detail) => {
-        if (token === request.current) setSource({ ...detail, matched: !!quote, quote });
+        if (token === request.current) setSource({ ...detail, quote });
       })
       .catch((err) => {
         if (token === request.current) {

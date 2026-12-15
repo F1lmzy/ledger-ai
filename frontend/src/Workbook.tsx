@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type * as C from "../../packages/contracts/ts/contracts";
 import { api } from "./api";
 
-type Cell = {
+export type Cell = {
   sheet: string; cell_ref: string; value: string | number | null;
   formula: string | null; number_format: string; editable: boolean; reason: string;
 };

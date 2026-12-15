@@ -728,6 +728,64 @@ mark.quote-hit {
   padding: 0.08rem 0.2rem;
   border-radius: 3px;
 }
+.sheet-preview {
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.sheet-preview header, .formula-bar {
+  justify-content: flex-start;
+  background: #e7f4ef;
+  color: #075d49;
+  padding: .65rem .85rem;
+}
+.formula-bar {
+  background: white;
+  border-block: 1px solid var(--line);
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-variant-numeric: tabular-nums;
+}
+.sheet-scroll {
+  position: relative;
+  overflow: auto;
+  max-height: min(42dvh, 400px);
+  background: white;
+}
+.sheet-scroll table { border-collapse: separate; border-spacing: 0; }
+.sheet-scroll td, .sheet-scroll th {
+  height: 29px;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 180px;
+  text-overflow: ellipsis;
+  padding: .2rem .55rem;
+  border-right: 1px solid #e0e8e5;
+  border-bottom: 1px solid #e0e8e5;
+}
+.sheet-scroll td {
+  min-width: 92px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sheet-scroll th {
+  position: sticky;
+  background: #f0f4f2;
+  font-weight: 550;
+  left: 0;
+  z-index: 1;
+}
+.sheet-scroll thead th { top: 0; left: auto; z-index: 2; }
+.sheet-scroll thead th:first-child { left: 0; z-index: 3; }
+.sheet-scroll .axis-hit { background: #cfebdf; color: #005d4d; }
+.sheet-scroll td[aria-current] {
+  outline: 2px solid #0b8668;
+  outline-offset: -2px;
+  background: #ddf6eb;
+  font-weight: 700;
+}
 @media (max-width: 1120px) {
   .paper-with-margin .clause-row {
     grid-template-columns: minmax(0, 1fr);

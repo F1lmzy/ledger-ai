@@ -172,15 +172,21 @@ export async function lookup(
   const versions = new Set([hint, ...docs.map((d) => d.head_version_id)]);
   for (const version of versions) {
     if (typeof version !== "string") continue;
-    const res = await fetch(
-      "/api/sources/" +
-        encodeURIComponent(version) +
-        "/spans/" +
-        encodeURIComponent(id) + (quote ? "?quote=" + encodeURIComponent(quote) : ""),
-    );
+    const path = "/api/sources/" + encodeURIComponent(version) + "/spans/" + encodeURIComponent(id);
+    const res = await fetch(path + (quote ? "?quote=" + encodeURIComponent(quote) : ""));
     if (res.status === 404) continue;
+    // Reconciling a formatted amount may not align with the literal cell text.
+    // Only show the same pinned spreadsheet span, explicitly marked as unmatched.
+    if (quote && res.status === 422) {
+      const raw = await fetch(path);
+      if (raw.ok) {
+        const detail: C.SpanDetailResponse = await raw.json();
+        if (detail.span.locator.kind === "xlsx") return { ...detail, matched: false };
+      }
+    }
     if (!res.ok) throw Error("Source unavailable (" + res.status + ")");
-    return (await res.json()) as C.SpanDetailResponse;
+    const detail: C.SpanDetailResponse = await res.json();
+    return { ...detail, matched: !!quote };
   }
   throw Error("Citation not found in the available versions.");
 }
