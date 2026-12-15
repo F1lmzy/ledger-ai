@@ -11,6 +11,7 @@ RESULTS = {
     "verify_word": "verification",
     "grid": "grid",
     "layout": "paragraphs",
+    "link": "docx",
     "probe": "capabilities",
     "index": "index", "render": "rasters", "distribution": "pdf",
     "pdf": "pdf", "docx": "docx", "workbook": "xlsx",

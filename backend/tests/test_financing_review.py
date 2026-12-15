@@ -57,7 +57,11 @@ def test_decision_reprices_pending_group_without_modifying_the_agreement():
     assert "1,950,000" not in accept_all(data) and "$[__]" in accept_all(data)
 
 
-def test_trusted_schedule_selection_rebuilds_all_cells(monkeypatch):
+import pytest
+
+
+@pytest.mark.parametrize("durable", [False, True])
+def test_trusted_schedule_selection_rebuilds_all_cells(monkeypatch, durable):
     import pytest
     from types import SimpleNamespace
     from backend.core.financing.queue import schedule_set
@@ -74,7 +78,7 @@ def test_trusted_schedule_selection_rebuilds_all_cells(monkeypatch):
     db = SimpleNamespace(
         ledgers={ledger.matter_id: ledger}, docs={d.document.id: d.document for d in docs},
         current=lambda mid: docs, reviews=[dict(decision=decision.model_dump(mode="json"))],
-        services=SimpleNamespace(workflows=None), versions={},
+        services=SimpleNamespace(workflows=durable), versions={},
         index={target.document.head_version_id: target},
     )
     staged = schedule_set(db, target, data, deal, [key])

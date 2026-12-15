@@ -89,6 +89,10 @@ def main(action):
         from backend.layout_jobs import inspect_layout
 
         result = inspect_layout(doc, data, action)
+    elif action == "link":
+        from backend.link_jobs import link_job
+
+        result = link_job(doc, data)
     elif action == "probe":
         from backend.capabilities import challenge
 

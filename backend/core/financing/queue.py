@@ -14,7 +14,7 @@ def _review(db, target, raw, terms, keys):
     ledger = db.ledgers[mid]
     return review_schedule(
         raw, target, ledger, db.current(mid), terms,
-        decisions=latest_decisions(db.reviews, ledger), changed=keys,
+        decisions=latest_decisions(db.reviews, ledger), changed=keys, isolated=bool(db.services.workflows),
     )
 
 
@@ -73,6 +73,13 @@ def compile_schedule(db, target, ps, items, before):
     ]
     from backend.core.word.links import link_comments
     from backend.core.word.oracle import accept_all, verify_roundtrip
+
+    if db.services.workflows:
+        import asyncio
+        from backend.link_jobs import linked as attach
+
+        edits[0]["schedule_tasks"] = pending.schedule.tasks
+        return asyncio.run(attach(before, review.redline, target, items)), edits
 
     linked = link_comments(before, review.redline, ps.matter_id, target, items)
     report = verify_roundtrip(before, linked, expected_text=accept_all(review.redline))
