@@ -250,7 +250,7 @@ def mixed_load(client, mid, did, span, other, other_mid, data):
     }
 
 
-def restart_after_advice(rid):
+def restart_after_advice(rid, boundary="advised"):
     # Separate worker processes, using the same step entry point as Temporal.
     script = """
 import asyncio, sys
@@ -258,15 +258,31 @@ from uuid import UUID
 from backend.workflows import jobs
 
 async def pause(stage):
-    if stage == 'advised' and sys.argv[2] == 'pause':
+    if stage == sys.argv[2]:
         print('saved', flush=True)
         await asyncio.sleep(120)
 
+original = jobs.word_section
+
+async def journal(*args):
+    result = await original(*args)
+    await pause('researched')
+    return result
+
+if sys.argv[2] == 'reuse':
+    from backend.core.agent import tasks
+
+    def forbid(*args):
+        raise AssertionError('Accepted task ran again')
+
+    tasks.task = forbid
+
+jobs.word_section = journal
 jobs.barrier = pause
 assert not asyncio.run(jobs.advance(UUID(sys.argv[1]), 0))
 """
     args = [sys.executable, "-c", script, rid]
-    with subprocess.Popen([*args, "pause"], stdout=subprocess.PIPE) as worker:
+    with subprocess.Popen([*args, boundary], stdout=subprocess.PIPE) as worker:
         try:
             import select
 
@@ -278,8 +294,34 @@ assert not asyncio.run(jobs.advance(UUID(sys.argv[1]), 0))
     check = "SELECT attempt,result FROM inference_calls WHERE run_id=%s"
     saved = sql(check, (rid,))
     assert len(saved) == 1 and saved[0][1]["answer"]
-    subprocess.run([*args, "resume"], check=True, timeout=60)
+    resume = "resume"
+    if boundary == "researched":
+        sections, = sql("SELECT plan->'word_sections' FROM run_snapshots WHERE run_id=%s", (rid,))
+        result, = sections[0].values()
+        assert "proposal" in result
+        resume = "reuse"
+    subprocess.run([*args, resume], check=True, timeout=60)
     assert sql(check, (rid,)) == saved
+
+
+def recovered_word_task(client):
+    from backend.core.word.oracle import accept_all, reject_agent_only
+    from backend.workflows.jobs import advance
+    from evals.lifecycle import word
+
+    mid = create(client, "Research recovery")
+    original = word("Escrow period: [term].")
+    did = upload(client, mid, original)["id"]
+    upload(client, mid, word("Escrow period: 19 months."), "source_docx")
+    rid = queue(client, mid, did, "full", instruction="Fill the escrow period.")
+    restart_after_advice(rid, "researched")
+    assert asyncio.run(advance(UUID(rid), 1))
+    assert asyncio.run(advance(UUID(rid), 1))
+    history = client.get(f"/api/documents/{did}/history").raise_for_status().json()
+    assert len(history["versions"]) == 2
+    after = client.get("/api/download/" + history["head"]).raise_for_status().content
+    assert accept_all(after) == "Escrow period: 19 months."
+    assert reject_agent_only(after) == accept_all(original)
 
 
 def scenario(root, pg):
@@ -579,6 +621,7 @@ def scenario(root, pg):
     assert not asyncio.run(store.exists(orphan.sha256))
     assert birch.get("/api/download/" + shared["head_version_id"]).content == data
     assert partner.get("/api/download/" + vid).status_code == 404
+    recovered_word_task(partner)
     print(
         json.dumps(
             {
