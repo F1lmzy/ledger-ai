@@ -1,20 +1,50 @@
 import { useState } from "react";
 import type * as C from "../../packages/contracts/ts/contracts";
 import { api } from "./api";
-import { InlineCustomInfo, InlineIssueBox, extractUnfilledBlanks, type ApplyInstruction } from "./InlineBlocker";
+import { InlineCustomInfo, InlineIssueBox, extractUnfilledBlanks, type BlankField, type ApplyInstruction } from "./InlineBlocker";
 import { IssueActions, type ProposalSet } from "./IssueActions";
 
 type Jump = (id: string, quote?: string, version?: string) => void;
 
 // Parse the projection as data. Never mount arbitrary document HTML.
-function Redline({ clause }: { clause: C.ClauseReviewItem }) {
-  if (!clause.raw_html) return <><del>{clause.rejected_text}</del> <ins>{clause.accepted_text}</ins></>;
-  const nodes = new DOMParser().parseFromString(clause.raw_html, "text/html").body.childNodes;
-  return <>{Array.from(nodes).map((node, i) => {
+function Redline({ clause, approved, fields }: {
+  clause: C.ClauseReviewItem; approved: boolean; fields: BlankField[];
+}) {
+  const render = (text: string, offset = 0) => {
+    const parts: React.ReactNode[] = [];
+    let cursor = 0;
+    fields.forEach((field, i) => {
+      const pos = field.start - offset;
+      if (pos < cursor || !text.startsWith(field.raw, pos)) return;
+      const id = clause.anchor.id + "-" + field.id;
+      parts.push(text.slice(cursor, pos), (
+        <button className="term-link" key={id} title={field.label}
+          aria-label={`Go to blank ${i + 1}: ${field.label}`}
+          onClick={() => document.getElementById(id)?.focus()}>{i + 1}<span className="sr-only">{field.raw}</span></button>
+      ));
+      cursor = pos + field.raw.length;
+    });
+    return [...parts, text.slice(cursor)];
+  };
+  if (clause.accepted_text === clause.rejected_text) return <>{render(clause.accepted_text)}</>;
+  const nodes = clause.raw_html
+    ? Array.from(new DOMParser().parseFromString(clause.raw_html, "text/html").body.childNodes)
+    : [];
+  const projected = nodes.filter(n => n.nodeName !== "DEL").map(n => n.textContent).join("");
+  if (!nodes.length || projected !== clause.accepted_text) {
+    if (approved && !clause.has_prior_revisions) return <>{render(clause.accepted_text)}</>;
+    return <><del>{clause.rejected_text}</del> <ins>{render(clause.accepted_text)}</ins></>;
+  }
+  let offset = 0;
+  return <>{nodes.map((node, i) => {
     const author = node instanceof Element ? node.getAttribute("data-author") ?? "" : "";
-    if (node.nodeName === "INS") return <ins key={i} title={author}>{node.textContent}</ins>;
-    if (node.nodeName === "DEL") return <del key={i} title={author}>{node.textContent}</del>;
-    return node.textContent;
+    const text = node.textContent ?? "";
+    const hide = approved && author === "ledger-ai";
+    if (node.nodeName === "DEL") return hide ? null : <del key={i} title={author}>{text}</del>;
+    const content = render(text, offset);
+    offset += text.length;
+    if (node.nodeName !== "INS") return content;
+    return hide ? <mark key={i}>{content}</mark> : <ins key={i} title={author}>{content}</ins>;
   })}</>;
 }
 
@@ -808,49 +838,11 @@ export function Paper({
                 {c.has_agent_revisions && " · Agent revisions"}
               </small>
               <p className="whitespace-pre-wrap">
-                {c.accepted_text !== c.rejected_text ? (
-                  <Redline clause={c} />
-                ) : (
-                  c.accepted_text
-                )}
-                {c.cited_span_ids.map((s, n) => {
-                  const refs = structuredRefs.filter((ref) => ref.span_id === s);
-                  if (!refs.length) {
-                    const marker = "” [" + s + "]";
-                    const cited = c.comments
-                      .map((m) => String(m.text))
-                      .find((text) => text.includes(marker));
-                    const passage = cited?.split(marker)[0].split(": “").at(-1);
-                    return (
-                      <button
-                        className="link"
-                        key={s}
-                        title={passage}
-                        onClick={() => jump(s, passage)}
-                      >
-                        {" "}
-                        [{n + 1}]
-                      </button>
-                    );
-                  }
-                  return refs
-                    .filter(
-                      (r, i) =>
-                        refs.findIndex((x) => x.verbatim_quote === r.verbatim_quote) === i,
-                    )
-                    .map((r, i) => (
-                      <button
-                        className="link"
-                        key={s + i}
-                        title={(r.filename || "Source") + ": " + r.verbatim_quote}
-                        onClick={() => jump(s, r.verbatim_quote, r.version)}
-                      >
-                        {" "}
-                        [{n + 1}
-                        {i ? "." + (i + 1) : ""}]
-                      </button>
-                    ));
-                })}
+                <Redline clause={c} approved={false}
+                  fields={onApplyInstruction && (hasOpenComment || matchedIssues.length) ? extractUnfilledBlanks(c.accepted_text) : []} />
+                {c.cited_span_ids.filter(s => !structuredRefs.some(r => r.span_id === s)).map((s, i) => (
+                  <button className="link" key={s} onClick={() => jump(s)}> [{i + 1}]</button>
+                ))}
               </p>
             </div>
 

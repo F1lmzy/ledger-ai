@@ -324,6 +324,23 @@ header {
   background: #edf7f3;
   box-shadow: 0 0 0 1px #b5ded0;
 }
+.approved-marker, .term-link {
+  display: inline-flex;
+  vertical-align: middle;
+  font: 600 12px/1 system-ui;
+  margin: 0 .15rem;
+  border: 0;
+  border-radius: 4px;
+  padding: .18rem;
+  min-width: 1.65rem;
+  min-height: 1.5rem;
+}
+.approved-marker { color: var(--green); background: transparent; }
+@media (hover: hover) {
+  .clause-approved:not(:hover):not(:focus-within) .approved-marker { opacity: 0; }
+}
+.term-link { background: #fff1cc; color: #905510; border-bottom: 1px solid #d18a1f; }
+.term-link:hover { background: #fbe3a4; color: #5d3b0d; }
 .clause-margin {
   display: flex;
   flex-direction: column;
