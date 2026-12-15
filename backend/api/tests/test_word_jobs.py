@@ -12,6 +12,15 @@ def target():
     return item, data
 
 
+def test_layout():
+    from backend.layout_jobs import layout
+
+    item, data = target()
+    assert asyncio.run(layout(data, item)) == [
+        {"section": item.clauses[0].anchor.section_path, "cell": None, "protected": []}
+    ]
+
+
 def test_counsel_patch():
     item, data = target()
     q = proposal(item.clauses[0], "marker", "amendment")

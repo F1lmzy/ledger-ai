@@ -85,6 +85,10 @@ def main(action):
         from backend.word_jobs import verify_job
 
         result = verify_job(data)
+    elif action in {"layout", "grid"}:
+        from backend.layout_jobs import inspect_layout
+
+        result = inspect_layout(doc, data, action)
     elif action == "probe":
         from backend.capabilities import challenge
 

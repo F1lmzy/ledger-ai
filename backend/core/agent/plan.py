@@ -366,8 +366,9 @@ class Plan:
                     note += "".join("\n" + source for source in self.references(f))
         self.notes[i].append((title, note, NOTE_KEYS.get(title, [])))
 
-    def inventory(self, data=None, revisit_anchors=None):
-        layout = list(structure(data, self.target)) if data else None
+    def inventory(self, data=None, revisit_anchors=None, *, layout=None):
+        if data:
+            layout = list(structure(data, self.target))
         for i, c in enumerate(self.target.clauses):
             text = c.accepted_text
             if not text:
