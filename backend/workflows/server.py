@@ -4,7 +4,7 @@ import asyncio
 import hmac
 import os
 import time
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
@@ -21,6 +21,7 @@ validate_environment()
 
 app = load(os.environ["API_APP"]) if os.getenv("API_APP") else FastAPI()
 store = blob_store()
+_boot = uuid4().hex
 
 
 @app.exception_handler(EditConflict)
@@ -64,6 +65,7 @@ async def health():
         challenge = await ready()
 
     return {
+        "boot": _boot if os.getenv("EXPECTED_PROJECT") else None,
         "isolation": challenge if os.getenv("EXPECTED_PROJECT") else None,
         "processing": capacity.active,
         "processing_peak": capacity.peak,

@@ -2,7 +2,7 @@
 import asyncio
 import re
 from contextlib import ExitStack
-from time import monotonic
+from time import monotonic, sleep
 from uuid import UUID
 
 import httpx
@@ -98,6 +98,19 @@ def isolation(health):
     return [left, right]
 
 
+def cold_wake(client):
+    before = client.get("/_health").raise_for_status().json()
+    isolation(before)
+    # Start just after the ten-minute cron. A warm hit is not a wake.
+    sleep(330)
+    start = monotonic()
+    health = client.get("/_health").raise_for_status().json()
+    latency = round(monotonic() - start, 2)
+    assert before["boot"] and health["boot"] and before["boot"] != health["boot"]
+    assert health["durable"] and not health["editor_callback"]
+    return latency, isolation(health)
+
+
 def hosted_suite(env):
     origin = env["PUBLIC_URL"]
     with ExitStack() as stack:
@@ -106,12 +119,8 @@ def hosted_suite(env):
                                 cookies={"CF_Authorization": env[k.upper() + "_SESSION"]}))
             for k in ROLES
         ]
-        start = monotonic()
-        health = clients[0].get("/_health").raise_for_status().json()
-        assert health["durable"] and not health["editor_callback"]
-        latency = round(monotonic() - start, 2)
-        challenge = isolation(health)
-        print("First health seconds:", latency)
+        latency, challenge = cold_wake(clients[0])
+        print("Cold health seconds:", latency)
         root = clients[0].get("/").raise_for_status()
         assert root.headers["content-type"].startswith("text/html")
         plan = smoke(clients, True)
@@ -121,7 +130,7 @@ def hosted_suite(env):
                 assert service.post("/_internal/start", json=plan, headers=auth).status_code == 202
         print("PASS: noninteractive idempotent dispatch")
         receipt = product(clients, True)
-        return dict(isolation=challenge, first_health_seconds=latency, receipt=receipt,
+        return dict(isolation=challenge, cold_health_seconds=latency, receipt=receipt,
                     workflow=plan["id"] + "-0")
 
 

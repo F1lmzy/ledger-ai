@@ -65,6 +65,22 @@ def test_isolation_evidence():
             isolation(dict(isolation=[row, {**row, **change}]))
 
 
+def test_cold_wake_requires_new_process(monkeypatch):
+    from unittest.mock import Mock
+    from evals import staging
+
+    monkeypatch.setattr(staging, "sleep", lambda _: None)
+    monkeypatch.setattr(staging, "isolation", lambda _: "checked")
+    client = Mock()
+    read = client.get.return_value.raise_for_status.return_value.json
+    warm = dict(boot="first", durable=True, editor_callback=False)
+    read.return_value = warm
+    with pytest.raises(AssertionError):
+        staging.cold_wake(client)
+    read.side_effect = [warm, dict(warm, boot="second")]
+    assert staging.cold_wake(client)[1] == "checked"
+
+
 def test_partial_approval():
     from backend.catalog import capabilities
 
