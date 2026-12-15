@@ -354,10 +354,12 @@ class Plan:
 
     def instruction(self, i, text, slots):
         title, note = unresolved(text, slots)
+        cited_keys = []
         window = self.facts.get("additional_closing_days")
         if (window and window.status == "conflicting"
                 and re.search(r"additional closings?|closing window", text, re.I)):
             title = "Closing window conflict"
+            cited_keys.append(window.fact_key)
             note = "Reconcile the competing periods.\n" + "\n".join(self.references(window))
         if title == "Conversion":
             for f in self.facts.values():
@@ -367,8 +369,9 @@ class Plan:
                         + " vs ".join(f.metadata_json["values"])
                         + "."
                     )
+                    cited_keys.append(f.fact_key)
                     note += "".join("\n" + source for source in self.references(f))
-        self.notes[i].append((title, note, NOTE_KEYS.get(title, [])))
+        self.notes[i].append((title, note, [*NOTE_KEYS.get(title, []), *cited_keys]))
 
     def inventory(self, data=None, revisit_anchors=None, *, layout=None):
         if data:
