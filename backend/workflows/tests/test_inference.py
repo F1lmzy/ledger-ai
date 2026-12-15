@@ -1,9 +1,13 @@
+import os
 from dataclasses import asdict
 from uuid import uuid4
 
 import pytest
+from fastapi import HTTPException
 
-from backend.workflows.policy import Policy, intent, pinned
+from backend.workflows.runner import connect
+
+from backend.workflows.policy import Policy, intent, pinned, resolve
 
 
 def test_legacy_offline_identity():
@@ -21,3 +25,26 @@ def test_idempotency_includes_authorization(key):
     original = dict(request=dict(target_document_id=uuid4()), policy=asdict(Policy()))
     changed = dict(original, policy={**original["policy"], key: 2})
     assert intent(original) != intent(changed)
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(not os.getenv("TEST_DATABASE_URL"), reason="Needs PostgreSQL")
+async def test_firm_policy(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", os.environ["TEST_DATABASE_URL"])
+    a, b = uuid4().hex, uuid4().hex
+    async with connect() as conn:
+        with pytest.raises(HTTPException):
+            await resolve(conn, a)
+        await conn.execute("INSERT INTO organizations(org) VALUES (%s),(%s)", (a, b))
+        await conn.execute("UPDATE organizations SET provider='remote' WHERE org=%s", (a,))
+        allowed = await resolve(conn, a)
+        assert allowed.text == "remote" and allowed.ocr == "replay"
+        assert (await resolve(conn, b)).text == "replay"
+        await conn.execute(
+            "UPDATE organizations SET provider='offline',ocr_provider='private' WHERE org=%s",
+            (a,),
+        )
+        revoked = await resolve(conn, a)
+        assert revoked.revision > allowed.revision
+        assert revoked.text == "replay" and revoked.ocr == "private"
+        await conn.rollback()
