@@ -1,0 +1,53 @@
+"""Review whole source regions, including names we cannot reliably classify."""
+
+import json
+from hashlib import sha256
+
+from backend.core.evidence import align_quote
+
+
+def binding(item, span):
+    loc = span.locator
+    if not getattr(loc, "crop_blob_sha256", None):
+        return None
+    page = next((p for p in item.inventory.get("pages", []) if p["page"] == loc.page), {})
+    if not page.get("image_sha256") or not page.get("doclang_sha256"):
+        return None
+    return dict(
+        version=str(span.version_id), span=str(span.id), text=span.text_hash,
+        raster=page["image_sha256"], transcript=page["doclang_sha256"],
+        region=loc.model_dump(mode="json"),
+    )
+
+
+def fingerprint(pin):
+    return sha256(json.dumps(pin, sort_keys=True).encode()).hexdigest()
+
+
+def latest(reviews):
+    return {r["reading"]["span"]: r for r in reviews if "reading" in r}
+
+
+def reading(item, span, decisions, quote=None):
+    pin = binding(item, span)
+    if not pin:
+        return None
+    prior = decisions.get(str(span.id), {})
+    if prior.get("reading") != pin:
+        prior = {}
+    match = "unchecked"
+    if quote is not None:
+        match = "matched" if align_quote(span.text, quote) else "mismatch"
+    return dict(
+        fingerprint=fingerprint(pin), quote=match, confidence=span.confidence,
+        human=prior.get("action", "pending"), correction=prior.get("correction"),
+        actor=prior.get("actor"), at=prior.get("at"),
+    )
+
+
+def project(item, decisions):
+    for span in item.spans:
+        if not getattr(span.locator, "crop_blob_sha256", None):
+            continue
+        status = reading(item, span, decisions)
+        span.verified_against_image = bool(status and status["human"] == "confirmed")

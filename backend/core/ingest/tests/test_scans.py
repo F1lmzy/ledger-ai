@@ -119,6 +119,36 @@ async def test_isolated_parse(tmp_path):
         assert crop.convert("L").getextrema() == (0, 255)
 
 
+@pytest.mark.asyncio
+async def test_reading_provenance():
+    from backend.core.ingest import GraniteOcrClient, ingest_document
+    from backend.core.readings import binding, latest, project, reading
+
+    data = mixed()
+    digest = sha256(render_page(data, 2).image_png_bytes).hexdigest()
+    item = await ingest_document(data, filename="mixed.pdf", version_id=uuid4(),
+                                 ocr_client=GraniteOcrClient("replay", fixtures={digest: transcript()}))
+    span = next(s for s in item.spans if s.text == "$18,250")
+    pin = binding(item, span)
+    assert reading(item, span, {}, "$18,250")["quote"] == "matched"
+    assert reading(item, span, {}, "$18,520")["quote"] == "mismatch"
+    assert reading(item, span, {})["human"] == "pending"
+    confirmed = dict(action="confirmed", actor=str(uuid4()), reading=pin)
+    decisions = latest([confirmed])
+    project(item, decisions)
+    assert span.verified_against_image
+    for key in ("image_sha256", "doclang_sha256"):
+        page = item.inventory["pages"][1]
+        original = page[key]
+        page[key] = "f" * 64
+        project(item, decisions)
+        assert not span.verified_against_image
+        page[key] = original
+    dispute = dict(confirmed, action="disputed", correction="$18,520")
+    status = reading(item, span, latest([confirmed, dispute]))
+    assert status["correction"] == "$18,520" and span.text == "$18,250"
+
+
 def test_render_protocol(tmp_path):
     data = mixed()
     asyncio.run(execute(tmp_path, record(data), data, "render"))
