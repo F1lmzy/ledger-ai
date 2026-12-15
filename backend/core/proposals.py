@@ -17,6 +17,7 @@ from backend.core.agent.plan import SLOT, key_for
 from backend.core.decisions import evidence_fingerprint, latest_decisions
 from backend.core.dependencies import ImpactReport, compute_impact
 from backend.core.effective import EffectiveFact, derive_effective_facts
+from backend.core.financing.models import FinancingInputs
 
 DAYS_RE = re.compile(r"\b(?:(?:ninety|sixty|thirty|one hundred(?: and)? twenty)\s*\(\d+\)|\d+)\s*-?\s*days?\b", re.I)
 HUMAN_ORIGINS = {"counsel", "onlyoffice", "promote", "reconcile"}
@@ -71,6 +72,8 @@ class ProposalItem(BaseModel):
 class ProposalSet(BaseModel):
     model_config = ConfigDict(extra="forbid")
     schema_version: Literal[1] = 1
+    schedule_terms: FinancingInputs | None = None
+    schedule_fingerprint: str | None = None
     proposal_set_id: UUID
     matter_id: UUID
     document_id: UUID

@@ -26,7 +26,7 @@ def selected(ps, events):
             i.fact_key for i in ps.items
             if group(i.fact_key) == "financing" and str(i.item_id) not in accepted
         ]
-        if missing or "exhibit_a" in ps.impact.affected_facts:
+        if missing or (not ps.schedule_terms and "exhibit_a" in ps.impact.affected_facts):
             raise ValueError("Review financing together, including Exhibit A: " + ", ".join(missing))
     return items
 
@@ -100,6 +100,10 @@ def compile_selection(db, run, ps, events, before):
 
     target = db.index[ps.base_version_id]
     items = selected(ps, events)
+    if ps.schedule_terms:
+        from backend.core.financing.queue import compile_schedule
+
+        return compile_schedule(db, target, ps, items, before)
     expected = validate_base(target, ps, items)
     agent = db.services.agent_factory(db, run)
     agent.ledger = db.ledgers[ps.matter_id]

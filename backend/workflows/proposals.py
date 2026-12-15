@@ -152,6 +152,15 @@ async def resume_pending_proposal(store, proposal_set_id: UUID) -> ProposalSet:
             await access.delegated(conn, row["grant_id"], row["matter_id"], "worker")
         prior = ProposalSet.model_validate(row["payload_json"])
         db = await store.workspace(mid=row["matter_id"], heads=True)
+        if prior.schedule_terms:
+            from backend.core.financing.queue import schedule_set
+
+            target = db.index[db.docs[prior.document_id].head_version_id]
+            raw = await db.read(db.versions[target.document.head_version_id])
+            candidate = schedule_set(db, target, raw, prior.schedule_terms, prior.impact.seed_fact_keys)
+            if candidate.proposal_set_id != proposal_set_id:
+                raise HTTPException(409, "Exhibit A changed during recovery.")
+            return await finalize_proposal(db, proposal_set_id, prior)
         rebuilt = build_proposal_preview(
             db, row["matter_id"], row["document_id"],
             issue_id=row["issue_id"], fact_keys=prior.impact.seed_fact_keys,

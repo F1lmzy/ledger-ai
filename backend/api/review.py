@@ -178,6 +178,8 @@ def review_routes(app, load, durable, store):
         last = next((e for e in reversed(events) if e["item"] == key), None)
         if not item or item.status != "ready" or not last or last["action"] != "request-alternative":
             raise HTTPException(409, "Request an alternative on a ready change first.")
+        if ps.schedule_terms:
+            raise HTTPException(409, "Recompute the complete schedule instead.")
         if body.wording in (item.old_value, item.proposed_value):
             raise HTTPException(422, "Enter different wording.")
 

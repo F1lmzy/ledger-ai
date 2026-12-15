@@ -113,7 +113,7 @@ def proposal_routes(app, store):
                 p for p in db.proposals.values()
                 if p.matter_id == mid and p.status in ("READY", "STALE")
             ]
-        return {"proposals": [with_staleness(db, p)[0].model_dump(mode="json") for p in raw]}
+        return {"proposals": [with_staleness(db, p)[0].model_dump(mode="json", exclude={"schedule_terms"}) for p in raw]}
 
     async def load(pid: UUID):
         if durable:
@@ -143,4 +143,4 @@ def proposal_routes(app, store):
         db, checked = await load(pid)
         if require_fresh and checked.stale:
             raise HTTPException(409, stale_detail(checked, with_staleness(db, checked)[1]))
-        return checked.model_dump(mode="json")
+        return checked.model_dump(mode="json", exclude={"schedule_terms"})

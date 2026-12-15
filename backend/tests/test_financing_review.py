@@ -55,3 +55,35 @@ def test_decision_reprices_pending_group_without_modifying_the_agreement():
     assert fact.normalized_value is None and deal.convertibles[0].principal.value == 1000000
     assert target.document.head_version_id == original
     assert "1,950,000" not in accept_all(data) and "$[__]" in accept_all(data)
+
+
+def test_trusted_schedule_selection_rebuilds_all_cells():
+    import pytest
+    from types import SimpleNamespace
+    from backend.core.financing.queue import schedule_set
+    from backend.core.proposals import ProposalSet
+    from backend.core.selection import compile_selection
+
+    data, target, ledger, docs, deal, key = closing()
+    fact = next(f for f in ledger.facts if f.fact_key == key)
+    issue = next(i for i in ledger.issues if i.fact_id == fact.id)
+    span = next(d for d in docs if d.document.filename == "SAFE_Boreal_Angels.pdf").spans[0]
+    chosen = ChosenEvidence(span_id=span.id, version_id=span.version_id, quote=span.text)
+    decision = _decision(issue.id, fact.id, value="1000000", ev=[chosen])
+    decision.fact_key = key
+    db = SimpleNamespace(
+        ledgers={ledger.matter_id: ledger}, docs={d.document.id: d.document for d in docs},
+        current=lambda mid: docs, reviews=[dict(decision=decision.model_dump(mode="json"))],
+        services=SimpleNamespace(workflows=None), versions={},
+        index={target.document.head_version_id: target},
+    )
+    staged = schedule_set(db, target, data, deal, [key])
+    ps = ProposalSet.model_validate_json(staged.model_dump_json())
+    votes = [dict(item=str(i.item_id), action="accept") for i in ps.items]
+    with pytest.raises(ValueError, match="together"):
+        compile_selection(db, None, ps, votes[:-1], data)
+    result, edits = compile_selection(db, None, ps, votes, data)
+    assert "1,950,000" in accept_all(result) and len(edits) == len(votes)
+    ps.schedule_fingerprint = "changed"
+    with pytest.raises(ValueError, match="Exhibit A changed"):
+        compile_selection(db, None, ps, votes, data)
