@@ -47,7 +47,7 @@ async def process(plan, instruction, policy, checkpoint, provider_factory=local_
     if re.search(r"\b(do not|never|except|only|exclude|without)\b", instruction, re.I):
         return
     slots = [r for r in plan.rows if r.get("kind") in ("slot", "optional")
-             and "$" in r["context"] and not r.get("candidate")]
+             and "$" in r["context"]]
     for row in slots[:12]:
         key = json.dumps([instruction, row["section"], row["anchor"], row["offset"]])
 

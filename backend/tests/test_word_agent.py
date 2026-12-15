@@ -67,6 +67,8 @@ def replay(matter, template, source, responses):
     agent.assumptions = {}
     plan = Plan(agent, target)
     plan.inventory()
+    # Exercise the planner independently, even if a rule already solved the slot.
+    plan.pending.clear()
     provider = ReplayProvider([*responses(target.clauses[0].anchor.id, span), {}])
     before = set(agent.state.versions)
 
@@ -195,3 +197,14 @@ def test_audit_only_keeps_head(matter):
     run = client.get("/api/runs/" + response.json()["run"]["id"]).json()["run"]
     assert run["status"] == "COMPLETED"
     assert set(db.versions) == before
+
+
+def test_offline_binding_has_retrievable_source(matter):
+    agent, target, span = arrange(matter, "Elm shall wire $[payment].", "Elm investment: $75.")
+    agent.assumptions = {}
+    plan = Plan(agent, target)
+    plan.inventory()
+    q, _, row = plan.pending[0]
+    assert q.replacement_text == "75"
+    assert row["fact"] == "subscription_cash"
+    assert agent.citation(q.citations[0])["url"].endswith(str(span.id))

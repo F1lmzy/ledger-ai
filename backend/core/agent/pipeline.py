@@ -189,6 +189,8 @@ class Pipeline(DraftingAgent):
                 if getattr(q, "is_assumption", False):
                     row["disposition"] = "EXPLICIT_ASSUMPTION"
                 row["replacement"] = q.replacement_text
+                if "candidate" in row:
+                    row["candidate"]["disposition"] = row["disposition"]
                 edits.append(
                     dict(
                         **row,

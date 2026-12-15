@@ -6,6 +6,7 @@ from decimal import Decimal
 
 from .candidate import Candidate
 from .structure import annotate, structure
+from .subscription import binding_for
 from backend.core.word.batch import EmptyCell
 from packages.contracts import tools as t
 
@@ -250,6 +251,8 @@ class Plan:
         key = key_for(text, m)
         if key and key in self.facts:
             return key, self.get(key)
+        if not key and (binding := binding_for(self.agent, text, m)):
+            return binding
         if not key and MATERIAL.search(m[0]) and "security" not in self.facts:
             if result := self.agent.literal(text, m):
                 return "literal", result

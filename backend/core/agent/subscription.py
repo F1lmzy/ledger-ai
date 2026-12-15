@@ -23,6 +23,19 @@ def unique(agent, pattern):
         return next(iter(matches.items()))
 
 
+def binding_for(agent, text, match):
+    before = text[:match.start()].strip()
+    after = text[match.end():].strip()
+    if not re.fullmatch(r"\[[\w -]{0,40}\]", match[0]):
+        return
+    if re.fullmatch(r"(?i:subscriber|purchaser):", before) and after in ("", "."):
+        if party := unique(agent, PARTY):
+            return "subscriber", (party[0][0], [party[1]])
+    if re.fullmatch(r"(?:in (?:preferred |common )?(?:shares|units))?\.?", after, re.I):
+        if payment := cash(agent, before):
+            return "subscription_cash", payment
+
+
 def cash(agent, before):
     binding = unique(agent, CASH)
     if not binding:
