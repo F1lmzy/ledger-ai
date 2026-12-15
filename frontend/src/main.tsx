@@ -318,7 +318,7 @@ function Workspace({ mid }: { mid: string }) {
   const version = pinned || document?.head_version_id;
   const [review, setReview] = useState<C.DocumentReviewResponse>();
   const [office, setOffice] = useState<OfficeSession>();
-  const [source, setSource] = useState<C.SpanDetailResponse>();
+  const [source, setSource] = useState<C.SpanDetailResponse & { matched: boolean }>();
   const [output, setOutput] = useState<C.ExportDocumentResponse>();
   const initialTab = params.get("tab");
   const [tab, setTab] = useState<Tab>(
@@ -476,7 +476,7 @@ function Workspace({ mid }: { mid: string }) {
     setError("");
     lookup(span, docs, versionHint ?? hint, quote)
       .then((detail) => {
-        if (token === request.current) setSource(detail);
+        if (token === request.current) setSource({ ...detail, matched: !!quote });
       })
       .catch((err) => {
         if (token === request.current) {
@@ -759,7 +759,7 @@ function Workspace({ mid }: { mid: string }) {
             key={tab + focus + (source?.span.id ?? "")}
           >
             {tab === "Citation" &&
-              (source ? <Source detail={source} /> : <p>Locating evidence…</p>)}
+              (source ? <Source detail={source} refresh={refresh} /> : <p>Locating evidence…</p>)}
             {tab === "Integrity" && ledger && (
               <>
                 <h2>Deal integrity</h2>

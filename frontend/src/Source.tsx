@@ -3,6 +3,7 @@ import type {
   PdfSpanLocator,
   SpanDetailResponse,
 } from "../../packages/contracts/ts/contracts";
+import { api } from "./api";
 import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
 function Page({
@@ -73,7 +74,75 @@ function Page({
   );
 }
 
-export function Source({ detail }: { detail: SpanDetailResponse }) {
+type Reading = {
+  human: "pending" | "confirmed" | "disputed";
+  writable: boolean;
+  correction?: string;
+  fingerprint: string;
+  at?: string;
+};
+
+type Props = {
+  detail: SpanDetailResponse & { matched: boolean };
+  refresh: () => void;
+};
+
+function Inspect({ detail, refresh }: Props) {
+  const { span, crop_image_url: crop } = detail;
+  const path = `sources/${span.version_id}/spans/${span.id}/reading`;
+  const [state, setState] = useState<Reading>();
+  const [correction, setCorrection] = useState("");
+  const [error, setError] = useState("");
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    api<Reading>(path, undefined, ctrl.signal).then(setState).catch(() => {
+      if (!ctrl.signal.aborted) setError("Image review unavailable.");
+    });
+    return () => ctrl.abort();
+  }, [path]);
+
+  async function save(action: Reading["human"]) {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api<Reading>(path, {
+        fingerprint: state?.fingerprint, previous: state?.at, action,
+        correction: action === "disputed" ? correction.trim() || null : null,
+      });
+      setState(result);
+      setCorrection("");
+      refresh();
+    } catch (err) {
+      setError(String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <article>
+      <img src={crop!} alt="Scanned evidence crop" onLoad={() => setReady(true)}
+        onError={() => setError("Crop unavailable. Open the original.")} />
+      <small>OCR confidence: {span.confidence ?? "not supplied"} · Quote: {detail.matched ? "matched" : "unchecked"}</small>
+      {state && <p role="status">Image reading: {state.human}</p>}
+      {state?.correction && <p>Suggested correction: {state.correction}</p>}
+      {error && <p role="alert">{error}</p>}
+      {state?.writable && ready && (
+        <fieldset disabled={busy}>
+          <label>Suggested correction (optional)
+            <input maxLength={1000} value={correction} onChange={(e) => setCorrection(e.target.value)} />
+          </label>
+          <button disabled={!!correction.trim()} onClick={() => save("confirmed")}>Confirm transcript</button>
+          <button onClick={() => save("disputed")}>Dispute reading</button>
+        </fieldset>
+      )}
+    </article>
+  );
+}
+
+export function Source({ detail, refresh }: Props) {
   const { span, source_download_url: url, crop_image_url: crop } = detail;
   const l = span.locator;
   return (
@@ -98,9 +167,7 @@ export function Source({ detail }: { detail: SpanDetailResponse }) {
       )}
       {l.kind === "pdf" && (
         <>
-          {(crop ||
-            span.kind.includes("ocr") ||
-            span.verified_against_image) && (
+          {!crop && (span.kind.includes("ocr") || span.verified_against_image) && (
             <p>
               <small>
                 {span.verified_against_image
@@ -109,7 +176,7 @@ export function Source({ detail }: { detail: SpanDetailResponse }) {
               </small>
             </p>
           )}
-          {crop && <img src={crop} alt="Scanned evidence crop" />}
+          {crop && <Inspect key={span.id} detail={detail} refresh={refresh} />}
           {url ? (
             Array.from(new Set([l.page, ...l.bboxes.map((b) => b.page)])).map(
               (n) => <Page key={n} num={n} locator={l} url={url} />,

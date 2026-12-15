@@ -177,7 +177,13 @@ export function Issues({
                   Source {n + 1} ↗
                 </button>
               ))}
-            {["OPEN", "DEFERRED"].includes(i.state) ? (
+            {typeof i.resolution_json.reading === "string" ? (
+              <button onClick={() => jump(
+                String(i.resolution_json.reading), undefined, String(i.resolution_json.version)
+              )}>
+                Inspect crop
+              </button>
+            ) : ["OPEN", "DEFERRED"].includes(i.state) ? (
               <Decision issue={i} resolve={resolve} busy={busy} />
             ) : (
               <p>{String(i.resolution_json.resolution_note ?? "")}</p>
