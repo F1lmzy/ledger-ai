@@ -65,6 +65,14 @@ def test_review(durable, simulated):
     span = next(s for s in item.spans if s.text == "$18,250")
     path = f"/api/sources/{vid}/spans/{span.id}"
     url = path + "/reading"
+
+    def pending():
+        ledger = durable.get(f"/api/matters/{mid}/ledger").json()
+        return [i for i in ledger["issues"] if i["resolution_json"].get("reading") == str(span.id)]
+
+    finding, = pending()
+    bypass = durable.post(f"/api/issues/{finding['id']}/resolve", json={"resolution_note": "skip"})
+    assert bypass.status_code == 409
     viewer = client("viewer")
     assign(durable, mid, viewer.get("/api/me").json()["principal"], "viewer")
     status = viewer.get(url, params={"quote": span.text}).json()
@@ -72,12 +80,14 @@ def test_review(durable, simulated):
     decision = dict(action="confirmed", fingerprint=status["fingerprint"])
     assert viewer.post(url, json=decision).status_code == 403
     saved = durable.post(url, json=decision).raise_for_status().json()
+    assert not pending()
     assert saved["actor"] == durable.get("/api/me").json()["principal"]
     assert client().get(path).json()["span"]["verified_against_image"]
     assert durable.post(url, json=decision).status_code == 409
     decision.update(action="disputed", previous=saved["at"], correction="$18,520")
     durable.post(url, json=decision).raise_for_status()
     assert client().get(url).json()["correction"] == "$18,520"
+    assert "disputed" in pending()[0]["description"]
     original = client().get(path).json()["span"]
     assert original["text"] == span.text and not original["verified_against_image"]
 

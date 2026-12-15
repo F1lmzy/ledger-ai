@@ -1,6 +1,7 @@
 """Review whole source regions, including names we cannot reliably classify."""
 
 import json
+from dataclasses import replace
 from hashlib import sha256
 
 from backend.core.evidence import align_quote
@@ -51,3 +52,28 @@ def project(item, decisions):
             continue
         status = reading(item, span, decisions)
         span.verified_against_image = bool(status and status["human"] == "confirmed")
+
+
+def eligible(item):
+    """Unconfirmed image text remains navigable but not a drafting input."""
+    return replace(item, spans=[
+        s for s in item.spans
+        if not getattr(s.locator, "crop_blob_sha256", None) or s.verified_against_image
+    ])
+
+
+def review_items(ledger, items, reviews):
+    from backend.core.ledger import issue
+    from packages.contracts import IssueType
+
+    decisions = latest(reviews)
+    for item in items:
+        for span in item.spans:
+            status = reading(item, span, decisions)
+            if not status or status["human"] == "confirmed":
+                continue
+            label = f"{item.document.filename} p.{span.locator.page}"
+            message = f"{label}: {status['human']} image reading. Inspect the source crop."
+            # Include the span in the stable issue identity, not as a Word anchor.
+            finding = issue(ledger, IssueType.OPEN_ITEM, message, identity=str(span.id))
+            finding.resolution_json = {"reading": str(span.id), "version": str(span.version_id)}
