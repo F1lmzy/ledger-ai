@@ -370,7 +370,7 @@ def scenario(root, pg):
     assert partner.get(link).status_code == 200
     save_branch(partner, app, did, word("Amended terms."))
     branch = partner.get(doc + "/history").json()["versions"][-1]["id"]
-    rid = queue(counsel, alder, did)
+    rid = queue(counsel, alder, did, instruction="CANARY: revoked")
     run = "/api/runs/" + rid
     assert "inputs" not in viewer.get(run + "/report").json()
     assert "inputs" in partner.get(run + "/report").json()
@@ -425,10 +425,17 @@ def scenario(root, pg):
     assert counsel.post(run + "/cancel").status_code == 403
     assert asyncio.run(advance(UUID(rid), 0))
     assert partner.get(run).json()["run"]["status"] == "FAILED"
+    assert not sql("SELECT 1 FROM inference_calls WHERE run_id=%s", (rid,))
     assert partner.get("/api/download/" + vid).status_code == 200
     sql("UPDATE organizations SET retention_days=0 WHERE org='Alder'")
     sql("UPDATE ownership SET held=true WHERE matter_id=%s", (alder,))
     assert not op(ops.purge, UUID(alder))
+    changed = queue(partner, alder, did, "full", instruction="Check new terms")
+    assert not asyncio.run(advance(UUID(changed), 0))
+    upload(partner, alder, word("Changed evidence."), "source_docx")
+    assert asyncio.run(advance(UUID(changed), 1))
+    assert partner.get("/api/runs/" + changed).json()["run"]["status"] == "FAILED"
+    assert not sql("SELECT 1 FROM audit_log WHERE action='published' AND resource=%s", (changed,))
     queued = queue(partner, alder, did)
     # Reapply the additive migration to populated, unassigned Phase 2-shaped work.
     sql("DELETE FROM ownership WHERE matter_id=%s", (alder,))
@@ -470,6 +477,12 @@ def scenario(root, pg):
         "SELECT 1 FROM inference_calls WHERE result IS NOT NULL AND run_id IN (%s,%s)",
         (stale, cancelled),
     )
+    retry = partner.post("/api/runs/" + cancelled + "/retry").raise_for_status().json()
+    assert retry["id"] != cancelled
+    saved = partner.get("/api/runs/" + retry["id"] + "/report").json()
+    assert saved["inputs"]["request"]["instruction"] == "CANARY"
+    assert asyncio.run(advance(UUID(retry["id"]), 0))
+
     done = queue(partner, alder, did, instruction="CANARY: check dates")
     assert asyncio.run(advance(UUID(done), 0))
     report = partner.get("/api/runs/" + done + "/report").raise_for_status().json()
@@ -541,7 +554,8 @@ def scenario(root, pg):
         "SELECT count(*) FROM audit_log WHERE action='published' AND resource=%s",
         (partial,),
     ) == [(1,)]
-    assert not any(row["alert"] for row in op(ops.status)["jobs"])
+    alerts = [row for row in op(ops.status)["jobs"] if row["alert"]]
+    assert not alerts, alerts
     assert partner.get(span, params={"quote": "Evidence sentence."}).status_code == 200
     exported = (
         partner.post(
