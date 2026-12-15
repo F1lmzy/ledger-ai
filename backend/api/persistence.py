@@ -147,8 +147,12 @@ class Workspace(State):
             await audit(conn, "publication", vid)
         if self.ticket and not await one(
             conn,
-            """UPDATE upload_tickets SET result=%s
-            WHERE token=%s AND expires>now() AND grant_id=%s AND result IS NULL RETURNING token""",
+            """UPDATE upload_tickets SET result=%s,
+            ingest_state=CASE WHEN ingest_state IS NOT NULL THEN 'ready' END,
+            ingest_after=NULL
+            WHERE token=%s AND ingest_attempt=%s AND expires>clock_timestamp()
+            AND (ingest_state IS NULL OR ingest_state='running')
+            AND grant_id=%s AND result IS NULL RETURNING token""",
             *self.ticket,
             actor().grant_id,
         ):
@@ -336,6 +340,7 @@ class Repository:
 
     async def register(self, mid, ticket, body, data):
         token = ticket["token"]
+        attempt_id = ticket["ingest_attempt"]
         # Keep the costly ingestion if a parallel upload wins the revision race.
         staged = None
         for attempt in range(10):
@@ -369,13 +374,15 @@ class Repository:
                 db.versions[v.id] = v
                 db.docs[item.document.id] = item.document
                 await asyncio.to_thread(db.refresh, mid)
-            db.ticket = (v.id, token)
+            db.ticket = (v.id, token, attempt_id)
             try:
                 await db.flush()
                 break
             except Stale:
                 await asyncio.sleep(0.05 * (attempt + 1))
                 ticket, _ = await self.ticket(token)
+                if ticket["ingest_attempt"] != attempt_id or ticket["ingest_state"] == "failed":
+                    raise Stale()
         else:
             raise Stale()
         return a.UploadDocumentResponse(
@@ -411,14 +418,18 @@ class Repository:
             raise HTTPException(404)
         return row, a.PresignedUploadRequest(**row["spec"])
 
-    async def stage(self, token, data):
+    async def stage(self, token, data, *, enqueue=False):
         ref = await self.services.blobs.put_bytes(data)
         async with connect() as conn:
             await check(conn, actor().mid, lock=True)
+            if enqueue:
+                from .ingestions import enqueue_ticket
+
+                return await enqueue_ticket(conn, token, ref.sha256)
             if not await one(
                 conn,
                 """UPDATE upload_tickets SET digest=%s WHERE token=%s AND expires>now() AND grant_id=%s
-                    AND (digest IS NULL OR digest=%s) RETURNING token""",
+                    AND ingest_state IS NULL AND (digest IS NULL OR digest=%s) RETURNING token""",
                 ref.sha256,
                 token,
                 actor().grant_id,

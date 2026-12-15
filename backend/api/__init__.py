@@ -81,6 +81,10 @@ def create_app(services=None, *, state=None):
         from . import approval
 
         approval.routes(app, store)
+        if os.getenv("ASYNC_INGESTION") == "1":
+            from . import ingestions
+
+            ingestions.routes(app, store)
     app.state.db = store
     office_routes(app, store)
     workbook_routes(app, store)
@@ -156,7 +160,13 @@ def create_app(services=None, *, state=None):
                 or sha256(data).hexdigest() != spec.sha256
             ):
                 raise HTTPException(422, "Upload size, type or digest mismatch")
-            await store.stage(token, bytes(data))
+            enqueue = (
+                os.getenv("ASYNC_INGESTION") == "1"
+                and request.headers.get("prefer") == "respond-async"
+            )
+            await store.stage(token, bytes(data), enqueue=enqueue)
+            if enqueue:
+                return JSONResponse({"token": str(token)}, status_code=202)
         else:
             store.staged[token] = bytes(data)
         return Response(status_code=204)
@@ -171,6 +181,8 @@ def create_app(services=None, *, state=None):
             raise HTTPException(422, "Invalid upload token")
         if durable:
             issued, spec = await store.ticket(token)
+            if issued["ingest_state"] is not None:
+                raise HTTPException(409, "Use ingestion status for queued uploads")
             owner, uri, expires = issued["matter_id"], issued["uri"], issued["expires"]
         else:
             owner, uri, expires, spec = require(store.uploads, token)

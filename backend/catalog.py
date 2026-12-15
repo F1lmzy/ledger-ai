@@ -7,6 +7,11 @@ MARKERS = {
     "008": {"proposal_sets.proposal_set_id"},
     "009": {"distribution_previews.id", "distribution_approvals.preview_id"},
     "010": {"recovery_head.restored_from", "workspaces.recovery_epoch"},
+    "011": {
+        "upload_tickets.ingest_state", "upload_tickets.ingest_after",
+        "upload_tickets.ingest_attempt", "upload_tickets.ingest_created",
+        "upload_tickets.ingest_notified",
+    },
 }
 COLUMNS = """
 SELECT c.relname || '.' || a.attname AS capability

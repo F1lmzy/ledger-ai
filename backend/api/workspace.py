@@ -27,6 +27,7 @@ def routes(app, store):
             policy = await resolve(conn, who.org)
         return dict(
             policy=policy,
+            async_ingestion=os.getenv("ASYNC_INGESTION") == "1",
             native_editor=bool(store.services.editor_url and store.services.editor_secret
                                and store.services.api_url),
             local=os.getenv("LEDGER_ENV") == "local",

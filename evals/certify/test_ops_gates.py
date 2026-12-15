@@ -41,7 +41,7 @@ def test_hosted_equivalence_enforces_migrations_restore_and_rpo_rto():
 
     no_010 = _passing_hosted().model_copy(update={"migrations_applied": [f"{n:03d}" for n in range(1, 10)]})
     res_m = evaluate_hosted_equivalence(no_010)
-    assert res_m["status"] == "BLOCKED" and "missing_migrations:010" in res_m["blockers"]
+    assert res_m["status"] == "BLOCKED" and "missing_migrations:010,011" in res_m["blockers"]
 
     slow = _passing_hosted().model_copy(update={"restore_6b_rpo_hours": 26.0, "restore_6b_rto_minutes": 75.0})
     res_s = evaluate_hosted_equivalence(slow)

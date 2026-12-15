@@ -51,10 +51,10 @@ def apply(env):
             "drain and tested restore")
     with psycopg.connect(owner) as db:
         preconditions(db)
-    require([p.name[:3] for p in MIGRATIONS] == [f"{i:03}" for i in range(1, 11)], "migration set")
+    require([p.name[:3] for p in MIGRATIONS] == [f"{i:03}" for i in range(1, 12)], "migration set")
     migrate(owner, MIGRATIONS[4:])
     subprocess.run(["psql", "-X", "-w", "-v", "ON_ERROR_STOP=1", "-v", "runtime=" + role,
                     "-f", "infra/runtime.sql"], env=client_environment(owner), check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     require(all(inspect(env["DATABASE_URL"])["schema"].values()), "runtime catalog")
-    print("PASS: migrations 005–010 and runtime grants; verify health before ingress")
+    print("PASS: migrations 005–011 and runtime grants; verify health before ingress")

@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-REQUIRED_MIGRATIONS = tuple(f"{n:03d}" for n in range(1, 11))
+REQUIRED_MIGRATIONS = tuple(f"{n:03d}" for n in range(1, 12))
 EDITOR_CHECKS = ("session", "cache", "callback", "revocation", "licensing")
 
 

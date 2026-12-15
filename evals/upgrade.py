@@ -83,7 +83,7 @@ def upgrade(pg, owner):
     from backend.workflows.jobs import advance
 
     before = summary(owner)
-    assert [p.name[:3] for p in MIGRATIONS] == [f"{i:03}" for i in range(1, 11)]
+    assert [p.name[:3] for p in MIGRATIONS] == [f"{i:03}" for i in range(1, 12)]
     migrate(owner, MIGRATIONS[4:8])
     try:
         asyncio.run(health())
@@ -107,7 +107,7 @@ def upgrade(pg, owner):
     assert asyncio.run(advance(rid, 1))
     assert asyncio.run(advance(rid, 1))
     assert summary(runtime)[2] == 2
-    print("PASS: 008 not ready, 010 grants, legacy plan replay and completion")
+    print("PASS: 008 not ready, 011 grants, legacy plan replay and completion")
 
 
 def rehearse(pg, root):
