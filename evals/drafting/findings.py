@@ -12,15 +12,19 @@ def normalize(text):
     return " ".join(text.casefold().split())
 
 
+def contains(text, phrase):
+    return bool(re.search(rf"(?<!\w){re.escape(normalize(phrase))}(?!\w)", normalize(text)))
+
+
 def cited(ref, notes):
     # A correct amount in a different role or at another location is not support.
     location = re.escape(ref.location)
     if re.fullmatch(r"p\d+", ref.location):
         location = rf"p\.{ref.location[1:]} · [^:\n]+"
-    pattern = re.escape(ref.file) + rf" · {location}(?: =[^:\n]+)?: “(.+?)”(?: \[|$)"
+    pattern = re.escape(ref.file) + rf" · {location}(?: =[^“\n]+)?: “(.+?)”(?: \[|$)"
     for note in notes:
         for quote in re.findall(pattern, note, re.MULTILINE):
-            if normalize(ref.quote) in normalize(quote):
+            if contains(quote, ref.quote):
                 return True
     return False
 

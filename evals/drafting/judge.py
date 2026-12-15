@@ -2,13 +2,13 @@
 
 import re
 
-from .findings import cited, normalize
+from .findings import cited, contains, normalize
 
 
 def linked(expected, links):
     return any(
         (link.file, link.location) == (expected.file, expected.location)
-        and normalize(expected.quote) in normalize(link.quote)
+        and contains(link.quote, expected.quote)
         for link in links
     )
 

@@ -10,6 +10,14 @@ def test_same_value_different_role():
     assert not cited(ref, [note.replace("p.1", "p.2")])
 
 
+def test_formula_range_and_numeric_boundaries():
+    ref = Evidence(file="cap.xlsx", location="Summary!C15", quote="80000")
+    note = "cap.xlsx · Summary!C15 =SUM(C4:C14): “80000” [span]"
+    assert cited(ref, [note])
+    assert not cited(ref, [note.replace("80000", "180000")])
+    assert not cited(ref, [note.replace("C15", "C150")])
+
+
 def test_holder_and_link_not_just_aggregate():
     issue = dict(issue_type="ROW_RECONCILIATION_MISMATCH", severity="BLOCKING",
                  state="OPEN", description="Mei Chen: 25 vs 15", fact_id="f")
