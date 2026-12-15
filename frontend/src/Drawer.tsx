@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Check, CircleHelp, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowUp, BookOpen, Check, CircleHelp, Sparkles } from "lucide-react";
 import type * as C from "../../packages/contracts/ts/contracts";
 import { api } from "./api";
 import { InlineCustomInfo, InlineIssueBox, extractUnfilledBlanks, type BlankField, type ApplyInstruction } from "./InlineBlocker";
@@ -868,7 +868,9 @@ function ClauseRow({ row, actions, uniqueSlots, reading }: {
 
 export function Paper(actions: PaperProps) {
   const { review, ledger } = actions;
-  const [changesOnly, setChangesOnly] = useState(false);
+  const [filter, setFilter] = useState("All clauses");
+  const [at, setAt] = useState("");
+  const [reading, read] = useState(false);
   const rows = useMemo(() => reviewRows(review, ledger), [review, ledger]);
   const uniqueSlots = useMemo(() => {
     const counts = new Map<string, number>();
@@ -877,45 +879,57 @@ export function Paper(actions: PaperProps) {
     }
     return new Set([...counts].filter(([, count]) => count === 1).map(([raw]) => raw));
   }, [rows]);
+  const pending = rows.filter(r => r.pending);
   const annotated = rows.filter(r => r.annotated);
-  const redlines = review.clauses.filter(
-    (c) => c.has_agent_revisions || c.accepted_text !== c.rejected_text,
-  ).length;
-  const commentCount = review.clauses.reduce(
-    (sum, c) => sum + c.comments.length,
-    0,
-  );
-  const hasMargin = annotated.length > 0;
-  const visible = changesOnly ? annotated : rows;
+  const filters = { "All clauses": rows, "Needs review": pending, "Changes & comments": annotated };
+  const current = pending.findIndex(r => r.c.anchor.id === at);
+
+  function navigate(direction: number) {
+    read(false);
+    const index = current < 0 ? (direction > 0 ? 0 : pending.length - 1)
+      : (current + direction + pending.length) % pending.length;
+    const id = pending[index].c.anchor.id;
+    setAt(id);
+    const target = document.getElementById(id);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start" });
+  }
 
   return (
-    <div className={hasMargin ? "paper paper-with-margin" : "paper"}>
-      <small>Structured review · Version {review.version.version_num}</small>
-      <h1>{review.document.filename}</h1>
-      {!!review.clauses.length && (
-        <header className="mb-4">
-          <small>
-            {redlines} redlines · {commentCount} comments · {annotated.length}{" "}
-            annotated of {review.clauses.length} clauses
-          </small>
-          {!!annotated.length && (
-            <button
-              aria-pressed={changesOnly}
-              onClick={() => setChangesOnly(!changesOnly)}
-            >
-              {changesOnly
-                ? "Show all clauses"
-                : `Changes & comments (${annotated.length})`}
-            </button>
-          )}
-        </header>
+    <div className="document-review">
+      {!!rows.length && (
+        <div className="review-tools">
+          <div className="review-filters" role="group" aria-label="Show clauses">
+            {Object.entries(filters).map(([name, list]) => (
+              <button key={name} aria-pressed={!reading && filter === name}
+                onClick={() => { read(false); setFilter(name); }}>
+                {name} <b>{list.length}</b>
+              </button>
+            ))}
+          </div>
+          <div className="review-nav">
+            <button aria-pressed={reading} aria-label="Reading view" title="Read without markup"
+              onClick={() => read(!reading)}><BookOpen /></button>
+            <span>{current < 0 ? "Jump to review" : `${current + 1} of ${pending.length}`}</span>
+            <button aria-label="Previous review" disabled={!pending.length} onClick={() => navigate(-1)}><ArrowUp /></button>
+            <button aria-label="Next review" disabled={!pending.length} onClick={() => navigate(1)}><ArrowDown /></button>
+          </div>
+        </div>
       )}
-      {!review.clauses.length && (
-        <p>No structured text available. Open the original document.</p>
-      )}
-      {visible.map(row => (
-        <ClauseRow key={row.c.anchor.id} row={row} actions={actions} uniqueSlots={uniqueSlots} reading={false} />
-      ))}
+      <div className="paper">
+        <small>Document review · Version {review.version.version_num}</small>
+        <h1>{review.document.filename}</h1>
+        {!rows.length && <p>No structured text available. Open the original document.</p>}
+        {!reading && filter === "Needs review" && !pending.length && <p>No clauses awaiting review in this view.</p>}
+        {!reading && filter === "Changes & comments" && !annotated.length && <p>No changes or comments.</p>}
+        {rows.map(row => (
+          <div key={row.c.anchor.id} hidden={!reading && (
+            (filter === "Needs review" && !row.pending) || (filter === "Changes & comments" && !row.annotated)
+          )}>
+            <ClauseRow row={row} actions={actions} uniqueSlots={uniqueSlots} reading={reading} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
