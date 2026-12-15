@@ -45,6 +45,16 @@ def test_ca_and_encoding():
         secure(url + "?hostaddr=127.0.0.1", ref)
 
 
+def test_evidence_is_private_and_exclusive(tmp_path):
+    from evals.inventory import record
+
+    path = tmp_path / "record"
+    record(path, {"test": True})
+    assert path.stat().st_mode & 0o777 == 0o600
+    with pytest.raises(FileExistsError):
+        record(path, {})
+
+
 def test_partial_approval():
     from backend.catalog import capabilities
 

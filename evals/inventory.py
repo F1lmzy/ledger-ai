@@ -1,5 +1,6 @@
 """GET-only Cloudflare discovery. Never print provider payloads or identifiers."""
 import json
+import os
 import re
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -66,8 +67,9 @@ def discover(get, cfg, env):
     for item in cfg["durable_objects"]["bindings"]:
         key = item["name"]
         observe(key, lambda: bindings[key]["class_name"], item["class_name"])
-    private["namespaces"] = {k: x["namespace_id"] for k, x in bindings.items()
-                             if x.get("namespace_id")}
+    private["namespaces"] = {
+        k: x["namespace_id"] for k, x in bindings.items() if x.get("namespace_id")
+    }
 
     def digest():
         ns = private["namespaces"]["ENGINE_CONTAINER"]
@@ -111,6 +113,27 @@ def serving(path):
     return {k: data[k] for k in fields}
 
 
+def record(path, payload):
+    """Create once, outside the checkout. No raw API responses, DSNs, tokens or cookies."""
+    target = Path(path).resolve()
+    if target.is_relative_to(Path.cwd()):
+        raise ValueError("private evidence must be external")
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as out:
+        json.dump(payload, out, sort_keys=True)
+
+
+def redirect(env):
+    try:
+        res = httpx.get(env["PUBLIC_URL"], timeout=15, trust_env=False)
+        issuer = urlsplit(env["ACCESS_ISSUER"])
+        location = urlsplit(res.headers.get("location", ""))
+        return check(res.is_redirect and location.scheme == "https"
+                     and location.netloc == issuer.netloc, True)
+    except (ValueError, httpx.HTTPError):
+        return "unknown"
+
+
 if __name__ == "__main__":
     import sys
 
@@ -118,8 +141,14 @@ if __name__ == "__main__":
 
     env = serving(sys.argv[1])
     try:
-        print(inspect(env["DATABASE_URL"]))
+        database = inspect(env["DATABASE_URL"])
     except Exception:
-        print("database unknown")
+        database = "unknown"
+    print("database", database)
     report, evidence = cloud(env, json.loads(CONFIG.read_text()))
+    report["redirect"] = redirect(env)
+    if "annotation" in evidence:
+        report["historical annotation"] = check("8d6c90a" in evidence["annotation"], True)
+    if path := os.getenv("INVENTORY_RECORD"):
+        record(path, dict(inventory=evidence, database=database, checks=report))
     print(report, "digest resolved:", bool(evidence.get("digest")))
