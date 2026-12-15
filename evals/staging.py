@@ -72,6 +72,9 @@ def product(clients, hosted):
     from evals import stage_ocr as ocr
 
     ocr.review(lead)
+    from evals import stage_proposal as proposal
+
+    proposal.review(lead, contributor)
 
 
 def hosted_suite(env):
