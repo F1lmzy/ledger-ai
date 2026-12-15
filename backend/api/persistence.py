@@ -68,8 +68,12 @@ class Workspace(State):
         self.docs = {r["id"]: d.DocumentRecord(**r) for r in docs}
         self.versions = {r["id"]: d.DocumentVersion(**r) for r in versions}
         self.original = set(self.versions)
+        from backend.core.readings import latest, project
+
+        decisions = latest(self.reviews)
         for r in indexes:
             item = decode(r["projection"])
+            project(item, decisions)
             doc = self.docs[item.document.id]
             if doc.head_version_id == r["version_id"]:
                 item.document = doc
@@ -313,9 +317,15 @@ class Repository:
                 break
             db = await self.workspace(mid=mid, heads=True)
             if staged is None:
-                item, v = await db.save(
-                    mid, body.filename, body.role, body.mime_type, data
-                )
+                from backend.scans import registration
+
+                context = registration.set(ticket)
+                try:
+                    item, v = await db.save(
+                        mid, body.filename, body.role, body.mime_type, data
+                    )
+                finally:
+                    registration.reset(context)
                 v.op_batch_id = str(token)
                 staged = db.refs
             else:
@@ -341,8 +351,8 @@ class Repository:
         async with connect() as conn:
             await check(conn, mid, lock=True)
             await conn.execute(
-                """INSERT INTO upload_tickets(token,matter_id,uri,expires,spec,grant_id)
-                VALUES (%s,%s,%s,%s,%s,%s)""",
+                """INSERT INTO upload_tickets(token,matter_id,uri,expires,spec,grant_id,ocr_revision)
+                SELECT %s,%s,%s,%s,%s,%s,policy_revision FROM organizations WHERE org=%s""",
                 (
                     token,
                     mid,
@@ -350,6 +360,7 @@ class Repository:
                     expires,
                     Jsonb(spec.model_dump(mode="json")),
                     actor().grant_id,
+                    actor().org,
                 ),
             )
 

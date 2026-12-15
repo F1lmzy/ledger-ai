@@ -68,6 +68,9 @@ def create_app(services=None, *, state=None):
         from .workspace import routes
 
         routes(app, store)
+        from . import readings
+
+        readings.routes(app, store)
     app.state.db = store
     office_routes(app, store)
 
@@ -244,6 +247,8 @@ def create_app(services=None, *, state=None):
             for issue in ledger.issues:
                 if issue.id != iid:
                     continue
+                if "reading" in issue.resolution_json:
+                    raise HTTPException(409, "Review this reading against the source image.")
                 review = {}
                 if durable:
                     who = access.actor()

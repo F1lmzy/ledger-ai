@@ -1,0 +1,124 @@
+"""Append-only counsel readings in the workspace revision transaction."""
+
+import asyncio
+from typing import Literal
+from uuid import UUID
+
+from fastapi import HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+
+from backend.access import actor, check
+from backend.core.readings import binding, latest, latest_crosscheck, project, reading
+from backend.workflows import crosscheck
+from backend.workflows.gateway import Denied
+from backend.workflows.policy import resolve
+from backend.workflows.runner import connect
+from backend.workflows.vision import LiveUnavailable
+from .state import now, require
+
+
+class Decision(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    fingerprint: str = Field(pattern="^[0-9a-f]{64}$")
+    action: Literal["confirmed", "disputed"]
+    correction: str | None = Field(default=None, max_length=1000)
+    previous: str | None = None
+
+
+class CheckRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    fingerprint: str = Field(pattern="^[0-9a-f]{64}$")
+
+
+def locate(db, vid, sid):
+    item = require(db.index, vid)
+    for span in item.spans:
+        if span.id == sid and binding(item, span):
+            return item, span
+    raise HTTPException(404)
+
+
+def routes(app, store):
+    path = "/api/sources/{vid}/spans/{sid}/reading"
+
+    @app.get(path)
+    async def inspect_reading(vid: UUID, sid: UUID, quote: str | None = None):
+        db = await store.workspace(vid=vid)
+        item, span = locate(db, vid, sid)
+        active = db.docs[item.document.id].head_version_id == vid
+        return dict(
+            **reading(item, span, latest(db.reviews), quote, latest_crosscheck(db.reviews)),
+            writable=active and actor().role in ("contributor", "lead"),
+        )
+
+    @app.post(path)
+    async def review_reading(vid: UUID, sid: UUID, body: Decision):
+        db = await store.workspace(vid=vid, heads=True)
+        item, span = locate(db, vid, sid)
+        status = reading(item, span, latest(db.reviews))
+        if (
+            db.docs[item.document.id].head_version_id != vid
+            or status["fingerprint"] != body.fingerprint
+            or status["at"] != body.previous
+        ):
+            raise HTTPException(409, "Evidence changed. Inspect the image again.")
+        if body.action == "confirmed" and body.correction:
+            raise HTTPException(422, "Dispute a reading to supply a correction.")
+        db.reviews.append(dict(
+            document_id=str(item.document.id), reading=binding(item, span),
+            actor=str(actor().principal), at=now().isoformat(),
+            action=body.action, correction=body.correction,
+        ))
+        decisions = latest(db.reviews)
+        project(item, decisions)
+        await asyncio.to_thread(db.refresh, db.mid)
+        await db.flush()
+        return dict(**reading(item, span, decisions, checks=latest_crosscheck(db.reviews)), writable=True)
+
+    @app.post(path + "/crosscheck")
+    async def crosscheck_reading(vid: UUID, sid: UUID, body: CheckRequest):
+        db = await store.workspace(vid=vid, heads=True)
+        if actor().role not in ("contributor", "lead"):
+            raise HTTPException(403)
+        item, span = locate(db, vid, sid)
+        pin = binding(item, span)
+        status = reading(item, span, latest(db.reviews))
+        if db.docs[item.document.id].head_version_id != vid or status["fingerprint"] != body.fingerprint:
+            raise HTTPException(409, "Evidence changed. Inspect the image again.")
+
+        async def authorize():
+            async with connect() as conn:
+                await check(conn, db.mid)
+                return await resolve(conn, actor().org)
+
+        policy = await authorize()
+        try:
+            _, model, revision, _ = crosscheck.settings(policy.ocr)
+        except Denied:
+            raise HTTPException(403, "OCR cross-check is disabled for this organization.") from None
+        except LiveUnavailable:
+            raise HTTPException(503, "OCR cross-check is unavailable.") from None
+
+        checks = latest_crosscheck(db.reviews)
+        cached = checks.get(str(span.id))
+        if cached and cached.get("crosscheck") == pin and cached.get("model") == model and cached.get("revision") == revision:
+            return dict(**reading(item, span, latest(db.reviews), checks=checks), writable=True)
+
+        png = await store.services.blobs.get_bytes(span.locator.crop_blob_sha256)
+        try:
+            result = await crosscheck.verify_crop(policy, png, span.text, authorize)
+        except Denied:
+            raise HTTPException(409, "OCR permission changed.") from None
+        except LiveUnavailable:
+            raise HTTPException(503, "OCR cross-check is unavailable.") from None
+
+        db = await store.workspace(vid=vid, heads=True)
+        item, span = locate(db, vid, sid)
+        if db.docs[item.document.id].head_version_id != vid or binding(item, span) != pin:
+            raise HTTPException(409, "Evidence changed. Inspect the image again.")
+        db.reviews.append(dict(
+            document_id=str(item.document.id), crosscheck=pin,
+            actor=str(actor().principal), at=now().isoformat(), **result,
+        ))
+        await db.flush()
+        return dict(**reading(item, span, latest(db.reviews), checks=latest_crosscheck(db.reviews)), writable=True)

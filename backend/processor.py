@@ -65,7 +65,16 @@ def main(action):
     doc = DocumentRecord.model_validate_json(Path("document").read_bytes())
     data = Path("input").read_bytes()
     ocr = build_ocr_client()
-    if action == "index":
+    if action == "render":
+        from backend.raster import render
+
+        result = render(data, doc)
+    elif action == "index":
+        if Path("transcripts").exists():
+            import json
+            from backend.transcripts import Transcripts
+
+            ocr = Transcripts(json.loads(Path("transcripts").read_bytes()))
         blobs = MemoryBlobStore()
         ingest = make_ingest(blobs, ocr, build_excel_engine())
         item = asyncio.run(ingest(doc, data))

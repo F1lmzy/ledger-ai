@@ -93,8 +93,8 @@ def extract_claims(span):
             yield Claim("_".join(k.lower().split()), " ".join(v.split()), span.id)
 
 
-def issue(ledger, kind, message, *, fact_id=None, anchor_id=None):
-    key = f"{kind}:{message}:{fact_id}:{anchor_id}"
+def issue(ledger, kind, message, *, fact_id=None, anchor_id=None, identity=""):
+    key = f"{kind}:{message}:{fact_id}:{anchor_id}" + identity
     item = LedgerIssue(
         id=uuid5(ledger.matter_id, key),
         matter_id=ledger.matter_id,
@@ -152,6 +152,9 @@ def audit_document(ledger, item):
     doc = item.document
     blocked = False
     for page in item.inventory.get("pages", []):
+        if page.get("ocr_error") == "UnreadableTable":
+            issue(ledger, IssueType.OPEN_ITEM,
+                  f"{doc.filename} p.{page['page']}: unreadable OCR table. Verify rows manually.")
         if page.get("fallback") == "unavailable":
             issue(ledger, IssueType.SOURCE_MISSING, f"{doc.filename} p.{page['page']}: OCR unavailable ({page['ocr_error']}); obtain a legible copy or verify manually.")
     for label, audit in [(doc.filename, doc.execution_audit), *item.exhibits.items()]:

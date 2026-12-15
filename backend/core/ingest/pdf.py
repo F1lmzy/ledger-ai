@@ -223,6 +223,10 @@ async def _ocr_spans(data, info, version, client, store, artifacts):
     output = await client.process_page(page)
     if output.page_number != page.page_number or not output.blocks:
         raise ValueError("Invalid OCR page")
+    if info["borderless"] and not any(block.is_table for block in output.blocks):
+        from .ocr import UnreadableTable
+
+        raise UnreadableTable
     info.update(
         model=output.model_id,
         backend=getattr(client, "backend", "custom"),

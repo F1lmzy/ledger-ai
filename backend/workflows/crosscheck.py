@@ -1,0 +1,106 @@
+"""Single-attempt text-only cross-check on a cropped evidence PNG."""
+
+import base64
+import json
+import os
+import re
+
+import httpx
+
+from .gateway import Denied
+from .vision import TOKENS, LiveUnavailable
+
+CROP_MAX_BYTES = 2_000_000
+CROP_MAX_TOKENS = 4096
+TEXT_MAX_CHARS = 2000
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
+PROMPT = (
+    "Transcribe the exact text in this cropped document image. "
+    "Return only the verbatim text. Preserve exact digits, punctuation, "
+    "currency symbols, and capitalization. Do not explain."
+)
+
+
+def settings(mode):
+    if mode not in ("private", "remote"):
+        raise Denied
+    host = "inference.internal" if mode == "private" else os.getenv("DURABLE_OCR_CROSSCHECK_HOST", "api.deepseek.com")
+    path = "" if mode == "private" else os.getenv("DURABLE_OCR_CROSSCHECK_PATH", "").rstrip("/")
+    model = os.getenv("DURABLE_OCR_CROSSCHECK_MODEL", "deepseek-flash")
+    revision = os.getenv("DURABLE_OCR_CROSSCHECK_REVISION", "v1")
+    key = os.getenv("DURABLE_OCR_CROSSCHECK_KEY")
+    if not (
+        re.fullmatch(r"[A-Za-z0-9.-]+", host)
+        and re.fullmatch(r"(?:/[A-Za-z0-9][A-Za-z0-9_-]{0,63}){0,6}", path)
+        and re.fullmatch(r"[A-Za-z0-9._/-]{1,128}", model)
+        and re.fullmatch(r"[A-Za-z0-9._-]{1,128}", revision)
+        and key
+    ):
+        raise LiveUnavailable
+    return host + path, model, revision, key
+
+
+def payload(model, png):
+    if not png or len(png) > CROP_MAX_BYTES or not png.startswith(PNG_MAGIC):
+        raise LiveUnavailable
+    encoded = base64.b64encode(png).decode("ascii")
+    return {
+        "model": model,
+        "temperature": 0.0,
+        "max_tokens": CROP_MAX_TOKENS,
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image_url", "image_url": {"url": "data:image/png;base64," + encoded}},
+                    {"type": "text", "text": PROMPT},
+                ],
+            }
+        ],
+    }
+
+
+async def post(endpoint, key, body):
+    async with httpx.AsyncClient(trust_env=False, timeout=45) as client:
+        async with client.stream(
+            "POST", f"https://{endpoint}/v1/chat/completions",
+            headers={"Authorization": "Bearer " + key}, json=body,
+        ) as response:
+            response.raise_for_status()
+            raw = bytearray()
+            async for chunk in response.aiter_bytes():
+                raw.extend(chunk)
+                if len(raw) > 1_000_000:
+                    raise LiveUnavailable
+            return json.loads(raw)
+
+
+def compare(original, checked):
+    return "match" if " ".join(original.split()) == " ".join(checked.split()) else "mismatch"
+
+
+async def verify_crop(policy, png, original, authorize, send=None):
+    endpoint, model, revision, key = settings(policy.ocr)
+    if await authorize() != policy:
+        raise Denied
+    body = payload(model, png)
+    try:
+        result = await (send or post)(endpoint, key, body)
+        usage = result["usage"]["total_tokens"]
+        choice = result["choices"][0]
+        text = choice["message"]["content"]
+        if (
+            type(usage) is not int or not 0 < usage <= TOKENS
+            or choice["finish_reason"] != "stop"
+            or not isinstance(text, str) or "\x00" in text
+        ):
+            raise LiveUnavailable
+        cleaned = text.strip()
+        if not 0 < len(cleaned) <= TEXT_MAX_CHARS:
+            raise LiveUnavailable
+        return dict(
+            status=compare(original, cleaned), text=cleaned,
+            model=model, revision=revision, tokens=usage,
+        )
+    except Exception:
+        raise LiveUnavailable from None

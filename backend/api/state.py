@@ -88,7 +88,13 @@ class State:
             x for x in self.current(mid) if not x.document.role.startswith("export_")
         ]
         expected = self.matters[mid].metadata_json.get("expected_sources", [])
-        ledger = build_ledger(mid, items, expected)
+        if getattr(self.services.workflows, "persistent", False):
+            from backend.core.readings import eligible, review_items
+
+            ledger = build_ledger(mid, map(eligible, items), expected)
+            review_items(ledger, items, self.reviews)
+        else:
+            ledger = build_ledger(mid, items, expected)
         generated = {i.id for i in ledger.issues}
         previous = self.ledgers.get(mid)
         if previous:

@@ -75,7 +75,7 @@ def config():
 
 
 def decisions(db):
-    return [r for r in db.reviews if "issue" in r]
+    return [r for r in db.reviews if "issue" in r or "reading" in r]
 
 
 async def event(conn, rid, kind, payload):
@@ -421,9 +421,11 @@ async def _advance(rid, index):
     def emit(kind, payload):
         db.emit(run, kind, payload)
 
+    from backend.core.readings import eligible
+
     agent = db.services.agent_factory(db, run)
     documents = [
-        i for i in db.current(db.mid) if not i.document.role.startswith("export_")
+        eligible(i) for i in db.current(db.mid) if not i.document.role.startswith("export_")
     ]
     target = db.index[db.docs[run.target_document_id].head_version_id]
     if row["plan"] is not None:

@@ -35,9 +35,9 @@ def validate_spec(body):
         )
 
 
-def output(path):
+def output(path, limit=512 * 1024**2):
     info = path.lstat()
-    if not stat.S_ISREG(info.st_mode) or info.st_size > 512 * 1024**2:
+    if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
         raise HTTPException(422, "Invalid processor output")
     return path.read_bytes()
 
@@ -106,12 +106,17 @@ def isolated_ingest(store):
         async with capacity.reserve():
             with tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
+                from backend.scans import prepare
+
+                await prepare(doc, data, root / "transcripts")
                 await execute(root, doc, data, "index")
                 item = await asyncio.to_thread(
                     INDEX.validate_json, output(root / "result")
                 )
                 if (
-                    item.document.matter_id != doc.matter_id
+                    item.document.id != doc.id
+                    or item.document.head_version_id != doc.head_version_id
+                    or item.document.matter_id != doc.matter_id
                     or item.document.role != doc.role
                     or item.document.filename != doc.filename
                 ):
@@ -120,7 +125,13 @@ def isolated_ingest(store):
                 for path in root.glob("blob-*"):
                     raw = output(path)
                     artifacts[hashlib.sha256(raw).hexdigest()] = raw
+                for page in item.inventory.get("pages", []):
+                    raw = page.get("doclang_sha256")
+                    if raw and raw not in artifacts:
+                        raise HTTPException(422, "Missing OCR transcript")
                 for span in item.spans:
+                    if span.version_id != doc.head_version_id:
+                        raise HTTPException(422, "Evidence version mismatch")
                     crop = getattr(span.locator, "crop_blob_sha256", None)
                     if crop and crop not in artifacts:
                         raise HTTPException(422, "Missing evidence crop")
