@@ -183,6 +183,24 @@ def _mk_range(text: str, start: int, end: int, old: str, proposed: str) -> Propo
     )
 
 
+def _targets(impact, document_id, clauses, effective, prior_map):
+    """One candidate per slot, not just the first hit per paragraph."""
+    for hit in impact.affected_clauses:
+        if hit.document_id != document_id or hit.anchor_id not in clauses:
+            continue
+        clause = clauses[hit.anchor_id]
+        text = clause.accepted_text
+        slots = [(key_for(text, m), m) for m in SLOT.finditer(text)]
+        keys = hit.via_facts or [""]
+        for key in keys:
+            matches = [m for k, m in slots if k == key]
+            if matches:
+                for n, m in enumerate(matches):
+                    yield clause, key, (m.start(), m.end(), m[0], None), n
+            elif key in effective or len(keys) == 1 or key == "exhibit_a":
+                yield clause, key, _find_range(text, key, prior_map.get(hit.anchor_id, [])), 0
+
+
 def build_proposal_preview(
     db, matter_id: UUID, document_id: UUID, *,
     issue_id: UUID | None = None, fact_keys: list[str] | tuple[str, ...] = (), decisions=None,
@@ -200,16 +218,12 @@ def build_proposal_preview(
     items: list[ProposalItem] = []
     affected_set = set(impact.affected_facts)
 
-    for hit in impact.affected_clauses:
-        if hit.document_id != document_id or hit.anchor_id not in clauses:
-            continue
-        clause = clauses[hit.anchor_id]
-        fk = next((k for k in hit.via_facts if k in effective), hit.via_facts[0] if hit.via_facts else "")
+    for clause, fk, match, occurrence in _targets(impact, document_id, clauses, effective, prior_map):
         ef = effective.get(fk)
         ops = prior_map.get(clause.anchor.id, [])
         proposed = _format_val(fk, ef.effective_value) if ef and ef.effective_value is not None else None
         proposed_text = f"{proposed} days" if fk == "additional_closing_days" and proposed and not proposed.lower().endswith("days") else proposed
-        start, end, old_val, matched_op = _find_range(clause.accepted_text, fk, ops)
+        start, end, old_val, matched_op = match
         old_val = old_val or clause.accepted_text[:120]
         reasons, ranges = [], []
         if ef is None or proposed_text is None:
@@ -231,7 +245,7 @@ def build_proposal_preview(
         revisit = "missing_term_now_supported" if open_prov and status in ("ready", "branch_review") else ("decision_updated" if matched_op else None)
         guidance = "Prior counsel revision detected. Preserve counsel's revision; review selected evidence in a review branch or explicit reconciliation." if status == "branch_review" else None
         items.append(ProposalItem(
-            item_id=uuid5(base_vid, f"item:v1:{clause.anchor.id}:{fk}:{old_val}:{proposed_text}:{status}"),
+            item_id=uuid5(base_vid, f"item:v1:{clause.anchor.id}:{fk}:{old_val}:{proposed_text}:{status}" + (f":{occurrence}" if occurrence else "")),
             document_id=document_id, version_id=base_vid, anchor_id=clause.anchor.id,
             para_id=clause.anchor.para_id, section_path=clause.anchor.section_path, text_sha256=clause.anchor.text_sha256,
             prev_para_sha256=clause.anchor.context.prev_para_sha256, next_para_sha256=clause.anchor.context.next_para_sha256,

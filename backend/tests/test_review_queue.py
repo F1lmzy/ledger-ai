@@ -49,3 +49,23 @@ def test_competing_recommendations_and_stale_history(matter):
     assert data["stale"] and data["history"] == [event, alternative]
     vote["revision"] = 2
     assert decide("accept").status_code == 409
+
+
+def same_paragraph(matter):
+    from backend.core.proposals import build_proposal_preview
+
+    db = matter[0]
+    agent, target, _ = arrange(
+        matter, "Additional closings: [___ days]; next [___ days]; last [___ days].",
+        "Additional closings within 90 days of the Initial Closing.",
+    )
+    ps = build_proposal_preview(
+        db, target.document.matter_id, target.document.id, fact_keys=["additional_closing_days"],
+    )
+    return agent, target, ps
+
+
+def test_distinct_operations_in_one_paragraph(matter):
+    _, _, ps = same_paragraph(matter)
+    assert len({i.item_id for i in ps.items}) == 3
+    assert [i.ranges[0].start for i in ps.items] == [21, 38, 55]
