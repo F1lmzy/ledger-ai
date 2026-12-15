@@ -1,0 +1,61 @@
+"""Internal task seam: only verified local results leave the journal callback."""
+
+import json
+import re
+
+from .plan import Plan
+from .processor import REDLINE, propose, research, review
+from .providers import ReplayProvider
+from .subscription import cash
+
+
+def tool(name, **payload):
+    function = dict(name=name, arguments=json.dumps(payload))
+    return dict(tool_calls=[dict(id=name, type="function", function=function)])
+
+
+def local_replay(plan, row):
+    clause = plan.target.clauses[row["paragraph"] - 1]
+    before = clause.accepted_text[:row["offset"]]
+    binding = cash(plan.agent, before)
+    if not binding:
+        return ReplayProvider([tool("search_evidence", query="investment"), {}])
+    value, refs = binding
+    return ReplayProvider([
+        tool("get_span", span_id=str(refs[0].span_id)),
+        tool(REDLINE, anchor_id=row["anchor"], expected_substring=row["original"],
+             prefix_ctx=before[-56:], replacement_text=value, reason="Subscription payment",
+             citations=[r.model_dump(mode="json") for r in refs]),
+        {},
+    ])
+
+
+async def task(plan, row, instruction, policy, authorize, provider):
+    scratch = Plan(plan.agent, plan.target)
+    await research(scratch, row.copy(), instruction, policy, authorize, provider)
+    for q, _, accepted in scratch.pending:
+        if accepted:
+            return {"proposal": q.model_dump_json()}
+    if scratch.rejected:
+        return {"rejection": scratch.rejected[-1]["code"]}
+    return {"rejection": "MISSING_CITATION"}
+
+
+async def process(plan, instruction, policy, checkpoint, provider_factory=local_replay):
+    if not re.search(r"\b(draft|fill|complete|calculate)\b", instruction, re.I):
+        return
+    if re.search(r"\b(do not|never|except|only|exclude|without)\b", instruction, re.I):
+        return
+    slots = [r for r in plan.rows if r.get("kind") in ("slot", "optional")
+             and "$" in r["context"] and not r.get("candidate")]
+    for row in slots[:12]:
+        key = json.dumps([instruction, row["section"], row["anchor"], row["offset"]])
+
+        async def run(authorize):
+            provider = provider_factory(plan, row)
+            return await task(plan, row, instruction, policy, authorize, provider)
+
+        result = await checkpoint(key, run)
+        error = result.get("rejection") or propose(plan, row, result["proposal"])
+        if error:
+            review(plan, row, error)

@@ -159,3 +159,27 @@ def test_structural_impact():
     warning = impacts(SimpleNamespace(clauses=clauses), clauses[0], 0, 35)
     assert warning.orphaned_terms == ["Option"]
     assert warning.broken_section_refs == ["Section 2"]
+
+
+def test_replay_task_checkpoint(matter):
+    from backend.core.agent.tasks import process
+    from backend.workflows.policy import Policy
+
+    agent, target, _ = arrange(matter, "Ash shall pay $[cash].", "Ash investment: $50.")
+    agent.assumptions = {}
+    saved = {}
+
+    async def authorize():
+        return Policy()
+
+    async def checkpoint(key, run):
+        if key not in saved:
+            saved[key] = await run(authorize)
+        return saved[key]
+
+    for _ in range(2):
+        plan = Plan(agent, target)
+        plan.inventory(matter[1].portal.call(agent.commit.read_head))
+        matter[1].portal.call(process, plan, "Draft payment", Policy(), checkpoint)
+        assert freeze(plan)["pending"][-1][1]["replacement_text"] == "50"
+    assert len(saved) == 1
