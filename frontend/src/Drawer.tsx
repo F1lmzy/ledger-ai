@@ -44,9 +44,9 @@ type OpenItemMeta = {
 
 const UUID_RE = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
 const LEGACY_CITE_RE =
-  /([^\n·]+?)\s*·\s*([^:\n]+?):\s*[“"]([^”"\n]+)[”"]\s*\[([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\]/gi;
+  /([^\n·]+?)\s*·\s*([^:\n]+?):\s*[“"]([^\n]+?)[”"]\s*\[([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\]/gi;
 const NEW_CITE_RE =
-  /^Source:\s*([^\n(]+?)\s*\(([^)\n]+)\)\s*[—–-]\s*[“"]([^”"\n]+)[”"]\s*$/i;
+  /^Source:\s*([^\n(]+?)\s*\(([^)\n]+)\)\s*[—–-]\s*[“"]([^\n]+?)[”"]\s*$/i;
 
 type ParsedSource = {
   span_id?: string;
@@ -363,34 +363,42 @@ export function Issues({
 
 const TOPIC_MATCHERS: Array<{
   titles: string[];
+  clausePattern: RegExp;
   factPatterns: RegExp[];
 }> = [
   {
-    titles: ["issue prices", "conversion", "exhibit a"],
-    factPatterns: [/^safe:/i, /safe/i, /^post_money$/i, /^lead_cash$/i],
+    titles: ["issue prices", "exhibit a"],
+    clausePattern: /purchase price|principal|convertible|exhibit a/i,
+    factPatterns: [/^safe:/i],
   },
   {
     titles: ["closing window conflict", "protected revision", "additional closings"],
-    factPatterns: [/^additional_closing_days$/i, /^additional_limit$/i],
+    clausePattern: /additional closings?|closing window|\bdays\b/i,
+    factPatterns: [/^additional_closing_days$/i],
   },
   {
     titles: ["vesting exceptions"],
+    clausePattern: /vesting|acceleration/i,
     factPatterns: [/vesting/i, /acceleration/i],
   },
   {
     titles: ["expense cap"],
-    factPatterns: [/^fees$/i, /expense/i],
+    clausePattern: /reasonable fees|expenses?|counsel/i,
+    factPatterns: [/^fees$/i],
   },
   {
     titles: ["director designations"],
+    clausePattern: /board of directors|director|observer/i,
     factPatterns: [/^board/i, /^observer$/i],
   },
   {
     titles: ["plan reconciliation"],
+    clausePattern: /stock plan|reserved|options/i,
     factPatterns: [/^pool_percent$/i, /^plan_reserve$/i, /^options_outstanding$/i],
   },
   {
     titles: ["common authorization"],
+    clausePattern: /common stock/i,
     factPatterns: [/^authorized_common/i, /^common_/i],
   },
 ];
@@ -434,7 +442,7 @@ function uniqueClauseSlot(
 function matchClauseIssues(
   clause: C.ClauseReviewItem,
   parsedComments: ParsedComment[],
-  structuredRefs: Ref[],
+  clauseOpenItems: OpenItemMeta[],
   ledger?: C.MatterLedgerResponse,
 ): C.LedgerIssue[] {
   if (!ledger?.issues.length) return [];
@@ -447,24 +455,15 @@ function matchClauseIssues(
     .filter((pc) => pc.kind === "open_item")
     .map((pc) => pc.title.toLowerCase())
     .filter(Boolean);
-  const citedSpans = new Set<string>([
-    ...clause.cited_span_ids,
-    ...structuredRefs.map((r) => r.span_id),
-    ...parsedComments.flatMap((pc) =>
-      pc.sources.map((s) => s.span_id).filter((s): s is string => !!s),
-    ),
-  ]);
-
-  const factIdsForCitedSpans = new Set<string>();
-  if (citedSpans.size > 0) {
-    for (const link of ledger.evidence_links) {
-      if (citedSpans.has(link.span_id)) factIdsForCitedSpans.add(link.fact_id);
-    }
-  }
+  const missingFactKeys = new Set(
+    clauseOpenItems
+      .map((o) => o.missing_fact_key?.toLowerCase())
+      .filter((k): k is string => !!k),
+  );
 
   const matched = new Map<string, C.LedgerIssue>();
 
-  // 1. Directly linked open issues on this clause
+  // 1. Directly linked open issues anchored on this exact clause
   for (const id of clause.linked_issue_ids) {
     const found = openIssues.find((i) => i.id === id);
     if (!found) continue;
@@ -479,30 +478,31 @@ function matchClauseIssues(
     matched.set(found.id, found);
   }
 
-  // 2. Open conflicts/blockers linked to facts cited by or matching this clause's open items
-  for (const iss of openIssues) {
-    if (matched.has(iss.id)) continue;
-    if (typeof iss.resolution_json?.reading === "string") continue;
-    const isConflictOrBlocker =
-      iss.issue_type === "CROSS_DOCUMENT_CONFLICT" ||
-      (iss.severity === "BLOCKING" && !!iss.fact_id);
-    if (!isConflictOrBlocker) continue;
+  // 2. Matter-level CROSS_DOCUMENT_CONFLICT issues strictly scoped to THIS clause's open item
+  // (Never match by shared PDF page span_id, because one Term Sheet page backs many unrelated clauses.)
+  if (hasOpenComment || missingFactKeys.size > 0) {
+    for (const iss of openIssues) {
+      if (matched.has(iss.id)) continue;
+      if (typeof iss.resolution_json?.reading === "string") continue;
+      if (iss.issue_type !== "CROSS_DOCUMENT_CONFLICT") continue;
 
-    if (iss.fact_id && factIdsForCitedSpans.has(iss.fact_id)) {
-      matched.set(iss.id, iss);
-      continue;
-    }
-
-    if (!openTitles.length) continue;
-    const factKey = iss.fact_id ? factById.get(iss.fact_id)?.fact_key ?? "" : "";
-    const hay = `${factKey} ${iss.description}`;
-    for (const rule of TOPIC_MATCHERS) {
-      if (
-        openTitles.some((t) => rule.titles.includes(t)) &&
-        rule.factPatterns.some((re) => re.test(hay))
-      ) {
+      const factKey = iss.fact_id ? factById.get(iss.fact_id)?.fact_key ?? "" : "";
+      if (factKey && missingFactKeys.has(factKey.toLowerCase())) {
         matched.set(iss.id, iss);
-        break;
+        continue;
+      }
+
+      if (!openTitles.length) continue;
+      const hay = `${factKey} ${iss.description}`;
+      for (const rule of TOPIC_MATCHERS) {
+        if (
+          openTitles.some((t) => rule.titles.includes(t)) &&
+          rule.clausePattern.test(clause.accepted_text) &&
+          rule.factPatterns.some((re) => re.test(hay))
+        ) {
+          matched.set(iss.id, iss);
+          break;
+        }
       }
     }
   }
@@ -605,7 +605,7 @@ export function Paper({
         const matchedIssues = matchClauseIssues(
           c,
           parsedComments,
-          structuredRefs,
+          clauseOpenItems,
           ledger,
         );
         const matchedIds = new Set(matchedIssues.map((i) => i.id));

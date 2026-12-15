@@ -348,7 +348,10 @@ function Workspace({ mid }: { mid: string }) {
   const registered = useRef(false);
   const [busy, setBusy] = useState(false);
   const [revision, bump] = useState(0);
+  const [ledgerRevision, bumpLedger] = useState(0);
   const refresh = useCallback(() => bump((r) => r + 1), []);
+  const refreshLedger = useCallback(() => bumpLedger((r) => r + 1), []);
+  const lastReviewKey = useRef("");
   const ingestion = useIngestions(base, !!session?.async_ingestion, refresh);
   const indexing = pending.length > 0 || ingestion.processing;
   useEffect(() => {
@@ -367,7 +370,7 @@ function Workspace({ mid }: { mid: string }) {
   const word = document?.role === "target_docx";
   const checklist = tab === "Approval" && !pinned;
   const checkWord = word && !indexing && (checklist || session?.async_ingestion === false);
-  const readiness = useReadiness(checkWord ? id : undefined, revision, checklist);
+  const readiness = useReadiness(checkWord ? id : undefined, revision + ledgerRevision, checklist);
 
   function openBlocker({ evidence, reason, document: owner }: Blocker) {
     if (owner) {
@@ -470,11 +473,13 @@ function Workspace({ mid }: { mid: string }) {
         if (!ctrl.signal.aborted) setError(String(err));
       });
     return () => ctrl.abort();
-  }, [base, revision]);
+  }, [base, revision, ledgerRevision]);
 
   useEffect(() => {
-    setProposals([]);
-    if (tab !== "Issues") return;
+    if (tab !== "Issues") {
+      setProposals([]);
+      return;
+    }
     const ctrl = new AbortController();
     api<{ proposals: ProposalSet[] }>(base + "/proposals", undefined, ctrl.signal)
       .then((p) => {
@@ -482,11 +487,15 @@ function Workspace({ mid }: { mid: string }) {
       })
       .catch(() => {});
     return () => ctrl.abort();
-  }, [base, revision, tab]);
+  }, [base, revision, ledgerRevision, tab]);
 
   useEffect(() => {
-    setReview(undefined);
-    setOutput(undefined);
+    const nextKey = `${id ?? ""}:${version ?? ""}`;
+    if (lastReviewKey.current !== nextKey) {
+      lastReviewKey.current = nextKey;
+      setReview(undefined);
+      setOutput(undefined);
+    }
     if (!id || !version) return;
     const ctrl = new AbortController();
     api<C.DocumentReviewResponse>(
@@ -511,6 +520,18 @@ function Workspace({ mid }: { mid: string }) {
     } finally {
       setBusy(false);
       if (reload) refresh();
+    }
+  }
+  async function actLedger(job: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    try {
+      await job();
+    } catch (err) {
+      setError(String(err));
+    } finally {
+      setBusy(false);
+      refreshLedger();
     }
   }
   async function processNextUpload() {
@@ -853,7 +874,7 @@ function Workspace({ mid }: { mid: string }) {
                 }}
                 ledger={ledger}
                 busy={locked || readOnly}
-                resolve={(job) => act(job, true)}
+                resolve={actLedger}
                 onApplyInstruction={
                   editable && !pinned
                     ? (customInstruction, assumptions) =>
@@ -930,14 +951,14 @@ function Workspace({ mid }: { mid: string }) {
               <Issues
                 ledger={ledger}
                 jump={jump}
-                resolve={(job) => act(job, true)}
+                resolve={actLedger}
                 busy={working || readOnly}
                 focus={focus}
                 mid={mid}
                 targetDocId={docs.find((d) => d.role === "target_docx")?.id}
                 proposals={proposals}
                 openHistory={() => setTab("History")}
-                refresh={refresh}
+                refresh={refreshLedger}
               />
             )}
             {tab === "Queue" && <Queue mid={mid} jump={jump} refresh={refresh} />}

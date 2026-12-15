@@ -191,6 +191,10 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
 
   const resolvePayloads: Array<Record<string, unknown>> = [];
   const runPayloads: Array<Record<string, unknown>> = [];
+  let reviewFetches = 0;
+  let ledgerFetches = 0;
+  const UNRELATED_ANCHOR = "55555555-5555-5555-5555-555555555556";
+  const CONV_ANCHOR = "55555555-5555-5555-5555-555555555557";
 
   await page.route("**/api/**", async (route) => {
     const req = route.request();
@@ -217,6 +221,7 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
       return ok({ matter: { name: "Helioform" }, documents: [doc], missing_sources: [] });
     }
     if (p.endsWith("/ledger")) {
+      ledgerFetches++;
       return ok({
         matter_id: MID,
         facts: [
@@ -245,7 +250,15 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
             updated_at: "2026-12-15T00:00:00Z",
           },
         ],
-        evidence_links: [],
+        // Share Term Sheet page 1 SPAN_ID with the conflicting fact to verify unrelated clauses are NOT matched
+        evidence_links: [
+          {
+            fact_id: FACT_ID,
+            span_id: SPAN_ID,
+            relationship: "SUPPORTS",
+            metadata_json: {},
+          },
+        ],
         family_deltas: [],
       });
     }
@@ -309,6 +322,7 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
       return ok([]);
     }
     if (p.endsWith("/review")) {
+      reviewFetches++;
       return ok({
         document: doc,
         version: {
@@ -320,6 +334,50 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
           metadata_json: {},
         },
         clauses: [
+          {
+            anchor: {
+              id: UNRELATED_ANCHOR,
+              document_id: DOC,
+              para_id: "11111110",
+              section_path: "Section 1.0",
+            },
+            accepted_text: "The Company hereby designates Series A Preferred Stock.",
+            rejected_text: "The Company hereby designates Series [___] Preferred Stock.",
+            raw_html: "",
+            has_agent_revisions: true,
+            has_prior_revisions: false,
+            cited_span_ids: [SPAN_ID],
+            linked_issue_ids: [],
+            comments: [
+              {
+                author: "ledger-ai",
+                text: `Helioform - Series A Term Sheet.pdf · p.1 · native: “Securities: Series A Preferred Stock” [${SPAN_ID}]`,
+              },
+            ],
+          },
+          {
+            anchor: {
+              id: CONV_ANCHOR,
+              document_id: DOC,
+              para_id: "11111112",
+              section_path: "Section 1.3 / Conversion",
+            },
+            accepted_text:
+              "Convertible Securities will convert into shares of Series [____] Preferred Stock.",
+            rejected_text:
+              "Convertible Securities will convert into shares of Series [____] Preferred Stock.",
+            raw_html: "",
+            has_agent_revisions: false,
+            has_prior_revisions: false,
+            cited_span_ids: [SPAN_ID],
+            linked_issue_ids: [],
+            comments: [
+              {
+                author: "ledger-ai",
+                text: `Agent Open Item · Conversion: Confirm shadow-series terms.\nSAFE - Foxglove Ventures, LLC.pdf · p.1 · native: “payment by Foxglove Ventures, LLC (the “Investor”) of $300,000” [${OPT2_SPAN}]`,
+              },
+            ],
+          },
           {
             anchor: {
               id: ANCHOR_ID,
@@ -356,16 +414,30 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
   await page.goto(`/?matter=${MID}`);
 
   // Verbose section_path segment is trimmed from heading
-  const heading = page.locator(".clause-section-path").first();
+  const issuePriceClause = page.locator(`[id="${ANCHOR_ID}"]`);
+  const heading = issuePriceClause.locator(".clause-section-path");
   await expect(heading).toContainText("PURCHASE AND SALE OF PREFERRED STOCK.");
   await expect(heading).not.toContainText("VERY LONG PARAGRAPH");
 
-  // Blocking SAFE conflict and its picked-up options render inline in the margin card
-  const blocker = page.locator(".inline-blocker").first();
+  // Unrelated Series A clause sharing Term Sheet page 1 span_id does NOT get the Foxglove blocker
+  await expect(page.locator(`[id="${UNRELATED_ANCHOR}"] .inline-blocker`)).toHaveCount(0);
+
+  // Shadow-series-only Conversion clause does NOT get the SAFE principal blocker,
+  // and its nested-quote legacy citation parses into a clean source chip
+  const convClause = page.locator(`[id="${CONV_ANCHOR}"]`);
+  await expect(convClause.locator(".inline-blocker")).toHaveCount(0);
+  await expect(convClause.locator(".margin-body")).not.toContainText("· p.1 ·:");
+  await expect(convClause.locator(".source-chip")).toContainText("SAFE - Foxglove Ventures, LLC.pdf");
+
+  // Blocking SAFE conflict and its picked-up options render inline ONLY on the Issue prices card
+  const blocker = issuePriceClause.locator(".inline-blocker").first();
   await expect(blocker).toBeVisible();
   await expect(blocker).toContainText("Foxglove Ventures, LLC");
   await expect(blocker).toContainText("$250,000");
   await expect(blocker).toContainText("$300,000");
+
+  const initialReviewFetches = reviewFetches;
+  const initialLedgerFetches = ledgerFetches;
 
   // Select the second option ($300,000) and apply it inline
   await blocker.getByText("$300,000", { exact: true }).click();
@@ -376,6 +448,9 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
     evidence_span_ids: [OPT2_SPAN],
     dependency_fingerprint: "fp-1",
   });
+  // Resolving updates ledger without re-fetching or blanking the document review
+  await expect.poll(() => ledgerFetches).toBeGreaterThan(initialLedgerFetches);
+  expect(reviewFetches).toBe(initialReviewFetches);
 
   // Switch to custom value on the blocker and save custom assumption
   await blocker.getByText("Enter custom value").click();
@@ -387,9 +462,10 @@ test("Blocking conflicts and custom info appear inline in the margin card next t
     authorize_assumption: true,
     selected_value: "$275,000",
   });
+  expect(reviewFetches).toBe(initialReviewFetches);
 
   // Enter custom info directly in the clause margin card and apply to draft
-  const customBox = page.locator(".inline-custom-block").first();
+  const customBox = issuePriceClause.locator(".inline-custom-block").first();
   await customBox
     .getByRole("textbox")
     .fill("Par value $0.0001; shadow series Series A-1");
