@@ -89,6 +89,22 @@ async def execute(root, doc, data, action):
         await proc.wait()
 
 
+async def workbook(doc, data, op):
+    """Use the same limited, credential-free child as ingestion and PDF export."""
+    from backend.core.excel import ExcelEngine
+    from backend.core.excel.batch import verify_package
+
+    async with capacity.reserve():
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "operation").write_text(op.model_dump_json())
+            await execute(root, doc, data, "workbook")
+            result = output(root / "result")
+        await asyncio.to_thread(verify_package, data, result, op)
+        lineage = await asyncio.to_thread(ExcelEngine().lineage, result)
+        return result, dict(input=op.model_dump(mode="json"), lineage=lineage)
+
+
 async def convert(doc, data, fmt):
     async with capacity.reserve():
         with tempfile.TemporaryDirectory() as directory:
