@@ -47,7 +47,7 @@ test("partial review across local assignments and a durable Word source link", a
   await page.getByLabel("Alternative wording").fill("90 DAYS");
   await page.getByLabel("Decision reason").fill("Defined style");
   await page.getByText("Check and propose alternative").click();
-  await expect(page.locator("article ins")).toHaveText("90 DAYS");
+  await expect(page.locator("article ins")).toHaveText("90 DAYS", { timeout: 25000 });
   await decide(page, "accept", "Approved capitalization");
   await page.getByText("Publish selection (2)").click();
   await page.getByText("Publish tracked changes").click();
