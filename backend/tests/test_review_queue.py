@@ -172,3 +172,22 @@ def test_comment_links_and_oracle(matter, monkeypatch):
     resolved = client.get(matter[2] + f"/evidence/{key}").raise_for_status().json()
     assert resolved == {"span": str(ref.span_id), "version": str(ref.version_id)}
     assert client.get(matter[2] + f"/evidence/{uuid4()}").status_code == 404
+
+
+def test_supersede_pending_wording_only(matter):
+    ps, client, url = setup(matter)
+    original = str(ps.items[0].item_id)
+    vote = dict(revision=0, item=original, action="request-alternative", reason="Use capitals")
+    client.post(url + "/recommend", json=vote).raise_for_status()
+    body = dict(revision=1, item=original, reason="House style", wording="90 DAYS")
+    assert client.post(url + "/alternative", json=dict(body, wording="60 days")).status_code == 409
+    alt = client.post(url + "/alternative", json=body).raise_for_status().json()
+    data = client.get(url + "/queue").json()
+    assert data["items"][0]["item_id"] == alt["successor"] != original
+    assert data["history"][0]["item"] == original and len(data["history"]) == 2
+    assert client.post(url + "/recommend", json=dict(vote, revision=2)).status_code == 404
+    vote.update(revision=2, item=alt["successor"], action="accept")
+    client.post(url + "/recommend", json=vote).raise_for_status()
+    client.post(url + "/apply", json={"revision": 3}).raise_for_status()
+    assert ps.items[0].proposed_value == "90 days"
+    assert matter[0].docs[ps.document_id].head_version_id != ps.base_version_id

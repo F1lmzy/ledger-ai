@@ -3,7 +3,7 @@
 import asyncio
 from types import SimpleNamespace
 from typing import Literal
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from fastapi import HTTPException, Query
 from pydantic import BaseModel, ConfigDict, Field
@@ -38,6 +38,29 @@ def history(db, pid):
     return [r for r in db.reviews if r.get("proposal") == str(pid)]
 
 
+class Alternative(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    revision: int = Field(ge=1)
+    item: UUID
+    wording: str = Field(min_length=1, max_length=500)
+    reason: str = Field(min_length=1, max_length=2000)
+
+
+def pending(ps, events):
+    """Replay only replacements; do not transfer votes across candidate IDs."""
+    items = {str(i.item_id): i for i in ps.items}
+    for event in events:
+        if event["action"] != "alternative":
+            continue
+        original = items.pop(event["item"])
+        change = original.ranges[0].model_copy(update={"proposed_text": event["wording"]})
+        items[event["successor"]] = original.model_copy(update={
+            "item_id": UUID(event["successor"]), "proposed_value": change.proposed_text,
+            "ranges": [change], "revisit_reason": event["reason"],
+        })
+    return ps.model_copy(update={"items": list(items.values())})
+
+
 def current(db, ps, revision):
     events = history(db, ps.proposal_set_id)
     if ps.stale or ps.status != "READY":
@@ -65,6 +88,7 @@ async def publish(db, ps, revision):
         return prior
     events = current(db, ps, revision)
     run = SimpleNamespace(target_document_id=ps.document_id, workflow_id=f"review:{ps.proposal_set_id}")
+    ps = pending(ps, events)
     before = await db.read(db.versions[ps.base_version_id])
     try:
         after, edits = await asyncio.to_thread(compile_selection, db, run, ps, events, before)
@@ -104,6 +128,7 @@ def review_routes(app, load, durable, store):
     async def queue(pid: UUID, offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=100)):
         db, ps = await load(pid)
         role = access.actor().role if durable else "lead"
+        ps = pending(ps, history(db, pid))
         rows = ps.items[offset:offset + limit]
         versions = {v.id for v in db.versions.values() if db.docs[v.document_id].matter_id == ps.matter_id}
         return dict(
@@ -116,7 +141,7 @@ def review_routes(app, load, durable, store):
     @app.post("/api/proposals/{pid}/recommend")
     async def recommend(pid: UUID, body: Recommendation):
         db, ps = await load(pid)
-        current(db, ps, body.revision)
+        ps = pending(ps, current(db, ps, body.revision))
         item = next((i for i in ps.items if i.item_id == body.item), None)
         if not item:
             raise HTTPException(404)
@@ -142,3 +167,36 @@ def review_routes(app, load, durable, store):
         # and rechecks the pinned assignment. Offline callers share one State.
         async with db.locks[ps.matter_id]:
             return await publish(db, ps, body.revision)
+
+    @app.post("/api/proposals/{pid}/alternative")
+    async def alternative(pid: UUID, body: Alternative):
+        db, ps = await load(pid)
+        events = current(db, ps, body.revision)
+        ps = pending(ps, events)
+        key = str(body.item)
+        item = next((i for i in ps.items if str(i.item_id) == key), None)
+        last = next((e for e in reversed(events) if e["item"] == key), None)
+        if not item or item.status != "ready" or not last or last["action"] != "request-alternative":
+            raise HTTPException(409, "Request an alternative on a ready change first.")
+        if body.wording in (item.old_value, item.proposed_value):
+            raise HTTPException(422, "Enter different wording.")
+
+        event = dict(
+            proposal=str(pid), document_id=str(ps.document_id),
+            principal=str(access.actor().principal) if durable else "offline",
+            action="alternative", item=key, revision=body.revision + 1,
+            successor=str(uuid5(body.item, f"{body.revision}:{body.wording}")),
+            wording=body.wording, reason=body.reason, previous=item.proposed_value,
+        )
+        candidate = pending(ps, [event])
+        run = SimpleNamespace(target_document_id=ps.document_id)
+        before = await db.read(db.versions[ps.base_version_id])
+        trial = [dict(item=event["successor"], action="accept")]
+        try:
+            await asyncio.to_thread(compile_selection, db, run, candidate, trial, before)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        current(db, ps, body.revision)
+        db.reviews.append(event)
+        await db.flush()
+        return event
