@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import type * as C from "../../packages/contracts/ts/contracts";
 import { api, lookup, upload } from "./api";
+import { Ingestions, useIngestions } from "./Ingestions";
 import { Paper, Facts, Issues } from "./Drawer";
 import type { ProposalSet } from "./IssueActions";
 import { Approval, useReadiness, type Blocker } from "./Approval";
@@ -34,6 +35,7 @@ type Session = {
   organizations: string[];
   administrator: boolean;
   native_editor?: boolean;
+  async_ingestion?: boolean;
   local: boolean;
 };
 
@@ -343,9 +345,18 @@ function Workspace({ mid }: { mid: string }) {
   const latestDraft = useRef<File | null>(null);
   const queue = useRef<{ file: File; draft: boolean }[]>([]);
   const workers = useRef(0);
+  const registered = useRef(false);
   const [busy, setBusy] = useState(false);
   const [revision, bump] = useState(0);
   const refresh = useCallback(() => bump((r) => r + 1), []);
+  const ingestion = useIngestions(base, !!session?.async_ingestion, refresh);
+  const indexing = pending.length > 0 || ingestion.processing;
+  useEffect(() => {
+    if (ingestion.selectedDraft) {
+      select(ingestion.selectedDraft);
+      pin("");
+    }
+  }, [ingestion.selectedDraft]);
   const { events, message } = useTimeline(run, setRun, refresh);
   const editable = !readOnly && document?.role.startsWith("target_");
   const isExcel = !!document?.role.endsWith("_xlsx");
@@ -354,7 +365,9 @@ function Workspace({ mid }: { mid: string }) {
     if (isTargetExcel && mode !== "audit_only") setMode("audit_only");
   }, [isTargetExcel, mode]);
   const word = document?.role === "target_docx";
-  const readiness = useReadiness(word ? id : undefined, revision, tab === "Approval");
+  const checklist = tab === "Approval" && !pinned;
+  const checkWord = word && !indexing && (checklist || session?.async_ingestion === false);
+  const readiness = useReadiness(checkWord ? id : undefined, revision, checklist);
 
   function openBlocker({ evidence, reason, document: owner }: Blocker) {
     if (owner) {
@@ -383,8 +396,8 @@ function Workspace({ mid }: { mid: string }) {
     ? readiness.status.replaceAll("_", " ")
     : "not verified";
   const uploadsLocked = readOnly || busy || !!office || !!active(run);
-  const working = busy || pending.length > 0;
-  const locked = uploadsLocked || pending.length > 0;
+  const working = busy || indexing;
+  const locked = uploadsLocked || indexing;
 
   useEffect(() => {
     const query = new URLSearchParams({ matter: mid, tab });
@@ -416,19 +429,22 @@ function Workspace({ mid }: { mid: string }) {
 
   useEffect(() => {
     setHistory(undefined);
-    if (!id) return;
+    if (!id || tab !== "History") return;
     const ctrl = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
     const load = () =>
       api<History>("documents/" + id + "/history", undefined, ctrl.signal)
         .then((h) => {
-          if (h?.versions) setHistory(h);
+          if (h?.versions && !ctrl.signal.aborted) setHistory(h);
         })
-        .catch(() => {});
+        .catch(() => {})
+        .finally(() => {
+          if (!ctrl.signal.aborted) timer = setTimeout(load, 5000);
+        });
     void load();
-    const timer = tab === "History" ? setInterval(load, 5000) : undefined;
     return () => {
       ctrl.abort();
-      clearInterval(timer);
+      clearTimeout(timer);
     };
   }, [id, revision, tab]);
 
@@ -453,15 +469,16 @@ function Workspace({ mid }: { mid: string }) {
   }, [base, revision]);
 
   useEffect(() => {
-    const ctrl = new AbortController();
     setProposals([]);
+    if (tab !== "Issues") return;
+    const ctrl = new AbortController();
     api<{ proposals: ProposalSet[] }>(base + "/proposals", undefined, ctrl.signal)
       .then((p) => {
         if (!ctrl.signal.aborted) setProposals(p.proposals ?? []);
       })
       .catch(() => {});
     return () => ctrl.abort();
-  }, [base, revision]);
+  }, [base, revision, tab]);
 
   useEffect(() => {
     setReview(undefined);
@@ -499,8 +516,12 @@ function Workspace({ mid }: { mid: string }) {
     workers.current++;
     try {
       const result = await upload(mid, file, draft);
-      if (file === latestDraft.current) choose(result.document.id);
-      if (queue.current.length === 0 || queue.current.length % 5 === 0) refresh();
+      if ("token" in result) {
+        ingestion.track(result.token, file.name, file === latestDraft.current);
+      } else {
+        registered.current = true;
+        if (file === latestDraft.current) choose(result.document.id);
+      }
     } catch (err) {
       const message = file.name + ": " + err;
       setError((prev) => (prev ? prev + "; " + message : message));
@@ -509,17 +530,24 @@ function Workspace({ mid }: { mid: string }) {
       setPending((files) => files.filter((item) => item !== file));
       workers.current--;
       if (queue.current.length > 0) void processNextUpload();
-      else refresh();
+      else if (!workers.current && registered.current) {
+        registered.current = false;
+        refresh();
+      }
     }
   }
 
   function add(files: File[], draft: boolean) {
-    if (draft) latestDraft.current = files[0];
+    if (draft) {
+      latestDraft.current = files[0];
+      ingestion.draft.current = undefined;
+    }
     setTab("Files");
     setPending((prev) => [...prev, ...files]);
     for (const file of files) {
       queue.current.push({ file, draft });
-      if (workers.current < 2) void processNextUpload();
+      const transferLimit = session?.async_ingestion ? 3 : 2;
+      if (workers.current < transferLimit) void processNextUpload();
     }
   }
   const request = useRef(0);
@@ -704,11 +732,12 @@ function Workspace({ mid }: { mid: string }) {
         )}
       {pending.length > 0 && (
         <header role="status">
-          Uploading and indexing {pending[0].name}
+          Uploading {pending[0].name}
           {pending.length > 1 && ` and ${pending.length - 1} more`}… Keep this
-          tab open. You can add more files during OCR.
+          tab open until transfers finish.
         </header>
       )}
+      <Ingestions jobs={ingestion.jobs} unavailable={ingestion.unavailable} />
       {error && (
         <header role="alert">
           {error}
@@ -724,7 +753,7 @@ function Workspace({ mid }: { mid: string }) {
               className="flex-1 min-w-32"
               aria-label="Document"
               value={id ?? ""}
-              disabled={!id || !!office || working}
+              disabled={!id || !!office || busy}
               onChange={(e) => choose(e.target.value)}
             >
               {!id && <option>Documents</option>}
@@ -882,6 +911,7 @@ function Workspace({ mid }: { mid: string }) {
             )}
             {tab === "Queue" && <Queue mid={mid} jump={jump} refresh={refresh} />}
             {tab === "Approval" && (
+              indexing ? <p>Wait for indexing to finish before checking approval.</p> :
               !word ? <p>Select a Word target for approval.</p> :
               pinned ? <button onClick={() => pin("")}>Review canonical checklist</button> :
               readiness && readiness.version === version ?

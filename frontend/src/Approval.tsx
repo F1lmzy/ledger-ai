@@ -38,7 +38,7 @@ export function useReadiness(id: string | undefined, revision: number, watching:
         .catch(() => undefined);
       if (ctrl.signal.aborted) return;
       setData(result);
-      timer = setTimeout(load, watching ? 5000 : 30000);
+      if (watching) timer = setTimeout(load, 5000);
     }
     void load();
     return () => {

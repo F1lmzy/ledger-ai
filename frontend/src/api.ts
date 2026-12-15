@@ -132,12 +132,24 @@ export async function upload(mid: string, file: File, target: boolean) {
     undefined,
     true,
   );
-  const put = await fetch(ticket.upload_url, {
-    method: "PUT",
-    body: file,
-    headers: ticket.required_headers,
-  });
-  if (!put.ok) throw Error("Upload failed: " + file.name);
+  const headers = new Headers(ticket.required_headers);
+  // Never add application headers to a presigned external storage URL.
+  const internal = ticket.upload_url.startsWith("/api/uploads/");
+  if (internal) headers.set("Prefer", "respond-async");
+  for (let attempt = 0; ; attempt++) {
+    const put = await fetch(ticket.upload_url, { method: "PUT", body: file, headers });
+    if (internal && put.status === 202) {
+      const accepted = await put.json();
+      if (typeof accepted.token !== "string") throw Error("Invalid ingestion receipt");
+      return { token: accepted.token as string };
+    }
+    if (put.ok) break;
+    if (!internal || ![429, 503].includes(put.status) || attempt === 3) {
+      throw Error("Upload failed: " + file.name);
+    }
+    const seconds = Number(put.headers.get("Retry-After") || 0);
+    await pause(Math.max(seconds * 1000, 1200 * (attempt + 1)));
+  }
   return api<C.UploadDocumentResponse>(
     base + "/documents",
     {
