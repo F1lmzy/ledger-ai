@@ -332,7 +332,7 @@ class Plan:
         )
         return False
 
-    def references(self, fact):
+    def citation_refs(self, fact):
         for link in self.links[fact.id]:
             if link.relationship not in ("SUPPORTS", "CONTRADICTS"):
                 continue
@@ -346,7 +346,11 @@ class Plan:
                     quote = lines[0]
             ref = t.CitationRef(span_id=span.id, verbatim_quote=quote)
             if self.agent.gate.verify_citation(ref, span).allowed:
-                yield self.agent.reference(ref)
+                yield ref
+
+    def references(self, fact):
+        for ref in self.citation_refs(fact):
+            yield self.agent.reference(ref)
 
     def instruction(self, i, text, slots):
         title, note = unresolved(text, slots)
@@ -440,9 +444,10 @@ class Plan:
             note = (
                 f"Preserve counsel’s window pending instructions. Reconcile with {ref}"
             )
-            self.notes[i].append(("Protected revision", note, []))
+            self.notes[i].append(("Protected revision", note, ["additional_closing_days"]))
 
     def add_notes(self):
+        self.note_refs = {}
         for i, entries in self.notes.items():
             c = self.target.clauses[i]
             if any(x["author"] == "ledger-ai" for x in c.comments) or any(
@@ -450,12 +455,17 @@ class Plan:
             ):
                 continue
             lines = []
+            refs = []
             for title, note, keys in entries:
                 lines.append(title + ": " + note)
                 for key in keys:
-                    if (f := self.facts.get(key)) and f.status in ("verified", "calculated"):
-                        if ref := next(self.references(f), None):
-                            lines.append(ref)
+                    if (f := self.facts.get(key)) and f.status in ("verified", "calculated", "conflicting"):
+                        for cref in self.citation_refs(f):
+                            if not any(r.span_id == cref.span_id and r.verbatim_quote == cref.verbatim_quote for r in refs):
+                                refs.append(cref)
+                            if f.status in ("verified", "calculated"):
+                                lines.append(self.agent.reference(cref))
+                                break
             q = t.FlagOpenItemInput(
                 anchor_id=c.anchor.id,
                 expected_substring=c.accepted_text,
@@ -463,6 +473,7 @@ class Plan:
                 explanation="\n".join(lines),
                 requested_doc="Counsel confirmation",
             )
+            self.note_refs[id(q)] = refs
             self.pending.append((q, "Agent Open Item · " + q.explanation, None))
 
 

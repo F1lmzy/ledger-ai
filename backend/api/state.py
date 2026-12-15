@@ -204,17 +204,23 @@ class State:
                 for a, b in zip(previous.clauses, item.clauses)
                 if a.anchor.id != b.anchor.id
             }
-        if version.metadata_json.get("review_set"):
+        if version.metadata_json.get("edits") or version.metadata_json.get("open_items"):
             # Anchor IDs can change with the paragraph text. Preserve the base
             # anchor for provenance and bind the review UI to the reindexed one.
             clauses = {str(c.anchor.id): c for c in item.clauses}
-            updates = version.metadata_json["anchor_updates"]
-            for edit in version.metadata_json["edits"]:
-                anchor = edit["anchor"]
-                edit["result_anchor"] = updates.get(anchor, anchor)
-                clause = clauses[edit["result_anchor"]]
-                spans = [UUID(ref["span_id"]) for ref in edit["citations"]]
-                clause.cited_span_ids = list(dict.fromkeys([*clause.cited_span_ids, *spans]))
+            updates = version.metadata_json.get("anchor_updates", {})
+            for key in ("edits", "open_items"):
+                for entry in version.metadata_json.get(key, []):
+                    anchor = entry.get("anchor")
+                    if not anchor:
+                        continue
+                    entry["result_anchor"] = updates.get(anchor, anchor)
+                    clause = clauses.get(entry["result_anchor"])
+                    if not clause:
+                        continue
+                    spans = [UUID(ref["span_id"]) for ref in entry.get("citations", [])]
+                    if spans:
+                        clause.cited_span_ids = list(dict.fromkeys([*clause.cited_span_ids, *spans]))
         if self.services.blobs:
             self.refs[digest] = await self.services.blobs.put_bytes(
                 after, content_type=doc.mime_type

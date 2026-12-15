@@ -328,7 +328,7 @@ function Workspace({ mid }: { mid: string }) {
   const version = pinned || document?.head_version_id;
   const [review, setReview] = useState<C.DocumentReviewResponse>();
   const [office, setOffice] = useState<OfficeSession>();
-  const [source, setSource] = useState<C.SpanDetailResponse & { matched: boolean }>();
+  const [source, setSource] = useState<C.SpanDetailResponse & { matched: boolean; quote?: string }>();
   const [output, setOutput] = useState<C.ExportDocumentResponse>();
   const [evidence] = useState(params.get("evidence"));
   const initialTab = params.get("tab");
@@ -564,7 +564,7 @@ function Workspace({ mid }: { mid: string }) {
     setError("");
     lookup(span, versionHint ? [] : docs, versionHint ?? hint, quote)
       .then((detail) => {
-        if (token === request.current) setSource({ ...detail, matched: !!quote });
+        if (token === request.current) setSource({ ...detail, matched: !!quote, quote });
       })
       .catch((err) => {
         if (token === request.current) {

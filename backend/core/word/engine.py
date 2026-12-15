@@ -33,14 +33,18 @@ def locate(text, proposal):
 def annotation(proposal, comment_text):
     if isinstance(proposal, FlagOpenItemInput):
         return f"Agent Open Item: {proposal.missing_fact_key}: {proposal.explanation} Request: {proposal.requested_doc}"
-    if comment_text and all(str(c.span_id) in comment_text for c in proposal.citations):
-        return comment_text
-    label = "Agent Assumption: " if proposal.is_assumption else ""
-    lines = [label + (comment_text or proposal.reason)]
-    for citation in proposal.citations:
-        lines.append(
-            f"{citation.span_id} {citation.formula_cell_ref or ''}: {citation.verbatim_quote}"
+    if comment_text:
+        label = (
+            "Agent Assumption: "
+            if proposal.is_assumption and not comment_text.startswith("Agent Assumption:")
+            else ""
         )
+        return label + comment_text
+    label = "Agent Assumption: " if proposal.is_assumption else ""
+    lines = [label + proposal.reason]
+    for citation in proposal.citations:
+        loc = f" ({citation.formula_cell_ref})" if citation.formula_cell_ref else ""
+        lines.append(f"Source{loc}: “{citation.verbatim_quote}”")
     return "\n".join(lines)
 
 

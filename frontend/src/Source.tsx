@@ -93,7 +93,7 @@ type Reading = {
 };
 
 type Props = {
-  detail: SpanDetailResponse & { matched: boolean };
+  detail: SpanDetailResponse & { matched: boolean; quote?: string };
   refresh: () => void;
 };
 
@@ -186,12 +186,85 @@ function Inspect({ detail, refresh }: Props) {
   );
 }
 
+function HighlightedExcerpt({ text, quote }: { text: string; quote?: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const q = quote?.trim();
+  if (!q) {
+    return (
+      <blockquote>
+        {!expanded && text.length > 900 ? text.slice(0, 900) + "…" : text}
+        {text.length > 900 && (
+          <div>
+            <button type="button" className="link" onClick={() => setExpanded(!expanded)}>
+              {expanded ? "Show less" : "Show full passage"}
+            </button>
+          </div>
+        )}
+      </blockquote>
+    );
+  }
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if (idx === -1) {
+    return (
+      <blockquote>
+        <p className="resolved-line">
+          <strong>Resolved line:</strong> <mark className="quote-hit">“{q}”</mark>
+        </p>
+        {!expanded && text.length > 700 ? text.slice(0, 700) + "…" : text}
+        {text.length > 700 && (
+          <div>
+            <button type="button" className="link" onClick={() => setExpanded(!expanded)}>
+              {expanded ? "Show less" : "Show full passage"}
+            </button>
+          </div>
+        )}
+      </blockquote>
+    );
+  }
+  const pad = expanded ? text.length : 260;
+  const start = Math.max(0, idx - pad);
+  const end = Math.min(text.length, idx + q.length + pad);
+  const before = text.slice(start, idx);
+  const hit = text.slice(idx, idx + q.length);
+  const after = text.slice(idx + q.length, end);
+  return (
+    <blockquote className="whitespace-pre-wrap">
+      {start > 0 && "…"}
+      {before}
+      <mark className="quote-hit">{hit}</mark>
+      {after}
+      {end < text.length && "…"}
+      {(start > 0 || end < text.length) && (
+        <div>
+          <button type="button" className="link" onClick={() => setExpanded(!expanded)}>
+            {expanded ? "Focus on matched line" : "Show full passage"}
+          </button>
+        </div>
+      )}
+    </blockquote>
+  );
+}
+
 export function Source({ detail, refresh }: Props) {
-  const { span, source_download_url: url, crop_image_url: crop } = detail;
+  const { span, source_download_url: url, crop_image_url: crop, quote } = detail;
   const l = span.locator;
+  const pdfLink = url && l.kind === "pdf" ? `${url}#page=${l.page}` : url;
   return (
     <section className="space-y-4">
       <h2>{detail.filename}</h2>
+      {l.kind === "pdf" && (
+        <p className="source-loc-banner">
+          <strong>Page {l.page}</strong> · {span.extraction_mode === "native" ? "PDF text" : "OCR scan"}
+          {pdfLink && (
+            <>
+              {" · "}
+              <a href={pdfLink} target="_blank" rel="noreferrer">
+                Open original PDF (p. {l.page}) ↗
+              </a>
+            </>
+          )}
+        </p>
+      )}
       {l.kind === "xlsx" && (
         <p>
           {l.sheet}!{l.cell_ref} · {l.formula} {l.cached_value}
@@ -202,9 +275,15 @@ export function Source({ detail, refresh }: Props) {
           {l.section_path} · ¶ {l.para_id}
         </p>
       )}
-      <small>Extraction: {span.extraction_mode}</small>
-      <blockquote>{span.text}</blockquote>
-      {url && (
+      {l.kind !== "pdf" && <small>Extraction: {span.extraction_mode}</small>}
+      {quote && (
+        <div className="resolved-line-box">
+          <small>Exact resolved line</small>
+          <p>“{quote}”</p>
+        </div>
+      )}
+      <HighlightedExcerpt text={span.text} quote={quote} />
+      {url && l.kind !== "pdf" && (
         <a href={url} target="_blank" rel="noreferrer">
           Open original ↗
         </a>

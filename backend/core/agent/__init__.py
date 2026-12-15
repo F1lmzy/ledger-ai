@@ -465,7 +465,8 @@ class DraftingAgent:
             return f"Agent Open Item: {q.missing_fact_key}: {q.explanation}. Request: {q.requested_doc}"
         if getattr(q, "is_assumption", False):
             return f"Agent Assumption: {q.reason}"
-        return "\n".join(self.reference(c) for c in q.citations)
+        summary = f"Filled “{q.replacement_text}” for {q.expected_substring} — {q.reason}"
+        return "\n".join([summary, *(self.reference(c) for c in q.citations)])
 
     def reference(self, ref):
         span = self.research.spans[ref.span_id]
@@ -474,9 +475,9 @@ class DraftingAgent:
         if loc.kind == "pdf":
             verified = self.gate.verify_citation(ref, span)
             page = verified.details.get("locator", {}).get("page", loc.page)
-            where = f"p.{page} · {span.extraction_mode}"
+            where = f"p. {page}"
         elif loc.kind == "xlsx":
-            where = f"{loc.sheet}!{loc.cell_ref} {loc.formula or ''}".strip()
+            where = f"{loc.sheet}!{loc.cell_ref}"
         else:
-            where = f"{loc.section_path} ¶{loc.para_id}"
-        return f"{doc.filename} · {where}: “{ref.verbatim_quote}” [{span.id}]"
+            where = loc.section_path or f"¶ {loc.para_id}"
+        return f"Source: {doc.filename} ({where}) — “{ref.verbatim_quote}”"

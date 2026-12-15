@@ -207,12 +207,14 @@ class Pipeline(DraftingAgent):
                     dict(code=failures[id(q)], anchor=str(q.anchor_id))
                 )
             elif row is None:
+                note_refs = getattr(plan, "note_refs", {}).get(id(q), [])
                 open_items.append(
                     dict(
                         anchor=str(q.anchor_id),
                         missing_fact_key=getattr(q, "missing_fact_key", ""),
                         expected=q.expected_substring[:120],
                         comment_sha256=sha256(message.encode()).hexdigest(),
+                        citations=[self.citation(r) for r in note_refs],
                     )
                 )
             elif row is not None:
