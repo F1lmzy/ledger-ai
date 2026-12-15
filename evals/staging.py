@@ -75,6 +75,9 @@ def product(clients, hosted):
     from evals import stage_proposal as proposal
 
     proposal.review(lead, contributor)
+    from evals import stage_approval as approval
+
+    approval.verify(lead, viewer)
 
 
 def hosted_suite(env):
