@@ -1,0 +1,3 @@
+# Private verifier account. Supply LEDGER_BACKUP_KEY via the service environment.
+# Route stderr and missed hourly heartbeats to on-call.
+17 * * * * cd /app && /app/.venv/bin/python -m backend.recovery verify /mnt/ledger-sets

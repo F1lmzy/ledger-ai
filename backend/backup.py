@@ -85,3 +85,36 @@ def manifest(folder, cipher):
     if result["version"] != 1:
         raise ValueError("Unsupported format")
     return result
+
+
+def verify(folder, cipher, meta):
+    raw = read(folder, cipher, "database")
+    if digest(raw) != meta["database"]:
+        raise ValueError("Database digest mismatch")
+    for name in meta["objects"]:
+        if not re.fullmatch("[0-9a-f]{64}", name):
+            raise ValueError("Invalid inventory")
+        ops.verify(read(folder, cipher, name), name)
+    return raw
+
+
+def monitor(destination):
+    cipher = vault.key("BACKUP")
+    now = time.time()
+    newest = None
+    expired = 0
+    verified = 0
+    for marker in destination.glob("*/complete"):
+        meta = manifest(marker.parent, cipher)
+        if meta["expires"] <= now:
+            expired += 1
+            continue
+        verify(marker.parent, cipher, meta)
+        verified += 1
+        age = now - meta["started"]
+        if age < 0:
+            raise ValueError("Clock mismatch")
+        newest = age if newest is None else min(newest, age)
+    if newest is None or newest > 86400:
+        raise ValueError("No verified unexpired backup within RPO")
+    return dict(verified=verified, expired=expired, age_s=round(newest, 2))

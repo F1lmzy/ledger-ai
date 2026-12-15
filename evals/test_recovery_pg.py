@@ -105,3 +105,24 @@ def test_complete_only(media):
     assert meta["schema"] == backup.schema() and meta["images"] == images
     assert meta["database"] == backup.digest(backup.read(folder, cipher, "database"))
     assert b"PGDMP" not in (folder / "database").read_bytes()
+
+
+def test_monitor(media, monkeypatch):
+    dest, dump = media
+    with pytest.raises(ValueError, match="RPO"):
+        backup.monitor(dest)
+    folder = op(backup.capture, None, dest, ["sha256:" + "2" * 64], 1, dump)
+    assert backup.monitor(dest)["verified"] == 1
+    with monkeypatch.context() as patch:
+        future = time.time() + 86401
+        patch.setattr(backup.time, "time", lambda: future)
+        with pytest.raises(ValueError, match="RPO"):
+            backup.monitor(dest)
+    cipher = vault.key("BACKUP")
+    meta = backup.manifest(folder, cipher)
+    meta["objects"] = ["a" * 64]
+    with pytest.raises(FileNotFoundError):
+        backup.verify(folder, cipher, meta)
+    Path(os.environ["LEDGER_BACKUP_KEY"]).write_bytes(os.urandom(32))
+    with pytest.raises(InvalidTag):
+        backup.monitor(dest)
