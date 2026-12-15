@@ -17,6 +17,18 @@ def test_verified_proposals_preserve_field_and_prior_comment():
     data, target = snapshot(doc)
     result = propose_schedule(data, target, build_solstice_inputs())
     assert len(result.proposal.cells) == 12
+    by_role = {c.role: c for c in result.proposal.cells}
+    assert by_role["principal"].input_keys == ["safe:Boreal Angels LLC"]
+    assert by_role["cash"].calculation_steps == []
+    purchased = by_role["purchased"]
+    assert purchased.calculation_steps[-1] == "cash_shares:cash-2"
+    assert "safe_shares:safe-boreal-1" in purchased.calculation_steps
+    assert "cash_share_price" not in by_role["conversion"].calculation_steps
+    assert "max_additional_cash" not in purchased.input_keys
+    trace = result.proposal.settlement.calculation
+    for cell in result.proposal.cells:
+        assert set(cell.input_keys) <= {s.key for s in trace.input_traces}
+        assert set(cell.calculation_steps) <= {s.name for s in trace.steps}
     assert verify_roundtrip(data, result.redline).passed
     assert reject_agent_only(result.redline) == accept_all(data)
     accepted = accept_all(result.redline)

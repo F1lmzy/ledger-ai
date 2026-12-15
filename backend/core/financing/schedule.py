@@ -18,6 +18,7 @@ class ProposedCell(BaseModel):
     anchor_id: UUID
     text: str
     input_keys: list[str]
+    calculation_steps: list[str] = Field(default_factory=list)
 
 
 class Schedule(BaseModel):
@@ -50,6 +51,27 @@ def values(row: SettlementRow):
     return result
 
 
+def _lineage(settlement, deal):
+    keys = {"cash:" + c.commitment_id: c.committed_amount.key for c in deal.committed_cash}
+    keys.update({"convertible:" + c.instrument_id: c.principal.key for c in deal.convertibles})
+    names = [s.name for s in settlement.calculation.steps]
+    safe = [n for n in names if n.startswith("safe_")]
+    cash = [n for n in names if n in {
+        "committed_cash_total", "residual_ownership_fraction", "post_closing_fd", "cash_share_price"
+    }]
+
+    def lineage(a, role):
+        if role in {"holder", "principal", "cash"}:
+            return [keys[a.allocation_id]], []
+        if a.kind == "cash":
+            steps = safe + cash + ["cash_shares:" + a.allocation_id.split(":", 1)[1]]
+        else:
+            steps = safe[:2] + [n for n in safe[2:] if n.split(":", 1)[1] == a.allocation_id.split(":", 1)[1]]
+        return a.input_keys, steps
+
+    return lineage
+
+
 def propose_schedule(data: bytes, target, deal: FinancingInputs, *, illustration=False) -> Candidate:
     settlement = settle(deal, illustration=illustration)
     proposal = Schedule(
@@ -77,16 +99,20 @@ def propose_schedule(data: bytes, target, deal: FinancingInputs, *, illustration
         return Candidate(proposal)
 
     sources = {s.key: s.evidence for s in settlement.calculation.input_traces}
+    lineage = _lineage(settlement, deal)
     intents = []
     for row, cells in zip(settlement.rows, grid.blanks):
         a = row.allocation
-        refs = [ref for k in a.input_keys for ref in sources[k]]
-        note = f"Exhibit A — {a.allocation_id}, {a.security_class} at ${number(a.price_per_share)}"
-        note += "".join(f"\n{r.filename} {r.locator}: {r.quote}" for r in refs)
         for role, value in values(row).items():
+            keys, steps = lineage(a, role)
+            refs = [ref for k in keys for ref in sources[k]]
+            note = f"Exhibit A — {a.allocation_id}, {a.security_class}"
+            if steps:
+                note += f" at ${number(a.price_per_share)}; {settlement.policy.share_rounding}"
+            note += "".join(f"\n{r.filename} {r.locator}: {r.quote}" for r in refs)
             proposal.cells.append(ProposedCell(
                 allocation_id=a.allocation_id, role=role, anchor_id=cells[role],
-                text=value, input_keys=a.input_keys,
+                text=value, input_keys=keys, calculation_steps=steps,
             ))
             intents.append((EmptyCell(cells[role], value, refs), note))
     redline, failures = compile_batch(data, target, intents)
