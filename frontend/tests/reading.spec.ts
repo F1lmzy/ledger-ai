@@ -26,13 +26,21 @@ test("inspect an unresolved crop and dispute the original reading", async ({ pag
         if (req.method() === "GET") return send(state);
         expect(req.postDataJSON()).toMatchObject({ fingerprint: "abc", action: "disputed", correction: "$18,520" });
         return send({ ...state, ...req.postDataJSON(), human: "disputed" });
+      case "sources/v/spans/s/reading/crosscheck":
+        expect(req.postDataJSON()).toEqual({ fingerprint: "abc" });
+        return send({
+          ...state,
+          crosscheck: { status: "mismatch", text: "$18,520", model: "deepseek-flash" },
+        });
       default:
         return route.abort();
     }
   });
   await page.goto("/?matter=m&tab=Issues");
   await page.getByText("Inspect crop").click();
-  await page.getByLabel("Suggested correction").fill("$18,520");
+  await page.getByText("Cross-check crop").click();
+  await expect(page.getByText("Cross-check (deepseek-flash): mismatch — $18,520")).toBeVisible();
+  await page.getByText("Use cross-check text").click();
   await expect(page.getByText("Confirm transcript")).toBeDisabled();
   await page.getByText("Dispute reading").click();
   await expect(page.getByText("Image reading: disputed")).toBeVisible();

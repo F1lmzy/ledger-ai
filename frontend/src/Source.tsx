@@ -74,12 +74,20 @@ function Page({
   );
 }
 
+type CrossCheck = {
+  status: "match" | "mismatch";
+  text: string;
+  model: string;
+  at?: string;
+};
+
 type Reading = {
   human: "pending" | "confirmed" | "disputed";
   writable: boolean;
   correction?: string;
   fingerprint: string;
   at?: string;
+  crosscheck?: CrossCheck | null;
 };
 
 type Props = {
@@ -121,12 +129,37 @@ function Inspect({ detail, refresh }: Props) {
     }
   }
 
+  async function crosscheck() {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api<Reading>(path + "/crosscheck", {
+        fingerprint: state?.fingerprint,
+      });
+      setState(result);
+    } catch (err) {
+      setError(String(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <article>
       <img src={crop!} alt="Scanned evidence crop" onLoad={() => setReady(true)}
         onError={() => setError("Crop unavailable. Open the original.")} />
       <small>OCR confidence: {span.confidence ?? "not supplied"} · Quote: {detail.matched ? "matched" : "unchecked"}</small>
       {state && <p role="status">Image reading: {state.human}</p>}
+      {state?.crosscheck && (
+        <p>
+          Cross-check ({state.crosscheck.model}): {state.crosscheck.status} — {state.crosscheck.text}
+          {state.writable && state.crosscheck.status === "mismatch" && (
+            <button type="button" onClick={() => setCorrection(state.crosscheck!.text)}>
+              Use cross-check text
+            </button>
+          )}
+        </p>
+      )}
       {state?.correction && <p>Suggested correction: {state.correction}</p>}
       {error && <p role="alert">{error}</p>}
       {state?.writable && ready && (
@@ -134,6 +167,7 @@ function Inspect({ detail, refresh }: Props) {
           <label>Suggested correction (optional)
             <input maxLength={1000} value={correction} onChange={(e) => setCorrection(e.target.value)} />
           </label>
+          <button onClick={crosscheck}>Cross-check crop</button>
           <button disabled={!!correction.trim()} onClick={() => save("confirmed")}>Confirm transcript</button>
           <button onClick={() => save("disputed")}>Dispute reading</button>
         </fieldset>
