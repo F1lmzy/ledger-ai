@@ -4,7 +4,7 @@ import json
 import re
 
 from backend.core.word.engine import locate
-from .subscription import cash, duration
+from .subscription import duration, payment_slot
 
 from backend.workflows.gateway import word_turn
 from packages.contracts import tools as t
@@ -51,8 +51,8 @@ def validate(plan, row, q):
         return
 
     # Accept only supported role bindings, not arbitrary quoted prose.
-    before = c.accepted_text[:offset]
-    binding = cash(agent, before) or duration(agent, c.accepted_text, q.expected_substring)
+    binding = payment_slot(agent, c.accepted_text, q.expected_substring, offset)
+    binding = binding or duration(agent, c.accepted_text, q.expected_substring)
     if not binding or binding != (q.replacement_text, q.citations):
         return "ROLE_MISMATCH"
 

@@ -340,3 +340,12 @@ def test_malformed_repair_stops_with_open_item(matter):
                      lambda a, s: [replacement(a, s, quote="wrong"), {"tool_calls": [{}]}])
     assert plan.rejected[-1]["code"] == "QUOTE_MISMATCH"
     assert not any(row for _, _, row in plan.pending)
+
+
+@pytest.mark.parametrize("token,tail", [("[elect waiver]", "."), ("[payment]", " in fees.")])
+def test_never_repurpose_a_payment(matter, token, tail):
+    agent, target, _ = arrange(matter, "Oak shall pay $" + token + tail, "Oak investment: $90.")
+    agent.assumptions = {}
+    plan = Plan(agent, target)
+    plan.inventory()
+    assert not any(row for _, _, row in plan.pending)

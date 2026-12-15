@@ -7,7 +7,7 @@ import re
 from .plan import Plan
 from .processor import REDLINE, propose, research, review
 from .providers import LiteLLMProvider, ReplayProvider
-from .subscription import cash, duration
+from .subscription import duration, payment_slot
 
 
 async def standalone(plan, instruction):
@@ -40,9 +40,8 @@ def tool(name, **payload):
 def local_replay(plan, row):
     clause = plan.target.clauses[row["paragraph"] - 1]
     before = clause.accepted_text[:row["offset"]]
-    binding = cash(plan.agent, before) or duration(
-        plan.agent, clause.accepted_text, row["original"]
-    )
+    binding = payment_slot(plan.agent, clause.accepted_text, row["original"], row["offset"])
+    binding = binding or duration(plan.agent, clause.accepted_text, row["original"])
     if not binding:
         return ReplayProvider([tool("search_evidence", query="investment"), {}])
     value, refs = binding

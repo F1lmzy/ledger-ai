@@ -45,19 +45,30 @@ def allocation(agent, text, match):
     return f"{amount / cost:,.0f}", [payment[1], price[1], party[1]]
 
 
+def payment_slot(agent, text, token, offset):
+    if not re.fullmatch(r"\[(?:_*|cash|payment|deposit|amount|investment|price)\]", token, re.I):
+        return
+    after = text[offset + len(token):].strip()
+    if not re.fullmatch(r"(?:in (?:preferred |common )?(?:shares|units))?\.?", after, re.I):
+        return
+    return cash(agent, text[:offset].strip())
+
+
 def binding_for(agent, text, match):
     before = text[:match.start()].strip()
     after = text[match.end():].strip()
     if not re.fullmatch(r"\[[\w -]{0,40}\]", match[0]):
         return
-    if result := allocation(agent, text, match):
-        return "subscription_units", result
+    if re.fullmatch(r"\[(?:_*|quantity|count|number|units)\]", match[0], re.I):
+        if result := allocation(agent, text, match):
+            return "subscription_units", result
     if re.fullmatch(r"(?i:subscriber|purchaser):", before) and after in ("", "."):
+        if not re.fullmatch(r"\[(?:_*|party|investor|name|purchaser|subscriber)\]", match[0], re.I):
+            return
         if party := unique(agent, PARTY):
             return "subscriber", (party[0][0], [party[1]])
-    if re.fullmatch(r"(?:in (?:preferred |common )?(?:shares|units))?\.?", after, re.I):
-        if payment := cash(agent, before):
-            return "subscription_cash", payment
+    if payment := payment_slot(agent, text, match[0], match.start()):
+        return "subscription_cash", payment
 
 
 def duration(agent, text, token):
