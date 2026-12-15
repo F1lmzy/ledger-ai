@@ -192,6 +192,10 @@ def report(db, mid):
                     lines.append(
                         f"- {clauses[c.anchor.id]} · {cm.get('author')}: {cm.get('text')}"
                     )
+    if any(f.fact_key == "post_money" or f.fact_key.startswith("safe:") for f in ledger.facts):
+        from backend.core.financing.preview import matter_preview, render
+
+        lines.append(render(matter_preview(db, mid)))
     rows = scenarios(ledger, items)
     if rows:
         lines.extend(

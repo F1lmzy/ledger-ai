@@ -226,6 +226,14 @@ def create_app(services=None, *, state=None):
             ],
         )
 
+    @app.get("/api/matters/{mid}/financing-preview")
+    async def financing_preview(mid: UUID):
+        from backend.core.financing.preview import matter_preview
+
+        db = await store.workspace(mid=mid, heads=True)
+        require(db.ledgers, mid)
+        return matter_preview(db, mid).model_dump(mode="json")
+
     @app.get("/api/matters/{mid}/closing-issues")
     async def closing_issues(mid: UUID):
         from backend.core.ledger.report import report
