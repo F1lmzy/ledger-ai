@@ -34,6 +34,21 @@ async def live():
     return {"ok": True}
 
 
+@app.get("/_internal/metrics")
+async def internal_metrics(request: Request, format: str = "prom"):
+    from backend import telemetry as tel
+
+    token = os.getenv("STEP_TOKEN")
+    if os.getenv("LEDGER_ENV") != "local":
+        if not token or not hmac.compare_digest(
+            request.headers.get("authorization", ""), "Bearer " + token
+        ):
+            raise HTTPException(403)
+    if format == "json":
+        return JSONResponse(tel.metrics.snapshot())
+    return Response(tel.metrics.prometheus(), media_type="text/plain; version=0.0.4")
+
+
 @app.get("/_health")
 async def health():
     async with connect() as db:
