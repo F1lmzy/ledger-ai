@@ -93,6 +93,11 @@ def main(action):
         from backend.link_jobs import link_job
 
         result = link_job(doc, data)
+    elif action == "compare":
+        from backend.api.collaboration import Differences, package_diff
+
+        diff = package_diff(doc.role, data, Path("candidate").read_bytes())
+        result = Differences.model_validate(diff).model_dump_json().encode()
     elif action == "probe":
         from backend.capabilities import challenge
 

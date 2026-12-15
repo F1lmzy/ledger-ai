@@ -271,8 +271,13 @@ def structural_diff(original, branch, current):
         }
 
 
-def compare(original, branch, current, old, new):
-    if original.document.role != "target_docx":
+class Differences(BaseModel):
+    warnings: list[str]
+    changes: list[dict[str, str]]
+
+
+def package_diff(role, old, new):
+    if role != "target_docx":
         a, b = Workbook(old), Workbook(new)
         left, right = (
             {
@@ -302,15 +307,18 @@ def compare(original, branch, current, old, new):
             for r in a.sheets[n].cells.keys() | b.sheets[n].cells.keys()
             if (x := a.value(n, r)) != (y := b.value(n, r))
         ]
-        return dict(
-            warnings=warnings,
-            changes=changes,
-            reconcilable=False,
-            native_safe=not warnings,
-        )
+        return dict(warnings=warnings, changes=changes)
     left, right = word_signature(old), word_signature(new)
     warnings = [k + " changed or lost" for k in left if left[k] - right[k]]
+    return dict(warnings=warnings, changes=[])
+
+
+def compare(original, branch, current, old, new, *, diff=None):
+    diff = diff or package_diff(original.document.role, old, new)
+    warnings = diff["warnings"]
     native_safe = not warnings
+    if original.document.role != "target_docx":
+        return dict(**diff, reconcilable=False, native_safe=native_safe)
     changes = []
     parallel = len(original.clauses) == len(branch.clauses)
     old_contexts = Counter(map(context_key, original.clauses))
@@ -369,8 +377,14 @@ async def inspect(store, vid):
     old, new = await asyncio.gather(
         db.read(db.versions[v.parent_version_id]), db.read(v)
     )
+    from backend.processing import request
+
+    original = db.index[v.parent_version_id]
+    doc = original.document.model_copy(update={"head_version_id": v.parent_version_id})
+    raw, _ = await request("compare", doc, old, vid.bytes, new)
+    diff = Differences.model_validate_json(raw)
     report = await asyncio.to_thread(
-        compare, db.index[v.parent_version_id], db.index[vid], db.index[head], old, new
+        compare, original, db.index[vid], db.index[head], old, new, diff=diff.model_dump()
     )
     report.update(
         head=head, base=v.parent_version_id, dependencies=fingerprint(db, v.document_id)

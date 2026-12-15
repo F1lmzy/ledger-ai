@@ -12,6 +12,7 @@ RESULTS = {
     "grid": "grid",
     "layout": "paragraphs",
     "link": "docx",
+    "compare": "differences",
     "probe": "capabilities",
     "index": "index", "render": "rasters", "distribution": "pdf",
     "pdf": "pdf", "docx": "docx", "workbook": "xlsx",
