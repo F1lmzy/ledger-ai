@@ -2,7 +2,7 @@ import pytest
 
 from backend.workflows.gateway import Denied
 from backend.workflows.policy import Policy
-from backend.workflows.vision import LiveUnavailable, infer
+from backend.workflows.vision import LiveUnavailable, infer, settings
 
 
 @pytest.mark.asyncio
@@ -37,3 +37,19 @@ async def test_vision(monkeypatch):
         with pytest.raises(Denied):
             await infer(requested, b"abc", authorize, send)
     assert calls == ["inference.internal"]
+
+
+def test_remote_path(monkeypatch):
+    for name, value in dict(
+        DURABLE_OCR_REMOTE_HOST="api.runpod.ai",
+        DURABLE_OCR_REMOTE_PATH="/v2/ep123/openai/",
+        DURABLE_OCR_REMOTE_KEY="k",
+        DURABLE_OCR_REMOTE_REVISION="rev-1",
+        DURABLE_OCR_REMOTE_MICROS_PER_TOKEN="2",
+    ).items():
+        monkeypatch.setenv(name, value)
+    assert settings("remote") == ("api.runpod.ai/v2/ep123/openai", "rev-1", "k", 2)
+    for bad in ("v2/ep123", "/../x", "/a//b", "/a?x=1", "/a#b"):
+        monkeypatch.setenv("DURABLE_OCR_REMOTE_PATH", bad)
+        with pytest.raises(LiveUnavailable):
+            settings("remote")

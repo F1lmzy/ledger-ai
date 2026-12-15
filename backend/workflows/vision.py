@@ -21,16 +21,18 @@ def settings(mode):
         raise Denied
     prefix = "DURABLE_OCR_" + mode.upper()
     host = "inference.internal" if mode == "private" else os.getenv(prefix + "_HOST", "")
+    path = "" if mode == "private" else os.getenv(prefix + "_PATH", "").rstrip("/")
     revision = os.getenv(prefix + "_REVISION", "")
     key = os.getenv(prefix + "_KEY")
     rate = os.getenv(prefix + "_MICROS_PER_TOKEN", "")
     if not (
         re.fullmatch(r"[A-Za-z0-9.-]+", host)
+        and re.fullmatch(r"(?:/[A-Za-z0-9][A-Za-z0-9_-]{0,63}){0,6}", path)
         and re.fullmatch(r"[A-Za-z0-9._-]{1,128}", revision)
         and key and re.fullmatch(r"[1-9][0-9]{0,7}", rate)
     ):
         raise LiveUnavailable
-    return host, revision, key, int(rate)
+    return host + path, revision, key, int(rate)
 
 
 async def post(host, key, payload):
