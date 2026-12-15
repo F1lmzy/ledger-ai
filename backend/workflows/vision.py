@@ -36,7 +36,8 @@ def settings(mode):
 
 
 async def post(host, key, payload):
-    async with httpx.AsyncClient(trust_env=False, timeout=55) as client:
+    http_timeout = max(5, min(240, int(os.getenv("DURABLE_OCR_HTTP_TIMEOUT", "55"))))
+    async with httpx.AsyncClient(trust_env=False, timeout=http_timeout) as client:
         async with client.stream(
             "POST", f"https://{host}/v1/chat/completions",
             headers={"Authorization": "Bearer " + key}, json=payload,

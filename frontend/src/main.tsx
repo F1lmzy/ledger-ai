@@ -491,7 +491,7 @@ function Workspace({ mid }: { mid: string }) {
     try {
       const result = await upload(mid, file, draft);
       if (file === latestDraft.current) choose(result.document.id);
-      refresh();
+      if (queue.current.length === 0 || queue.current.length % 5 === 0) refresh();
     } catch (err) {
       const message = file.name + ": " + err;
       setError((prev) => (prev ? prev + "; " + message : message));
@@ -499,7 +499,8 @@ function Workspace({ mid }: { mid: string }) {
       if (file === latestDraft.current) latestDraft.current = null;
       setPending((files) => files.filter((item) => item !== file));
       workers.current--;
-      void processNextUpload();
+      if (queue.current.length > 0) void processNextUpload();
+      else refresh();
     }
   }
 
@@ -509,7 +510,7 @@ function Workspace({ mid }: { mid: string }) {
     setPending((prev) => [...prev, ...files]);
     for (const file of files) {
       queue.current.push({ file, draft });
-      if (workers.current < 3) void processNextUpload();
+      if (workers.current < 1) void processNextUpload();
     }
   }
   const request = useRef(0);

@@ -1,20 +1,39 @@
 import type * as C from "../../packages/contracts/ts/contracts";
 
+async function pause(ms: number, signal?: AbortSignal) {
+  await new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener("abort", () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    }, { once: true });
+  });
+}
+
 export async function api<T>(
   path: string,
   body?: unknown,
   signal?: AbortSignal,
+  retryTransient = body === undefined,
 ): Promise<T> {
-  const response = await fetch("/api/" + path, {
-    signal,
-    ...(body === undefined
-      ? {}
-      : {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }),
-  });
+  let response!: Response;
+  for (let attempt = 0; attempt < (retryTransient ? 5 : 1); attempt++) {
+    response = await fetch("/api/" + path, {
+      signal,
+      ...(body === undefined
+        ? {}
+        : {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          }),
+    });
+    if (!retryTransient || (response.status !== 429 && response.status !== 503) || attempt === 4) {
+      break;
+    }
+    const after = Number(response.headers.get("Retry-After") || "0");
+    await pause(Math.max(after * 1000, 1200 * (attempt + 1)), signal);
+  }
   if (!response.ok) {
     const error = await response.json().catch(() => null);
     throw new Error(
@@ -104,21 +123,31 @@ export async function upload(mid: string, file: File, target: boolean) {
   };
   const mime = file.type || "application/octet-stream";
   const base = "matters/" + mid;
-  const ticket = await api<C.PresignedUploadResponse>(base + "/upload-url", {
-    ...metadata,
-    content_type: mime,
-  });
+  const ticket = await api<C.PresignedUploadResponse>(
+    base + "/upload-url",
+    {
+      ...metadata,
+      content_type: mime,
+    },
+    undefined,
+    true,
+  );
   const put = await fetch(ticket.upload_url, {
     method: "PUT",
     body: file,
     headers: ticket.required_headers,
   });
   if (!put.ok) throw Error("Upload failed: " + file.name);
-  return api<C.UploadDocumentResponse>(base + "/documents", {
-    ...metadata,
-    mime_type: mime,
-    storage_uri: ticket.storage_uri,
-  });
+  return api<C.UploadDocumentResponse>(
+    base + "/documents",
+    {
+      ...metadata,
+      mime_type: mime,
+      storage_uri: ticket.storage_uri,
+    },
+    undefined,
+    true,
+  );
 }
 
 // Review citations contain only span IDs. Prefer the indexed version hint, then try inventory heads.

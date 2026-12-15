@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import os
 import time
 from hashlib import sha256
 
@@ -50,7 +51,8 @@ async def reserve(conn, token, key, rate):
     )
     tel.metrics.inc("ledger_inference_reserved_micros_total", cost, work_kind="ocr_page")
     tel.metrics.inc("ledger_inference_billable_attempts_total", work_kind="ocr_page")
-    return None, min(60, remaining)
+    call_limit = max(10, min(250, int(os.getenv("DURABLE_OCR_CALL_TIMEOUT", "60"))))
+    return None, min(call_limit, remaining)
 
 
 async def transcribe(token, policy, digest, png, check, dispatch=infer):
