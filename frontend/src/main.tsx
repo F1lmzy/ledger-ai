@@ -17,6 +17,7 @@ import type * as C from "../../packages/contracts/ts/contracts";
 import { api, lookup, upload } from "./api";
 import { Paper, Facts, Issues } from "./Drawer";
 import type { ProposalSet } from "./IssueActions";
+import { Approval, useReadiness, type Blocker } from "./Approval";
 import { Queue } from "./Queue";
 import { Source } from "./Source";
 import { Editor, type OfficeSession } from "./Editor";
@@ -271,7 +272,7 @@ function ExportResult({ output }: { output: C.ExportDocumentResponse }) {
   return (
     <article>
       <a href={output.download_url}>
-        Download {output.target_format.toUpperCase()}
+        Download {output.target_format.toUpperCase()} · review draft
       </a>
       {output.conversion_report && (
         <details>
@@ -292,6 +293,7 @@ const tabs = {
   Files: Files,
   History: BookOpen,
   Queue: BookOpen,
+  Approval: BookOpen,
 };
 type Tab = keyof typeof tabs | "Citation";
 function Workspace({ mid }: { mid: string }) {
@@ -350,6 +352,32 @@ function Workspace({ mid }: { mid: string }) {
   useEffect(() => {
     if (isTargetExcel && mode !== "audit_only") setMode("audit_only");
   }, [isTargetExcel, mode]);
+  const word = document?.role === "target_docx";
+  const readiness = useReadiness(word ? id : undefined, revision, tab === "Approval");
+
+  function openBlocker({ evidence, reason, document: owner }: Blocker) {
+    if (owner) {
+      choose(owner);
+      if (reason === "open_branch") pin(evidence);
+      setTab("History");
+    } else if (ledger?.issues.some(i => i.id === evidence)) {
+      setFocus(evidence);
+      setTab("Issues");
+    } else if (reason === "unverified_reading") {
+      jump(evidence);
+    } else if (evidence === id) {
+      window.open("/api/" + base + "/financing-preview", "_blank", "noopener");
+    } else {
+      if (ledger?.facts.some(f => f.id === evidence)) setTab("Integrity");
+      requestAnimationFrame(() => {
+        const element = window.document.getElementById(evidence);
+        if (!element) return;
+        element.tabIndex = -1;
+        element.focus();
+        element.scrollIntoView({ block: "center" });
+      });
+    }
+  }
   const uploadsLocked = readOnly || busy || !!office || !!active(run);
   const working = busy || pending.length > 0;
   const locked = uploadsLocked || pending.length > 0;
@@ -733,12 +761,18 @@ function Workspace({ mid }: { mid: string }) {
                     disabled={working || readOnly}
                     onClick={() => act(exportDocument)}
                   >
-                    Export {format.toUpperCase()}
+                    Export {format.toUpperCase()} · review
                   </button>
                 )}
               </>
             )}
           </div>
+          {word && (
+            <button onClick={() => setTab("Approval")}>
+              Review draft · {pinned ? "Historical view" :
+                "Distribution: " + (readiness?.status.replaceAll("_", " ") ?? "not verified")}
+            </button>
+          )}
           {output && <ExportResult output={output} />}
           <div className="scroll">
             {office ? (
@@ -833,6 +867,13 @@ function Workspace({ mid }: { mid: string }) {
               />
             )}
             {tab === "Queue" && <Queue mid={mid} jump={jump} refresh={refresh} />}
+            {tab === "Approval" && (
+              !word ? <p>Select a Word target for approval.</p> :
+              pinned ? <button onClick={() => pin("")}>Review canonical checklist</button> :
+              readiness && readiness.version === version ?
+                <Approval data={readiness} open={openBlocker} /> :
+                <button onClick={refresh}>Status unavailable or changed. Refresh</button>
+            )}
             {tab === "History" &&
               (history && current && version ? (
                 <ReviewHistory

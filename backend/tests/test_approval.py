@@ -16,7 +16,7 @@ def test_release_policy():
     clause = NS(anchor=NS(id=uuid4()), accepted_text="Amount ___", comments=[])
     image = NS(id=uuid4(), locator=NS(crop_blob_sha256="abc"), verified_against_image=False)
     item = NS(document=doc, clauses=[clause], spans=[image])
-    branch = NS(id=uuid4(), metadata_json={"branch": "editor"})
+    branch = NS(id=uuid4(), document_id=doc.id, metadata_json={"branch": "editor"})
     reasons = readiness(ledger, [], [item], item, [branch], stale=True)
     assert {r.reason for r in reasons} == set(Reason) - {Reason.ISSUE}
     assert any(r.evidence == str(image.id) for r in reasons)

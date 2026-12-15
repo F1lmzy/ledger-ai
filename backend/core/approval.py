@@ -23,6 +23,7 @@ class Blocker:
     reason: Reason
     evidence: str
     message: str
+    document: str | None = None
 
 
 KINDS = {
@@ -81,11 +82,13 @@ def readiness(ledger, reviews, items, target, versions, *, stale=False):
     closed = {r.get("branch_id") for r in reviews}
     for version in versions:
         if version.metadata_json.get("branch") and str(version.id) not in closed:
-            result.append(Blocker(Reason.BRANCH, str(version.id), "Review the editor branch"))
+            result.append(Blocker(Reason.BRANCH, str(version.id), "Review the editor branch",
+                                  str(version.document_id)))
     resolved = {r.get("resolves") for r in reviews}
     for event in reviews:
         if event.get("operation") and event["operation"] not in resolved:
-            result.append(Blocker(Reason.CONFLICT, event["operation"], event["message"]))
+            result.append(Blocker(Reason.CONFLICT, event["operation"], event["message"],
+                                  event["document_id"]))
     if stale:
         result.append(Blocker(Reason.STALE, str(target.document.id), "Recompute the schedule"))
     return result
