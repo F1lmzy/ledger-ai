@@ -79,6 +79,46 @@ def record(data):
     )
 
 
+def transcript():
+    return "".join(
+        "<text>" + "".join(f"<loc_{v}>" for v in rect) + text + "</text>"
+        for text, rect in FIELDS
+    )
+
+
+@pytest.mark.asyncio
+async def test_isolated_parse(tmp_path):
+    import json
+    from backend.api.persistence import INDEX
+
+    data = mixed()
+    doc = record(data)
+    entries = {}
+    broken = "<table><loc_0><loc_0><loc_512><loc_512><fcel>A<nl><fcel>B<fcel>C<nl></table>"
+    for n, raw in [(2, transcript()), (4, broken)]:
+        digest = sha256(render_page(data, n).image_png_bytes).hexdigest()
+        entries[digest] = {"raw": raw, "revision": "test"}
+    (tmp_path / "transcripts").write_text(json.dumps(entries))
+    await execute(tmp_path, doc, data, "index")
+    item = INDEX.validate_json((tmp_path / "result").read_bytes())
+    assert item.inventory["pages"][3]["ocr_error"] == "UnreadableTable"
+    assert item.inventory["pages"][3]["fallback"] == "native"
+    for text, (x, y, r, b) in FIELDS:
+        span = next(s for s in item.spans if s.text == text)
+        assert span.version_id == doc.head_version_id
+        box = span.locator.bboxes[0]
+        assert (box.x0, box.y0, box.x1, box.y1) == (
+            32 + y / 2, 48 + (512 - r) / 2, 32 + b / 2, 48 + (512 - x) / 2,
+        )
+        crop = Image.open(tmp_path / ("blob-" + span.locator.crop_blob_sha256))
+        original = Image.open(BytesIO(render_page(data, 2).image_png_bytes))
+        scale = original.width / 512
+        from math import ceil
+        expected = original.crop((int(x*scale), int(y*scale), ceil(r*scale), ceil(b*scale)))
+        assert crop.tobytes() == expected.tobytes()
+        assert crop.convert("L").getextrema() == (0, 255)
+
+
 def test_render_protocol(tmp_path):
     data = mixed()
     asyncio.run(execute(tmp_path, record(data), data, "render"))

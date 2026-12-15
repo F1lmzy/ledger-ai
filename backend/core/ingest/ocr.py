@@ -54,6 +54,29 @@ def map_bbox(page: OcrPageInput, grid: GridBoundingBox) -> PdfBoundingBox:
     )
 
 
+class UnreadableTable(ValueError):
+    pass
+
+
+class ReplayMiss(LookupError):
+    pass
+
+
+def validate_tables(xml):
+    starts = re.findall(r"<table\b", xml)
+    tables = re.findall(r"<table\b[^>]*>(.*?)</table>", xml, re.S)
+    if len(tables) != len(starts):
+        raise UnreadableTable
+    for body in tables:
+        rows = re.split(r"<nl\s*/>", body.strip())
+        if rows[-1].strip():
+            raise UnreadableTable
+        widths = [len(re.findall(r"<(?:fcel|ched|rhed|srow|ecel|lcel|ucel|xcel)\s*/>", row))
+                  for row in rows[:-1]]
+        if not widths or min(widths) < 2 or len(set(widths)) != 1:
+            raise UnreadableTable
+
+
 def parse_doclang(raw):
     from docling_core.transforms.deserializer.doclang import DocLangDocDeserializer
 
@@ -69,6 +92,7 @@ def parse_doclang(raw):
     xml = re.sub(r"<loc_(\d+)/?>", r'<location value="\1"/>', xml)
     xml = xml.replace("<otsl>", "<table>").replace("</otsl>", "</table>")
     xml = re.sub(r"<(fcel|ched|rhed|srow|ecel|lcel|ucel|xcel|nl)>", r"<\1/>", xml)
+    validate_tables(xml)
     return DocLangDocDeserializer().deserialize_str(
         xml, max_xml_depth=80, repair_unescaped_text=True
     )
@@ -199,7 +223,7 @@ class GraniteOcrClient:
         if self.backend == OcrBackend.REPLAY:
             digest = sha256(png).hexdigest()
             if digest not in self.fixtures:
-                raise LookupError(f"No replay for page {page.page_number}: {digest}")
+                raise ReplayMiss(f"No replay for page {page.page_number}: {digest}")
             raw = self.fixtures[digest]
         elif self.backend == OcrBackend.TRANSFORMERS:
             raw = await asyncio.to_thread(_local, self.model_id, png)

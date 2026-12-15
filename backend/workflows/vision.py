@@ -16,10 +16,6 @@ class LiveUnavailable(RuntimeError):
     pass
 
 
-class ReplayMiss(LookupError):
-    pass
-
-
 def settings(mode):
     if mode not in ("private", "remote"):
         raise Denied

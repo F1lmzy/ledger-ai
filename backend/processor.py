@@ -70,6 +70,11 @@ def main(action):
 
         result = render(data)
     elif action == "index":
+        if Path("transcripts").exists():
+            import json
+            from backend.transcripts import Transcripts
+
+            ocr = Transcripts(json.loads(Path("transcripts").read_bytes()))
         blobs = MemoryBlobStore()
         ingest = make_ingest(blobs, ocr, build_excel_engine())
         item = asyncio.run(ingest(doc, data))
