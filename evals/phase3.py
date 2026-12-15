@@ -324,7 +324,36 @@ def recovered_word_task(client):
     assert reject_agent_only(after) == accept_all(original)
 
 
-def scenario(root, pg):
+def local_restore(root, pg, backup):
+    control = json.loads(json.dumps(op(ops.control), default=str))
+    t = time.monotonic()
+    command("exec", pg, "createdb", "-U", "ledger", "restored")
+    command(
+        "exec",
+        "-i",
+        pg,
+        "pg_restore",
+        "-U",
+        "ledger",
+        "-e",
+        "-d",
+        "restored",
+        data=backup,
+    )
+    os.environ["DATABASE_URL"] = (
+        os.environ["DATABASE_URL"].rsplit("/", 1)[0] + "/restored"
+    )
+    os.environ["BLOB_ROOT"] = str(root / "copy")
+    sql("UPDATE organizations SET provider='private' WHERE org='Birch'")
+    op(ops.guard, control)
+    assert sql("SELECT provider FROM organizations WHERE org='Birch'") == [("disabled",)]
+    store = ops.blob_store()
+    op(ops.recover, store, root / "objects")
+    assert op(ops.reconcile) == 2
+    return t, store
+
+
+def scenario(root, pg, drill=None):
     from backend.app import app
     from evals.lifecycle import save_branch, word
 
@@ -546,39 +575,23 @@ def scenario(root, pg):
     restart_after_advice(partial)
     assert partner.get("/api/runs/" + partial + "/report").json()["checkpoint"] == 1
     assign(admin, alder, pid, "viewer")
-    backup = command("exec", pg, "pg_dump", "-U", "ledger", "-Fc", "ledger")
-    op(ops.archive, ops.blob_store(), root / "objects")
+    if drill:
+        drill.capture(root, pg, partner, alder)
+    else:
+        backup = command("exec", pg, "pg_dump", "-U", "ledger", "-Fc", "ledger")
+        op(ops.archive, ops.blob_store(), root / "objects")
     assign(admin, alder, pid, "revoke")
     assert op(ops.purge, UUID(secret))
-    control = json.loads(json.dumps(op(ops.control), default=str))
-    t = time.monotonic()
-    command("exec", pg, "createdb", "-U", "ledger", "restored")
-    command(
-        "exec",
-        "-i",
-        pg,
-        "pg_restore",
-        "-U",
-        "ledger",
-        "-e",
-        "-d",
-        "restored",
-        data=backup,
-    )
-    os.environ["DATABASE_URL"] = (
-        os.environ["DATABASE_URL"].rsplit("/", 1)[0] + "/restored"
-    )
-    os.environ["BLOB_ROOT"] = str(root / "copy")
-    sql("UPDATE organizations SET provider='private' WHERE org='Birch'")
-    op(ops.guard, control)
-    assert sql("SELECT provider FROM organizations WHERE org='Birch'") == [("disabled",)]
-    store = ops.blob_store()
-    op(ops.recover, store, root / "objects")
+    if drill:
+        t, store = drill.restore(root, partner, alder)
+    else:
+        t, store = local_restore(root, pg, backup)
     app.state.db.services.blobs = store
     from backend.processing import isolated_ingest
 
     app.state.db.services.ingest = isolated_ingest(store)
-    assert op(ops.reconcile) == 2
+    if drill:
+        drill.check(partner, alder, done)
     assert not op(ops.purge, UUID(alder))
     assert counsel.get(doc + "/history").status_code == 404
     assert partner.get("/api/matters/" + secret + "/inventory").status_code == 404
@@ -615,7 +628,10 @@ def scenario(root, pg):
     op(ops.collect, store, True)
     assert asyncio.run(store.exists(orphan.sha256))
     sql("UPDATE ownership SET held=false WHERE matter_id=%s", (alder,))
-    assert op(ops.purge, UUID(alder))
+    if drill:
+        drill.erase(alder)
+    else:
+        assert op(ops.purge, UUID(alder))
     sql("UPDATE blob_leases SET expires=now()-interval '1 minute'")
     gc = op(ops.collect, store, True)
     assert not asyncio.run(store.exists(orphan.sha256))
@@ -630,12 +646,13 @@ def scenario(root, pg):
                 "restore_s": elapsed,
                 "gc": gc,
                 "mixed": load,
+                **({"recovery": drill.report} if drill else {}),
             }
         )
     )
 
 
-def main():
+def main(drill=None):
     pg = (
         command(
             "run",
@@ -682,7 +699,7 @@ def main():
             logger = logging.getLogger("uvicorn.error")
             logger.setLevel(logging.INFO)
             logger.addHandler(logging.StreamHandler(output))
-            scenario(Path(tmp), pg)
+            scenario(Path(tmp), pg, drill)
             assert "action=span" in output.getvalue()
             assert all(
                 value not in output.getvalue()
