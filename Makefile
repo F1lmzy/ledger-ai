@@ -127,18 +127,10 @@ check-cf:
 	cd frontend && npm run build
 	cd $(CF) && npm ci --no-audit && npx tsc && npx wrangler deploy --dry-run
 
-preflight-cf:
-	@test "$(ENVIRONMENT)" = staging || (echo 'Specify ENVIRONMENT=staging'; exit 1)
-	@test -n "$$CLOUDFLARE_API_TOKEN" -a -n "$$CLOUDFLARE_ACCOUNT_ID" || (echo 'Missing staging Cloudflare credentials'; exit 1)
-	cd $(CF) && node preflight.mjs
-
-deploy-cf: preflight-cf
-	git diff --quiet HEAD
-	$(MAKE) check-cf
-	cd $(CF) && npx wrangler deploy --message "staging $$(git rev-parse HEAD)"
-
+# The former unqualified targets wrote to the serving Worker. No promotion alias.
+preflight-cf: candidate-preflight
 verify-cf: candidate-verify
 
-rollback-cf: preflight-cf
-	test -n "$(VERSION)"
-	cd $(CF) && npx wrangler rollback "$(VERSION)"
+deploy-cf rollback-cf:
+	@echo 'Disabled: use candidate-deploy or candidate-rollback with a verified private manifest.'
+	@exit 1
