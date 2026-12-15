@@ -128,3 +128,36 @@ def test_typed_coverage_rechecks_calculation_after_unrelated_redraft():
     source.head_version_id = uuid4()
     second = NS(id=uuid4(), parent_version_id=first.id, metadata_json={})
     assert [b.reason for b in drafting_blockers(db, doc, second)] == [Reason.STALE]
+
+
+def test_selection_requires_live_verified_span_not_just_closed_issue():
+    from datetime import UTC, datetime
+    from backend.core.approval import findings
+    from backend.core.decisions import Decision, ChosenEvidence
+    from packages.contracts.api import MatterLedgerResponse
+    from packages.contracts.domain import EvidenceLink
+
+    mid = uuid4()
+    fact = DealFact(id=uuid4(), matter_id=mid, fact_key="notice", status="conflicting")
+    issue = LedgerIssue(id=uuid4(), matter_id=mid, fact_id=fact.id, state="RESOLVED",
+                        description="Notice days", severity="BLOCKING", issue_type="CROSS_DOCUMENT_CONFLICT")
+    span = NS(id=uuid4(), version_id=uuid4(), text="120", verified_against_image=True,
+              locator=NS(crop_blob_sha256="crop"))
+    doc = NS(id=uuid4(), role="source_pdf", filename="scan.pdf")
+    items = [NS(document=doc, spans=[span])]
+    link = EvidenceLink(fact_id=fact.id, span_id=span.id, relationship="SUPPORTS",
+                        metadata_json={"value": "120"})
+    ledger = MatterLedgerResponse(matter_id=mid, facts=[fact], issues=[issue], evidence_links=[link])
+    decision = Decision(
+        decision_id=uuid4(), issue_id=issue.id, fact_id=fact.id, state="RESOLVED",
+        selected_value="120", authority="evidence", reason="Check scan",
+        evidence=[ChosenEvidence(span_id=span.id, version_id=span.version_id)],
+        principal="lead", decided_at=datetime.now(UTC),
+    )
+    reviews = [{"decision": decision.model_dump(mode="json")}]
+    assert not list(findings(ledger, reviews, items))
+    span.verified_against_image = False
+    assert list(findings(ledger, reviews, items))[0].reason == Reason.CONFLICT
+    span.verified_against_image = True
+    span.version_id = uuid4()
+    assert list(findings(ledger, reviews, items))[0].evidence == str(issue.id)

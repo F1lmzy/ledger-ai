@@ -48,14 +48,20 @@ def material_blank(text):
     return False
 
 
-def findings(ledger, reviews):
+def findings(ledger, reviews, items=()):
+    from backend.core.effective import derive_effective_facts
+
     decisions = latest_decisions(reviews, ledger)
+    selected = set()
+    if any(d.authority == "evidence" for d in decisions.values()):
+        effective = derive_effective_facts(ledger, items, decisions, enforce_verified=True)
+        selected = {f.decision_id for f in effective.values() if f.effective_status == "selected_evidence"}
     verified = set()
     for issue in ledger.issues:
         decision = decisions.get(issue.id)
         kind = KINDS.get(issue.issue_type, Reason.ISSUE)
         if issue.state == "RESOLVED" and decision:
-            if decision.authority == "evidence" and decision.evidence:
+            if decision.decision_id in selected:
                 verified.add(issue.fact_id)
                 continue
             if decision.authority == "assumption":
@@ -72,10 +78,12 @@ def findings(ledger, reviews):
 
 
 def readiness(ledger, reviews, items, target, versions, *, stale=False):
-    result = list(findings(ledger, reviews))
+    result = list(findings(ledger, reviews, items))
     for item in items:
         for span in item.spans:
-            if getattr(span.locator, "crop_blob_sha256", None) and not span.verified_against_image:
+            image = getattr(span.locator, "crop_blob_sha256", None)
+            ocr = getattr(span, "kind", None) in ("pdf_ocr_text", "pdf_ocr_table")
+            if (image or ocr) and not (image and span.verified_against_image):
                 result.append(Blocker(Reason.OCR, str(span.id), item.document.filename))
 
     for clause in target.clauses:
