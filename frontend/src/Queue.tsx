@@ -8,7 +8,7 @@ type Card = {
   blocked_reasons: string[]; branch_guidance?: string;
   citations: { filename: string; span_id: string; version_id: string; verbatim_quote: string }[];
 };
-type Vote = { item: string; principal: string; action: string; reason: string };
+type Vote = { successor?: string; previous?: string; wording?: string; item: string; principal: string; action: string; reason: string };
 type Page = {
   items: Card[]; base: string; history: Vote[]; writable: boolean;
   publication?: { version: string }; lead: boolean; stale: string[]; total: number;
@@ -58,6 +58,7 @@ function Review({ pid, jump, refresh }: Props & { pid: string }) {
   const [page, show] = useState<Page>();
   const [filter, apply] = useState("All");
   const [index, move] = useState(Number(sessionStorage.getItem(pid)));
+  const [wording, edit] = useState("");
   const [reason, explain] = useState("");
   const [error, fail] = useState("");
   const [busy, wait] = useState(false);
@@ -76,6 +77,7 @@ function Review({ pid, jump, refresh }: Props & { pid: string }) {
   const item = rows[at];
   function go(n: number) {
     move(n);
+    edit("");
     explain("");
     sessionStorage.setItem(pid, String(n));
   }
@@ -89,6 +91,10 @@ function Review({ pid, jump, refresh }: Props & { pid: string }) {
       if (action === "apply") {
         await api(path + "/apply", { revision });
         refresh();
+      } else if (action === "alternative") {
+        await api(path + "/alternative", { item: item.item_id, wording, reason, revision });
+        edit("");
+        go(page!.total - 1);
       } else {
         await api(path + "/recommend", { item: item.item_id, action, reason, revision });
       }
@@ -110,6 +116,11 @@ function Review({ pid, jump, refresh }: Props & { pid: string }) {
           Publish tracked changes
         </button>
       </details>}
+    <details>
+      <summary>Decision history</summary>
+      {page.history.map((v, n) => <p key={n}>{n + 1}. {v.item.slice(0, 8)} · {v.principal}
+        {" · "}{v.action}: {v.reason} {v.successor && <>{v.previous} → {v.wording} ({v.successor.slice(0, 8)})</>}</p>)}
+    </details>
     <button disabled={busy} onClick={() => {
       show(undefined);
       fail("");
@@ -137,6 +148,12 @@ function Review({ pid, jump, refresh }: Props & { pid: string }) {
           <p key={n}>{v.principal} · {v.action}: {v.reason}</p>)}
       </article>
       {page.writable && !page.stale.length ? <>
+        {item.status === "ready" && votes.get(item.item_id) === "request-alternative" && <>
+          <input aria-label="Alternative wording" value={wording} onChange={e => edit(e.target.value)} />
+          <button disabled={busy || !reason.trim() || !wording.trim()} onClick={() => decide("alternative")}>
+            Check and propose alternative
+          </button>
+        </>}
         <textarea aria-label="Decision reason" value={reason} onChange={e => explain(e.target.value)} />
         {["accept", "reject", "request-alternative"].map(a =>
           <button key={a} disabled={busy || !reason.trim() || (a === "accept" && item.status !== "ready")}
