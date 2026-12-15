@@ -1,7 +1,11 @@
 """One explicit approval = one cell. Never restore executable agent state."""
 
-from backend.core.agent.workbook import InvalidInput
+import asyncio
+
+from backend import processing
+from backend.core.agent.workbook import InvalidInput, verify
 from packages.contracts.api import WorkbookInput
+from packages.contracts.enums import EventType as Event
 
 
 def freeze_inputs(candidates):
@@ -23,3 +27,48 @@ def restore_input(plan, approved):
     if op != approved:
         raise InvalidInput("Input outside approved scope")
     return op
+
+
+async def plan_workbook(db, run, agent, documents, target, ledger, op):
+    data = await db.read(db.versions[target.document.head_version_id])
+    await asyncio.to_thread(verify, agent, documents, target, ledger, data, op)
+    db.emit(
+        run,
+        Event.EDIT_PROPOSED,
+        {"tool": "propose_excel_input", "sheet": op.sheet, "cell_ref": op.cell_ref},
+    )
+    return freeze_inputs([op])
+
+
+async def publish_workbook(db, run, agent, documents, target, ledger, plan, approved):
+    op = restore_input(plan, approved)
+    before = await db.read(db.versions[target.document.head_version_id])
+    await asyncio.to_thread(verify, agent, documents, target, ledger, before, op)
+    after, metadata = await processing.workbook(target.document, before, op)
+    metadata["citations"] = [agent.citation(ref) for ref in op.citations]
+    metadata["evidence"] = agent.comment(op)
+    result = await db.publish(run, before, after, metadata)
+    if not result.allowed:
+        raise InvalidInput(result.message)
+    agent.ledger = db.ledgers[db.mid]
+    agent.research.target = db.index[db.docs[run.target_document_id].head_version_id]
+    agent.link_usage(op)
+    run.progress_json.update(
+        edits=1,
+        open_comments=0,
+        rejected=0,
+        sheet=op.sheet,
+        cell_ref=op.cell_ref,
+        lineage=metadata["lineage"],
+    )
+    run.current_phase = "Requires counsel review"
+    db.emit(
+        run,
+        Event.EDIT_COMMITTED,
+        {
+            "tool": "propose_excel_input",
+            "sheet": op.sheet,
+            "cell_ref": op.cell_ref,
+            "version_id": result.details["version_id"],
+        },
+    )

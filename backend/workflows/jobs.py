@@ -14,6 +14,8 @@ from pydantic import TypeAdapter
 from backend import access
 from backend.core.agent.plan import Plan
 from backend.core.agent.research import Research
+from backend.core.agent.workbook import InvalidInput
+from backend.core.excel.batch import Unverified
 from backend.core.storage.ledger import one
 from backend.core.word.batch import EmptyCell
 from packages.contracts import api as a
@@ -26,6 +28,7 @@ from .gateway import Denied
 from .journal import journal
 from .policy import intent, pinned, require_current, resolve
 from .runner import Orchestrator, connect
+from .workbook import plan_workbook, publish_workbook
 
 ACTIVE = ("QUEUED", "RUNNING")
 PROPOSALS = {
@@ -355,6 +358,8 @@ async def advance(rid, index):
             UnknownCost: "Inference cost unknown. Check charges before starting another run.",
         }
         return await terminal(rid, "FAILED", messages[type(exc)], Event.RUN_FAILED)
+    except (InvalidInput, Unverified) as exc:
+        return await terminal(rid, "FAILED", str(exc), Event.RUN_FAILED)
     except HTTPException as exc:
         if exc.status_code not in (401, 403, 404):
             raise
@@ -429,6 +434,18 @@ async def _advance(rid, index):
         i for i in db.current(db.mid) if not i.document.role.startswith("export_")
     ]
     target = db.index[db.docs[run.target_document_id].head_version_id]
+    if target.document.role == "target_xlsx":
+        if not request.workbook:
+            raise InvalidInput("Workbook draft requires an explicit input change")
+        if row["plan"] is None:
+            plan = await plan_workbook(
+                db, run, agent, documents, target, ledger, request.workbook
+            )
+            return await finish(db, run, index, plan)
+        await publish_workbook(
+            db, run, agent, documents, target, ledger, row["plan"], request.workbook
+        )
+        return await finish(db, run, index, None)
     if row["plan"] is not None:
         plan = restore(agent, target, documents, row["plan"], emit)
         await agent.compile(plan)

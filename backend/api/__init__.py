@@ -340,6 +340,18 @@ def create_app(services=None, *, state=None):
         doc = require(db.docs, body.target_document_id)
         if doc.matter_id != mid or not doc.role.startswith("target_"):
             raise HTTPException(422, "Invalid target")
+        if body.workbook and doc.role != "target_xlsx":
+            raise HTTPException(422, "Workbook input requires an Excel target")
+        if (
+            durable
+            and doc.role == "target_xlsx"
+            and body.mode != "audit_only"
+            and not body.workbook
+        ):
+            raise HTTPException(
+                422,
+                "Excel drafts support audit_only or an explicit draft_only workbook input",
+            )
         if durable:
             run = await svc.workflows.enqueue(
                 db, body, idempotency_key, expected_revision=policy_revision
