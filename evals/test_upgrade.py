@@ -1,5 +1,8 @@
 import json
 
+import pytest
+from evals.candidate import configure, separate
+
 from evals.inventory import CONFIG, discover
 
 
@@ -21,3 +24,21 @@ def test_stale_no_editor():
     assert report["version"] == report["annotation"] == report["secrets"] == "mismatch"
     assert report["editor"] == "disabled"
     assert report["digest"] == "unknown"
+
+
+def test_namespace_alias():
+    with pytest.raises(ValueError, match="namespaces"):
+        separate({"namespaces": dict(a=1, b=2, c=3)}, {"namespaces": dict(a=4, b=2, c=5)})
+
+
+def test_candidate():
+    dsn = "postgresql://role.{}@region.pooler.supabase.com/postgres"
+    base = dict(PUBLIC_URL="https://test", ACCESS_AUD="old", DATABASE_URL=dsn.format("a"*20))
+    env = dict(WORKER="another", WORKFLOW="draft", BUCKET="bucket", PROJECT="b"*20,
+               PUBLIC_URL="https://new", CONFIRM_STAGING_URL="https://new",
+               ACCESS_AUD="new", DATABASE_URL=dsn.format("b"*20))
+    assert configure(base, env)["vars"]["R2_BUCKET"] == "bucket"
+    for key, value in {**base, "WORKER": "ledger-ai-staging", "BUCKET": "ledger-ai-staging",
+                       "WORKFLOW": "ledger-staging-drafting"}.items():
+        with pytest.raises(ValueError):
+            configure(base, {**env, key: value})
