@@ -325,6 +325,7 @@ function Workspace({ mid }: { mid: string }) {
   const [office, setOffice] = useState<OfficeSession>();
   const [source, setSource] = useState<C.SpanDetailResponse & { matched: boolean }>();
   const [output, setOutput] = useState<C.ExportDocumentResponse>();
+  const [evidence] = useState(params.get("evidence"));
   const initialTab = params.get("tab");
   const [tab, setTab] = useState<Tab>(
     initialTab && initialTab in tabs ? (initialTab as Tab) : "Integrity",
@@ -355,6 +356,7 @@ function Workspace({ mid }: { mid: string }) {
 
   useEffect(() => {
     const query = new URLSearchParams({ matter: mid, tab });
+    if (evidence && (tab === "Citation" || !request.current)) query.set("evidence", evidence);
     if (id) query.set("doc", id);
     if (pinned) query.set("version", pinned);
     if (run) query.set("run", run.id);
@@ -497,6 +499,22 @@ function Workspace({ mid }: { mid: string }) {
         }
       });
   }
+  useEffect(() => {
+    if (!evidence) return;
+    const token = ++request.current;
+    setTab("Citation");
+    api<{ version: string; span: string }>(base + "/evidence/" + encodeURIComponent(evidence))
+      .then(ref => lookup(ref.span, [], ref.version))
+      .then(detail => {
+        if (request.current === token) setSource({ ...detail, matched: false });
+      })
+      .catch(() => {
+        if (request.current !== token) return;
+        setError("Evidence unavailable. Check your matter access.");
+        setTab("Integrity");
+      });
+  }, [base, evidence]);
+
   function close() {
     setOffice(undefined);
     setTab("History");

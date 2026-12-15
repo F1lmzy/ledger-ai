@@ -83,7 +83,23 @@ async def publish(db, ps, revision):
     return receipt(db, ps.proposal_set_id)
 
 
-def review_routes(app, load, durable):
+def review_routes(app, load, durable, store):
+    @app.get("/api/matters/{mid}/evidence/{key}")
+    async def evidence(mid: UUID, key: UUID):
+        from backend.core.word.links import token
+
+        db = await store.workspace(mid=mid)
+        for version in db.versions.values():
+            meta = version.metadata_json
+            if not meta.get("review_set") or db.docs[version.document_id].matter_id != mid:
+                continue
+            for edit in meta["edits"]:
+                for ref in edit["citations"]:
+                    if token(ref["version"], ref["span_id"]) == key:
+                        return dict(version=ref["version"], span=ref["span_id"])
+        raise HTTPException(404)
+
+
     @app.get("/api/proposals/{pid}/queue")
     async def queue(pid: UUID, offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=100)):
         db, ps = await load(pid)

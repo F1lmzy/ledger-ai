@@ -169,3 +169,6 @@ def test_comment_links_and_oracle(matter, monkeypatch):
     assert verify_roundtrip(before, after).passed
     rels[0].set("Target", "https://other.test")
     assert not verify_roundtrip(before, pack(after, {LINKS: rels})).passed
+    resolved = client.get(matter[2] + f"/evidence/{key}").raise_for_status().json()
+    assert resolved == {"span": str(ref.span_id), "version": str(ref.version_id)}
+    assert client.get(matter[2] + f"/evidence/{uuid4()}").status_code == 404

@@ -136,7 +136,7 @@ def proposal_routes(app, store):
 
     from .review import review_routes
 
-    review_routes(app, load, durable)
+    review_routes(app, load, durable, store)
 
     @app.get("/api/proposals/{pid}")
     async def get_proposal(pid: UUID, require_fresh: bool = False):
