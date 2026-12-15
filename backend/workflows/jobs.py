@@ -10,6 +10,7 @@ from fastapi import HTTPException
 from psycopg.types.json import Jsonb
 from pydantic import TypeAdapter
 
+from backend import access
 from backend.core.agent.plan import Plan
 from backend.core.agent.research import Research
 from backend.core.storage.ledger import one
@@ -83,15 +84,18 @@ async def event(conn, rid, kind, payload):
 class Jobs(Orchestrator):
     persistent = True
 
-    async def enqueue(self, db, body, key=None):
-        rid = uuid5(db.mid, "run:" + str(key)) if key else uuid4()
+    async def enqueue(self, db, body, key=None, retry_of=None):
+        who = access.actor()
+        rid = uuid5(db.mid, f"run:{who.principal}:{retry_of}:{key}") if key else uuid4()
         inputs = dict(
             request=body.model_dump(mode="json"),
             versions=db.dependencies(),
             decisions=decisions(db),
             config=config(),
+            provider="offline",
         )
         async with connect() as conn:
+            await access.check(conn, db.mid, lock=True)
             row = await one(
                 conn,
                 """INSERT INTO workflow_runs(id,matter_id,target_document_id,workflow_id)
@@ -112,9 +116,17 @@ class Jobs(Orchestrator):
                     raise HTTPException(409, "Run key reused with different inputs")
                 return d.WorkflowRun(**previous)
             await conn.execute(
-                "INSERT INTO run_snapshots(run_id,inputs) VALUES (%s,%s)",
-                (rid, Jsonb(inputs)),
+                """INSERT INTO run_snapshots(run_id,inputs,initiator,grant_id,correlation)
+                VALUES (%s,%s,%s,%s,%s)""",
+                (
+                    rid,
+                    Jsonb(inputs),
+                    who.principal,
+                    who.grant_id,
+                    access.correlation.get(),
+                ),
             )
+            await access.audit(conn, "enqueue.offline", rid)
         return d.WorkflowRun(**row)
 
     async def events_after(self, workflow_id, cursor):
@@ -130,21 +142,34 @@ class Jobs(Orchestrator):
             try:
                 async with connect() as conn:
                     rows = await (
-                        await conn.execute("""SELECT run_id,matter_id FROM run_snapshots
-                        JOIN workflow_runs ON id=run_id WHERE dispatched_at IS NULL AND status='QUEUED'
+                        await conn.execute("""SELECT run_id,r.matter_id,generation,correlation,o.org FROM run_snapshots
+                        JOIN workflow_runs r ON id=run_id JOIN ownership o ON o.matter_id=r.matter_id
+                        WHERE dispatched_at IS NULL AND status IN ('QUEUED','RUNNING') AND initiator IS NOT NULL
                         ORDER BY created_at LIMIT 25""")
                     ).fetchall()
                 for row in rows:
                     await asyncio.wait_for(
-                        self.dispatch(row["run_id"], row["matter_id"]), 10
+                        self.dispatch(
+                            row["run_id"], row["matter_id"], row["generation"]
+                        ),
+                        10,
                     )
                     async with connect() as conn:
+                        access.correlation.set(row["correlation"])
+                        await access.audit(
+                            conn,
+                            "dispatched",
+                            row["run_id"],
+                            mid=row["matter_id"],
+                            service="dispatch",
+                            org=row["org"],
+                        )
                         await conn.execute(
-                            "UPDATE run_snapshots SET dispatched_at=now() WHERE run_id=%s",
-                            (row["run_id"],),
+                            "UPDATE run_snapshots SET dispatched_at=now() WHERE run_id=%s AND generation=%s",
+                            (row["run_id"], row["generation"]),
                         )
             except Exception:
-                logging.getLogger(__name__).exception(
+                logging.getLogger(__name__).warning(
                     "Dispatch interrupted; queued jobs remain pending"
                 )
                 await asyncio.sleep(3)
@@ -153,6 +178,8 @@ class Jobs(Orchestrator):
 
 async def terminal(rid, status, message, kind):
     async with connect() as conn:
+        if status == "CANCELLED":
+            await access.check(conn, access.actor().mid, lock=True)
         changed = await one(
             conn,
             """UPDATE workflow_runs SET status=%s,error_message=%s,
@@ -175,7 +202,12 @@ async def claim(rid, index):
             WHERE id=%s FOR UPDATE OF r""",
             rid,
         )
-        if not row or row["status"] not in ACTIVE or row["checkpoint"] != index:
+        if not row or row["status"] not in ACTIVE:
+            return row
+        if not row["initiator"]:
+            raise HTTPException(403)
+        await access.delegated(conn, row["grant_id"], row["matter_id"], "worker")
+        if row["checkpoint"] != index:
             return row
         phase = (
             "Publishing verified batch"
@@ -220,12 +252,15 @@ async def finish(db, run, index, plan):
             ON id=run_id WHERE id=%s FOR UPDATE""",
             run.id,
         )
-        if row["status"] not in ACTIVE:
+        if not row or row["status"] not in ACTIVE:
             return True
         if row["checkpoint"] != index:
             return False
         if done:
             await db.commit(conn, *prepared)
+        else:
+            await access.check(conn, db.mid, lock=True)
+        await access.audit(conn, "published" if done else "planned", run.id)
         await conn.execute(
             """UPDATE run_snapshots SET checkpoint=checkpoint+1,
             plan=coalesce(%s,plan),result_ledger=%s WHERE run_id=%s""",
@@ -258,11 +293,28 @@ async def barrier(stage):
 
 
 async def advance(rid, index):
+    token = access.identity.set(None)
+    trace = access.correlation.set(None)
+    try:
+        return await _advance(rid, index)
+    except HTTPException as exc:
+        if exc.status_code not in (401, 403, 404):
+            raise
+        return await terminal(
+            rid, "FAILED", "Assignment expired. Start a new run.", Event.RUN_FAILED
+        )
+    finally:
+        access.identity.reset(token)
+        access.correlation.reset(trace)
+
+
+async def _advance(rid, index):
     row = await claim(rid, index)
     if row is None:
         return None
     if row["status"] not in ACTIVE:
         return True
+    access.correlation.set(row["correlation"] or uuid4())
     if index == -1:
         return await terminal(
             rid,

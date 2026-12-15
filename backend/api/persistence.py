@@ -12,6 +12,7 @@ from backend.workflows.runner import connect
 from packages.contracts import api as a
 from packages.contracts import domain as d
 
+from backend.access import actor, audit, check, lookup
 from .state import State
 
 INDEX = TypeAdapter(IndexedDocument)
@@ -55,6 +56,7 @@ class Stale(HTTPException):
 
 class Workspace(State):
     ticket = None
+    editor_save = None
 
     def hydrate(self, row, docs, versions, indexes):
         mid = self.mid = row["id"]
@@ -88,12 +90,29 @@ class Workspace(State):
         }
         return self.ledgers[self.mid].model_dump_json().encode(), projections
 
+    async def url(self, version):
+        return f"/api/download/{version.id}"
+
     async def flush(self):
         prepared = await asyncio.to_thread(self.prepare)
         async with connect() as conn:
             await self.commit(conn, *prepared)
 
     async def commit(self, conn, ledger, projections):
+        await check(conn, self.mid, lock=True)
+        if self.editor_save:
+            key, status = self.editor_save
+            saved = await one(
+                conn,
+                """UPDATE editor_sessions SET status=%s,updated_at=now()
+                WHERE key=%s AND status<>2 AND expires>now() AND grant_id=%s RETURNING base""",
+                status,
+                key,
+                actor().grant_id,
+            )
+            if not saved:
+                raise Stale()
+            await audit(conn, "editor.status", saved["base"])
         updated = await one(
             conn,
             """UPDATE workspaces SET revision=revision+1,
@@ -114,11 +133,17 @@ class Workspace(State):
             if doc.head_version_id in projections:
                 await write_document(conn, doc)
         for vid in sorted(projections, key=lambda k: self.versions[k].version_num):
+            self.versions[vid].metadata_json["principal"] = str(actor().principal)
             await write_version(conn, self.versions[vid], projections[vid])
-        if self.ticket:
-            await conn.execute(
-                "UPDATE upload_tickets SET result=%s WHERE token=%s", self.ticket
-            )
+            await audit(conn, "publication", vid)
+        if self.ticket and not await one(
+            conn,
+            """UPDATE upload_tickets SET result=%s
+            WHERE token=%s AND expires>now() AND grant_id=%s AND result IS NULL RETURNING token""",
+            *self.ticket,
+            actor().grant_id,
+        ):
+            raise Stale()
         if projections:
             # Family membership can change on unrelated registrations.
             async with conn.cursor() as cur:
@@ -176,6 +201,9 @@ class Repository:
         self.services = services
 
     async def create(self, matter):
+        who = actor()
+        if not who.administrator:
+            raise HTTPException(403)
         db = State(self.services)
         db.matters[matter.id] = matter
         ledger = db.refresh(matter.id)
@@ -200,6 +228,23 @@ class Repository:
                 ),
             )
 
+            await conn.execute(
+                "INSERT INTO ownership(matter_id,org) VALUES (%s,%s)",
+                (matter.id, who.org),
+            )
+            if not await one(
+                conn,
+                """INSERT INTO assignments(matter_id,org,principal,role)
+                SELECT %s,org,principal,'lead' FROM memberships WHERE org=%s AND principal=%s
+                AND administrator RETURNING grant_id""",
+                matter.id,
+                who.org,
+                who.principal,
+            ):
+                raise HTTPException(403)
+            who.mid = matter.id
+            await audit(conn, "grant.lead", who.principal)
+
     async def workspace(
         self, *, mid=None, did=None, vid=None, iid=None, heads=False, extra=()
     ):
@@ -208,23 +253,13 @@ class Repository:
                 "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY"
             )
             if did:
-                mid = await lookup(
-                    conn, "SELECT matter_id FROM documents WHERE id=%s", did
-                )
-            if vid:
-                mid = await lookup(
-                    conn,
-                    """SELECT matter_id FROM document_versions v
-                    JOIN documents d ON d.id=v.document_id WHERE v.id=%s""",
-                    vid,
-                )
+                mid = await lookup(conn, "did", did)
+            elif vid:
+                mid = await lookup(conn, "vid", vid)
                 extra = (vid,)
-            if iid:
-                mid = await lookup(
-                    conn,
-                    "SELECT matter_id FROM workspaces WHERE issue_ids @> ARRAY[%s]::uuid[]",
-                    iid,
-                )
+            elif iid:
+                mid = await lookup(conn, "iid", iid)
+            await check(conn, mid)
             row = await one(
                 conn,
                 """SELECT m.*,w.* FROM matters m JOIN workspaces w
@@ -265,21 +300,16 @@ class Repository:
             Workspace(self.services).hydrate, row, docs, versions, indexes
         )
 
-    async def register(self, mid, token, body, data):
+    async def register(self, mid, ticket, body, data):
+        token = ticket["token"]
         # Keep the costly ingestion if a parallel upload wins the revision race.
         staged = None
         for attempt in range(10):
-            db = await self.workspace(mid=mid, heads=True)
-            ticket, _ = await self.ticket(token)
             if vid := ticket["result"]:
                 prior = await self.workspace(vid=vid)
                 item, v = prior.index[vid], prior.versions[vid]
-                if (
-                    v.blob_sha256 != body.sha256
-                    or item.document.mime_type != body.mime_type
-                ):
-                    raise HTTPException(409, "Upload token already used")
                 break
+            db = await self.workspace(mid=mid, heads=True)
             if staged is None:
                 item, v = await db.save(
                     mid, body.filename, body.role, body.mime_type, data
@@ -298,6 +328,7 @@ class Repository:
                 break
             except Stale:
                 await asyncio.sleep(0.05 * (attempt + 1))
+                ticket, _ = await self.ticket(token)
         else:
             raise Stale()
         return a.UploadDocumentResponse(
@@ -306,18 +337,28 @@ class Repository:
 
     async def issue(self, token, mid, uri, expires, spec):
         async with connect() as conn:
-            await lookup(
-                conn, "SELECT matter_id FROM workspaces WHERE matter_id=%s", mid
-            )
+            await check(conn, mid, lock=True)
             await conn.execute(
-                """INSERT INTO upload_tickets(token,matter_id,uri,expires,spec)
-                VALUES (%s,%s,%s,%s,%s)""",
-                (token, mid, uri, expires, Jsonb(spec.model_dump(mode="json"))),
+                """INSERT INTO upload_tickets(token,matter_id,uri,expires,spec,grant_id)
+                VALUES (%s,%s,%s,%s,%s,%s)""",
+                (
+                    token,
+                    mid,
+                    uri,
+                    expires,
+                    Jsonb(spec.model_dump(mode="json")),
+                    actor().grant_id,
+                ),
             )
 
     async def ticket(self, token):
         async with connect() as conn:
-            row = await one(conn, "SELECT * FROM upload_tickets WHERE token=%s", token)
+            row = await one(
+                conn,
+                "SELECT * FROM upload_tickets WHERE token=%s AND grant_id=%s",
+                token,
+                actor().grant_id,
+            )
         if not row:
             raise HTTPException(404)
         return row, a.PresignedUploadRequest(**row["spec"])
@@ -325,19 +366,14 @@ class Repository:
     async def stage(self, token, data):
         ref = await self.services.blobs.put_bytes(data)
         async with connect() as conn:
+            await check(conn, actor().mid, lock=True)
             if not await one(
                 conn,
-                """UPDATE upload_tickets SET digest=%s WHERE token=%s
+                """UPDATE upload_tickets SET digest=%s WHERE token=%s AND expires>now() AND grant_id=%s
                     AND (digest IS NULL OR digest=%s) RETURNING token""",
                 ref.sha256,
                 token,
+                actor().grant_id,
                 ref.sha256,
             ):
                 raise HTTPException(409, "Upload already staged with different bytes")
-
-
-async def lookup(conn, query, key):
-    row = await one(conn, query, key)
-    if not row:
-        raise HTTPException(404)
-    return row["matter_id"]

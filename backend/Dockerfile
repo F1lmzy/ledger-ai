@@ -19,4 +19,4 @@ COPY backend /app/backend
 
 ENV PYTHONPATH=/app
 EXPOSE 8000
-CMD ["uvicorn", "backend.workflows.server:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "backend.workflows.server:app", "--no-access-log", "--host", "0.0.0.0", "--port", "8000"]

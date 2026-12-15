@@ -1,8 +1,11 @@
 """Durable navigation and lifecycle routes shared by browser and recovery tests."""
 
+import os
 from uuid import UUID
 
-from fastapi import HTTPException
+from typing import Literal
+from fastapi import HTTPException, Request, Header
+from backend.access import actor, audit
 
 from backend.core.storage.ledger import one
 from backend.workflows.jobs import ACTIVE, terminal
@@ -16,14 +19,64 @@ from .collaboration import collaboration, fingerprint
 def routes(app, store):
     collaboration(app, store)
 
+    @app.get("/api/me")
+    async def me(request: Request):
+        who = actor()
+        return dict(
+            local=os.getenv("LEDGER_ENV") == "local",
+            name=who.display_name,
+            principal=who.principal,
+            organization=who.org,
+            organizations=request.state.orgs,
+            administrator=who.administrator,
+        )
+
+    @app.put("/api/admin/{mid}/assignments/{principal}")
+    async def assignment(
+        mid: UUID,
+        principal: UUID,
+        role: Literal["lead", "contributor", "viewer", "revoke"],
+    ):
+        who = actor()
+        if not who.administrator:
+            raise HTTPException(403)
+        async with connect() as conn:
+            if not await one(
+                conn,
+                """SELECT 1 FROM ownership o JOIN memberships m USING(org)
+                JOIN memberships target USING(org) WHERE o.matter_id=%s AND o.org=%s
+                AND m.principal=%s AND m.administrator AND target.principal=%s FOR SHARE""",
+                mid,
+                who.org,
+                who.principal,
+                principal,
+            ):
+                raise HTTPException(404)
+            await conn.execute(
+                "DELETE FROM assignments WHERE matter_id=%s AND principal=%s",
+                (mid, principal),
+            )
+            if role != "revoke":
+                await conn.execute(
+                    "INSERT INTO assignments(matter_id,org,principal,role) VALUES (%s,%s,%s,%s)",
+                    (mid, who.org, principal, role),
+                )
+            await audit(conn, "assignment." + role, principal, mid=mid)
+        return {"role": role}
+
     @app.get("/api/matters")
-    async def matters():
+    async def matters(q: str = ""):
         async with connect() as conn:
             return await (
-                await conn.execute("""SELECT m.id,name,w.updated_at,
+                await conn.execute(
+                    """SELECT m.id,name,w.updated_at,a.role,
                 (SELECT count(*) FROM documents WHERE matter_id=m.id) AS documents,
                 (SELECT count(*) FROM workflow_runs WHERE matter_id=m.id AND status IN ('QUEUED','RUNNING')) AS active
-                FROM matters m JOIN workspaces w ON w.matter_id=m.id ORDER BY updated_at DESC""")
+                FROM matters m JOIN workspaces w ON w.matter_id=m.id JOIN assignments a USING(matter_id)
+                WHERE a.principal=%s AND a.org=%s AND strpos(lower(name),lower(%s))>0
+                ORDER BY updated_at DESC""",
+                    (actor().principal, actor().org, q),
+                )
             ).fetchall()
 
     @app.get("/api/matters/{mid}/runs")
@@ -31,7 +84,7 @@ def routes(app, store):
         async with connect() as conn:
             return await (
                 await conn.execute(
-                    """SELECT r.*,s.inputs->'versions'->(target_document_id::text) AS base_version
+                    """SELECT r.*,s.initiator,s.inputs->'versions'->(target_document_id::text) AS base_version
                 FROM workflow_runs r JOIN run_snapshots s ON s.run_id=r.id
                 WHERE matter_id=%s ORDER BY created_at DESC""",
                     (mid,),
@@ -44,6 +97,13 @@ def routes(app, store):
             row = await one(conn, "SELECT * FROM run_snapshots WHERE run_id=%s", rid)
         if not row:
             raise HTTPException(404)
+        if actor().role == "viewer":
+            return {"checkpoint": row["checkpoint"], "run_id": rid}
+        if actor().role != "lead" and not actor().write:
+            return {
+                k: row[k]
+                for k in ("checkpoint", "run_id", "initiator", "dispatched_at")
+            }
         if row["result_ledger"]:
             row["result_ledger"] = a.MatterLedgerResponse.model_validate_json(
                 row["result_ledger"]
@@ -52,21 +112,23 @@ def routes(app, store):
 
     @app.post("/api/runs/{rid}/cancel")
     async def cancel(rid: UUID):
-        await report(rid)
         await terminal(
             rid, "CANCELLED", "Cancelled by counsel", EventType.PHASE_CHANGED
         )
         return await store.services.workflows.get_run_status(rid)
 
     @app.post("/api/runs/{rid}/retry")
-    async def retry(rid: UUID):
+    async def retry(rid: UUID, idempotency_key: UUID | None = Header(None)):
         previous = await report(rid)
         run = await store.services.workflows.get_run_status(rid)
         if run.status in ACTIVE or run.status == "COMPLETED":
             raise HTTPException(409, "Only failed or cancelled jobs can be retried")
         db = await store.workspace(mid=run.matter_id)
         return await store.services.workflows.enqueue(
-            db, a.StartRunRequest(**previous["inputs"]["request"])
+            db,
+            a.StartRunRequest(**previous["inputs"]["request"]),
+            idempotency_key,
+            retry_of=rid,
         )
 
     @app.get("/api/documents/{did}/history")

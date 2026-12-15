@@ -3,7 +3,15 @@ from datetime import timedelta
 from hashlib import sha256
 from uuid import UUID, uuid4
 
-from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request, Response
+from fastapi import (
+    Depends,
+    BackgroundTasks,
+    FastAPI,
+    Header,
+    HTTPException,
+    Request,
+    Response,
+)
 from fastapi.responses import StreamingResponse
 
 from packages.contracts import api as a
@@ -41,8 +49,22 @@ def create_app(services=None, *, state=None):
                 dispatcher.cancel()
                 await asyncio.gather(dispatcher, return_exceptions=True)
 
-    app = FastAPI(title="Ledger AI", lifespan=lifespan)
+    from backend import access
+
+    app = FastAPI(
+        title="Ledger AI",
+        lifespan=lifespan,
+        dependencies=[Depends(access.authorize)] if durable else [],
+    )
     if durable:
+        app.add_middleware(access.Boundary)
+        from fastapi.exceptions import RequestValidationError
+        from fastapi.responses import JSONResponse
+
+        @app.exception_handler(RequestValidationError)
+        async def invalid(request, error):
+            return JSONResponse({"detail": "Invalid request parameters"}, 422)
+
         from .workspace import routes
 
         routes(app, store)
@@ -73,15 +95,20 @@ def create_app(services=None, *, state=None):
         token = uuid4()
         key = f"matters/{mid}/uploads/{token}"
         expires = now() + timedelta(minutes=15)
-        if svc.blobs and svc.bucket:
-            url = await svc.blobs.presign_put(key, content_type=body.content_type)
-            uri = f"r2://{svc.bucket}/{key}"
-        else:
-            url = str(request.url_for("put_upload", token=token))
-            uri = f"file://{key}"
         if durable:
+            from backend.processing import validate_spec
+
+            validate_spec(body)
+            url = f"/api/uploads/{token}"
+            uri = f"r2://{svc.bucket}/{key}" if svc.bucket else f"file://{key}"
             await store.issue(token, mid, uri, expires, body)
         else:
+            if svc.blobs and svc.bucket:
+                url = await svc.blobs.presign_put(key, content_type=body.content_type)
+                uri = f"r2://{svc.bucket}/{key}"
+            else:
+                url = str(request.url_for("put_upload", token=token))
+                uri = f"file://{key}"
             store.uploads[token] = (mid, uri, expires, body)
         return a.PresignedUploadResponse(
             upload_url=url,
@@ -98,7 +125,7 @@ def create_app(services=None, *, state=None):
             uri, expires = ticket["uri"], ticket["expires"]
         else:
             _, uri, expires, spec = require(store.uploads, token)
-        if expires < now() or not uri.startswith("file:"):
+        if expires < now() or (not durable and not uri.startswith("file:")):
             raise HTTPException(403)
         data = bytearray()
         async for chunk in request.stream():
@@ -106,6 +133,12 @@ def create_app(services=None, *, state=None):
                 raise HTTPException(413)
             data.extend(chunk)
         if durable:
+            if (
+                len(data) != spec.byte_size
+                or request.headers.get("content-type") != spec.content_type
+                or sha256(data).hexdigest() != spec.sha256
+            ):
+                raise HTTPException(422, "Upload size, type or digest mismatch")
             await store.stage(token, bytes(data))
         else:
             store.staged[token] = bytes(data)
@@ -132,25 +165,24 @@ def create_app(services=None, *, state=None):
             spec.byte_size,
         ) != (body.filename, body.role, body.byte_size):
             raise HTTPException(422, "Upload metadata mismatch")
+        if durable:
+            if body.mime_type != spec.content_type or issued["digest"] != body.sha256:
+                raise HTTPException(422, "Upload not staged or metadata mismatch")
+            # PUT checked the ticket and size; get_bytes verifies the stored digest.
+            data = await svc.blobs.get_bytes(body.sha256)
+            return await store.register(mid, issued, body, data)
         if uri.startswith("r2:"):
             if not svc.fetch_upload:
                 raise HTTPException(503, "Staging reader not configured")
             data = await svc.fetch_upload(uri)
         else:
-            if durable:
-                if issued["digest"] != body.sha256:
-                    raise HTTPException(422, "Upload not staged or digest mismatch")
-                data = await svc.blobs.get_bytes(issued["digest"])
-            else:
-                data = require(store.staged, token)
+            data = require(store.staged, token)
         if (
             len(data) != body.byte_size
             or sha256(data).hexdigest() != body.sha256
             or spec.sha256 not in (None, body.sha256)
         ):
             raise HTTPException(422, "Upload integrity mismatch")
-        if durable:
-            return await store.register(mid, token, body, data)
         db = store
         ticket = db.uploads.pop(token)
         try:
@@ -210,13 +242,20 @@ def create_app(services=None, *, state=None):
         db = await store.workspace(iid=iid)
         for ledger in db.ledgers.values():
             for issue in ledger.issues:
-                if issue.id == iid:
-                    issue.resolution_json = body.model_dump(mode="json")
-                    issue.state = body.state
-                    issue.updated_at = now()
-                    db.reviews.append({"issue": issue.model_dump(mode="json")})
-                    await db.flush()
-                    return a.ResolveIssueResponse(issue=issue)
+                if issue.id != iid:
+                    continue
+                review = {}
+                if durable:
+                    who = access.actor()
+                    body.resolved_by = who.display_name
+                    review["actor"] = str(who.principal)
+                issue.resolution_json = body.model_dump(mode="json")
+                issue.state = body.state
+                issue.updated_at = now()
+                review["issue"] = issue.model_dump(mode="json")
+                db.reviews.append(review)
+                await db.flush()
+                return a.ResolveIssueResponse(issue=issue)
         raise HTTPException(404)
 
     @app.get("/api/documents/{did}/versions/{v}/review")
@@ -263,15 +302,29 @@ def create_app(services=None, *, state=None):
                     loc = _location(s, *offsets)["locator"]
                     s = d.SourceSpan.model_validate({**s.model_dump(), "locator": loc})
                 crop = getattr(s.locator, "crop_blob_sha256", None)
-                crop_url = (
-                    await svc.blobs.presign_get(crop) if svc.blobs and crop else None
-                )
+                crop_url = None
+                if crop and durable:
+                    crop_url = f"/api/sources/{vid}/spans/{sid}/crop"
+                elif crop and svc.blobs:
+                    crop_url = await svc.blobs.presign_get(crop)
                 return a.SpanDetailResponse(
                     span=s,
                     crop_image_url=crop_url,
                     document_id=item.document.id,
                     filename=item.document.filename,
                     source_download_url=await db.url(db.versions[vid]),
+                )
+        raise HTTPException(404)
+
+    @app.get("/api/sources/{vid}/spans/{sid}/crop")
+    async def crop_image(vid: UUID, sid: UUID):
+        db = await store.workspace(vid=vid)
+        for item in require(db.index, vid).spans:
+            if item.id == sid and (
+                digest := getattr(item.locator, "crop_blob_sha256", None)
+            ):
+                return Response(
+                    await svc.blobs.get_bytes(digest), media_type="image/png"
                 )
         raise HTTPException(404)
 
@@ -325,7 +378,11 @@ def create_app(services=None, *, state=None):
 
         async def stream():
             cursor = last_event_id
+            loop = asyncio.get_running_loop()
             while True:
+                if durable and not await access.still_assigned():
+                    return
+                checked_at = loop.time()
                 run = await status(rid)
                 batch = (
                     await svc.events_after(run.workflow_id, cursor)
@@ -333,6 +390,10 @@ def create_app(services=None, *, state=None):
                     else store.events[rid]
                 )
                 for event in batch:
+                    if durable and loop.time() - checked_at >= 0.25:
+                        if not await access.still_assigned():
+                            return
+                        checked_at = loop.time()
                     if event.id > cursor and event.workflow_id == run.workflow_id:
                         cursor = event.id
                         yield f"id: {cursor}\nevent: {event.event_type.value}\ndata: {event.model_dump_json()}\n\n"

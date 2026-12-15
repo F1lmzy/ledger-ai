@@ -107,14 +107,18 @@ class Orchestrator:
         await self.dispatch(run_id, matter_id)
         return WorkflowRun(**run)
 
-    async def dispatch(self, run_id, matter_id):
+    async def dispatch(self, run_id, matter_id, generation=0):
         gateway = os.getenv("WORKFLOW_GATEWAY")
         if gateway:
             async with httpx.AsyncClient() as client:
                 response = await client.post(
                     gateway + "/_internal/start",
                     headers={"Authorization": "Bearer " + os.environ["WORKFLOW_TOKEN"]},
-                    json={"id": str(run_id), "matter": str(matter_id)},
+                    json={
+                        "id": str(run_id),
+                        "matter": str(matter_id),
+                        "generation": generation,
+                    },
                 )
                 response.raise_for_status()
             return
@@ -128,7 +132,7 @@ class Orchestrator:
             await client.start_workflow(
                 "DraftingWorkflow",
                 str(run_id),
-                id=str(run_id),
+                id=str(run_id) if not generation else f"{run_id}-{generation}",
                 task_queue=QUEUE,
                 id_reuse_policy=WorkflowIDReusePolicy.REJECT_DUPLICATE,
             )

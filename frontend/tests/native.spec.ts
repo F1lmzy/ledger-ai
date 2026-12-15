@@ -74,7 +74,7 @@ test("ONLYOFFICE: save the SPA, review the branch and reconcile its text", async
   await page.reload();
   await page.getByRole("button", { name: /reconcile.*Canonical/ }).waitFor();
   await expect(
-    page.locator('ins[title="Counsel: Deal Counsel"]').first(),
+    page.locator('ins[title="Counsel: Partner"]').first(),
   ).toBeVisible();
   await page.getByText("Export PDF").click();
   await page.getByText("Download PDF").waitFor();

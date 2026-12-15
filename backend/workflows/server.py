@@ -11,9 +11,11 @@ from fastapi.responses import JSONResponse
 
 from backend.core.storage import EditConflict, LocalBlobStore, blob_store
 from backend.core.storage.blobs import digest, staging
+from backend.core.storage.ledger import one
 
-from .runner import connect, load, connections, step
+from .runner import connect, load, connections
 from backend.access import validate_environment
+from backend.workflows.jobs import advance
 
 validate_environment()
 
@@ -61,17 +63,31 @@ async def health():
 
 @app.post("/_internal/step/{run_id}/{index}")
 async def execute(request: Request, run_id: UUID, index: int):
-    token = os.getenv("WORKFLOW_TOKEN")
+    token = os.getenv("STEP_TOKEN")
     if not token or not hmac.compare_digest(
         request.headers.get("authorization", ""), "Bearer " + token
     ):
         raise HTTPException(403)
-    return {"done": await step(str(run_id), index)}
+    async with connect() as conn:
+        if index not in (-1, 0, 1) or not await one(
+            conn,
+            """SELECT 1 FROM run_snapshots JOIN workflow_runs ON run_id=id
+            WHERE id=%s AND matter_id=%s AND generation=%s""",
+            run_id,
+            UUID(request.headers["x-matter"]),
+            int(request.headers["x-generation"]),
+        ):
+            raise HTTPException(404)
+    return {"done": await advance(run_id, index)}
 
 
 @app.api_route("/_blobs/{key:path}", methods=["GET", "PUT"])
 async def transfer(request: Request, key: str, exp: int, sig: str):
-    if not isinstance(store, LocalBlobStore) or exp <= time.time():
+    if (
+        os.getenv("USE_DURABLE_WORKFLOWS") == "1"
+        or not isinstance(store, LocalBlobStore)
+        or exp <= time.time()
+    ):
         raise HTTPException(403)
     put = request.method == "PUT"
     mime = request.headers.get("content-type", "") if put else ""

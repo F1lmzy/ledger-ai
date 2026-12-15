@@ -26,6 +26,17 @@ def word(*paragraphs):
 
 
 async def failure(store, did):
+    from backend.access import Actor, identity
+    from backend.core.storage.ledger import one
+    from backend.workflows.runner import connect
+
+    async with connect() as conn:
+        principal = await one(
+            conn, "SELECT * FROM principals WHERE issuer='local' AND subject='partner'"
+        )
+    identity.set(
+        Actor(principal["principal"], principal["display_name"], "Alder", write=True)
+    )
     db = await store.workspace(did=did, heads=True)
     doc = db.docs[did]
     original = db.versions[doc.head_version_id]

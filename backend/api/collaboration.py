@@ -20,6 +20,7 @@ from backend.core.word.oracle import project, revisions
 from backend.core.word.package import COMMENTS, DOC, W, parse, unpack
 from packages.contracts.tools import ProposeClauseRedlineInput
 
+from backend.access import actor
 from .persistence import Stale
 from .state import now, require
 
@@ -146,6 +147,7 @@ def successor(db, base, head, anchor):
 def conflict(db, body, head, source, current, message):
     detail = dict(
         operation=str(body.operation_id),
+        principal=str(actor().principal),
         base=str(body.base),
         head=str(head),
         original=source.accepted_text,
@@ -165,7 +167,7 @@ def conflict(db, body, head, source, current, message):
 async def edit_clause(db, did, body):
     doc = db.docs[did]
     head = doc.head_version_id
-    key = "counsel:" + str(body.operation_id)
+    key = f"counsel:{actor().principal}:{body.operation_id}"
     payload = body.model_dump(mode="json")
     for version in db.versions.values():
         if version.op_batch_id == key:
@@ -174,6 +176,8 @@ async def edit_clause(db, did, body):
             return version
     for r in db.reviews:
         if r.get("operation") == str(body.operation_id):
+            if r.get("principal") != str(actor().principal):
+                raise HTTPException(409)
             return JSONResponse({"detail": r}, status_code=409)
     base = require(db.versions, body.base)
     if (
@@ -410,6 +414,7 @@ async def reconcile(db, branch, data, report, body):
 def collaboration(app, store):
     @app.post("/api/documents/{did}/edits")
     async def edit(did: UUID, body: Edit):
+        body.author = actor().display_name
         for _ in range(5):
             db = await store.workspace(did=did, heads=True, extra=[body.base])
             result = await edit_clause(db, did, body)
@@ -420,6 +425,7 @@ def collaboration(app, store):
                     dict(
                         resolves=str(body.resolves),
                         action="redraft",
+                        principal=str(actor().principal),
                         version=str(result.id),
                     )
                 )
@@ -440,7 +446,13 @@ def collaboration(app, store):
             raise HTTPException(404)
         if not any(r.get("resolves") == str(operation) for r in db.reviews):
             db.reviews.append(
-                dict(resolves=str(operation), action="keep", time=now().isoformat())
+                dict(
+                    resolves=str(operation),
+                    action="keep",
+                    principal=str(actor().principal),
+                    author=actor().display_name,
+                    time=now().isoformat(),
+                )
             )
             await db.flush()
         return {"action": "keep"}
@@ -451,19 +463,22 @@ def collaboration(app, store):
 
     @app.post("/api/branches/{vid}")
     async def decide(vid: UUID, body: Review):
+        who = actor()
+        body.author = who.display_name
+        principal = str(who.principal)
         db, branch, data, report = await inspect(store, vid)
         for previous in db.reviews:
             if previous.get("branch_id") == str(vid):
-                if (
-                    previous["action"] != body.action
-                    or previous["author"] != body.author
-                ):
+                if previous["action"] != body.action or previous.get("principal") != principal:
                     raise HTTPException(409, "Branch already reviewed")
                 return previous
         if report["head"] != body.head or report["dependencies"] != body.dependencies:
             raise Stale()
         record = dict(
-            branch_id=str(vid), time=now().isoformat(), **body.model_dump(mode="json")
+            branch_id=str(vid),
+            principal=principal,
+            time=now().isoformat(),
+            **body.model_dump(mode="json"),
         )
         if body.action != "reject":
             result = await reconcile(db, branch, data, report, body)
