@@ -69,6 +69,9 @@ def product(clients, hosted):
     from evals import stage_excel as excel
 
     excel.verify(lead, hosted, *excel.plan(lead))
+    from evals import stage_ocr as ocr
+
+    ocr.review(lead)
 
 
 def hosted_suite(env):
