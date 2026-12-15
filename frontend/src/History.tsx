@@ -52,12 +52,16 @@ function Diff({ change }: { change: Change }) {
 
 export function ReviewHistory({
   history,
+  role,
+  author,
   version,
   choose,
   refresh,
   clauses,
 }: {
   history: History;
+  role?: string;
+  author: string;
   version: string;
   choose: (v: string) => void;
   refresh: () => void;
@@ -65,7 +69,7 @@ export function ReviewHistory({
 }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [author, setAuthor] = useState("Deal Counsel");
+  const readOnly = role === "viewer";
   const [comparison, compare] = useState<Comparison>();
   const [anchor, select] = useState("");
   const [dependencies, snapshot] = useState(history.dependencies);
@@ -141,10 +145,7 @@ export function ReviewHistory({
             </a>
           </article>
         ))}
-      <label>
-        Reviewer{" "}
-        <input value={author} onChange={(e) => setAuthor(e.target.value)} />
-      </label>
+      <p>Reviewer · {author}</p>
       {error && <p role="alert">{error}</p>}
       {current?.origin === "onlyoffice" && (
         <>
@@ -171,7 +172,7 @@ export function ReviewHistory({
               {comparison.changes.map((c, i) => (
                 <Diff key={i} change={c} />
               ))}
-              {!current.decision && (
+              {role === "lead" && !current.decision && (
                 <>
                   {comparison.head === comparison.base &&
                     comparison.native_safe && (
@@ -200,32 +201,35 @@ export function ReviewHistory({
           )}
         </>
       )}
-      {conflicts.map((r) => (
-        <article key={r.operation}>
-          <strong>Conflict · {r.message}</strong>
-          <Diff change={r} />
-          <button
-            disabled={busy}
-            onClick={() =>
-              action(() => api(doc + "/conflicts/" + r.operation + "/keep", {}))
-            }
-          >
-            Keep current
-          </button>
-          {version === history.head && (
+      {!readOnly &&
+        conflicts.map((r) => (
+          <article key={r.operation}>
+            <strong>Conflict · {r.message}</strong>
+            <Diff change={r} />
             <button
-              onClick={() => {
-                select(r.anchor);
-                snapshot(history.dependencies);
-                resolve(r.operation);
-              }}
+              disabled={busy}
+              onClick={() =>
+                action(() =>
+                  api(doc + "/conflicts/" + r.operation + "/keep", {}),
+                )
+              }
             >
-              Re-draft clause
+              Keep current
             </button>
-          )}
-        </article>
-      ))}
-      {version === history.head && clauses.length > 0 && (
+            {version === history.head && (
+              <button
+                onClick={() => {
+                  select(r.anchor);
+                  snapshot(history.dependencies);
+                  resolve(r.operation);
+                }}
+              >
+                Re-draft clause
+              </button>
+            )}
+          </article>
+        ))}
+      {!readOnly && version === history.head && clauses.length > 0 && (
         <form
           key={anchor}
           className="space-y-3"

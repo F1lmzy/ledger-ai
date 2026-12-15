@@ -22,6 +22,52 @@ import { ReviewHistory, type History } from "./History";
 import { active, useTimeline } from "./Timeline";
 import "./style.css";
 
+type Session = {
+  name: string;
+  organization: string;
+  organizations: string[];
+  administrator: boolean;
+  local: boolean;
+};
+
+function useSession() {
+  const [session, set] = useState<Session>();
+  useEffect(() => {
+    api<Session>("me")
+      .then(set)
+      .catch(() => {});
+  }, []);
+  return session;
+}
+
+function Identity({ session }: { session?: Session }) {
+  if (!session) return null;
+  return (
+    <small>
+      {session.name} ·{" "}
+      {session.organizations.length === 1 ? (
+        session.organization
+      ) : (
+        <select
+          aria-label="Organization"
+          value={session.organization}
+          onChange={(e) => {
+            document.cookie =
+              "organization=" +
+              encodeURIComponent(e.target.value) +
+              "; Path=/; SameSite=Strict";
+            location.assign("/");
+          }}
+        >
+          {session.organizations.map((o) => (
+            <option key={o}>{o}</option>
+          ))}
+        </select>
+      )}
+    </small>
+  );
+}
+
 function Brand() {
   return (
     <a className="brand" href="./">
@@ -30,6 +76,8 @@ function Brand() {
   );
 }
 function Home() {
+  const session = useSession();
+  const [query, search] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
@@ -37,6 +85,7 @@ function Home() {
     {
       id: string;
       name: string;
+      role: string;
       active: number;
       documents: number;
       updated_at: string;
@@ -53,76 +102,113 @@ function Home() {
     <main className="home">
       <nav>
         <Brand />
-        <small>Drafting workbench</small>
+        <Identity session={session} />
+        {session?.local && (
+          <select
+            aria-label="Local sign in"
+            value={session.name.toLowerCase()}
+            onChange={(e) => {
+              document.cookie = "organization=; Max-Age=0; Path=/";
+              document.cookie =
+                "local_user=" + e.target.value + "; Path=/; SameSite=Strict";
+              location.reload();
+            }}
+          >
+            {["partner", "counsel", "viewer", "joint", "admin", "birch"].map(
+              (u) => (
+                <option key={u}>{u}</option>
+              ),
+            )}
+          </select>
+        )}
       </nav>
       <div className="welcome">
         <section>
           <small>Legal workspace</small>
           <h1>Start with a matter.</h1>
           <p>Keep a draft, its sources and your review decisions together.</p>
-          <form
-            className="space-y-4"
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const value = String(
-                new FormData(e.currentTarget).get("matter"),
-              ).trim();
-              if (!value) return;
-              setBusy(true);
-              try {
-                const id = open
-                  ? value
-                  : (await api<C.MatterResponse>("matters", { name: value }))
-                      .matter.id;
-                location.search = new URLSearchParams({
-                  matter: id,
-                }).toString();
-              } catch (err) {
-                setError(String(err));
-                setBusy(false);
-              }
-            }}
-          >
-            <label>
-              {open ? "Matter ID" : "Matter name"}
-              <input
-                className="mt-2 w-full"
-                key={String(open)}
-                name="matter"
-                placeholder={
-                  open ? "Paste the matter ID" : "e.g. Helioform Series A"
-                }
-                required
-                maxLength={255}
-              />
-            </label>
-            <button className="primary w-full" disabled={busy}>
-              {open ? "Open matter" : "Create matter"} <ChevronRight />
-            </button>
-            {error && <p role="alert">{error}</p>}
-          </form>
-          <button
-            className="link"
-            disabled={busy}
-            onClick={() => {
-              setOpen(!open);
-              setError("");
-            }}
-          >
-            {open ? "Create a new matter" : "Open an existing matter"}
-          </button>
+          {session?.administrator === false ? (
+            <p>Choose an assigned matter below.</p>
+          ) : (
+            <>
+              <form
+                className="space-y-4"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const value = String(
+                    new FormData(e.currentTarget).get("matter"),
+                  ).trim();
+                  if (!value) return;
+                  setBusy(true);
+                  try {
+                    const id = open
+                      ? value
+                      : (
+                          await api<C.MatterResponse>("matters", {
+                            name: value,
+                          })
+                        ).matter.id;
+                    location.search = new URLSearchParams({
+                      matter: id,
+                    }).toString();
+                  } catch (err) {
+                    setError(String(err));
+                    setBusy(false);
+                  }
+                }}
+              >
+                <label>
+                  {open ? "Matter ID" : "Matter name"}
+                  <input
+                    className="mt-2 w-full"
+                    key={String(open)}
+                    name="matter"
+                    placeholder={
+                      open ? "Paste the matter ID" : "e.g. Helioform Series A"
+                    }
+                    required
+                    maxLength={255}
+                  />
+                </label>
+                <button className="primary w-full" disabled={busy}>
+                  {open ? "Open matter" : "Create matter"} <ChevronRight />
+                </button>
+                {error && <p role="alert">{error}</p>}
+              </form>
+              <button
+                className="link"
+                disabled={busy}
+                onClick={() => {
+                  setOpen(!open);
+                  setError("");
+                }}
+              >
+                {open ? "Create a new matter" : "Open an existing matter"}
+              </button>
+            </>
+          )}
           {recent.length > 0 && (
             <div className="max-h-60 overflow-auto">
               <h2>Recent matters</h2>
-              {recent.map((m) => (
-                <article key={m.id}>
-                  <a href={"?matter=" + m.id}>{m.name}</a>
-                  <small>
-                    {m.documents} files · {m.active} active ·{" "}
-                    {new Date(m.updated_at).toLocaleString()}
-                  </small>
-                </article>
-              ))}
+              <input
+                aria-label="Search matters"
+                placeholder="Search matters"
+                value={query}
+                onChange={(e) => search(e.target.value)}
+              />
+              {recent
+                .filter((m) =>
+                  m.name.toLowerCase().includes(query.toLowerCase()),
+                )
+                .map((m) => (
+                  <article key={m.id}>
+                    <a href={"?matter=" + m.id}>{m.name}</a>
+                    <small>
+                      {m.role} · {m.documents} files · {m.active} active ·{" "}
+                      {new Date(m.updated_at).toLocaleString()}
+                    </small>
+                  </article>
+                ))}
             </div>
           )}
         </section>
@@ -203,6 +289,14 @@ const tabs = {
 };
 type Tab = keyof typeof tabs | "Citation";
 function Workspace({ mid }: { mid: string }) {
+  const session = useSession();
+  const [role, setRole] = useState<string>();
+  useEffect(() => {
+    api<{ id: string; role: string }[]>("matters")
+      .then((rows) => setRole(rows.find((row) => row.id === mid)?.role))
+      .catch(() => {});
+  }, [mid]);
+  const readOnly = role === "viewer";
   const base = "matters/" + encodeURIComponent(mid);
   const [inventory, setInventory] = useState<C.MatterInventoryResponse>();
   const [ledger, setLedger] = useState<C.MatterLedgerResponse>();
@@ -240,8 +334,8 @@ function Workspace({ mid }: { mid: string }) {
   const [revision, bump] = useState(0);
   const refresh = useCallback(() => bump((r) => r + 1), []);
   const { events, message } = useTimeline(run, setRun, refresh);
-  const target = document?.role.startsWith("target_");
-  const uploadsLocked = busy || !!office || !!active(run);
+  const editable = !readOnly && document?.role.startsWith("target_");
+  const uploadsLocked = readOnly || busy || !!office || !!active(run);
   const working = busy || pending.length > 0;
   const locked = uploadsLocked || pending.length > 0;
 
@@ -423,6 +517,8 @@ function Workspace({ mid }: { mid: string }) {
     <main className="workspace">
       <nav>
         <Brand />
+        <Identity session={session} />
+        <small>{role}</small>
         <ChevronRight />
         <strong className="truncate flex-1">
           {inventory?.matter.name ?? "Opening matter…"}
@@ -451,7 +547,7 @@ function Workspace({ mid }: { mid: string }) {
         </select>
         <button
           className="primary"
-          disabled={!target || locked || !!pinned}
+          disabled={!editable || locked || !!pinned}
           onClick={() =>
             act(async () => {
               const response = await api<C.RunResponse>(base + "/runs", {
@@ -560,22 +656,22 @@ function Workspace({ mid }: { mid: string }) {
                 {id && version && (
                   <button
                     className="primary"
-                    disabled={working || (target && locked)}
+                    disabled={working || (editable && locked)}
                     onClick={() =>
                       setOffice({
                         document_id: id,
                         version_id: version,
-                        mode: target ? "edit" : "view",
+                        mode: editable ? "edit" : "view",
                       })
                     }
                   >
                     <PanelsTopLeft />
-                    {target ? "Edit in ONLYOFFICE" : "View in ONLYOFFICE"}
+                    {editable ? "Edit in ONLYOFFICE" : "View in ONLYOFFICE"}
                   </button>
                 )}
                 {version && (
                   <button
-                    disabled={working}
+                    disabled={working || readOnly}
                     onClick={() => act(exportDocument)}
                   >
                     Export {format.toUpperCase()}
@@ -650,7 +746,7 @@ function Workspace({ mid }: { mid: string }) {
                 ledger={ledger}
                 jump={jump}
                 resolve={(job) => act(job, true)}
-                busy={working}
+                busy={working || readOnly}
                 focus={focus}
               />
             )}
@@ -658,11 +754,13 @@ function Workspace({ mid }: { mid: string }) {
               (history && current && version ? (
                 <ReviewHistory
                   key={version}
+                  role={role}
+                  author={session?.name || "Counsel"}
                   version={version}
                   history={history}
                   choose={pin}
                   refresh={refresh}
-                  clauses={target ? current.clauses : []}
+                  clauses={editable ? current.clauses : []}
                 />
               ) : (
                 <p>History unavailable. Refresh to retry.</p>
@@ -687,16 +785,17 @@ function Workspace({ mid }: { mid: string }) {
                 )}
                 {run && (
                   <>
-                    {active(run) && (
+                    {!readOnly && active(run) && (
                       <button onClick={() => runAction("cancel")}>
                         Cancel run
                       </button>
                     )}
-                    {["FAILED", "CANCELLED"].includes(run.status) && (
-                      <button onClick={() => runAction("retry")}>
-                        Retry with latest inputs
-                      </button>
-                    )}
+                    {!readOnly &&
+                      ["FAILED", "CANCELLED"].includes(run.status) && (
+                        <button onClick={() => runAction("retry")}>
+                          Retry with latest inputs
+                        </button>
+                      )}
                     <article>
                       <a href={"/api/runs/" + run.id + "/report"} download>
                         Download run snapshot
