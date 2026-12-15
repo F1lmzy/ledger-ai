@@ -6,7 +6,7 @@ import sys
 from urllib.parse import urlsplit
 
 from dotenv import dotenv_values
-from psycopg.conninfo import conninfo_to_dict
+from backend.pooler import project
 
 from evals.inventory import CONFIG, cloud, serving
 
@@ -14,17 +14,6 @@ from evals.inventory import CONFIG, cloud, serving
 def require(ok, gate):
     if not ok:
         raise ValueError("blocked: " + gate)
-
-
-def project(dsn):
-    db = conninfo_to_dict(dsn)
-    require(not set(db) - {"user", "password", "dbname", "host", "port", "sslmode", "sslrootcert"},
-            "unexpected connection override")
-    require(re.fullmatch(r"[a-z0-9-]+\.pooler\.supabase\.com", db["host"])
-            and db["dbname"] == "postgres", "single Supabase pooler")
-    role, ref = db["user"].split(".")
-    require(role and re.fullmatch("[a-z0-9]{20}", ref), "project reference")
-    return ref
 
 
 def configure(base, env):

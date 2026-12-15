@@ -57,6 +57,10 @@ def validate_environment():
     )
     if not all(os.getenv(k) for k in required):
         raise RuntimeError("Missing deployment configuration")
+    if expected := os.getenv("EXPECTED_PROJECT"):
+        from backend.pooler import secure
+
+        os.environ["DATABASE_URL"] = secure(os.environ["DATABASE_URL"], expected)
     db = conninfo_to_dict(os.environ["DATABASE_URL"])
     secrets = [os.getenv(k, "") for k in ("STEP_TOKEN", "WORKFLOW_TOKEN")]
     urls = ["PUBLIC_URL", "ACCESS_ISSUER", "R2_ENDPOINT", "WORKFLOW_GATEWAY"]

@@ -45,7 +45,8 @@ connections = Capacity(int(os.getenv("DB_LIMIT", "12")))
 async def connect():
     async with connections.reserve():
         async with await AsyncConnection.connect(
-            os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=8
+            os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=8,
+            prepare_threshold=None,
         ) as conn:
             yield conn
 

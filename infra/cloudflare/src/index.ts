@@ -18,6 +18,7 @@ interface Env {
   ACCESS_AUD: string;
   PUBLIC_URL: string;
   DATABASE_URL: string;
+  EXPECTED_PROJECT?: string;
   STEP_TOKEN: string;
   WORKFLOW_TOKEN: string;
   OFFICE_FETCH_TOKEN: string;
@@ -43,6 +44,7 @@ export class LedgerAIEngineContainer extends Container<Env> {
     EDITOR_API_URL: this.env.PUBLIC_URL,
     ONLYOFFICE_INTERNAL_URL: this.env.ONLYOFFICE_PUBLIC_URL || "",
     DATABASE_URL: this.env.DATABASE_URL,
+    EXPECTED_PROJECT: this.env.EXPECTED_PROJECT || "",
     STEP_TOKEN: this.env.STEP_TOKEN,
     WORKFLOW_TOKEN: this.env.WORKFLOW_TOKEN,
     ACCESS_ISSUER: this.env.ACCESS_ISSUER,

@@ -31,6 +31,20 @@ def test_namespace_alias():
         separate({"namespaces": dict(a=1, b=2, c=3)}, {"namespaces": dict(a=4, b=2, c=5)})
 
 
+def test_ca_and_encoding():
+    from psycopg.conninfo import conninfo_to_dict
+    from backend.pooler import CA, secure
+
+    ref = "a" * 20
+    url = f"postgresql://role.{ref}:a%40b%2Fc@region.pooler.supabase.com:6543/postgres"
+    options = conninfo_to_dict(secure(url, ref))
+    assert options["password"] == "a@b/c"
+    assert options["sslmode"] == "verify-full"
+    assert options["sslrootcert"] == str(CA) and CA.is_file()
+    with pytest.raises(ValueError):
+        secure(url + "?hostaddr=127.0.0.1", ref)
+
+
 def test_candidate():
     dsn = "postgresql://role.{}@region.pooler.supabase.com/postgres"
     base = dict(PUBLIC_URL="https://test", ACCESS_AUD="old", DATABASE_URL=dsn.format("a"*20))
