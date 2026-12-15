@@ -9,6 +9,7 @@ from backend.access import actor, audit
 
 from backend.core.storage.ledger import one
 from backend.workflows.jobs import ACTIVE, terminal
+from backend.workflows.policy import resolve
 from backend.workflows.runner import connect
 from packages.contracts import api as a
 from packages.contracts.enums import EventType
@@ -22,7 +23,10 @@ def routes(app, store):
     @app.get("/api/me")
     async def me(request: Request):
         who = actor()
+        async with connect() as conn:
+            policy = await resolve(conn, who.org)
         return dict(
+            policy=policy,
             local=os.getenv("LEDGER_ENV") == "local",
             name=who.display_name,
             principal=who.principal,

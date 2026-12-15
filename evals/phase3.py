@@ -449,6 +449,13 @@ def scenario(root, pg):
         (queued,),
     )
     assert any(row["alert"] for row in op(ops.status)["jobs"])
+    policy = partner.get("/api/me").json()["policy"]
+    assert policy["text"] == policy["ocr"] == "replay"
+    assert partner.post(
+        base + "/runs",
+        params={"policy_revision": policy["revision"] - 1},
+        json={"target_document_id": did, "instruction": "CANARY"},
+    ).status_code == 409
     stale = queue(partner, alder, did, instruction="CANARY")
     sql("UPDATE organizations SET provider='remote' WHERE org='Alder'")
     assert asyncio.run(advance(UUID(stale), 0))

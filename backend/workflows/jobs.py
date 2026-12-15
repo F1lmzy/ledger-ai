@@ -89,7 +89,7 @@ async def event(conn, rid, kind, payload):
 class Jobs(Orchestrator):
     persistent = True
 
-    async def enqueue(self, db, body, key=None, retry_of=None):
+    async def enqueue(self, db, body, key=None, retry_of=None, expected_revision=None):
         who = access.actor()
         rid = uuid5(db.mid, f"run:{who.principal}:{retry_of}:{key}") if key else uuid4()
         inputs = dict(
@@ -101,6 +101,8 @@ class Jobs(Orchestrator):
         async with connect() as conn:
             await access.check(conn, db.mid, lock=True)
             policy = await resolve(conn, who.org)
+            if expected_revision is not None and expected_revision != policy.revision:
+                raise HTTPException(409, "Policy changed. Reload before starting a run.")
             if body.instruction and policy.text == "disabled":
                 raise HTTPException(403, "Instructions disabled for this organization")
             if retry_of:
