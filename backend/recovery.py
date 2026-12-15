@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from backend import backup, ops, retention, vault
+from backend import backup, ops, restore, retention, vault
 
 
 def images():
@@ -16,6 +16,8 @@ def images():
 async def run(args):
     if args.action == "verify":
         return backup.monitor(args.path)
+    if args.action == "restore":
+        return await restore.restore(args.path, args.control, images(), ops.blob_store())
     async with ops.connect() as db:
         if args.action == "retain":
             return await retention.batch(db, args.org, args.days, args.limit, args.apply)
@@ -32,6 +34,10 @@ def main():
         cmd = sub.add_parser(name)
         cmd.add_argument("path", type=Path)
     cmd.add_argument("--days", type=int, required=True)
+    target = sub.add_parser("restore")
+    target.add_argument("path", type=Path)
+    target.add_argument("control", type=Path)
+    target.add_argument("--fenced", action="store_true", required=True)
     batch = sub.add_parser("retain")
     batch.add_argument("org")
     batch.add_argument("--days", type=int, required=True)

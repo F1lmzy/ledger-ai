@@ -147,3 +147,15 @@ def test_batch(cluster):
     assert op(batch, "test", 1, 1, True)["erased"] == 1
     assert op(batch, "test", 1, 1, True)["erased"] == 0
     assert sql("SELECT held FROM ownership") == [(True,)]
+
+
+def test_reject_occupied_target(cluster, tmp_path):
+    import asyncio
+    from backend.restore import empty
+
+    store = ops.LocalBlobStore(tmp_path)
+    with pytest.raises(ValueError, match="database"):
+        asyncio.run(empty(store))
+    (tmp_path / "staging").touch()
+    with pytest.raises(ValueError, match="bucket"):
+        asyncio.run(empty(store))
