@@ -594,6 +594,7 @@ function matchClauseIssues(
   ledger?: C.MatterLedgerResponse,
 ): C.LedgerIssue[] {
   if (!ledger?.issues.length) return [];
+  if (!clause.linked_issue_ids.length && !parsedComments.length && !clauseOpenItems.length) return [];
   const openIssues = ledger.issues.filter((i) => i.state === "OPEN");
   if (!openIssues.length) return [];
 
@@ -615,14 +616,6 @@ function matchClauseIssues(
   for (const id of clause.linked_issue_ids) {
     const found = openIssues.find((i) => i.id === id);
     if (!found) continue;
-    // Skip duplicate plain OPEN_ITEM when already shown as a margin open_item card
-    if (
-      hasOpenComment &&
-      found.issue_type === "OPEN_ITEM" &&
-      !found.fact_id
-    ) {
-      continue;
-    }
     matched.set(found.id, found);
   }
 

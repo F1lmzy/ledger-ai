@@ -512,13 +512,20 @@ header {
 .inline-blocker {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  background: #ffffff;
-  border: 1px solid #f0d4a4;
-  border-radius: 8px;
-  padding: 0.6rem;
-  cursor: default;
+  gap: .5rem;
+  margin-top: .85rem;
+  padding-top: .8rem;
+  border-top: 1px solid #ecdcbc;
 }
+.confirm-item { flex: 1; }
+.confirm-item summary { color: var(--green); font-weight: 600; }
+.confirm-item form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding-top: .5rem;
+}
+.confirm-item input { min-width: 0; flex: 1 1 12rem; }
 .inline-blocker-head {
   display: flex;
   align-items: center;

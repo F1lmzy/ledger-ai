@@ -61,9 +61,11 @@ export function InlineIssueBox({
   resolve,
   busy,
   onOpenIssue,
+  compact,
 }: {
   issue: C.LedgerIssue;
   issueLabel?: string;
+  compact?: boolean;
   jump: Jump;
   resolve?: Resolve;
   busy?: boolean;
@@ -78,26 +80,23 @@ export function InlineIssueBox({
   const [err, setErr] = useState("");
 
   const isReading = typeof issue.resolution_json?.reading === "string";
-  const shouldLoadOptions = !isReading && (!!issue.fact_id || issue.issue_type === "CROSS_DOCUMENT_CONFLICT");
+  const shouldLoadOptions = !isReading && !!issue.fact_id;
 
   useEffect(() => {
     if (!shouldLoadOptions) return;
     const ctrl = new AbortController();
     setLoading(true);
+    setOpts(undefined);
+    setErr("");
     api<IssueOptions>("issues/" + issue.id + "/options", undefined, ctrl.signal)
       .then((res) => {
         if (ctrl.signal.aborted) return;
         setOpts(res);
-        const firstEligible =
-          res.options.find((o) => o.eligible && !o.is_target) ??
-          res.options.find((o) => o.eligible);
-        if (firstEligible) {
-          setChoice((prev) => prev || firstEligible.span_id);
-        } else if (issue.fact_id) {
-          setChoice((prev) => prev || "__custom__");
-        }
+        setChoice(res.options.some(o => o.eligible) ? "" : "__custom__");
       })
-      .catch(() => {})
+      .catch(() => {
+        if (!ctrl.signal.aborted) setErr("Could not load evidence. Refresh to retry.");
+      })
       .finally(() => {
         if (!ctrl.signal.aborted) setLoading(false);
       });
@@ -146,6 +145,7 @@ export function InlineIssueBox({
       : `Selected ${selectedOpt?.value ?? "option"} from ${selectedOpt?.filename ?? "source"}`;
     const payload: C.ResolveIssueRequest = {
       state: "RESOLVED",
+      expected_state: issue.state,
       resolution_note: note.trim() || defaultNote,
       expected_decision_id: opts?.current_decision?.decision_id ?? null,
       dependency_fingerprint: opts?.dependency_fingerprint ?? null,
@@ -167,13 +167,13 @@ export function InlineIssueBox({
       onClick={(e) => e.stopPropagation()}
       data-issue-id={issue.id}
     >
-      <div className="inline-blocker-head">
+      {!compact && <div className="inline-blocker-head">
         <span className={issue.severity === "BLOCKING" ? "inline-sev sev-blocking" : "inline-sev"}>
           {issue.severity === "BLOCKING" ? "Blocker" : labelForIssueType(issue.issue_type)}
         </span>
         <span className="inline-blocker-kind">{labelForIssueType(issue.issue_type)}</span>
-      </div>
-      <p className="inline-blocker-desc">{cleanDescription(issue.description)}</p>
+      </div>}
+      {!compact && <p className="inline-blocker-desc">{cleanDescription(issue.description)}</p>}
 
       {isReading && (
         <button
@@ -193,7 +193,7 @@ export function InlineIssueBox({
 
       {!isReading && loading && <small className="inline-muted">Loading options…</small>}
 
-      {!isReading && !loading && (eligible.length > 0 || !!issue.fact_id) && resolve && (
+      {!isReading && !loading && opts && resolve && (
         <form className="inline-blocker-form" onSubmit={handleResolve}>
           {!!dedupedOptions.length && (
             <div className="inline-options" role="radiogroup" aria-label="Options found in data room">
@@ -292,19 +292,42 @@ export function InlineIssueBox({
               {issueLabel ?? "More options →"}
             </button>
           </div>
-          {err && <p className="inline-err" role="alert">{err}</p>}
+
           {savedMsg && <p className="inline-ok" role="status">{savedMsg}</p>}
         </form>
       )}
 
-      {!isReading && !loading && !eligible.length && !issue.fact_id && (
-        <button
-          type="button"
-          className="link inline-details-link"
-          onClick={() => onOpenIssue(issue.id)}
-        >
-          {issueLabel ?? "Open in Issues tab →"}
-        </button>
+      {err && <p className="inline-err" role="alert">{err}</p>}
+      {!isReading && !loading && !opts && (
+        <div className="inline-actions-row">
+          {!issue.fact_id && resolve && (
+            <details className="confirm-item">
+              <summary>Record decision</summary>
+              <form onSubmit={(event) => {
+                event.preventDefault();
+                const state = new FormData(event.currentTarget).get("state") as C.IssueState;
+                resolve(async () => {
+                  await api("issues/" + issue.id + "/resolve", {
+                    state, expected_state: issue.state, resolution_note: note.trim(),
+                  });
+                });
+              }}>
+                <select name="state" aria-label="Review outcome" disabled={busy}>
+                  <option value="RESOLVED">Confirm</option>
+                  <option value="DEFERRED">Defer</option>
+                  <option value="DISMISSED">Dismiss</option>
+                </select>
+                <input required aria-label="Reason for review" placeholder="Reason for decision"
+                  value={note} disabled={busy} onChange={e => setNote(e.target.value)} />
+                <button disabled={busy || !note.trim()}>Save without editing text</button>
+              </form>
+            </details>
+          )}
+          {!compact && <button type="button" className="link inline-details-link"
+            onClick={() => onOpenIssue(issue.id)}>
+            {issueLabel ?? "Issue details →"}
+          </button>}
+        </div>
       )}
     </div>
   );
