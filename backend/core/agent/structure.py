@@ -1,5 +1,7 @@
 """Coordinates come from the unmodified accepted Word projection."""
 
+import re
+
 from backend.core.word.anchors import anchors, view
 from backend.core.word.package import DOC, W, parse, unpack
 
@@ -18,7 +20,31 @@ def cell_info(p):
     header = ""
     if col < len(headers):
         header = " ".join(view(x)[0] for x in headers[col].iter(W + "p"))
-    return dict(row=rows.index(row), column=col, header=header)
+    result = dict(row=rows.index(row), column=col, header=header)
+    if row is not rows[0] and len(cells) == len(headers):
+        result["ordinary"] = (
+            len(rows) == 2 and all(len(list(c.iter(W + "p"))) == 1 for c in headers + cells)
+            and not any(view(x)[0] for x in row.iter(W + "p"))
+        )
+    return result
+
+
+def schedule_roles(labels):
+    """Recognize a plain conversion-and-cash schedule, never a tranche election."""
+    labels = [" ".join(label.lower().split()) for label in labels]
+    if len(labels) != 6 or any(re.search(r"tranche|\[|non.sign", s) for s in labels):
+        return {}
+    roles = {}
+    for n, label in enumerate(labels):
+        if re.fullmatch(r"name(?: and address)? of (?:purchaser|investor)", label):
+            roles[n] = "lead"
+        elif re.fullmatch(r"(?:total )?cash purchase price \(\$\)", label):
+            roles[n] = "lead_cash"
+    if sorted(roles.values()) != ["lead", "lead_cash"]:
+        return {}
+    if "total shares" not in labels or not any("convertible" in s for s in labels):
+        return {}
+    return roles
 
 
 def structure(data, target):

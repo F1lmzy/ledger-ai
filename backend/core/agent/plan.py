@@ -5,7 +5,7 @@ from collections import defaultdict
 from decimal import Decimal
 
 from .candidate import Candidate
-from .structure import annotate, structure
+from .structure import annotate, schedule_roles, structure
 from .subscription import binding_for
 from backend.core.word.batch import EmptyCell
 from packages.contracts import tools as t
@@ -228,21 +228,16 @@ class Plan:
             message = label + "\n" + message
         self.pending.append((q, message, row))
 
-    def schedule(self, i, c):
-        # Only the first ordinary cash row, not the optional tranche or non-signing schedules.
-        labels = [
-            "name and address of purchaser",
-            "invested in convertible securities ($)",
-            "convertible security shares",
-            "total cash purchase price ($)",
-            "shares purchased by cash",
-            "total shares",
-        ]
-        prior = self.target.clauses[i - 6 : i]
-        if [" ".join(p.accepted_text.lower().split()) for p in prior] != labels:
+    def schedule(self, i, layout):
+        cell = layout[i]["cell"]
+        if cell["column"] != 0 or not cell.get("ordinary"):
             return
         group = self.target.clauses[i : i + 6]
-        if len(group) != 6 or any(p.accepted_text for p in group):
+        cells = [r["cell"] for r in layout[i : i + 6]]
+        if any(not c or not c.get("ordinary") or c["column"] != j for j, c in enumerate(cells)):
+            return
+        labels = [c["header"] for c in cells]
+        if not (roles := schedule_roles(labels)):
             return
         self.notes[i - 6].append(
             (
@@ -252,7 +247,7 @@ class Plan:
             )
         )
         for n, p in enumerate(group):
-            key = {0: "lead", 3: "lead_cash"}.get(n)
+            key = roles.get(n)
             row = self.row(i + n, p, "", 0, "OPEN_ITEM", key or labels[n])
             if key and (result := self.get(key)):
                 q = EmptyCell(p.anchor.id, *result, "lead investor" if key == "lead" else "lead investment")
@@ -333,7 +328,7 @@ class Plan:
             text = c.accepted_text
             if not text:
                 if layout and layout[i]["cell"]:
-                    self.schedule(i, c)
+                    self.schedule(i, layout)
                     if not any(r["paragraph"] == i + 1 for r in self.rows):
                         self.row(i, c, "", 0, "OPEN_ITEM", layout[i]["cell"]["header"])
                 continue

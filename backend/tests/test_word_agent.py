@@ -308,3 +308,13 @@ def test_no_implicit_benchmark_consent(matter, monkeypatch):
     with pytest.raises(Denied):
         matter[1].portal.call(word_turn, Policy(text="benchmark", model="test"),
                               None, provider, [], [])
+
+
+def test_schedule_roles_follow_reordered_columns():
+    from backend.core.agent.structure import schedule_roles
+
+    headers = ["Total Shares", "Cash Purchase Price ($)", "Convertible Shares",
+               "Name of Investor", "Convertible Principal", "Shares for Cash"]
+    assert schedule_roles(headers) == {1: "lead_cash", 3: "lead"}
+    assert schedule_roles(list(reversed(headers))) == {4: "lead_cash", 2: "lead"}
+    assert not schedule_roles(headers[:-1] + ["Tranche Shares"])
