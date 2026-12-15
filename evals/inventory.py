@@ -56,8 +56,9 @@ def discover(get, cfg, env):
     else:
         out.update(secrets="unknown", editor="unknown")
     if cfg["vars"].get("EXPECTED_PROJECT"):
-        launcher = {"PROCESSOR_HOST", "PROCESSOR_IDENTITY", "PROCESSOR_PEER_CA"}
-        out["launcher"] = check(launcher <= secrets, True)
+        cf_launcher = "PROCESSOR_CONTAINER" in bindings and "PROCESSOR_TOKEN" in secrets
+        mtls_launcher = {"PROCESSOR_HOST", "PROCESSOR_IDENTITY", "PROCESSOR_PEER_CA"} <= secrets
+        out["launcher"] = check(cf_launcher or mtls_launcher, True)
         observe("project", lambda: bindings["EXPECTED_PROJECT"]["text"], cfg["vars"]["EXPECTED_PROJECT"])
     if "REHEARSE_DELIVERY" in cfg["vars"]:
         observe("delivery", lambda: bindings["REHEARSE_DELIVERY"]["text"], "synthetic")
