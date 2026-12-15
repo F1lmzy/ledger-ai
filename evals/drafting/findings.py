@@ -21,10 +21,12 @@ def cited(ref, notes):
     location = re.escape(ref.location)
     if re.fullmatch(r"p\d+", ref.location):
         location = rf"p\.{ref.location[1:]} · [^:\n]+"
-    pattern = re.escape(ref.file) + rf" · {location}(?: =[^“\n]+)?: “(.+?)”(?: \[|$)"
+    pattern = rf"(?<!\w){re.escape(ref.file)} · {location}(?: =[^“\n]+)?: “(.+?)”(?: \[|$)"
+    # A source excerpt can end just before the closing quote of a defined term.
+    required = ref.quote.rstrip('”"') or ref.quote
     for note in notes:
         for quote in re.findall(pattern, note, re.MULTILINE):
-            if contains(quote, ref.quote):
+            if contains(quote, required):
                 return True
     return False
 

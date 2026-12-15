@@ -10,6 +10,14 @@ def test_same_value_different_role():
     assert not cited(ref, [note.replace("p.1", "p.2")])
 
 
+def test_defined_term_quote_boundary_is_not_part_of_the_role():
+    ref = Evidence(file="Terms.pdf", location="p1", quote="Fund (“Buyer”")
+    note = "Terms.pdf · p.1 · native: “Fund (“Buyer” [id]"
+    assert cited(ref, [note])
+    assert not cited(ref, [note.replace("Buyer", "Seller")])
+    assert not cited(ref, ["Other" + note])
+
+
 def test_formula_range_and_numeric_boundaries():
     ref = Evidence(file="cap.xlsx", location="Summary!C15", quote="80000")
     note = "cap.xlsx · Summary!C15 =SUM(C4:C14): “80000” [span]"
