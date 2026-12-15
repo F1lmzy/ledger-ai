@@ -22,7 +22,7 @@ Compose runs PostgreSQL, the API, a Temporal development server and a separate d
 2. For native review, choose **Edit in ONLYOFFICE** on the draft toolbar. Save in ONLYOFFICE and choose **Back to review**. Wait for the callback in History. Force-save and closing can create separate immutable snapshots.
 3. Select a pending version. **Compare with canonical** before promoting, reconciling text or rejecting. Check fields and formatting in the native downloads. Human edits need evidence review. If an editor changes existing comments, prefer text-only reconciliation. Export uses the displayed version.
 
-[Architecture and operations](docs/phase-2.md) · [Measured recovery and limitations](outputs/reliability/Reliability_Summary.md) · [Recovered Word](outputs/reliability/recovered/Helioform_SPA_Redlined.docx) · [PDF](outputs/reliability/recovered/Helioform_SPA.pdf)
+[Architecture and operations](docs/phase-2.md) · [Durable workbook editing](docs/durable-excel.md) · [Measured recovery and limitations](outputs/reliability/Reliability_Summary.md) · [Recovered Word](outputs/reliability/recovered/Helioform_SPA_Redlined.docx) · [PDF](outputs/reliability/recovered/Helioform_SPA.pdf)
 
 For the supplied transaction, the result is a **review draft, not a signature copy**. The negotiated economics belong in the pricing analysis, not all in the body of an SPA. The optional NVCA provisions, blank execution terms and missing ancillary instruments need legal review.
 
