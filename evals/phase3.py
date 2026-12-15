@@ -7,6 +7,7 @@ import logging
 import os
 import resource
 import subprocess
+import sys
 import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -249,6 +250,38 @@ def mixed_load(client, mid, did, span, other, other_mid, data):
     }
 
 
+def restart_after_advice(rid):
+    # Separate worker processes, using the same step entry point as Temporal.
+    script = """
+import asyncio, sys
+from uuid import UUID
+from backend.workflows import jobs
+
+async def pause(stage):
+    if stage == 'advised' and sys.argv[2] == 'pause':
+        print('saved', flush=True)
+        await asyncio.sleep(120)
+
+jobs.barrier = pause
+assert not asyncio.run(jobs.advance(UUID(sys.argv[1]), 0))
+"""
+    args = [sys.executable, "-c", script, rid]
+    with subprocess.Popen([*args, "pause"], stdout=subprocess.PIPE) as worker:
+        try:
+            import select
+
+            assert select.select([worker.stdout], [], [], 45)[0]
+            assert worker.stdout.readline().strip() == b"saved"
+        finally:
+            worker.kill()
+            worker.wait()
+    check = "SELECT attempt,result FROM inference_calls WHERE run_id=%s"
+    saved = sql(check, (rid,))
+    assert len(saved) == 1 and saved[0][1]["answer"]
+    subprocess.run([*args, "resume"], check=True, timeout=60)
+    assert sql(check, (rid,)) == saved
+
+
 def scenario(root, pg):
     from backend.app import app
     from evals.lifecycle import save_branch, word
@@ -423,8 +456,18 @@ def scenario(root, pg):
     assert not sql(
         "SELECT 1 FROM run_events WHERE redacted_payload_json::text LIKE %s", ("%CANARY%",)
     )
-    partial = queue(partner, alder, did, "full")
-    assert not asyncio.run(advance(UUID(partial), 0))
+    instruction = "CANARY: check dates"
+    second = upload(birch, other, word("Draft terms."))
+    sql("UPDATE organizations SET provider='disabled' WHERE org='Birch'")
+    before = sql("SELECT count(*) FROM inference_calls")
+    denied = birch.post(
+        f"/api/matters/{other}/runs",
+        json=dict(target_document_id=second["id"], instruction=instruction),
+    )
+    assert denied.status_code == 403
+    assert sql("SELECT count(*) FROM inference_calls") == before
+    partial = queue(partner, alder, did, "full", instruction=instruction)
+    restart_after_advice(partial)
     assert partner.get("/api/runs/" + partial + "/report").json()["checkpoint"] == 1
     assign(admin, alder, pid, "viewer")
     backup = command("exec", pg, "pg_dump", "-U", "ledger", "-Fc", "ledger")
@@ -471,6 +514,10 @@ def scenario(root, pg):
         op(ops.collect, store, True)
         assert publication.result()
     assert asyncio.run(advance(UUID(partial), 1))
+    assert sql(
+        "SELECT count(*) FROM audit_log WHERE action='published' AND resource=%s",
+        (partial,),
+    ) == [(1,)]
     assert not any(row["alert"] for row in op(ops.status)["jobs"])
     assert partner.get(span, params={"quote": "Evidence sentence."}).status_code == 200
     exported = (
