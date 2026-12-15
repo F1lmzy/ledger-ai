@@ -114,7 +114,7 @@ export class OnlyOfficeContainer extends Container<Env> {
 
 export class LedgerProcessorContainer extends Container<Env> {
   defaultPort = 8001;
-  sleepAfter = "1m";
+  sleepAfter = "5m";
   enableInternet = false;
   entrypoint = ["python", "-m", "backend.processor_http"];
   envVars = {
@@ -263,8 +263,10 @@ async function processJob(
   if (!env.PROCESSOR_CONTAINER) return new Response(null, { status: 503 });
   const edgeStart = Date.now();
   const cid = correlationId(request);
-  const proc = getContainer(env.PROCESSOR_CONTAINER, jobId);
-  const destroy = () => ctx.waitUntil(proc.destroy().catch(() => {}));
+  const disposable = request.headers.get("X-Isolation-Disposable") === "1";
+  const slot = disposable ? jobId : `proc-slot-${parseInt(jobId[0], 16) & 1}`;
+  const proc = getContainer(env.PROCESSOR_CONTAINER, slot);
+  const destroy = disposable ? () => ctx.waitUntil(proc.destroy().catch(() => {})) : () => {};
   const upstreamStart = Date.now();
   try {
     const res = await proc.fetch("http://processor/process", {

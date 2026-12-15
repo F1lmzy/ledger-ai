@@ -88,6 +88,9 @@ async def dispatch_http(root, url: str) -> None:
 
     if cid := access.correlation.get():
         headers["X-Request-ID"] = str(cid)
+    job_file = root / "job.json"
+    if job_file.exists() and '"probe"' in job_file.read_text(errors="ignore"):
+        headers["X-Isolation-Disposable"] = "1"
     endpoint = f"{url.rstrip('/')}/_internal/process/{uuid4()}"
     try:
         async with httpx.AsyncClient(timeout=LIMIT, trust_env=False) as client:

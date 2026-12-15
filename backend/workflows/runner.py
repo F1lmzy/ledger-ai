@@ -60,44 +60,87 @@ class Capacity:
 
 
 connections = Capacity(int(os.getenv("DB_LIMIT", "12")))
+_idle: dict[tuple[int, str], list[tuple[AsyncConnection, float]]] = {}
+_POOL_TTL = 240.0
+
+
+async def _pop_conn(key: tuple[int, str]) -> AsyncConnection | None:
+    bucket = _idle.get(key)
+    now = time.monotonic()
+    while bucket:
+        conn, ts = bucket.pop()
+        closed = getattr(conn, "closed", False) or getattr(conn, "broken", False)
+        if not closed and (now - ts) < _POOL_TTL:
+            return conn
+        try:
+            await conn.close()
+        except Exception:
+            pass
+    return None
 
 
 @asynccontextmanager
 async def connect():
     async with connections.reserve():
+        dsn = os.environ["DATABASE_URL"]
+        key = (id(asyncio.get_running_loop()), dsn)
         c_start = time.monotonic()
-        try:
-            conn = await AsyncConnection.connect(
-                os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=8,
-                prepare_threshold=None,
-            )
-        except Exception:
-            c_ms = (time.monotonic() - c_start) * 1000.0
-            tel.metrics.observe("ledger_db_connect_ms", c_ms, backend="postgres", outcome="dependency_error")
-            tel.emit("db.connect", "dependency_error", duration_ms=c_ms, backend="postgres")
-            raise
+        conn = await _pop_conn(key)
+        if conn is None:
+            try:
+                conn = await AsyncConnection.connect(
+                    dsn, row_factory=dict_row, connect_timeout=8,
+                    prepare_threshold=None,
+                )
+            except Exception:
+                c_ms = (time.monotonic() - c_start) * 1000.0
+                tel.metrics.observe("ledger_db_connect_ms", c_ms, backend="postgres", outcome="dependency_error")
+                tel.emit("db.connect", "dependency_error", duration_ms=c_ms, backend="postgres")
+                raise
         c_ms = (time.monotonic() - c_start) * 1000.0
         tel.metrics.observe("ledger_db_connect_ms", c_ms, backend="postgres", outcome="ok")
         tx_start = time.monotonic()
         outcome = "ok"
+        reusable = hasattr(conn, "transaction")
         try:
-            async with conn:
-                yield conn
+            if reusable:
+                async with conn.transaction():
+                    yield conn
+            else:
+                async with conn:
+                    yield conn
         except pg_errors.SerializationFailure:
             outcome = "conflict"
+            reusable = False
             tel.metrics.inc("ledger_db_conflicts_total", backend="postgres", reason="serialization")
             raise
         except pg_errors.DeadlockDetected:
             outcome = "conflict"
+            reusable = False
             tel.metrics.inc("ledger_db_conflicts_total", backend="postgres", reason="deadlock")
             raise
         except Exception:
             outcome = "internal_error"
+            reusable = False
             raise
         finally:
             tx_ms = (time.monotonic() - tx_start) * 1000.0
             tel.metrics.observe("ledger_db_tx_ms", tx_ms, backend="postgres", outcome=outcome)
             tel.emit("db.tx", outcome, duration_ms=tx_ms, backend="postgres")
+            if reusable and not getattr(conn, "closed", False) and not getattr(conn, "broken", False):
+                bucket = _idle.setdefault(key, [])
+                if len(bucket) < connections.limit:
+                    bucket.append((conn, time.monotonic()))
+                else:
+                    try:
+                        await conn.close()
+                    except Exception:
+                        pass
+            elif hasattr(conn, "close") and not getattr(conn, "closed", False):
+                try:
+                    await conn.close()
+                except Exception:
+                    pass
 
 
 async def transition(db, run_id, status, index, total, error=None):

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
+import tempfile
 from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
@@ -17,11 +18,11 @@ APP_ROOT = str(Path(__file__).resolve().parent.parent)
 app = FastAPI(title="Ledger AI Processor")
 
 
-def child_env() -> dict[str, str]:
+def child_env(tmpdir: str = "/tmp") -> dict[str, str]:
     """Return a minimal scrubbed environment with zero application secrets."""
     return {
-        "HOME": "/tmp",
-        "TMPDIR": "/tmp",
+        "HOME": tmpdir,
+        "TMPDIR": tmpdir,
         "PATH": "/usr/local/bin:/usr/bin:/bin",
         "LEDGER_ENV": "processor",
         "PROCESSOR_RUNTIME": os.getenv("PROCESSOR_RUNTIME", "cloudflare"),
@@ -33,28 +34,31 @@ def child_env() -> dict[str, str]:
 
 
 async def run_child(payload: bytes, *, timeout: float = LIMIT, cmd: list[str] | None = None) -> bytes:
-    """Spawn an unprivileged child process; kill it on timeout or cancellation."""
+    """Spawn an unprivileged child process in a private temp dir; kill on timeout."""
     argv = cmd or [sys.executable, "-m", "backend.processor"]
     kwargs: dict[str, object] = {}
-    if os.geteuid() == 0:
-        kwargs["user"] = 65534
-        kwargs["group"] = 65534
-    proc = await asyncio.create_subprocess_exec(
-        *argv,
-        stdin=asyncio.subprocess.PIPE,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.DEVNULL,
-        env=child_env(),
-        **kwargs,
-    )
-    try:
-        async with asyncio.timeout(timeout):
-            out, _ = await proc.communicate(payload)
-    except BaseException:
-        if proc.returncode is None:
-            proc.kill()
-        await asyncio.shield(proc.wait())
-        raise
+    with tempfile.TemporaryDirectory(prefix="ledger-job-") as tmpdir:
+        if os.geteuid() == 0:
+            os.chown(tmpdir, 65534, 65534)
+            os.chmod(tmpdir, 0o700)
+            kwargs["user"] = 65534
+            kwargs["group"] = 65534
+        proc = await asyncio.create_subprocess_exec(
+            *argv,
+            stdin=asyncio.subprocess.PIPE,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+            env=child_env(tmpdir),
+            **kwargs,
+        )
+        try:
+            async with asyncio.timeout(timeout):
+                out, _ = await proc.communicate(payload)
+        except BaseException:
+            if proc.returncode is None:
+                proc.kill()
+            await asyncio.shield(proc.wait())
+            raise
     if proc.returncode != 0 or len(out) > MAX_OUTPUT:
         raise ValueError("Processor child failed")
     return out
