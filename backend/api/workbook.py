@@ -182,7 +182,28 @@ def workbook_routes(app, store):
         return db, doc, version
 
     @app.get("/api/documents/{did}/versions/{v}/workbook")
-    async def workbook_view(did: UUID, v: str):
+    async def workbook_view(did: UUID, v: str, sheet: str | None = None):
+        if sheet is not None:
+            # Show the exact indexed values used for citations, including recalculated
+            # formula caches. A read-only preview needs neither Calc nor PDF options.
+            try:
+                vid = UUID(v)
+            except ValueError:
+                raise HTTPException(404) from None
+            db = await store.workspace(did=did, extra=[vid])
+            item = require(db.index, vid)
+            if item.document.id != did or not item.document.role.endswith("_xlsx"):
+                raise HTTPException(404)
+            cells = []
+            for span in item.spans:
+                loc = span.locator
+                if loc.kind == "xlsx" and loc.sheet == sheet:
+                    cells.append(dict(
+                        sheet=sheet, cell_ref=loc.cell_ref, value=span.text,
+                        formula=loc.formula, number_format=loc.number_format,
+                    ))
+            return dict(document_id=did, version_id=vid, cells=cells)
+
         db, doc, version = await load(did, v)
         data = await db.read(version)
         return await build_snapshot(db, doc, version, data)

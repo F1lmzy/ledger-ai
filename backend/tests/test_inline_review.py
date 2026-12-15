@@ -91,3 +91,17 @@ def test_terms_preserve_approved_links_on_other_paragraphs(matter):
     assert updated["approved_fill_anchors"] == [decision["anchor"]]
     links = updated["version"]["metadata_json"]["review_links"]
     assert links[decision["anchor"]]["fill"][0]["span_id"] == city["cited_span_ids"][0]
+
+
+def test_sheet_preview_uses_indexed_values_and_rejects_wrong_document(matter):
+    db, client, base, _ = matter
+    book = register(client, base, next(ROOM.rglob("*.xlsx")))
+    vid = book["head_version_id"]
+    path = f"/api/documents/{book['id']}/versions/{vid}/workbook?sheet=Summary"
+    snapshot = client.get(path).raise_for_status().json()
+    assert snapshot["version_id"] == vid
+    cells = {c["cell_ref"]: c for c in snapshot["cells"]}
+    span = next(s for s in db.index[UUID(vid)].spans if s.locator.formula)
+    assert cells[span.locator.cell_ref]["value"] == span.text
+    assert cells[span.locator.cell_ref]["formula"] == span.locator.formula
+    assert client.get(path.replace(book["id"], str(uuid4()))).status_code == 404
