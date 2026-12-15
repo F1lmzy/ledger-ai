@@ -190,7 +190,9 @@ class Jobs(Orchestrator):
                     "ledger_dispatch_outbox_max_age_s",
                     max((float(r["outbox_age_s"]) for r in rows), default=0.0),
                 )
-                for row in rows:
+                from backend.admission import fair_order
+
+                for row in fair_order(rows):
                     age_s = float(row["outbox_age_s"])
                     tel.metrics.observe("ledger_dispatch_outbox_age_s", age_s)
                     send_start = time.monotonic()

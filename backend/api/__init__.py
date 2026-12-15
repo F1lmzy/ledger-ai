@@ -55,12 +55,12 @@ def create_app(services=None, *, state=None):
                 dispatcher.cancel()
                 await asyncio.gather(dispatcher, return_exceptions=True)
 
-    from backend import access
+    from backend import access, admission
 
     app = FastAPI(
         title="Ledger AI",
         lifespan=lifespan,
-        dependencies=[Depends(access.authorize)] if durable else [],
+        dependencies=[Depends(access.authorize), Depends(admission.admit)] if durable else [],
     )
     if durable:
         app.add_middleware(access.Boundary)
