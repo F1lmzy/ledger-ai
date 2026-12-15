@@ -58,12 +58,17 @@ async def health():
         if not all(capabilities({row["capability"] for row in rows}).values()):
             raise HTTPException(503, "Incomplete database upgrade")
         if os.getenv("EXPECTED_PROJECT"):
-            unsafe = await db.execute("""
-                SELECT 1 FROM organizations WHERE provider <> 'offline' OR ocr_provider <> 'offline'
-                UNION ALL SELECT 1 WHERE has_table_privilege('distribution_approvals','DELETE')
+            clauses = [
+                """SELECT 1 WHERE has_table_privilege('distribution_approvals','DELETE')
                 OR has_any_column_privilege('distribution_approvals','UPDATE')
-                OR NOT has_table_privilege('distribution_approvals','INSERT')
-            """)
+                OR NOT has_table_privilege('distribution_approvals','INSERT')"""
+            ]
+            if os.getenv("ALLOW_REMOTE_POLICY") != "1":
+                clauses.insert(
+                    0,
+                    "SELECT 1 FROM organizations WHERE provider <> 'offline' OR ocr_provider <> 'offline'",
+                )
+            unsafe = await db.execute(" UNION ALL ".join(clauses))
             if await unsafe.fetchone():
                 raise HTTPException(503, "Unsafe rehearsal policy or privileges")
     if isinstance(store, LocalBlobStore):
