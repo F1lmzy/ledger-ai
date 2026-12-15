@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
 
 from evals.candidate import configure, separate
@@ -48,6 +50,21 @@ def test_ingestion_is_opt_in_and_scoped_to_candidate():
     assert consumer["queue"] == cfg["queues"]["producers"][0]["queue"]
     with pytest.raises(ValueError):
         configure(base, dict(env, INGESTION_QUEUE="serving-ingestion"))
+
+
+@pytest.mark.skipif(os.getenv("TEST_INGESTION_DRY_RUN") != "1", reason="requires frontend build and Wrangler")
+def test_ingestion_worker_dry_run():
+    from evals.release import wrangler
+
+    base, env = _candidate_env()
+    account = "0" * 32
+    image = f"registry.cloudflare.com/{account}/backend@sha256:" + "a" * 64
+    env.update(
+        CLOUDFLARE_ACCOUNT_ID=account, CLOUDFLARE_API_TOKEN="synthetic",
+        ENGINE_IMAGE=image, OFFICE_IMAGE=image, ENGINE_LOCATION_HINT="weur",
+        INGESTION_QUEUE="ledger-cand-ingestion",
+    )
+    wrangler(configure(base, env), env, "synthetic queue check", dry=True)
 
 
 def test_inventory_accepts_cloudflare_processor_launcher():

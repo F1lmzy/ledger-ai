@@ -110,3 +110,109 @@ as part of the local verification.
   100 Mbps uplink; report processing time separately. Zero duplicate
   publications, unauthorized reads or lost accepted jobs. Compare error rates
   and provider spend before raising concurrency. Stop rollout on regressions.
+
+## Implementation record
+
+| Commit | Change |
+| --- | --- |
+| 5441034 | Spec and success criteria |
+| 941b339 | A: single-version editor reads, snapshot pipelining and empty proposals |
+| 703b6d8 | B: verified-original reuse and four artifact writers per job |
+| ff1d14c | C: migration, receipt, progress, lease and publication fence |
+| 54af04f | D: candidate-only queue and regional placement hint |
+| 97cb327 | E: independent transfer pool, progress and inactive-tab deferral |
+| 38bf8a8 | Index before opening the workspace snapshot; serialize only publication per matter per process |
+| bf012c1 | Short retry path and queue timing metrics |
+| d976077 | Incremental file-list updates without rerunning all panels |
+| F (this checklist) | Reproducible verification target and rollout procedure |
+
+The new path still streams the original via the authenticated engine for size,
+MIME and digest checks. It does not send files, filenames or credentials to
+Queues. No new public R2 access, bucket CORS, or paid OCR fan-out is required.
+The engine validates the staged object again when reading it. Browser transfer
+concurrency is three when enabled and two for the legacy API. The consumer
+has two independent invocations, not two reserved or guaranteed VMs.
+The existing engine capacity limit also applies to rendering and indexing.
+Do not assume that raising any of these numbers improves throughput.
+
+### Delivery and failure behavior
+
+- Successful async PUT: 202 with a token, not a completed document. The
+  notification runs under Worker waitUntil. Legacy clients still receive
+  204 and register synchronously. The protocol cannot change mid-ticket.
+- One backend poll per matter at a time, four seconds after the last response,
+  while active. Counts include the caller's current grant over 24 hours.
+  No new runs or approval checks from that workbench during processing.
+  This is not a cross-user matter lock. Publications still use revision CAS.
+- Consumer budget: 12 minutes per attempt, 15-minute claim, up to three
+  attempts. Transient errors requeue after 30 seconds; request a Queue retry
+  at 35 seconds. Terminal validation or authorization failures surface as
+  failed. The existing 10-minute cron sweeps up to 100 eligible tickets,
+  excluding notifications younger than five minutes. A lost initial send
+  can therefore take about 5–15 minutes to recover, plus backlog. An abandoned
+  claim must expire first. Never infer readiness from a queue acknowledgement.
+- Alert on oldest active job and failed rows. Investigate before expiry;
+  unprocessed tickets expire after 24 hours and are eligible for existing GC.
+  Existing restore invalidation clears tickets. Do not replay old queue messages
+  into a restored environment. Document data remains in PostgreSQL/R2.
+- Monitor ledger_op_duration_ms for ingestion.wait (first claim age) and
+  ingestion.attempt (processing including publication). Compare upload_url,
+  put_upload, progress, and editor timings, storage retries, 429 and 503 counts.
+  Preserve the isolation probe. A failing probe still blocks rollout.
+
+### Local verification (no Cloudflare account required)
+
+Use Python 3.12 with backend/test dependencies, Docker with the pinned PG17
+pgvector image, Node 22.22 or compatible, installed frontend and Worker
+dependencies, and Playwright Chromium. From ledger-7b on this workstation:
+
+    make check-ingestion PYTHON=../ledger-ai/.venv/bin/python
+
+The target builds the frontend, runs mocked browser checks and Worker tests,
+then uses a disposable local database and a synthetic pinned Wrangler dry run.
+The ordinary real-API workbench test intentionally skips. It does not deploy.
+The 30-file PG check uses real restricted-role SQL, local immutable storage,
+synthetic bytes and a stub indexer. It exercises concurrency and publication,
+not throughput, document parsers, native rendering, live OCR or real Queue delivery.
+
+Verified locally on 2026-12-15: 30/30 distinct synthetic publications with
+two concurrent indexers. Tested duplicate staging, wrong digest, wrong version,
+removed grants, unavailable workspace on editor reads, stale attempt rollback,
+expiry, retry ceiling, failed sibling, recovery and reload. The wider selected
+Python suite passed 93 tests before adding the dry-run test. Worker tests: 7
+passed. Full Playwright run: 6 passed, 8 live-stack tests skipped. No hosted
+post-change latency measurements or signed-in acceptance are claimed.
+
+## Candidate-only rollout (operator approval required)
+
+1. Confirm a restorable backup and drain the isolated candidate. Check the
+   current Worker version, rollback pins, image digests, queue ownership,
+   Access policy, database project, and region/residency approval. **Stop if
+   the existing editor-disabled release gate rejects this candidate.** The
+   checked-in deployment flow requires disabled native editing. An enabled
+   ONLYOFFICE pilot needs separate release/security approval and reviewed
+   configuration; do not bypass this gate to test performance.
+2. On an already-upgraded 010 candidate, have the owner apply only
+   migrations/011_ingestion.sql before starting the new engine. The 004-only
+   restore rehearsal is not an incremental migration command for 010.
+   Verify the 011 capability markers and restricted runtime grants. Existing
+   table-level SELECT/INSERT/UPDATE cover the new ticket columns. Do not
+   grant DELETE, expose audit data or run a down migration.
+3. Provision a private queue named exactly <candidate Worker name>-ingestion
+   with no unrelated producers or consumers. For ledger-ai-cand set
+   INGESTION_QUEUE=ledger-ai-cand-ingestion and PROCESSOR_MODE=cloudflare in
+   the isolated candidate manifest. Set ENGINE_LOCATION_HINT=weur only when
+   approved. Omit the hint to keep the default routing. Rebuild immutable
+   engine/processor images, pin the revision and review the generated config.
+   Do not deploy the checked-in serving Wrangler file. Both options default off.
+4. After authorized deployment, verify the actual queue binding and consumer
+   concurrency, cron, engine location, healthy isolation, and async_ingestion
+   in /api/me. Existing containers can retain old environment until replaced.
+   Run the synthetic benchmark above. Compare time to last stored versus last
+   ready, refresh once mid-batch and test revocation plus native source access
+   only within the permitted pilot. Record results before promotion.
+5. Rollback: fence uploads, keep the consumer and recovery cron alive until
+   queued/running counts reach zero, reconcile failed and expired jobs, then
+   pause delivery. Restore the previous pinned candidate config and images
+   using the release procedure. Leave additive columns in place. Never
+   delete a queue containing outstanding work or roll back over serving.

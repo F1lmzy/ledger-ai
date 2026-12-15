@@ -133,6 +133,13 @@ certify-7b:
 	$(PYTHON) -m pytest -q evals/certify
 	$(PYTHON) -m evals.certify.decision --bundle "$$CERTIFY_BUNDLE" $(if $(CERTIFY_OUT),--out "$(CERTIFY_OUT)")
 
+.PHONY: check-ingestion
+check-ingestion:
+	cd frontend && npm run build && WORKBENCH_URL= REAL_API= npx --no-install playwright test tests/ingestion.spec.ts tests/workbench.spec.ts
+	cd $(CF) && npx --no-install tsc && node --experimental-strip-types --test src/*.test.mjs
+	TEST_INGESTION_PG=1 TEST_INGESTION_DRY_RUN=1 $(PYTHON) -m pytest -q \
+		backend/tests/test_parallel_storage.py evals/test_ingestion_pg.py evals/test_cf_candidate.py
+
 check-cf:
 	cd frontend && npm run build
 	cd $(CF) && npm ci --no-audit && npx tsc && npx wrangler deploy --dry-run
