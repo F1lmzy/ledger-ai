@@ -98,6 +98,11 @@ processor-broker:
 test-phase3:
 	$(PYTHON) -m evals.phase3
 
+.PHONY: test-recovery6b
+test-recovery6b:
+	$(PYTHON) -m pytest -q backend/tests/test_recovery.py evals/test_recovery_pg.py
+	$(PYTHON) -m evals.recovery6b
+
 check-cf:
 	cd frontend && npm run build
 	cd $(CF) && npm ci --no-audit && npx tsc && npx wrangler deploy --dry-run

@@ -189,9 +189,15 @@ async def reconcile(db):
 async def control(db):
     # Store separately from backup media. An older snapshot cannot prove a later revocation.
     await db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
-    records = {}
+    records = {"head": await one(db, "SELECT lineage,revision,stamp FROM recovery_head")}
     for key, query in {
-        "grants": "SELECT grant_id FROM assignments",
+        "grants": "SELECT grant_id,matter_id,org,principal,role FROM assignments",
+        "members": """SELECT org,principal,issuer,subject FROM memberships
+                      JOIN principals USING(principal)""",
+        "owners": "SELECT matter_id,org FROM ownership",
+        "approvals": """SELECT preview_id,revision FROM distribution_approvals
+            JOIN distribution_previews p ON preview_id=p.id
+            JOIN documents d ON d.id=p.document_id JOIN workspaces USING(matter_id)""",
         "admins": "SELECT org,principal FROM memberships WHERE administrator",
         "held": "SELECT matter_id FROM ownership WHERE held",
         "erased": "SELECT matter_id FROM audit_log WHERE action='erased'",
@@ -208,9 +214,27 @@ async def guard(db, state):
         """UPDATE organizations SET provider='disabled',ocr_provider='offline'
         WHERE provider IN ('private','remote') OR ocr_provider <> 'offline'"""
     )
-    gids = [UUID(row["grant_id"]) for row in state["grants"]]
     await db.execute(
-        "DELETE FROM assignments WHERE NOT (grant_id=ANY(%s::uuid[]))", (gids,)
+        """DELETE FROM assignments g WHERE NOT EXISTS
+        (SELECT FROM jsonb_to_recordset(%s::jsonb)
+         AS a(grant_id uuid,matter_id uuid,org text,principal uuid,role text)
+         WHERE (g.grant_id,g.matter_id,g.org,g.principal,g.role)
+             = (a.grant_id,a.matter_id,a.org,a.principal,a.role))""",
+        (json.dumps(state["grants"]),),
+    )
+    await db.execute(
+        """DELETE FROM memberships m WHERE NOT EXISTS
+        (SELECT FROM jsonb_to_recordset(%s::jsonb)
+         AS a(org text,principal uuid,issuer text,subject text)
+         JOIN principals USING(principal,issuer,subject)
+         WHERE (m.org,m.principal)=(a.org,a.principal))""",
+        (json.dumps(state["members"]),),
+    )
+    await db.execute(
+        """DELETE FROM ownership o WHERE NOT EXISTS
+        (SELECT FROM jsonb_to_recordset(%s::jsonb) AS a(matter_id uuid,org text)
+         WHERE (o.matter_id,o.org)=(a.matter_id,a.org))""",
+        (json.dumps(state["owners"]),),
     )
     await db.execute(
         """UPDATE memberships m SET administrator=false WHERE NOT EXISTS
@@ -227,6 +251,16 @@ async def guard(db, state):
         mid = UUID(row["matter_id"])
         await db.execute("DELETE FROM ownership WHERE matter_id=%s", (mid,))
         await audit(db, "erased", mid, mid=mid)
+    # Preserve history but require a new preview and lead sign-off after lost review changes.
+    await db.execute(
+        """UPDATE workspaces w SET recovery_epoch=gen_random_uuid() WHERE EXISTS (
+            SELECT FROM distribution_approvals a JOIN distribution_previews p ON a.preview_id=p.id
+            JOIN documents d ON d.id=p.document_id WHERE d.matter_id=w.matter_id
+            AND NOT EXISTS (SELECT FROM jsonb_to_recordset(%s::jsonb)
+                AS current_state(preview_id uuid, revision bigint)
+                WHERE current_state.preview_id=a.preview_id AND current_state.revision=w.revision))""",
+        (json.dumps(state["approvals"]),),
+    )
     await db.execute("DELETE FROM editor_sessions")
     await db.execute("DELETE FROM upload_tickets")
     await audit(db, "restore.quarantine")
@@ -261,12 +295,6 @@ async def run(args):
                 return await archive(db, blob_store(), args.file)
             case "recover":
                 return await recover(db, blob_store(), args.file)
-            case "control":
-                with args.file.open("x") as out:
-                    json.dump(await control(db), out, default=str)
-                return True
-            case "guard":
-                return await guard(db, json.loads(args.file.read_text()))
             case "member":
                 return await provision(
                     db, args.org, args.subject, args.name, args.admin
@@ -312,7 +340,7 @@ def cli():
     sub = parser.add_subparsers(dest="cmd", required=True)
     for cmd in ("preview", "status", "verify", "reconcile"):
         sub.add_parser(cmd)
-    for action in ("control", "guard", "archive", "recover"):
+    for action in ("archive", "recover"):
         sub.add_parser(action).add_argument("file", type=Path)
     sub.add_parser("gc").add_argument("--apply", action="store_true")
     sub.add_parser("erase").add_argument("mid", type=UUID)
