@@ -271,6 +271,11 @@ export default {
       return getContainer(env.ONLYOFFICE_CONTAINER, "office").fetch(clean);
     }
     if (pathname === "/_internal/start") return start(request, env);
+    if (pathname === "/_internal/metrics") {
+      if (request.method !== "GET" || !service(request, env.STEP_TOKEN))
+        return denied();
+      return gateway(env).fetch(new Request(request));
+    }
     if (pathname.startsWith("/_internal/process/"))
       return processJob(request, env, ctx, pathname.slice("/_internal/process/".length));
     if (pathname.startsWith("/_internal") || pathname.startsWith("/_blobs"))
