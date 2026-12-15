@@ -36,8 +36,11 @@ async def live():
 @app.get("/_health")
 async def health():
     async with connect() as db:
-        await db.execute("SELECT grant_id FROM run_snapshots LIMIT 1")
-        await db.execute("SELECT summary FROM version_indexes LIMIT 1")
+        from backend.catalog import capabilities, COLUMNS
+
+        rows = await (await db.execute(COLUMNS)).fetchall()
+        if not all(capabilities({row["capability"] for row in rows}).values()):
+            raise HTTPException(503, "Incomplete database upgrade")
     if isinstance(store, LocalBlobStore):
         store.root.mkdir(parents=True, exist_ok=True)
         if not os.access(store.root, os.R_OK | os.W_OK):

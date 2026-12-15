@@ -62,6 +62,54 @@ def restore(pg, root, url):
     return restored
 
 
+def check_grants(url):
+    with psycopg.connect(url) as db:
+        assert db.execute("SELECT policy_revision FROM organizations FOR SHARE").fetchall()
+        db.execute("""INSERT INTO inference_calls(run_id,request_id,attempt,reserved_tokens,reserved_micros)
+                   SELECT run_id,'synthetic',1,1,0 FROM run_snapshots""")
+        assert db.execute("UPDATE inference_calls SET result='{}' WHERE request_id='synthetic'").rowcount == 2
+        for table in ("distribution_previews", "distribution_approvals"):
+            row = db.execute("""SELECT has_table_privilege(%s,'INSERT'),
+                has_any_column_privilege(%s,'UPDATE'), has_table_privilege(%s,'DELETE,TRUNCATE')""",
+                             (table, table, table)).fetchone()
+            assert row == (True, False, False)
+        db.rollback()
+
+
+def upgrade(pg, owner):
+    import asyncio
+    from fastapi import HTTPException
+    from backend.workflows.server import health
+    from backend.workflows.jobs import advance
+
+    before = summary(owner)
+    assert [p.name[:3] for p in MIGRATIONS] == [f"{i:03}" for i in range(1, 11)]
+    migrate(owner, MIGRATIONS[4:8])
+    try:
+        asyncio.run(health())
+    except HTTPException as exc:
+        assert exc.status_code == 503 and "database" in exc.detail
+    else:
+        raise AssertionError("008 accepted")
+    migrate(owner, MIGRATIONS[8:])
+    with psycopg.connect(owner) as db:
+        db.execute("CREATE ROLE runtime LOGIN PASSWORD 'synthetic'")
+    docker("exec", "-i", pg, "psql", "-X", "-v", "ON_ERROR_STOP=1", "-v", "runtime=runtime",
+           "-U", "ledger", "restored", data=Path("infra/runtime.sql").read_bytes())
+    runtime = owner.replace("ledger:ledger@", "runtime:synthetic@")
+    os.environ["DATABASE_URL"] = runtime
+    assert summary(runtime) == before
+    check_grants(runtime)
+    assert asyncio.run(health())["ok"]
+    with psycopg.connect(runtime) as db:
+        rid, = db.execute("SELECT run_id FROM run_snapshots WHERE checkpoint=1 AND plan IS NOT NULL").fetchone()
+    assert not asyncio.run(advance(rid, 0))
+    assert asyncio.run(advance(rid, 1))
+    assert asyncio.run(advance(rid, 1))
+    assert summary(runtime)[2] == 2
+    print("PASS: 008 not ready, 010 grants, legacy plan replay and completion")
+
+
 def rehearse(pg, root):
     port = docker("port", pg, "5432/tcp").decode().strip().split(":")[-1]
     url = f"postgresql://ledger:ledger@127.0.0.1:{port}/ledger"
@@ -74,7 +122,9 @@ def rehearse(pg, root):
         except psycopg.OperationalError:
             time.sleep(0.5)
     seed(root, url)
-    restore(pg, root, url)
+    owner = restore(pg, root, url)
+    os.environ["DATABASE_URL"] = owner
+    upgrade(pg, owner)
 
 
 def main():

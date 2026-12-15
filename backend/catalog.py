@@ -9,8 +9,9 @@ MARKERS = {
     "010": {"recovery_head.restored_from", "workspaces.recovery_epoch"},
 }
 COLUMNS = """
-SELECT table_name || '.' || column_name AS capability
-FROM information_schema.columns WHERE table_schema='public'
+SELECT c.relname || '.' || a.attname AS capability
+FROM pg_catalog.pg_class c JOIN pg_catalog.pg_attribute a ON c.oid=a.attrelid
+WHERE c.relnamespace='public'::regnamespace AND a.attnum>0 AND NOT a.attisdropped
 """
 
 
