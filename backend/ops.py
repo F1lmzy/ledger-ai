@@ -191,7 +191,10 @@ async def control(db):
     await db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
     records = {"head": await one(db, "SELECT lineage,revision,stamp FROM recovery_head")}
     for key, query in {
-        "grants": "SELECT grant_id FROM assignments",
+        "grants": "SELECT grant_id,matter_id,org,principal,role FROM assignments",
+        "members": """SELECT org,principal,issuer,subject FROM memberships
+                      JOIN principals USING(principal)""",
+        "owners": "SELECT matter_id,org FROM ownership",
         "admins": "SELECT org,principal FROM memberships WHERE administrator",
         "held": "SELECT matter_id FROM ownership WHERE held",
         "erased": "SELECT matter_id FROM audit_log WHERE action='erased'",
@@ -208,9 +211,27 @@ async def guard(db, state):
         """UPDATE organizations SET provider='disabled',ocr_provider='offline'
         WHERE provider IN ('private','remote') OR ocr_provider <> 'offline'"""
     )
-    gids = [UUID(row["grant_id"]) for row in state["grants"]]
     await db.execute(
-        "DELETE FROM assignments WHERE NOT (grant_id=ANY(%s::uuid[]))", (gids,)
+        """DELETE FROM assignments g WHERE NOT EXISTS
+        (SELECT FROM jsonb_to_recordset(%s::jsonb)
+         AS a(grant_id uuid,matter_id uuid,org text,principal uuid,role text)
+         WHERE (g.grant_id,g.matter_id,g.org,g.principal,g.role)
+             = (a.grant_id,a.matter_id,a.org,a.principal,a.role))""",
+        (json.dumps(state["grants"]),),
+    )
+    await db.execute(
+        """DELETE FROM memberships m WHERE NOT EXISTS
+        (SELECT FROM jsonb_to_recordset(%s::jsonb)
+         AS a(org text,principal uuid,issuer text,subject text)
+         JOIN principals USING(principal,issuer,subject)
+         WHERE (m.org,m.principal)=(a.org,a.principal))""",
+        (json.dumps(state["members"]),),
+    )
+    await db.execute(
+        """DELETE FROM ownership o WHERE NOT EXISTS
+        (SELECT FROM jsonb_to_recordset(%s::jsonb) AS a(matter_id uuid,org text)
+         WHERE (o.matter_id,o.org)=(a.matter_id,a.org))""",
+        (json.dumps(state["owners"]),),
     )
     await db.execute(
         """UPDATE memberships m SET administrator=false WHERE NOT EXISTS

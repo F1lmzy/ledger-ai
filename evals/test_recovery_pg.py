@@ -1,4 +1,7 @@
 """Opt-in real PostgreSQL tests: run pytest on this file with Docker."""
+from cryptography.exceptions import InvalidTag
+
+from backend import vault
 import os
 import time
 from pathlib import Path
@@ -47,3 +50,24 @@ def test_control_head(cluster):
     sql("""INSERT INTO audit_log(service,action,outcome,correlation)
            VALUES ('test','erased','ok',gen_random_uuid())""")
     assert op(ops.control)["head"]["revision"] > head["revision"]
+
+
+def test_freshness(cluster, tmp_path, monkeypatch):
+    path = tmp_path / "controls"
+    secret = tmp_path / "key"
+    secret.write_bytes(os.urandom(32))
+    secret.chmod(0o600)
+    monkeypatch.setenv("LEDGER_CONTROL_KEY", str(secret))
+    monkeypatch.setenv("LEDGER_WITNESS_DSN", os.environ["DATABASE_URL"])
+    head = vault.latest()
+    op(vault.export, path)
+    assert vault.current(path, head)["head"] == head
+    sql("INSERT INTO organizations(org) VALUES ('new')")
+    with pytest.raises(ValueError, match="stale"):
+        vault.current(path, head)
+    monkeypatch.delenv("LEDGER_WITNESS_DSN")
+    with pytest.raises(KeyError):
+        vault.current(path, head)
+    path.write_bytes(path.read_bytes()[:-1])
+    with pytest.raises(InvalidTag):
+        vault.current(path, head)
