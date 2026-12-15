@@ -19,6 +19,9 @@ def judge(d, slot, reading):
     if d.subject:
         if not reading.value:
             return "missed_conflict"
+        amounts = reading.value.replace(",", "")
+        if not all(re.search(rf"(?<!\d){re.escape(v)}(?!\d)", amounts) for v in d.disputed):
+            return "wrong_conflict"
         if not all(linked(r, reading.links) for r in d.requires):
             return "unsupported_conflict"
         return "correct"

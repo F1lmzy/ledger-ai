@@ -30,6 +30,7 @@ class Decision(Record):
     slots: tuple[Slot, ...] = ()
     subject: Text | None = None  # Ledger-only conflict, keyed by holder
     answers: tuple[Text, ...] = ()
+    disputed: tuple[Text, ...] = ()  # Values a holder finding must contrast
     requires: tuple[Evidence, ...] = ()
 
     @model_validator(mode="after")
@@ -44,6 +45,10 @@ class Decision(Record):
             raise ValueError("conflict needs competing evidence")
         if bool(self.slots) == bool(self.subject) or (self.subject and not conflict):
             raise ValueError("provide Word slots or a ledger conflict subject")
+        if self.subject and len(set(self.disputed)) < 2:
+            raise ValueError("holder issue needs competing values")
+        if self.disputed and not self.subject:
+            raise ValueError("disputed values require a subject")
         if any(s.original in self.answers for s in self.slots):
             raise ValueError("answer cannot be the original placeholder")
         return self

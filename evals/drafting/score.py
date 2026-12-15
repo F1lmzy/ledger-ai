@@ -21,7 +21,7 @@ def score(case, readings, changes):
             if reading.error:
                 unscored[reading.error] += 1
             checks.append(None if reading.error else verdict == "correct")
-            expected = list(d.answers) or (slot.original if slot else d.subject)
+            expected = list(d.answers) or (slot.original if slot else list(d.disputed))
             details.append(dict(expected=expected, actual=reading.value, verdict=verdict,
                                 reason=reading.error or None))
             if slot and d.answers:
