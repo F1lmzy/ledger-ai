@@ -3,6 +3,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      candidate_sha:
+        description: '40-character candidate Git SHA to verify on a protected ref'
+        required: true
+        type: string
 permissions:
   contents: read
 
@@ -93,7 +98,11 @@ jobs:
           if [ -n "$BROKER_PID" ]; then kill "$BROKER_PID"; fi
 
   private-regression:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      (github.ref == 'refs/heads/main' ||
+       startsWith(github.ref, 'refs/heads/release/') ||
+       startsWith(github.ref, 'refs/tags/rc-'))
     needs: [change, integration]
     environment: authorized-offline-corpus
     runs-on: [self-hosted, ledger-isolated]
@@ -101,10 +110,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Verify protected ref and candidate SHA pin
+        env:
+          REF_NAME: ${{ github.ref }}
+          ACTUAL_SHA: ${{ github.sha }}
+          CANDIDATE_SHA: ${{ inputs.candidate_sha }}
+        run: |
+          python3 -c 'import os; from evals.certify.env_guard import verify_candidate_pin; verify_candidate_pin(os.environ["REF_NAME"], os.environ["ACTUAL_SHA"], os.environ["CANDIDATE_SHA"])'
+          test "$(git rev-parse HEAD)" = "$ACTUAL_SHA"
+          rm -f .env .env.local .env.recovery.local
       - run: |
           uv venv --python 3.12
-          uv pip install -r backend/requirements.txt reportlab
+          uv pip install -r backend/requirements.txt pytest pytest-asyncio reportlab
           (cd frontend && npm ci && npx playwright install chromium)
           make processor-image
           export PROCESSOR_DIR="$(mktemp -d)"
@@ -113,6 +132,9 @@ jobs:
           trap 'kill "$broker"' EXIT
           make eval-docker
           make eval-reliability
+          PRIVATE_OUT="$(mktemp -d)"
+          trap 'rm -rf "$PRIVATE_OUT"; kill "$broker" 2>/dev/null || true' EXIT
+          .venv/bin/python -m evals.drafting --out "$PRIVATE_OUT" --helioform
       - if: always()
         run: |
           docker compose -p ledger-recovery --profile reliability --profile ui stop
