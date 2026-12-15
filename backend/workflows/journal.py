@@ -15,6 +15,39 @@ from .gateway import Advice, Denied, advise, complete
 from .runner import connect
 
 
+async def word_section(rid, policy, task, check, process):
+    """Journal local work under the same run lock, not as billable inference.
+
+    The worker replaces this temporary map with the complete plan at checkpoint 1.
+    Never hold a workspace lock across external I/O.
+    """
+    if policy.text != "replay":
+        raise Denied
+    key = identity(rid, policy, "word-v1:" + task)
+    async with connect() as conn:
+        await conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (key,))
+        if await check(conn) != policy:
+            raise Denied
+        row = await one(
+            conn, "SELECT checkpoint,plan FROM run_snapshots WHERE run_id=%s FOR UPDATE", rid
+        )
+        if not row or row["checkpoint"]:
+            raise Denied
+        saved = (row["plan"] or {}).get("word_sections", {})
+        if key in saved:
+            return saved[key]
+
+        async def authorize():
+            return await check(conn)
+
+        saved[key] = await process(authorize)
+        await conn.execute(
+            "UPDATE run_snapshots SET plan=%s WHERE run_id=%s",
+            (Jsonb({"word_sections": saved}), rid),
+        )
+        return saved[key]
+
+
 def identity(rid, policy, instruction):
     digest = hashlib.sha256(instruction.encode()).hexdigest()
     parts = [str(rid), "advice-v1", digest, asdict(policy)]

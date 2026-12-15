@@ -48,6 +48,34 @@ async def test_concurrent_restart(run):
 
 
 @pytest.mark.asyncio
+async def test_word_section_restart(run):
+    from backend.workflows.gateway import Denied
+    from backend.workflows.journal import word_section
+
+    calls = []
+    current = Policy()
+
+    async def guard(conn):
+        return current
+
+    async def research(authorize):
+        assert await authorize() == Policy()
+        calls.append(1)
+        return {"accepted": len(calls)}
+
+    async def section(name):
+        return await word_section(run, Policy(), name, guard, research)
+
+    assert await section("terms") == {"accepted": 1}
+    assert await section("terms") == {"accepted": 1}
+    assert await section("schedule") == {"accepted": 2}
+    current = Policy(revision=2)
+    with pytest.raises(Denied):
+        await section("terms")
+    assert len(calls) == 2
+
+
+@pytest.mark.asyncio
 async def test_interrupted_charge(run):
     sent = []
 
