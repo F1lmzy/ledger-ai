@@ -18,7 +18,8 @@ def cluster():
                  "POSTGRES_PASSWORD=ledger", "-p", "127.0.0.1::5432",
                  "pgvector/pgvector:pg16").decode().strip()
     try:
-        port = command("port", pg, "5432/tcp").decode().strip().split(":")[-1]
+        address = command("port", pg, "5432/tcp")
+        port = address.decode().strip().split(":")[-1]
         with pytest.MonkeyPatch.context() as env:
             env.setenv("DATABASE_URL", f"postgresql://ledger:ledger@127.0.0.1:{port}/ledger")
             for _ in range(60):
@@ -159,3 +160,16 @@ def test_reject_occupied_target(cluster, tmp_path):
     (tmp_path / "staging").touch()
     with pytest.raises(ValueError, match="bucket"):
         asyncio.run(empty(store))
+
+
+def test_reopen_requires_current_receipt(cluster, monkeypatch):
+    from backend.restore import clearance
+
+    monkeypatch.setenv("LEDGER_WITNESS_DSN", os.environ["DATABASE_URL"])
+    with pytest.raises(ValueError):
+        op(clearance)
+    sql("UPDATE recovery_head SET restored_from=%s::jsonb", (vault.encode(vault.latest()).decode(),))
+    assert op(clearance)["fresh"]
+    sql("UPDATE ownership SET held=true")
+    with pytest.raises(ValueError):
+        op(clearance)

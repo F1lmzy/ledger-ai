@@ -61,6 +61,13 @@ async def apply(db, state, meta, store, folder, cipher):
     return len(keys)
 
 
+async def clearance(db):
+    receipt = await ops.one(db, "SELECT restored_from FROM recovery_head")
+    if not receipt or not receipt["restored_from"] or receipt["restored_from"] != vault.latest():
+        raise ValueError("Missing receipt or changed controls; keep fenced")
+    return {"fresh": True, "ingress": "closed", "revision": receipt["restored_from"]["revision"]}
+
+
 async def restore(folder, control, images, store, loader=load):
     start = time.monotonic()
     cipher = vault.key("BACKUP")
@@ -77,8 +84,9 @@ async def restore(folder, control, images, store, loader=load):
             raise ValueError("Control changed during recovery")
         # Independent deployment: never confuse its next change with the old primary.
         await db.execute("""UPDATE recovery_head SET lineage=gen_random_uuid(),
-            stamp=gen_random_uuid(), revision=greatest(revision,%s)+1""",
-                         (state["head"]["revision"],))
+            stamp=gen_random_uuid(), revision=greatest(revision,%s)+1,
+            restored_from=%s::jsonb""",
+                         (state["head"]["revision"], vault.encode(state["head"]).decode()))
     return dict(ingress="closed", age_s=time.time() - meta["started"],
                 verified=verified, reconciled=pending, revision=state["head"]["revision"],
                 preflight_s=checked-start, database_s=loaded-checked,

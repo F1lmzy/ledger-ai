@@ -20,6 +20,8 @@ async def run(args):
         case "restore":
             return await restore.restore(args.path, args.control, images(), ops.blob_store())
     async with ops.connect() as db:
+        if args.action == "clearance":
+            return await restore.clearance(db)
         if args.action == "retain":
             return await retention.batch(db, args.org, args.days, args.limit, args.apply)
         if args.action == "control":
@@ -36,6 +38,7 @@ def main():
     cmd = sub.add_parser("backup")
     cmd.add_argument("path", type=Path)
     cmd.add_argument("--days", type=int, required=True)
+    sub.add_parser("clearance")
     target = sub.add_parser("restore")
     target.add_argument("path", type=Path)
     target.add_argument("control", type=Path)

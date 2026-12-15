@@ -295,12 +295,6 @@ async def run(args):
                 return await archive(db, blob_store(), args.file)
             case "recover":
                 return await recover(db, blob_store(), args.file)
-            case "control":
-                with args.file.open("x") as out:
-                    json.dump(await control(db), out, default=str)
-                return True
-            case "guard":
-                return await guard(db, json.loads(args.file.read_text()))
             case "member":
                 return await provision(
                     db, args.org, args.subject, args.name, args.admin
@@ -346,7 +340,7 @@ def cli():
     sub = parser.add_subparsers(dest="cmd", required=True)
     for cmd in ("preview", "status", "verify", "reconcile"):
         sub.add_parser(cmd)
-    for action in ("control", "guard", "archive", "recover"):
+    for action in ("archive", "recover"):
         sub.add_parser(action).add_argument("file", type=Path)
     sub.add_parser("gc").add_argument("--apply", action="store_true")
     sub.add_parser("erase").add_argument("mid", type=UUID)

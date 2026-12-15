@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS recovery_head (
     revision bigint NOT NULL DEFAULT 0,
     stamp uuid NOT NULL DEFAULT gen_random_uuid()
 );
+ALTER TABLE recovery_head ADD COLUMN IF NOT EXISTS restored_from jsonb;
 INSERT INTO recovery_head DEFAULT VALUES ON CONFLICT DO NOTHING;
 REVOKE ALL ON recovery_head FROM PUBLIC;
 
