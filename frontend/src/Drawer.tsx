@@ -17,7 +17,7 @@ function Redline({ clause }: { clause: C.ClauseReviewItem }) {
 }
 
 type Ref = { span_id: string; verbatim_quote: string; version: string; filename: string };
-type Edit = { anchor: string; citations: Ref[] };
+type Edit = { anchor: string; result_anchor?: string; citations: Ref[] };
 function factText(f: C.DealFact) {
   const alternatives = f.metadata_json?.values;
   if (f.status === "conflicting" && Array.isArray(alternatives) && alternatives.length > 1) {
@@ -213,7 +213,7 @@ export function Paper({
             )}
             {c.cited_span_ids.map((s, n) => {
               const refs = (review.version.metadata_json?.edits as Edit[] | undefined)
-                ?.filter(edit => edit.anchor === c.anchor.id)
+                ?.filter(edit => (edit.result_anchor ?? edit.anchor) === c.anchor.id)
                 .flatMap(edit => edit.citations).filter(ref => ref.span_id === s);
               if (!refs?.length) {
                 const marker = "” [" + s + "]";

@@ -17,6 +17,7 @@ import type * as C from "../../packages/contracts/ts/contracts";
 import { api, lookup, upload } from "./api";
 import { Paper, Facts, Issues } from "./Drawer";
 import type { ProposalSet } from "./IssueActions";
+import { Queue } from "./Queue";
 import { Source } from "./Source";
 import { Editor, type OfficeSession } from "./Editor";
 import { ReviewHistory, type History } from "./History";
@@ -290,6 +291,7 @@ const tabs = {
   Activity: Activity,
   Files: Files,
   History: BookOpen,
+  Queue: BookOpen,
 };
 type Tab = keyof typeof tabs | "Citation";
 function Workspace({ mid }: { mid: string }) {
@@ -323,6 +325,7 @@ function Workspace({ mid }: { mid: string }) {
   const [office, setOffice] = useState<OfficeSession>();
   const [source, setSource] = useState<C.SpanDetailResponse & { matched: boolean }>();
   const [output, setOutput] = useState<C.ExportDocumentResponse>();
+  const [evidence] = useState(params.get("evidence"));
   const initialTab = params.get("tab");
   const [tab, setTab] = useState<Tab>(
     initialTab && initialTab in tabs ? (initialTab as Tab) : "Integrity",
@@ -353,6 +356,7 @@ function Workspace({ mid }: { mid: string }) {
 
   useEffect(() => {
     const query = new URLSearchParams({ matter: mid, tab });
+    if (evidence && (tab === "Citation" || !request.current)) query.set("evidence", evidence);
     if (id) query.set("doc", id);
     if (pinned) query.set("version", pinned);
     if (run) query.set("run", run.id);
@@ -484,7 +488,7 @@ function Workspace({ mid }: { mid: string }) {
     setSource(undefined);
     setTab("Citation");
     setError("");
-    lookup(span, docs, versionHint ?? hint, quote)
+    lookup(span, versionHint ? [] : docs, versionHint ?? hint, quote)
       .then((detail) => {
         if (token === request.current) setSource({ ...detail, matched: !!quote });
       })
@@ -495,6 +499,22 @@ function Workspace({ mid }: { mid: string }) {
         }
       });
   }
+  useEffect(() => {
+    if (!evidence) return;
+    const token = ++request.current;
+    setTab("Citation");
+    api<{ version: string; span: string }>(base + "/evidence/" + encodeURIComponent(evidence))
+      .then(ref => lookup(ref.span, [], ref.version))
+      .then(detail => {
+        if (request.current === token) setSource({ ...detail, matched: false });
+      })
+      .catch(() => {
+        if (request.current !== token) return;
+        setError("Evidence unavailable. Check your matter access.");
+        setTab("Integrity");
+      });
+  }, [base, evidence]);
+
   function close() {
     setOffice(undefined);
     setTab("History");
@@ -812,6 +832,7 @@ function Workspace({ mid }: { mid: string }) {
                 openHistory={() => setTab("History")}
               />
             )}
+            {tab === "Queue" && <Queue mid={mid} jump={jump} refresh={refresh} />}
             {tab === "History" &&
               (history && current && version ? (
                 <ReviewHistory

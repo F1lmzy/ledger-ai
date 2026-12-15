@@ -104,6 +104,9 @@ class Workspace(State):
 
     async def commit(self, conn, ledger, projections):
         await check(conn, self.mid, lock=True)
+        reviewed = any(self.versions[v].metadata_json.get("review_set") for v in projections)
+        if reviewed and actor().role != "lead":
+            raise HTTPException(403, "Lead authority required for review publication.")
         if projections:
             await conn.execute("SELECT pg_advisory_xact_lock_shared(38004)")
         if self.editor_save:

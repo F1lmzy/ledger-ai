@@ -6,7 +6,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from hashlib import sha256
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import HTTPException
 
@@ -199,6 +199,17 @@ class State:
                 for a, b in zip(previous.clauses, item.clauses)
                 if a.anchor.id != b.anchor.id
             }
+        if version.metadata_json.get("review_set"):
+            # Anchor IDs can change with the paragraph text. Preserve the base
+            # anchor for provenance and bind the review UI to the reindexed one.
+            clauses = {str(c.anchor.id): c for c in item.clauses}
+            updates = version.metadata_json["anchor_updates"]
+            for edit in version.metadata_json["edits"]:
+                anchor = edit["anchor"]
+                edit["result_anchor"] = updates.get(anchor, anchor)
+                clause = clauses[edit["result_anchor"]]
+                spans = [UUID(ref["span_id"]) for ref in edit["citations"]]
+                clause.cited_span_ids = list(dict.fromkeys([*clause.cited_span_ids, *spans]))
         if self.services.blobs:
             self.refs[digest] = await self.services.blobs.put_bytes(
                 after, content_type=doc.mime_type
