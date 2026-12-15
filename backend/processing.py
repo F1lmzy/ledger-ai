@@ -46,7 +46,10 @@ async def execute(root, doc, data, action):
     (root / "input").write_bytes(data)
     from backend.job import Job
 
-    job = Job.pin(root, doc, action)
+    try:
+        job = Job.pin(root, doc, action)
+    except ValueError:
+        raise HTTPException(422, "Invalid processor request") from None
     (root / "job").write_text(job.model_dump_json())
     try:
         await launch(root)

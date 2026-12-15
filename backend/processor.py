@@ -65,8 +65,17 @@ def main(action):
     from backend.job import Job, Receipt
 
     job = Job.model_validate_json(Path("job").read_bytes())
+    from backend.capabilities import limits
+    from backend.core.ingest.office import read_package, validate_upload
+
+    limits()
     job.validate_input(Path("."), doc, action)
     data = Path("input").read_bytes()
+    ext = validate_upload(doc.filename, data)
+    if ext != "pdf":
+        read_package(data, ext)
+        if Path("candidate").exists():
+            read_package(Path("candidate").read_bytes(), ext)
     ocr = build_ocr_client()
     if action == "distribution":
         from backend.core.conversion.clean import clean_pdf

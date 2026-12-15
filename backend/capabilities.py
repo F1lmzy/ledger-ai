@@ -1,0 +1,28 @@
+"""Runtime checks, also invoked inside every job before opening documents."""
+
+import os
+import socket
+from pathlib import Path
+
+
+def limits():
+    group = Path("/sys/fs/cgroup")
+    quota, period = (group / "cpu.max").read_text().split()
+    memory = int((group / "memory.max").read_text())
+    tasks = int((group / "pids.max").read_text())
+    tmp = os.statvfs("/tmp")
+    size = tmp.f_blocks * tmp.f_frsize
+    if not (
+        os.getuid() == 65534 and os.statvfs("/").f_flag & os.ST_RDONLY
+        and size <= 1200 << 20 and memory <= 3 << 30
+        and tasks <= 64 and int(quota) <= int(period)
+        and not Path("/var/run/docker.sock").exists()
+    ):
+        raise RuntimeError("Isolation unavailable")
+    try:
+        socket.socket(socket.AF_INET)
+    except PermissionError:
+        pass
+    else:
+        raise RuntimeError("IP socket available")
+    return dict(memory=memory, tasks=tasks, tmp=size, cpu=int(quota) / int(period))
