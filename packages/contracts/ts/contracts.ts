@@ -370,6 +370,7 @@ export interface MatterInventoryResponse {
 }
 
 export interface StartRunRequest {
+  instruction?: string | null;
   target_document_id: UUID;
   authorized_assumptions?: Record<string, unknown>;
   mode?: "full" | "audit_only" | "draft_only";
