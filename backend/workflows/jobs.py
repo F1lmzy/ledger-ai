@@ -3,6 +3,7 @@
 import asyncio
 import logging
 import os
+from dataclasses import asdict
 from pathlib import Path
 from uuid import uuid4, uuid5
 
@@ -20,6 +21,7 @@ from packages.contracts import domain as d
 from packages.contracts import tools as t
 from packages.contracts.enums import EventType as Event
 
+from .policy import Policy, intent
 from .runner import Orchestrator, connect
 
 ACTIVE = ("QUEUED", "RUNNING")
@@ -93,6 +95,7 @@ class Jobs(Orchestrator):
             decisions=decisions(db),
             config=config(),
             provider="offline",
+            policy=asdict(Policy()),
         )
         async with connect() as conn:
             await access.check(conn, db.mid, lock=True)
@@ -112,7 +115,7 @@ class Jobs(Orchestrator):
                     JOIN run_snapshots s ON s.run_id=r.id WHERE id=%s""",
                     rid,
                 )
-                if not previous or previous["inputs"]["request"] != inputs["request"]:
+                if not previous or intent(previous["inputs"]) != intent(inputs):
                     raise HTTPException(409, "Run key reused with different inputs")
                 return d.WorkflowRun(**previous)
             await conn.execute(
