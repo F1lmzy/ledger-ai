@@ -77,7 +77,11 @@ def main(action):
         if Path("candidate").exists():
             read_package(Path("candidate").read_bytes(), ext)
     ocr = build_ocr_client()
-    if action == "probe":
+    if action == "compile":
+        from backend.word_jobs import compile_job
+
+        result = compile_job(doc, data)
+    elif action == "probe":
         from backend.capabilities import challenge
 
         result = challenge()

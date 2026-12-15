@@ -176,7 +176,11 @@ class Pipeline(DraftingAgent):
         before = await self.commit.read_head()
         intents = [(q, m) for q, m, _ in plan.pending]
         failures = {}
-        if intents:
+        if intents and self.state.services.workflows:
+            from backend.word_jobs import compile_word
+
+            after, failures = await compile_word(before, plan.target, intents)
+        elif intents:
             after, failures = await asyncio.to_thread(
                 compile_batch, before, plan.target, intents
             )

@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 
 from backend.core.excel.workbook import Workbook
 from backend.core.ledger import issue
-from backend.core.word.batch import compile_batch
+from backend.word_jobs import compile_word
 from backend.core.word.oracle import project, revisions
 from backend.core.word.package import COMMENTS, DOC, W, parse, unpack
 from packages.contracts.tools import ProposeClauseRedlineInput
@@ -106,9 +106,7 @@ def proposal(clause, old, new):
 async def patch(raw, item, changes, author):
     intents = [(q, q.reason) for q in changes]
     try:
-        result, failures = await asyncio.to_thread(
-            compile_batch, raw, item, intents, "Counsel: " + author
-        )
+        result, failures = await compile_word(raw, item, intents, "Counsel: " + author)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
     if failures:

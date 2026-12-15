@@ -62,6 +62,19 @@ async def execute(root, doc, data, action):
         ) from None
 
 
+async def request(action, doc, data, operation=b"", candidate=None):
+    """Internal adapter: caller owns policy, operation schema and result decoding."""
+    async with capacity.reserve():
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "operation").write_bytes(operation)
+            if candidate is not None:
+                (root / "candidate").write_bytes(candidate)
+            await execute(root, doc, data, action)
+            report = root / "report"
+            return output(root / "result"), output(report) if report.exists() else None
+
+
 async def workbook(doc, data, op):
     """Use the same limited, credential-free child as ingestion and PDF export."""
     from backend.core.excel import ExcelEngine
