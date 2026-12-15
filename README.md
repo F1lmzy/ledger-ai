@@ -1,6 +1,10 @@
 # Ledger AI — evidence-backed drafting workbench
 
+**Phase 3 status: local candidate only. Live staging is BLOCKED.** Read [the operator guide](docs/phase-3.md), [sanitized results](outputs/phase-3/README.md) and [Cloudflare runbook](infra/cloudflare/README.md). Existing Phase 2 matters are invisible until an operator maps each one. Back up first. Do not roll back to anonymous Phase 2 services.
+
 **Start:** from this directory, run `make up` with Docker Compose v2. Open http://localhost:5173 once the frontend has installed its packages. Check the backend, database, Temporal and office service with `make doctor`. The local stack needs no model keys by default. Allow several minutes for the initial build. Do not expose the development services to the internet.
+
+The local user selector defaults to **Partner / Alder**. This is a development identity, not a password. Create a matter as Partner. Assign Counsel using the [grant example](docs/phase-3.md#access). Switch to Counsel to verify the assigned list. Use **Birch** for an independent firm. Run `make test-phase3` with the host prerequisites below for an isolated synthetic permissions, recovery and deletion rehearsal. It creates and stops its own temporary PostgreSQL container.
 
 ## Try the transaction
 
@@ -51,7 +55,7 @@ The benchmark needs the original folder, not a ZIP. Expect roughly 2–6 minutes
 
 ### Live settings
 
-Only use external inference where document disclosure is authorized. Configure `OCR_BACKEND=vllm` and either `OCR_VLLM_BASE_URL` or `RUNPOD_ENDPOINT_ID` with `RUNPOD_API_KEY`. The Granite Docling client requests structured output with location tokens. Use `DEEPSEEK_API_KEY` for the default DeepSeek chat model or `LLM_MODEL` and `LLM_API_KEY` for another LiteLLM model. LiteLLM keeps provider-specific settings out of the editing and verification code. Start the browser stack in live mode with `EVAL_MODE=live make up`. Never commit secrets.
+Only use external inference where document disclosure is authorized. Configure `OCR_BACKEND=vllm` and either `OCR_VLLM_BASE_URL` or `RUNPOD_ENDPOINT_ID` with `RUNPOD_API_KEY`. The Granite Docling client requests structured output with location tokens. Use `DEEPSEEK_API_KEY` for the default DeepSeek chat model or `LLM_MODEL` and `LLM_API_KEY` for another LiteLLM model. LiteLLM keeps provider-specific settings out of the editing and verification code. Durable workspaces only support offline replay. Live settings apply to the isolated benchmark adapter, not browser matters. Never commit secrets.
 
 The local Word planner uses the same rule-based decisions and citation gate in both modes. The model reviews a compact fact/conflict/slot digest for counsel questions; it does not rewrite the document. These questions are advisory, not verified evidence. The separate tool loop remains available for live workbook operations. There is no inferred instruction to change the uploaded source cap table. The range reader uses a staged, recalculated copy. The mutation test uses an explicit input proposal against a disposable target workbook.
 
@@ -100,4 +104,4 @@ flowchart LR
 
 The workbench projects text, not Word pagination. Use native Word to review layout, formatting, fields, cross-references and counsel comments. Compose routes callbacks and downloads over its internal network. Set ONLYOFFICE_PUBLIC_URL for non-default browser addresses. ONLYOFFICE CE has AGPL licensing implications. PDF-to-Word is best effort; consult the conversion loss manifest.
 
-This is a local development system, not a multi-tenant service. Harden authentication, authorization, retention, provider privacy and observability before production use.
+The local stack exercises multi-tenant policy without authenticating people. Staging requires verified Cloudflare Access assertions, managed PostgreSQL with verified TLS, private R2 and service credentials. The release gate is still closed.
