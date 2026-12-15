@@ -14,10 +14,11 @@ def images():
 
 
 async def run(args):
-    if args.action == "verify":
-        return backup.monitor(args.path)
-    if args.action == "restore":
-        return await restore.restore(args.path, args.control, images(), ops.blob_store())
+    match args.action:
+        case "verify":
+            return backup.monitor(args.path)
+        case "restore":
+            return await restore.restore(args.path, args.control, images(), ops.blob_store())
     async with ops.connect() as db:
         if args.action == "retain":
             return await retention.batch(db, args.org, args.days, args.limit, args.apply)
@@ -30,9 +31,10 @@ async def run(args):
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="action", required=True)
-    for name in ("control", "verify", "backup"):
-        cmd = sub.add_parser(name)
-        cmd.add_argument("path", type=Path)
+    for name in ("control", "verify"):
+        sub.add_parser(name).add_argument("path", type=Path)
+    cmd = sub.add_parser("backup")
+    cmd.add_argument("path", type=Path)
     cmd.add_argument("--days", type=int, required=True)
     target = sub.add_parser("restore")
     target.add_argument("path", type=Path)

@@ -39,3 +39,19 @@ def test_retained_references():
     query = db.execute.call_args.args[0]
     for name in ("original_blob_sha256", "document_versions", "upload_tickets"):
         assert name in query
+
+
+def test_key_isolation(tmp_path, monkeypatch):
+    import pytest
+    from backend import vault
+
+    path = tmp_path / "secret"
+    path.write_bytes(b"x" * 32)
+    monkeypatch.setenv("LEDGER_BACKUP_KEY", str(path))
+    monkeypatch.setenv("LEDGER_CONTROL_KEY", str(path))
+    path.chmod(0o644)
+    with pytest.raises(PermissionError):
+        vault.key("BACKUP")
+    path.chmod(0o600)
+    with pytest.raises(ValueError, match="independent"):
+        vault.key("CONTROL")

@@ -17,6 +17,9 @@ def key(domain):
     if not stat.S_ISREG(mode) or mode & 0o077:
         raise PermissionError("Private key file required")
     raw = path.read_bytes()
+    if domain == "CONTROL" and "LEDGER_BACKUP_KEY" in os.environ:
+        if raw == Path(os.environ["LEDGER_BACKUP_KEY"]).read_bytes():
+            raise ValueError("Use independent keys")
     if len(raw) != 32:
         raise ValueError("Expected 32 random bytes")
     return AESGCM(raw)
