@@ -349,3 +349,16 @@ def test_never_repurpose_a_payment(matter, token, tail):
     plan = Plan(agent, target)
     plan.inventory()
     assert not any(row for _, _, row in plan.pending)
+
+
+def test_restriction_suppresses_automatic_fill(matter):
+    db, client, base, _ = matter
+    _, target, _ = arrange(matter, "Oak shall pay $[cash].", "Oak investment: $90.")
+    before = set(db.versions)
+    body = dict(target_document_id=str(target.document.id),
+                instruction="Do not fill the amount.")
+    rid = client.post(base + "/runs", json=body).raise_for_status().json()["run"]["id"]
+    run = client.get("/api/runs/" + rid).json()["run"]
+    assert run["status"] == "COMPLETED"
+    assert run["progress_json"]["draft_warning"].startswith("No changes")
+    assert set(db.versions) == before

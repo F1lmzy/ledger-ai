@@ -447,8 +447,10 @@ async def _advance(rid, index):
             documents, target, ledger, request.authorized_assumptions, emit
         )
         if isinstance(plan, Plan):
+            from backend.core.agent.tasks import process, respect_limits
+
+            respect_limits(plan, request.instruction)
             if request.instruction and pinned(inputs).text == "replay":
-                from backend.core.agent.tasks import process
 
                 async def checkpoint(task, research):
                     return await word_section(

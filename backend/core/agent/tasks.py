@@ -10,6 +10,23 @@ from .providers import LiteLLMProvider, ReplayProvider
 from .subscription import duration, payment_slot
 
 
+def constrained(instruction):
+    return re.search(
+        r"\b(do not|don't|don’t|never|except|only|exclude|without|leave unchanged)\b",
+        instruction, re.I,
+    )
+
+
+def respect_limits(plan, instruction):
+    """A full draft cannot safely interpret exclusions. Do not silently draft anyway."""
+    if not instruction or not constrained(instruction):
+        return
+    plan.pending.clear()
+    plan.agent.run.progress_json["draft_warning"] = (
+        "No changes: restricted instructions need counsel to specify a full drafting scope."
+    )
+
+
 async def standalone(plan, instruction):
     """In-process benchmark only. Durable workers use process with word_section."""
     from backend.workflows.policy import Policy
@@ -69,7 +86,7 @@ async def task(plan, row, instruction, policy, authorize, provider):
 async def process(plan, instruction, policy, checkpoint, provider_factory=local_replay):
     if not re.search(r"\b(draft|fill|complete|calculate)\b", instruction, re.I):
         return
-    if re.search(r"\b(do not|never|except|only|exclude|without)\b", instruction, re.I):
+    if constrained(instruction):
         return
     slots = [r for r in plan.rows if r.get("kind") in ("slot", "optional")
              and ("$" in r["context"] or re.search(r"period|term|window", r["context"], re.I))]

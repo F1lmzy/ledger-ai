@@ -71,8 +71,9 @@ class Pipeline(DraftingAgent):
         plan = await self.prepare(documents, target, ledger, assumptions, emit)
         if isinstance(plan, Plan):
             if self.instruction:
-                from .tasks import standalone
+                from .tasks import respect_limits, standalone
 
+                respect_limits(plan, self.instruction)
                 await standalone(plan, self.instruction)
             await self.compile(plan)
 
