@@ -1,0 +1,89 @@
+name: Phase 3 gates
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  change:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            backend
+            packages
+            migrations
+            infra
+            frontend
+            evals
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r backend/requirements.txt pytest pytest-asyncio reportlab
+      - run: python -m pytest -q packages/contracts/tests backend/api/tests backend/workflows/tests/test_r2.py
+      - run: docker compose config -q && docker compose build api
+      - run: cd frontend && npm ci
+      - run: make check-cf
+      - run: cd frontend && npm audit --omit=dev --audit-level=high
+      - run: cd infra/cloudflare && npm audit --omit=dev --audit-level=high
+      - run: pipx run pip-audit -r backend/requirements.txt
+      - run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.3 dir /repo --redact --no-banner
+
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            backend
+            packages
+            migrations
+            infra
+            frontend
+            evals
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r backend/requirements.txt reportlab
+      - run: make test-phase3 PYTHON=python
+      - run: docker compose up -d --build api worker
+      - run: |
+          curl --retry 30 --retry-all-errors --retry-delay 2 -fsS http://localhost:8000/_health
+          cd frontend
+          npm ci
+          npx playwright install --with-deps chromium
+          TENANT_API=1 npx playwright test tests/tenants.spec.ts
+      - if: always()
+        run: docker compose stop
+
+  private-regression:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: [change, integration]
+    environment: authorized-offline-corpus
+    runs-on: [self-hosted, ledger-isolated]
+    concurrency: ledger-private-recovery
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          uv venv --python 3.12
+          uv pip install -r backend/requirements.txt reportlab
+          (cd frontend && npm ci && npx playwright install chromium)
+          make eval-docker
+          make eval-reliability
+      - if: always()
+        run: |
+          docker compose -p ledger-recovery --profile reliability --profile ui stop
+          docker compose stop

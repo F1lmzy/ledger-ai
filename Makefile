@@ -86,7 +86,10 @@ eval-reliability:
 	$(MAKE) test-dispatch
 	$(MAKE) test-editor
 
-.PHONY: preflight-cf verify-cf rollback-cf
+.PHONY: test-phase3 preflight-cf verify-cf rollback-cf
+test-phase3:
+	$(PYTHON) -m evals.phase3
+
 check-cf:
 	cd frontend && npm run build
 	cd $(CF) && npm ci --no-audit && npx tsc && npx wrangler deploy --dry-run
