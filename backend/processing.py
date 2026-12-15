@@ -40,7 +40,7 @@ def output(path, limit=512 * 1024**2):
 
 
 async def execute(root, doc, data, action):
-    from backend.sandbox import launch
+    from backend.sandbox import dispatch
 
     (root / "document").write_text(doc.model_dump_json())
     (root / "input").write_bytes(data)
@@ -52,13 +52,13 @@ async def execute(root, doc, data, action):
         raise HTTPException(422, "Invalid processor request") from None
     (root / "job").write_text(job.model_dump_json())
     try:
-        await launch(root)
+        await dispatch(root)
         job.accept(output(root / "receipt", 4096))
     except UnsupportedPDF:
         raise HTTPException(
             422, "Unsupported PDF. Remove active content or provide an unencrypted static copy."
         ) from None
-    except (OSError, ValueError, ExceptionGroup):
+    except (OSError, ValueError, EOFError, ExceptionGroup):
         raise HTTPException(422, "Cannot process file or isolation unavailable") from None
     except TimeoutError:
         raise HTTPException(

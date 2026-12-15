@@ -41,28 +41,35 @@ def receive_request(stream, root):
             target.write(data)
 
 
-async def send_request(root, stream):
+async def send_request(root, stream, *, remote=False, results=False):
     try:
         for path in root.iterdir():
+            if results and not OUTPUT.fullmatch(path.name):
+                continue
             stream.write(header(path.name, path.stat().st_size))
             with path.open("rb") as source:
                 while chunk := source.read(65536):
                     stream.write(chunk)
                     await stream.drain()
+        if remote:
+            stream.write(b"\x00")
+            await stream.drain()
     finally:
-        stream.close()
+        if not remote:
+            stream.close()
 
 
-async def receive_results(stream, root):
-    remaining = MAX_OUTPUT
+async def receive_results(stream, root, *, inputs=False):
+    remaining = MAX_REQUEST if inputs else MAX_OUTPUT
     for _ in range(4097):
         raw = await stream.read(1)
-        if not raw:
+        if raw == (b"\x00" if inputs else b""):
             return
         length, size = HEADER.unpack(raw + await stream.readexactly(HEADER.size - 1))
         name = (await stream.readexactly(length)).decode("ascii")
         remaining -= size
-        if not OUTPUT.fullmatch(name) or remaining < 0:
+        allowed = name in INPUTS | {"job"} if inputs else OUTPUT.fullmatch(name)
+        if not allowed or remaining < 0:
             raise ValueError("Invalid processor output")
         with (root / name).open("xb") as target:
             while size:

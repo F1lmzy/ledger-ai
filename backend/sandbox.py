@@ -35,6 +35,19 @@ async def remove(name, proc):
     await asyncio.gather(cleanup.wait(), proc.communicate())
 
 
+async def dispatch(root):
+    socket = os.getenv("PROCESSOR_SOCKET")
+    if not socket:
+        return await launch(root)
+    async with asyncio.timeout(LIMIT):
+        reader, writer = await asyncio.open_unix_connection(socket)
+        try:
+            await send_request(root, writer, remote=True)
+            await receive_results(reader, root)
+        finally:
+            writer.close()
+
+
 async def launch(root):
     name = "ledger-job-" + uuid4().hex
     proc = await asyncio.create_subprocess_exec(
