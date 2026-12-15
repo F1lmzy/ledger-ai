@@ -89,6 +89,15 @@ def product(clients, hosted):
     return receipt
 
 
+def isolation(health):
+    left, right = health["isolation"]
+    assert max(left["start"], right["start"]) < min(left["end"], right["end"])
+    for row in (left, right):
+        assert 0 < row["tasks"] <= 64 and 0 < row["cpu"] <= 1
+        assert 0 < row["memory"] <= 3 << 30 and 0 < row["tmp"] <= 1200 << 20
+    return [left, right]
+
+
 def hosted_suite(env):
     origin = env["PUBLIC_URL"]
     with ExitStack() as stack:
@@ -100,15 +109,20 @@ def hosted_suite(env):
         start = monotonic()
         health = clients[0].get("/_health").raise_for_status().json()
         assert health["durable"] and not health["editor_callback"]
-        print("First health seconds:", round(monotonic() - start, 2))
-        assert clients[0].get("/").raise_for_status().headers["content-type"].startswith("text/html")
+        latency = round(monotonic() - start, 2)
+        challenge = isolation(health)
+        print("First health seconds:", latency)
+        root = clients[0].get("/").raise_for_status()
+        assert root.headers["content-type"].startswith("text/html")
         plan = smoke(clients, True)
         with httpx.Client(base_url=origin, timeout=30, trust_env=False) as service:
             auth = {"Authorization": "Bearer " + env["WORKFLOW_TOKEN"]}
             for _ in range(2):
                 assert service.post("/_internal/start", json=plan, headers=auth).status_code == 202
         print("PASS: noninteractive idempotent dispatch")
-        product(clients, True)
+        receipt = product(clients, True)
+        return dict(isolation=challenge, first_health_seconds=latency, receipt=receipt,
+                    workflow=plan["id"] + "-0")
 
 
 def local_suite():

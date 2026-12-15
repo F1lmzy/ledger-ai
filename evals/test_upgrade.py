@@ -55,6 +55,16 @@ def test_evidence_is_private_and_exclusive(tmp_path):
         record(path, {})
 
 
+def test_isolation_evidence():
+    from evals.staging import isolation
+
+    row = dict(tasks=64, cpu=1, memory=3 << 30, tmp=1200 << 20, start=1, end=2)
+    assert isolation(dict(isolation=[row, row]))
+    for change in [dict(cpu=2), dict(start=2), dict(tasks=65)]:
+        with pytest.raises(AssertionError):
+            isolation(dict(isolation=[row, {**row, **change}]))
+
+
 def test_partial_approval():
     from backend.catalog import capabilities
 

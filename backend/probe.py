@@ -44,6 +44,7 @@ async def probe():
 
 
 _valid_until = 0.0
+_evidence = None
 _lock = asyncio.Lock()
 
 
@@ -52,16 +53,17 @@ async def ready():
     from time import monotonic
     from fastapi import HTTPException
 
-    global _valid_until
+    global _valid_until, _evidence
     async with _lock:
         if monotonic() < _valid_until:
-            return
+            return _evidence
         try:
             async with asyncio.timeout(30):
-                await probe()
+                _evidence = await probe()
         except Exception:
             raise HTTPException(503, "Document isolation unavailable") from None
         _valid_until = monotonic() + 300
+        return _evidence
 
 
 if __name__ == "__main__":

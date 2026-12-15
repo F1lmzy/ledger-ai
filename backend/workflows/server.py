@@ -59,10 +59,12 @@ async def health():
     from backend.processing import capacity
     from backend.probe import ready
 
+    challenge = None
     if os.getenv("USE_DURABLE_WORKFLOWS") == "1":
-        await ready()
+        challenge = await ready()
 
     return {
+        "isolation": challenge if os.getenv("EXPECTED_PROJECT") else None,
         "processing": capacity.active,
         "processing_peak": capacity.peak,
         "connections": connections.active,
