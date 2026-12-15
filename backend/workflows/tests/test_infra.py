@@ -104,7 +104,7 @@ async def case(tmp_path, monkeypatch):
     body.extend(map(paragraph, "ab"))
     data = ET.tostring(body)
     ref = await store.put_bytes(data)
-    async with await runner.connect() as db:
+    async with runner.connect() as db:
         await register_blob(db, ref)
         await db.execute("INSERT INTO matters(id,name) VALUES (%s,'test')", (matter,))
         await db.execute(
@@ -128,7 +128,7 @@ async def case(tmp_path, monkeypatch):
 
 async def edit(doc, i, workflow, text):
     store = LocalBlobStore(os.environ["BLOB_ROOT"])
-    async with await runner.connect() as db:
+    async with runner.connect() as db:
         base = await one(
             db,
             "SELECT * FROM document_versions WHERE document_id=%s AND version_num=1",
@@ -149,7 +149,7 @@ async def edit(doc, i, workflow, text):
 
 
 async def assert_head(doc):
-    async with await runner.connect() as db:
+    async with runner.connect() as db:
         head = await one(
             db,
             """SELECT v.* FROM document_versions v JOIN documents d
@@ -186,7 +186,7 @@ async def test_same_clause_race(case):
         return_exceptions=True,
     )
     assert sum(isinstance(r, EditConflict) for r in results) == 1
-    async with await runner.connect() as db:
+    async with runner.connect() as db:
         row = await one(
             db, "SELECT count(*) n FROM document_versions WHERE document_id=%s", doc
         )

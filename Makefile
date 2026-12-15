@@ -45,10 +45,12 @@ eval-docker:
 benchmark benchmark-live:
 	$(COMPOSE) build api
 	mkdir -p outputs
-	$(COMPOSE) run --rm --no-deps -e USE_DURABLE_WORKFLOWS=0 -e BLOB_ROOT= -e OCR_LIVE_PAGE_BUDGET="$(OCR_LIVE_PAGE_BUDGET)" -e EVAL_MODE=$(if $(filter benchmark-live,$@),live,offline) -v "$$(pwd)/evals:/app/evals:ro" -v "$$(pwd)/outputs:/app/outputs" -v "$$(pwd)/AGENT-DEV-DOCS:/app/AGENT-DEV-DOCS:ro" api sh -ec "python -m evals.benchmark && chown -R $$(id -u):$$(id -g) /app/outputs"
+	$(COMPOSE) run --rm --no-deps $(if $(filter benchmark-live,$@),--env-from-file .env -e OCR_HTTP_TIMEOUT=$(or $(OCR_HTTP_TIMEOUT),600)) -e USE_DURABLE_WORKFLOWS=0 -e BLOB_ROOT= -e OCR_LIVE_PAGE_BUDGET="$(OCR_LIVE_PAGE_BUDGET)" -e EVAL_MODE=$(if $(filter benchmark-live,$@),live,offline) -v "$$(pwd)/evals:/app/evals:ro" -v "$$(pwd)/outputs:/app/outputs" -v "$$(pwd)/AGENT-DEV-DOCS:/app/AGENT-DEV-DOCS:ro" api sh -ec "python -m evals.benchmark && chown -R $$(id -u):$$(id -g) /app/outputs"
 
 RECOVERY_ENV = $(foreach file,$(wildcard .env .env.recovery.local),--env-file $(file))
-RECOVERY_COMPOSE = PG_PORT=15432 API_PORT=18000 TEMPORAL_PORT=17233 TEMPORAL_UI_PORT=18233 OFFICE_PORT=18082 RECOVERY_TEST=1 $(COMPOSE) $(RECOVERY_ENV) -p ledger-recovery
+RECOVERY_PROJECT ?= ledger-recovery
+RECOVERY_DIR ?= outputs/reliability
+RECOVERY_COMPOSE = PG_PORT=$(or $(PG_PORT),15432) API_PORT=$(or $(API_PORT),18000) TEMPORAL_PORT=$(or $(TEMPORAL_PORT),17233) TEMPORAL_UI_PORT=$(or $(TEMPORAL_UI_PORT),18233) OFFICE_PORT=$(or $(OFFICE_PORT),18082) RECOVERY_TEST=1 $(COMPOSE) $(RECOVERY_ENV) -p $(RECOVERY_PROJECT)
 .PHONY: migrate benchmark-recovery test-concurrency eval-reliability test-editor test-dispatch test-lifecycle recovery-editor-config
 
 recovery-editor-config:
@@ -70,12 +72,12 @@ test-dispatch:
 
 test-lifecycle:
 	$(RECOVERY_COMPOSE) up -d --build api worker
-	mkdir -p outputs/reliability
-	$(RECOVERY_COMPOSE) run --rm --no-deps -v "$$(pwd)/evals:/app/evals:ro" api python -m evals.lifecycle > outputs/reliability/Lifecycle_Report.json
+	mkdir -p $(RECOVERY_DIR)
+	$(RECOVERY_COMPOSE) run --rm --no-deps -v "$$(pwd)/evals:/app/evals:ro" api python -m evals.lifecycle > $(RECOVERY_DIR)/Lifecycle_Report.json
 
 test-editor:
 	$(RECOVERY_COMPOSE) up -d --build api onlyoffice
-	cd frontend && API_PROXY=http://127.0.0.1:18000 NATIVE_EDITOR=1 npx playwright test tests/native.spec.ts
+	cd frontend && API_PROXY=http://127.0.0.1:$(or $(API_PORT),18000) NATIVE_EDITOR=1 npx playwright test tests/native.spec.ts
 
 eval-reliability:
 	$(MAKE) benchmark-recovery

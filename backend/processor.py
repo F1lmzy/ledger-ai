@@ -1,0 +1,84 @@
+"""Linux child process; install limits before loading document engines."""
+
+import asyncio
+import ctypes
+import errno
+import os
+import resource
+import socket
+import sys
+from pathlib import Path
+
+
+def restrict():
+    for name, limit in [
+        ("AS", 3 * 1024**3),
+        ("CPU", 180),
+        ("FSIZE", 512 * 1024**2),
+        ("NOFILE", 256),
+        ("CORE", 0),
+    ]:
+        resource.setrlimit(getattr(resource, "RLIMIT_" + name), (limit, limit))
+    os.umask(0o077)
+    lib = ctypes.CDLL("libseccomp.so.2")
+    lib.seccomp_init.restype = ctypes.c_void_p
+    ctx = ctypes.c_void_p(lib.seccomp_init(0x7FFF0000))  # SCMP_ACT_ALLOW
+
+    class Filter(ctypes.Structure):
+        _fields_ = [
+            ("arg", ctypes.c_uint),
+            ("op", ctypes.c_int),
+            ("a", ctypes.c_uint64),
+            ("b", ctypes.c_uint64),
+        ]
+
+    # UNO uses a local pipe. Deny creation of non-Unix sockets in descendants.
+    arg = Filter(0, 1, socket.AF_UNIX, 0)  # SCMP_CMP_NE
+    for syscall in [
+        b"socket",
+        b"io_uring_setup",
+        b"ptrace",
+        b"process_vm_readv",
+        b"process_vm_writev",
+    ]:
+        nr = lib.seccomp_syscall_resolve_name(syscall)
+        if nr < 0 or lib.seccomp_rule_add_array(
+            ctx, 0x50000 | errno.EPERM, nr, int(syscall == b"socket"), ctypes.byref(arg)
+        ):
+            raise RuntimeError("seccomp unavailable")
+    if lib.seccomp_load(ctx):
+        raise RuntimeError("seccomp unavailable")
+
+
+def main(action):
+    restrict()
+    from backend.api.persistence import INDEX
+    from backend.app import (
+        MemoryBlobStore,
+        build_excel_engine,
+        build_ocr_client,
+        make_ingest,
+    )
+    from backend.core.conversion import ConversionEngine
+    from packages.contracts import DocumentRecord
+
+    doc = DocumentRecord.model_validate_json(Path("document").read_bytes())
+    data = Path("input").read_bytes()
+    ocr = build_ocr_client()
+    if action == "index":
+        blobs = MemoryBlobStore()
+        ingest = make_ingest(blobs, ocr, build_excel_engine())
+        item = asyncio.run(ingest(doc, data))
+        for key, raw in blobs._data.items():
+            Path("blob-" + key).write_bytes(raw)
+        result = INDEX.dump_json(item)
+    else:
+        result, report = ConversionEngine(ocr=ocr).convert(
+            data, source_filename=doc.filename, target_format=action
+        )
+        Path("report").write_text(report.model_dump_json())
+    Path("result").write_bytes(result)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

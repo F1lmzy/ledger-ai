@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 from backend.core.storage import EditConflict, LocalBlobStore, blob_store
 from backend.core.storage.blobs import digest, staging
 
-from .runner import connect, load, step
+from .runner import connect, load, connections, step
 
 app = load(os.environ["API_APP"]) if os.getenv("API_APP") else FastAPI()
 store = blob_store()
@@ -25,14 +25,22 @@ async def conflict(request, error):
 
 @app.get("/_health")
 async def health():
-    async with await connect() as db:
+    async with connect() as db:
         await db.execute("SELECT 1 FROM run_snapshots LIMIT 1")
         await db.execute("SELECT summary FROM version_indexes LIMIT 1")
     if isinstance(store, LocalBlobStore):
         store.root.mkdir(parents=True, exist_ok=True)
         if not os.access(store.root, os.R_OK | os.W_OK):
             raise HTTPException(503, "Blob storage unavailable")
+    else:
+        await store.exists("0" * 64)
+    from backend.processing import capacity
+
     return {
+        "processing": capacity.active,
+        "processing_peak": capacity.peak,
+        "connections": connections.active,
+        "peak": connections.peak,
         "ok": True,
         "database": "ready",
         "storage": type(store).__name__,

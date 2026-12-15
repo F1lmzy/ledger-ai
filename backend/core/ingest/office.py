@@ -64,7 +64,9 @@ def _check_members(files):
             1024**2, 500 * i.compress_size
         ):
             raise ValueError("Excessive expansion")
-        if name.endswith(("vbaproject.bin", ".exe")) or "/activex/" in name:
+        if name.endswith(("vbaproject.bin", ".exe")) or any(
+            p in name for p in ("/activex/", "/embeddings/", "/externallinks/")
+        ):
             raise ValueError("Active content")
         seen.add(name)
 
@@ -84,6 +86,13 @@ def read_package(data, ext):
                 root = ET.fromstring(archive.read(member), parser)
                 if root.getroottree().docinfo.doctype:
                     raise ValueError("DTD prohibited")
+                if name.lower().endswith(".rels"):
+                    for rel in root:
+                        if rel.get("TargetMode","").lower() == "external" and not (
+                            rel.get("Type","").endswith("/hyperlink") and
+                            rel.get("Target","").lower().startswith(("https://","http://","mailto:"))
+                        ):
+                            raise ValueError("External document dependencies are prohibited")
                 parts[name] = root
     except (BadZipFile, ET.XMLSyntaxError) as exc:
         raise ValueError("Malformed Office package") from exc

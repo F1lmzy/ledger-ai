@@ -33,7 +33,7 @@ async def fetch_save(origin, url):
 
 
 async def session(key, status=None):
-    async with await connect() as conn:
+    async with connect() as conn:
         if status is not None:
             await conn.execute(
                 """UPDATE editor_sessions SET status=%s,updated_at=now()
@@ -80,9 +80,17 @@ def office_routes(app, store):
                 conversion_report=previous.metadata_json["conversion_report"],
             )
         raw = await db.read(v)
-        data, report = await run_in_threadpool(
-            svc.conversion.convert, raw, source_filename=doc.filename, target_format=fmt
-        )
+        if durable:
+            from backend.processing import convert
+
+            data, report = await convert(doc, raw, fmt)
+        else:
+            data, report = await run_in_threadpool(
+                svc.conversion.convert,
+                raw,
+                source_filename=doc.filename,
+                target_format=fmt,
+            )
         if (
             not data
             or report.source_blob_sha256 != v.blob_sha256
@@ -120,7 +128,7 @@ def office_routes(app, store):
         key = v.id.hex + "-" + uuid4().hex
         url = await db.url(v)
         if durable:
-            async with await connect() as conn:
+            async with connect() as conn:
                 await conn.execute(
                     "INSERT INTO editor_sessions(key,base,mode,author) VALUES (%s,%s,%s,%s)",
                     (key, v.id, body.mode, body.user_name),

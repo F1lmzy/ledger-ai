@@ -91,7 +91,7 @@ class Jobs(Orchestrator):
             decisions=decisions(db),
             config=config(),
         )
-        async with await connect() as conn:
+        async with connect() as conn:
             row = await one(
                 conn,
                 """INSERT INTO workflow_runs(id,matter_id,target_document_id,workflow_id)
@@ -118,7 +118,7 @@ class Jobs(Orchestrator):
         return d.WorkflowRun(**row)
 
     async def events_after(self, workflow_id, cursor):
-        async with await connect() as conn:
+        async with connect() as conn:
             rows = await conn.execute(
                 "SELECT * FROM run_events WHERE workflow_id=%s AND id>%s ORDER BY id",
                 (workflow_id, cursor),
@@ -128,7 +128,7 @@ class Jobs(Orchestrator):
     async def dispatch_pending(self):
         while True:
             try:
-                async with await connect() as conn:
+                async with connect() as conn:
                     rows = await (
                         await conn.execute("""SELECT run_id,matter_id FROM run_snapshots
                         JOIN workflow_runs ON id=run_id WHERE dispatched_at IS NULL AND status='QUEUED'
@@ -138,7 +138,7 @@ class Jobs(Orchestrator):
                     await asyncio.wait_for(
                         self.dispatch(row["run_id"], row["matter_id"]), 10
                     )
-                    async with await connect() as conn:
+                    async with connect() as conn:
                         await conn.execute(
                             "UPDATE run_snapshots SET dispatched_at=now() WHERE run_id=%s",
                             (row["run_id"],),
@@ -152,7 +152,7 @@ class Jobs(Orchestrator):
 
 
 async def terminal(rid, status, message, kind):
-    async with await connect() as conn:
+    async with connect() as conn:
         changed = await one(
             conn,
             """UPDATE workflow_runs SET status=%s,error_message=%s,
@@ -168,7 +168,7 @@ async def terminal(rid, status, message, kind):
 
 
 async def claim(rid, index):
-    async with await connect() as conn:
+    async with connect() as conn:
         row = await one(
             conn,
             """SELECT r.*,s.* FROM workflow_runs r JOIN run_snapshots s ON r.id=s.run_id
@@ -213,7 +213,7 @@ async def finish(db, run, index, plan):
             run, Event.PHASE_CHANGED, {"phase": run.current_phase, **run.progress_json}
         )
 
-    async with await connect() as conn:
+    async with connect() as conn:
         row = await one(
             conn,
             """SELECT status,checkpoint FROM workflow_runs JOIN run_snapshots
@@ -250,10 +250,10 @@ async def finish(db, run, index, plan):
 async def barrier(stage):
     # Isolated test stack only: pause *after* commit, before Temporal acknowledgement.
     if os.getenv("RECOVERY_TEST") == "1":
-        flag = Path("/tmp/pause-" + stage)
+        flag = Path("/data/pause-" + stage)
         if flag.exists():
             flag.unlink()
-            Path("/tmp/paused-" + stage).touch()
+            Path("/data/paused-" + stage).touch()
             await asyncio.sleep(120)
 
 

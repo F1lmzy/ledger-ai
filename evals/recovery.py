@@ -16,8 +16,8 @@ from backend.core.word.oracle import accept_all, project, reject_all, revisions
 from backend.core.word.package import COMMENTS, DOC, W, parse, unpack
 from evals.benchmark import ROOM, register
 
-ROOT = Path("outputs/reliability")
-URL = "http://127.0.0.1:18000"
+ROOT = Path(os.getenv("RECOVERY_DIR","outputs/reliability"))
+URL = "http://127.0.0.1:" + os.getenv("API_PORT","18000")
 
 
 def save(path, value):
@@ -41,7 +41,7 @@ def upload(name, resume=None):
         )
         existing = {d["filename"]: d for d in inventory}
         for n, path in enumerate(files, 1):
-            print(name, n, path.name, flush=True)
+            print(name, n, flush=True)
             doc = existing.get(path.name) or register(client, base, path)
             if doc["role"] == "target_docx":
                 target = doc["id"]
@@ -63,11 +63,11 @@ def ingest():
 def compose(*args, check=True):
     env = dict(
         os.environ,
-        PG_PORT="15432",
-        API_PORT="18000",
-        TEMPORAL_PORT="17233",
-        TEMPORAL_UI_PORT="18233",
-        OFFICE_PORT="18082",
+        PG_PORT=os.getenv("PG_PORT","15432"),
+        API_PORT=os.getenv("API_PORT","18000"),
+        TEMPORAL_PORT=os.getenv("TEMPORAL_PORT","17233"),
+        TEMPORAL_UI_PORT=os.getenv("TEMPORAL_UI_PORT","18233"),
+        OFFICE_PORT=os.getenv("OFFICE_PORT","18082"),
         RECOVERY_TEST="1",
     )
     command = ["docker", "compose"]
@@ -75,7 +75,7 @@ def compose(*args, check=True):
         if Path(path).is_file():
             command.extend(["--env-file", path])
     return subprocess.run(
-        [*command, "-p", "ledger-recovery", *args],
+        [*command, "-p", os.getenv("RECOVERY_PROJECT","ledger-recovery"), *args],
         env=env,
         check=check,
         capture_output=True,
@@ -99,7 +99,7 @@ def wait(condition, timeout=240):
 def interrupt(stage):
     def paused():
         return not compose(
-            "exec", "-T", "worker", "test", "-f", "/tmp/paused-" + stage, check=False
+            "exec", "-T", "worker", "test", "-f", "/data/paused-" + stage, check=False
         ).returncode
 
     wait(paused)
@@ -130,7 +130,7 @@ def execute(client, name, inputs):
             "worker",
             "sh",
             "-ec",
-            "rm -f /tmp/paused-planned /tmp/paused-published; touch /tmp/pause-planned /tmp/pause-published",
+            "rm -f /data/paused-planned /data/paused-published; touch /data/pause-planned /data/pause-published",
         )
     start = time.monotonic()
     response = client.post(base + "/runs", json={"target_document_id": did})

@@ -14,18 +14,13 @@ x-engine: &engine
     API_APP: ${API_APP:-backend.app:app}
     USE_DURABLE_WORKFLOWS: ${USE_DURABLE_WORKFLOWS:-1}
     ONLYOFFICE_PUBLIC_URL: ${ONLYOFFICE_PUBLIC_URL:-http://localhost:${OFFICE_PORT:-8082}}
-    EVAL_MODE: ${EVAL_MODE:-offline}
-    OCR_BACKEND: ${OCR_BACKEND:-replay}
-    OCR_VLLM_BASE_URL: ${OCR_VLLM_BASE_URL:-}
-    OCR_HTTP_TIMEOUT: ${OCR_HTTP_TIMEOUT:-600}
-    RUNPOD_ENDPOINT_ID: ${RUNPOD_ENDPOINT_ID:-}
-    RUNPOD_API_KEY: ${RUNPOD_API_KEY:-}
-    DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
-    NVIDIA_NIM_API_KEY: ${NVIDIA_NIM_API_KEY:-}
-    LLM_MODEL: ${LLM_MODEL:-}
-    LLM_API_KEY: ${LLM_API_KEY:-}
-    ONLYOFFICE_JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:-local-onlyoffice-secret}
+    EVAL_MODE: offline
+    OCR_BACKEND: replay
+    ONLYOFFICE_JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:-local-onlyoffice-secret-not-for-staging}
   volumes: [blobs:/data]
+  tmpfs: ["/tmp:size=1200m,mode=1777"]
+  mem_limit: 4g
+  pids_limit: 256
   depends_on:
     migrate: {condition: service_completed_successfully}
     temporal: {condition: service_healthy}
@@ -63,7 +58,7 @@ services:
   peer:
     <<: *engine
     profiles: [reliability]
-    ports: ["127.0.0.1:18001:8000"]
+    ports: ["127.0.0.1:${PEER_PORT:-18001}:8000"]
   worker:
     <<: *engine
     command: python -m backend.workflows.worker
@@ -74,7 +69,7 @@ services:
       ALLOW_PRIVATE_IP_ADDRESS: "true"
       PLUGINS_ENABLED: "false"
       JWT_HEADER: Authorization
-      JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:-local-onlyoffice-secret}
+      JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:-local-onlyoffice-secret-not-for-staging}
     ports: ["127.0.0.1:${OFFICE_PORT:-8082}:80"]
     shm_size: 2gb
   frontend:

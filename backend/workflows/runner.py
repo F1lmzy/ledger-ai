@@ -1,3 +1,5 @@
+import asyncio
+from contextlib import asynccontextmanager
 import importlib
 import os
 from uuid import UUID, uuid4
@@ -18,10 +20,34 @@ def load(path):
     return getattr(importlib.import_module(module), name)
 
 
+class Capacity:
+    def __init__(self, limit):
+        self.slots = asyncio.Semaphore(limit)
+        self.active = 0
+        self.peak = 0
+
+    @asynccontextmanager
+    async def reserve(self):
+        await asyncio.wait_for(self.slots.acquire(), 15)
+        self.active += 1
+        self.peak = max(self.peak, self.active)
+        try:
+            yield
+        finally:
+            self.active -= 1
+            self.slots.release()
+
+
+connections = Capacity(int(os.getenv("DB_LIMIT", "12")))
+
+
+@asynccontextmanager
 async def connect():
-    return await AsyncConnection.connect(
-        os.environ["DATABASE_URL"], row_factory=dict_row
-    )
+    async with connections.reserve():
+        async with await AsyncConnection.connect(
+            os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=8
+        ) as conn:
+            yield conn
 
 
 async def transition(db, run_id, status, index, total, error=None):
@@ -55,7 +81,7 @@ class Orchestrator:
         authorized_assumptions=None,
     ):
         run_id = uuid4()
-        async with await connect() as db:
+        async with connect() as db:
             run = await one(
                 db,
                 """INSERT INTO workflow_runs(id,matter_id,target_document_id,workflow_id)
@@ -110,7 +136,7 @@ class Orchestrator:
             pass
 
     async def get_run_status(self, run_id: UUID):
-        async with await connect() as db:
+        async with connect() as db:
             row = await one(db, "SELECT * FROM workflow_runs WHERE id=%s", run_id)
             if not row:
                 raise KeyError(run_id)
@@ -125,7 +151,7 @@ async def step(run_id: str, index: int):
         return managed
 
     # Legacy section adapter retained for the standalone infrastructure tests.
-    async with await connect() as db:
+    async with connect() as db:
         row = await one(
             db,
             """SELECT r.*,p.sections,p.mode,p.assumptions FROM workflow_runs r

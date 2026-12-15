@@ -15,7 +15,8 @@ from dotenv import load_dotenv
 from fastapi import HTTPException
 from starlette.concurrency import run_in_threadpool
 
-load_dotenv(override=False)
+if not os.getenv("LEDGER_ENV"):
+    load_dotenv(override=False)
 
 from backend.api import Services, State, create_app
 from backend.core.agent import DraftingAgent, LiteLLMProvider
@@ -37,6 +38,8 @@ from packages.contracts.api import ClauseReviewItem
 UUID_RE = re.compile(
     r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE
 )
+
+
 class MemoryBlobStore:
     """In-memory BlobStore used when local disk or R2 storage is not configured."""
 
@@ -87,12 +90,16 @@ def load_replay_fixtures() -> dict[str, str]:
 
 
 def build_ocr_client() -> GraniteOcrClient:
-    backend = "replay" if os.getenv("EVAL_MODE", "offline") == "offline" else os.getenv("OCR_BACKEND", "replay").lower()
+    backend = (
+        "replay"
+        if os.getenv("EVAL_MODE", "offline") == "offline"
+        else os.getenv("OCR_BACKEND", "replay").lower()
+    )
     if backend != "replay":
         client = GraniteOcrClient(backend)
         if budget := os.getenv("OCR_LIVE_PAGE_BUDGET"):
             client.remaining = int(budget)
-            client.replay = GraniteOcrClient("replay",fixtures=load_replay_fixtures())
+            client.replay = GraniteOcrClient("replay", fixtures=load_replay_fixtures())
         return client
     return GraniteOcrClient("replay", fixtures=load_replay_fixtures())
 
@@ -160,7 +167,9 @@ def project_word_clauses(
             if cm.get("author") == agent_author:
                 for raw_uid in UUID_RE.findall(cm.get("text", "")):
                     uid = UUID(raw_uid)
-                    if (known_span_ids is None or uid in known_span_ids) and uid not in cited:
+                    if (
+                        known_span_ids is None or uid in known_span_ids
+                    ) and uid not in cited:
                         cited.append(uid)
 
         raw_parts: list[str] = []
@@ -258,8 +267,11 @@ def make_agent_factory(excel_engine: ExcelEngine):
         ) -> t.GateDecision:
             metadata = {}
             if isinstance(proposal, t.ProposeExcelInputInput):
-                metadata = {"input": proposal.model_dump(mode="json"), "evidence": comment,
-                            "lineage": await run_in_threadpool(excel_engine.lineage, after)}
+                metadata = {
+                    "input": proposal.model_dump(mode="json"),
+                    "evidence": comment,
+                    "lineage": await run_in_threadpool(excel_engine.lineage, after),
+                }
             result = await state.publish(run, before, after, metadata)
             if result.allowed:
                 item = state.index[state.docs[doc.id].head_version_id]
@@ -279,15 +291,24 @@ def make_agent_factory(excel_engine: ExcelEngine):
             attach_comment=attach_comment,
         )
 
-        use_live = os.getenv("EVAL_MODE", "offline") == "live"
+        use_live = (
+            not state.services.workflows and os.getenv("EVAL_MODE", "offline") == "live"
+        )
         from backend.core.agent.pipeline import Pipeline
 
-        return Pipeline(state, run, LiteLLMProvider() if use_live else None, gate, commit)
+        return Pipeline(
+            state, run, LiteLLMProvider() if use_live else None, gate, commit
+        )
 
     return factory
 
 
 def create_integrated_app():
+    durable = os.getenv("USE_DURABLE_WORKFLOWS") == "1"
+    if durable and (
+        not os.getenv("DATABASE_URL") or os.getenv("EVAL_MODE", "offline") != "offline"
+    ):
+        raise RuntimeError("Durable workspaces require PostgreSQL and offline provider policy")
     store: Any = (
         blob_store()
         if os.getenv("STORAGE_MODE") == "r2" or os.getenv("BLOB_ROOT")
@@ -298,15 +319,19 @@ def create_integrated_app():
     conversion = ConversionEngine(ocr=ocr_client)
 
     workflows = None
-    if os.getenv("USE_DURABLE_WORKFLOWS") == "1" and os.getenv("DATABASE_URL"):
+    if durable:
+        from backend.processing import isolated_ingest
         from backend.workflows.jobs import Jobs
 
         if isinstance(store, MemoryBlobStore):
             raise RuntimeError("Durable drafting requires persistent blob storage")
         workflows = Jobs()
+        ingest = isolated_ingest(store)
+    else:
+        ingest = make_ingest(store, ocr_client, excel_engine)
 
     services = Services(
-        ingest=make_ingest(store, ocr_client, excel_engine),
+        ingest=ingest,
         blobs=store if not isinstance(store, MemoryBlobStore) else None,
         bucket=os.getenv("R2_BUCKET", ""),
         workflows=workflows,
@@ -321,4 +346,5 @@ def create_integrated_app():
     return create_app(services)
 
 
-app = create_integrated_app()
+if os.getenv("LEDGER_ENV") != "processor":
+    app = create_integrated_app()

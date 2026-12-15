@@ -18,7 +18,7 @@ def routes(app, store):
 
     @app.get("/api/matters")
     async def matters():
-        async with await connect() as conn:
+        async with connect() as conn:
             return await (
                 await conn.execute("""SELECT m.id,name,w.updated_at,
                 (SELECT count(*) FROM documents WHERE matter_id=m.id) AS documents,
@@ -28,7 +28,7 @@ def routes(app, store):
 
     @app.get("/api/matters/{mid}/runs")
     async def runs(mid: UUID):
-        async with await connect() as conn:
+        async with connect() as conn:
             return await (
                 await conn.execute(
                     """SELECT r.*,s.inputs->'versions'->(target_document_id::text) AS base_version
@@ -40,7 +40,7 @@ def routes(app, store):
 
     @app.get("/api/runs/{rid}/report")
     async def report(rid: UUID):
-        async with await connect() as conn:
+        async with connect() as conn:
             row = await one(conn, "SELECT * FROM run_snapshots WHERE run_id=%s", rid)
         if not row:
             raise HTTPException(404)
@@ -88,7 +88,7 @@ def routes(app, store):
                 None,
             )
             versions.append(info)
-        async with await connect() as conn:
+        async with connect() as conn:
             editor = await one(
                 conn,
                 """SELECT status,updated_at,base FROM editor_sessions e

@@ -24,7 +24,9 @@ test("ONLYOFFICE: save the SPA, review the branch and reconcile its text", async
     .poll(
       async () => {
         const response = await page.request
-          .get("http://localhost:18082/healthcheck")
+          .get(
+            `http://localhost:${process.env.OFFICE_PORT || 18082}/healthcheck`,
+          )
           .catch(() => null);
         return response?.ok() && (await response.text());
       },

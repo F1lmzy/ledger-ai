@@ -90,7 +90,7 @@ class Workspace(State):
 
     async def flush(self):
         prepared = await asyncio.to_thread(self.prepare)
-        async with await connect() as conn:
+        async with connect() as conn:
             await self.commit(conn, *prepared)
 
     async def commit(self, conn, ledger, projections):
@@ -179,7 +179,7 @@ class Repository:
         db = State(self.services)
         db.matters[matter.id] = matter
         ledger = db.refresh(matter.id)
-        async with await connect() as conn:
+        async with connect() as conn:
             await conn.execute(
                 "INSERT INTO matters VALUES (%s,%s,%s,%s)",
                 (
@@ -203,7 +203,7 @@ class Repository:
     async def workspace(
         self, *, mid=None, did=None, vid=None, iid=None, heads=False, extra=()
     ):
-        async with await connect() as conn:
+        async with connect() as conn:
             await conn.execute(
                 "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY"
             )
@@ -305,7 +305,7 @@ class Repository:
         )
 
     async def issue(self, token, mid, uri, expires, spec):
-        async with await connect() as conn:
+        async with connect() as conn:
             await lookup(
                 conn, "SELECT matter_id FROM workspaces WHERE matter_id=%s", mid
             )
@@ -316,7 +316,7 @@ class Repository:
             )
 
     async def ticket(self, token):
-        async with await connect() as conn:
+        async with connect() as conn:
             row = await one(conn, "SELECT * FROM upload_tickets WHERE token=%s", token)
         if not row:
             raise HTTPException(404)
@@ -324,7 +324,7 @@ class Repository:
 
     async def stage(self, token, data):
         ref = await self.services.blobs.put_bytes(data)
-        async with await connect() as conn:
+        async with connect() as conn:
             if not await one(
                 conn,
                 """UPDATE upload_tickets SET digest=%s WHERE token=%s
