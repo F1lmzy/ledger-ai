@@ -75,6 +75,9 @@ def create_app(services=None, *, state=None):
     app.state.db = store
     office_routes(app, store)
     workbook_routes(app, store)
+    from .proposals import proposal_routes
+
+    proposal_routes(app, store)
 
     @app.post("/api/matters")
     async def create(body: a.CreateMatterRequest) -> a.MatterResponse:
@@ -244,25 +247,35 @@ def create_app(services=None, *, state=None):
 
     @app.post("/api/issues/{iid}/resolve")
     async def resolve(iid: UUID, body: a.ResolveIssueRequest) -> a.ResolveIssueResponse:
-        db = await store.workspace(iid=iid)
+        from .decisions import resolve_issue
+
+        db = await store.workspace(iid=iid, heads=True)
         for ledger in db.ledgers.values():
             for issue in ledger.issues:
                 if issue.id != iid:
                     continue
-                if "reading" in issue.resolution_json:
-                    raise HTTPException(409, "Review this reading against the source image.")
-                review = {}
-                if durable:
-                    who = access.actor()
-                    body.resolved_by = who.display_name
-                    review["actor"] = str(who.principal)
-                issue.resolution_json = body.model_dump(mode="json")
-                issue.state = body.state
-                issue.updated_at = now()
-                review["issue"] = issue.model_dump(mode="json")
+                who = access.actor() if durable else None
+                principal = str(who.principal) if who else body.resolved_by
+                display = who.display_name if who else body.resolved_by
+                decision, changed = resolve_issue(
+                    db, ledger, issue, body, principal=principal, display_name=display
+                )
+                dec_dump = decision.model_dump(mode="json")
+                if not changed:
+                    return a.ResolveIssueResponse(issue=issue, decision=dec_dump)
+                payload = body.model_dump(mode="json")
+                payload["resolved_by"] = display
+                payload["selected_value"] = decision.selected_value
+                payload["decision"] = dec_dump
+                issue.resolution_json = payload
+                issue.state = decision.state
+                issue.updated_at = decision.decided_at
+                review = {"issue": issue.model_dump(mode="json"), "decision": dec_dump}
+                if who:
+                    review["actor"] = principal
                 db.reviews.append(review)
                 await db.flush()
-                return a.ResolveIssueResponse(issue=issue)
+                return a.ResolveIssueResponse(issue=issue, decision=dec_dump)
         raise HTTPException(404)
 
     @app.get("/api/documents/{did}/versions/{v}/review")

@@ -16,6 +16,7 @@ import {
 import type * as C from "../../packages/contracts/ts/contracts";
 import { api, lookup, upload } from "./api";
 import { Paper, Facts, Issues } from "./Drawer";
+import type { ProposalSet } from "./IssueActions";
 import { Source } from "./Source";
 import { Editor, type OfficeSession } from "./Editor";
 import { ReviewHistory, type History } from "./History";
@@ -303,6 +304,7 @@ function Workspace({ mid }: { mid: string }) {
   const base = "matters/" + encodeURIComponent(mid);
   const [inventory, setInventory] = useState<C.MatterInventoryResponse>();
   const [ledger, setLedger] = useState<C.MatterLedgerResponse>();
+  const [proposals, setProposals] = useState<ProposalSet[]>([]);
   const params = new URLSearchParams(location.search);
   const [selected, select] = useState(params.get("doc") ?? "");
   const [pinned, pin] = useState(params.get("version") ?? "");
@@ -403,10 +405,12 @@ function Workspace({ mid }: { mid: string }) {
         ctrl.signal,
       ),
       api<C.MatterLedgerResponse>(base + "/ledger", undefined, ctrl.signal),
+      api<{ proposals: ProposalSet[] }>(base + "/proposals", undefined, ctrl.signal).catch(() => ({ proposals: [] })),
     ])
-      .then(([inv, l]) => {
+      .then(([inv, l, p]) => {
         setInventory(inv);
         setLedger(l);
+        setProposals(p.proposals ?? []);
       })
       .catch((err) => {
         if (!ctrl.signal.aborted) setError(String(err));
@@ -802,6 +806,10 @@ function Workspace({ mid }: { mid: string }) {
                 resolve={(job) => act(job, true)}
                 busy={working || readOnly}
                 focus={focus}
+                mid={mid}
+                targetDocId={docs.find((d) => d.role === "target_docx")?.id}
+                proposals={proposals}
+                openHistory={() => setTab("History")}
               />
             )}
             {tab === "History" &&

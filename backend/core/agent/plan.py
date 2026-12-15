@@ -125,10 +125,76 @@ class Plan:
         for l in agent.ledger.evidence_links:
             self.links[l.fact_id].append(l)
         self.facts = {f.fact_key: f for f in agent.ledger.facts}
+        self.effective = agent.effective_facts() if hasattr(agent, "effective_facts") else {}
+        self.prior_ops = self._load_prior_ops()
         self.notes = defaultdict(list)
         self.rejected = []
 
+    def _load_prior_ops(self):
+        state = getattr(self.agent, "state", None)
+        doc = getattr(self.target, "document", None)
+        if not state or not doc or doc.head_version_id not in getattr(state, "versions", {}):
+            return {}
+        from backend.core.proposals import prior_operations
+
+        return prior_operations(state, doc.id, doc.head_version_id)[0]
+
+    def _previously_reviewed(self, c):
+        if c.has_agent_revisions or c.anchor.id in self.prior_ops:
+            return True
+        if not any(x["author"] == "ledger-ai" for x in c.comments):
+            return False
+        state = getattr(self.agent, "state", None)
+        doc = getattr(self.target, "document", None)
+        if not state or not doc or doc.head_version_id not in getattr(state, "versions", {}):
+            return True
+        cur = doc.head_version_id
+        while cur and cur in state.versions:
+            v = state.versions[cur]
+            if v.parent_version_id and (v.metadata_json or {}).get("origin") not in {"counsel", "onlyoffice", "promote", "reconcile"}:
+                return True
+            cur = v.parent_version_id
+        return False
+
+    def _revisit_warranted(self, c, revisit_anchors):
+        if revisit_anchors and c.anchor.id in revisit_anchors:
+            return True
+        if c.has_agent_revisions:
+            return False
+        return any(self.resolve(c.accepted_text, m)[1] is not None for m in SLOT.finditer(c.accepted_text))
+
+    def _format(self, key, raw):
+        value = str(raw)
+        if key in ("common_outstanding", "options_outstanding", "plan_reserve", "lead_cash"):
+            value = f"{Decimal(value):,.0f}"
+        return "$" + value if key == "lead_cash" else value
+
+    def _ref(self, span, quote=None):
+        loc = span.locator
+        formula = getattr(loc, "formula", None)
+        return t.CitationRef(
+            span_id=span.id,
+            verbatim_quote=quote or span.text,
+            formula_cell_ref=f"{loc.sheet}!{loc.cell_ref}" if formula else None,
+            citation_kind="CALCULATED_LINEAGE" if formula else "VERBATIM",
+        )
+
     def get(self, key):
+        ef = self.effective.get(key)
+        if ef and ef.effective_status == "selected_evidence" and ef.effective_value is not None:
+            refs = []
+            for opt in ef.supporting_evidence:
+                s = self.agent.research.spans.get(opt.span_id)
+                if not s or s.version_id != opt.version_id:
+                    return None
+                refs.append(self._ref(s, opt.quote))
+            for sid in ef.dependency_span_ids:
+                if any(r.span_id == sid for r in refs):
+                    continue
+                if not (s := self.agent.research.spans.get(sid)):
+                    return None
+                refs.append(self._ref(s))
+            return (self._format(key, ef.effective_value), refs) if refs else None
         f = self.facts.get(key)
         if not f or f.status not in ("verified", "calculated"):
             return None
@@ -141,28 +207,9 @@ class Plan:
             s = self.agent.research.spans.get(link.span_id)
             if not s:
                 return None
-            loc = s.locator
-            formula = getattr(loc, "formula", None)
-            refs.append(
-                t.CitationRef(
-                    span_id=s.id,
-                    verbatim_quote=link.metadata_json.get("quote") or s.text,
-                    formula_cell_ref=f"{loc.sheet}!{loc.cell_ref}" if formula else None,
-                    citation_kind="CALCULATED_LINEAGE" if formula else "VERBATIM",
-                )
-            )
+            refs.append(self._ref(s, link.metadata_json.get("quote")))
         if refs:
-            value = str(f.normalized_value)
-            if key in (
-                "common_outstanding",
-                "options_outstanding",
-                "plan_reserve",
-                "lead_cash",
-            ):
-                value = f"{Decimal(value):,.0f}"
-            if key == "lead_cash":
-                value = "$" + value
-            return value, refs
+            return self._format(key, f.normalized_value), refs
 
     def row(self, i, c, token, offset, status, key=""):
         row = dict(
@@ -256,6 +303,9 @@ class Plan:
     def resolve(self, text, m):
         key = key_for(text, m)
         if key and key in self.facts:
+            ef = self.effective.get(key)
+            if ef and ef.effective_status == "explicit_assumption" and ef.effective_value is not None:
+                return "assumption", (self._format(key, ef.effective_value), [])
             return key, self.get(key)
         if not key and (binding := binding_for(self.agent, text, m)):
             return binding
@@ -322,7 +372,7 @@ class Plan:
                     note += "".join("\n" + source for source in self.references(f))
         self.notes[i].append((title, note, NOTE_KEYS.get(title, [])))
 
-    def inventory(self, data=None):
+    def inventory(self, data=None, revisit_anchors=None):
         layout = list(structure(data, self.target)) if data else None
         for i, c in enumerate(self.target.clauses):
             text = c.accepted_text
@@ -333,9 +383,8 @@ class Plan:
                         self.row(i, c, "", 0, "OPEN_ITEM", layout[i]["cell"]["header"])
                 continue
             self.prior(i, c)
-            if c.has_agent_revisions or any(
-                x["author"] == "ledger-ai" for x in c.comments
-            ):
+            reviewed = self._previously_reviewed(c)
+            if reviewed and not self._revisit_warranted(c, revisit_anchors):
                 self.row(
                     i, c, text[:90], 0, "INTENTIONALLY_UNCHANGED", "previously reviewed"
                 )
@@ -357,7 +406,7 @@ class Plan:
                     continue
                 if self.decide_slot(i, c, m):
                     unresolved_slots.append(m[0])
-            if unresolved_slots:
+            if unresolved_slots and not reviewed:
                 self.instruction(i, text, unresolved_slots)
             if "Tranche Closing Condition” means" in text:
                 self.notes[i].append(
@@ -401,7 +450,9 @@ class Plan:
     def add_notes(self):
         for i, entries in self.notes.items():
             c = self.target.clauses[i]
-            if any(x["author"] == "ledger-ai" for x in c.comments):
+            if any(x["author"] == "ledger-ai" for x in c.comments) or any(
+                o["kind"] == "open_item" for o in self.prior_ops.get(c.anchor.id, ())
+            ):
                 continue
             lines = []
             for title, note, keys in entries:

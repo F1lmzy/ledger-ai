@@ -31,6 +31,7 @@ class Research:
         if any(c.anchor.document_id != target.document.id for c in target.clauses):
             raise ValueError("Foreign clause")
         self.target = target
+        self.items = list(documents)
         self.ledger = ledger
         self.read_range = read_range
         self.docs = {x.document.id: x.document for x in documents}

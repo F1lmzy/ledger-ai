@@ -4,6 +4,7 @@ import asyncio
 import json
 import re
 from collections import Counter
+from hashlib import sha256
 from uuid import UUID
 
 from backend.core.ledger import issue
@@ -179,13 +180,22 @@ class Pipeline(DraftingAgent):
             after, failures = await asyncio.to_thread(
                 compile_batch, before, plan.target, intents
             )
-        edits = []
+        edits, open_items = [], []
         for q, message, row in plan.pending:
             if id(q) in failures:
                 if row is not None:
                     row["disposition"] = "CONFLICT_REQUIRES_COUNSEL"
                 plan.rejected.append(
                     dict(code=failures[id(q)], anchor=str(q.anchor_id))
+                )
+            elif row is None:
+                open_items.append(
+                    dict(
+                        anchor=str(q.anchor_id),
+                        missing_fact_key=getattr(q, "missing_fact_key", ""),
+                        expected=q.expected_substring[:120],
+                        comment_sha256=sha256(message.encode()).hexdigest(),
+                    )
                 )
             elif row is not None:
                 fact = plan.facts.get(row["fact"])
@@ -209,7 +219,7 @@ class Pipeline(DraftingAgent):
                 row["candidate"]["disposition"] = row["disposition"]
         for entry in plan.rejected:
             self.emit(EventType.EDIT_REJECTED, entry)
-        metadata = dict(coverage=plan.rows, edits=edits, rejected=plan.rejected)
+        metadata = dict(coverage=plan.rows, edits=edits, open_items=open_items, rejected=plan.rejected)
         if len(intents) > len(failures):
             self.phase("Publishing verified version")
             result = await self.state.publish(self.run, before, after, metadata)

@@ -195,6 +195,7 @@ LOOKUPS = {
     "vid": "SELECT matter_id FROM document_versions v JOIN documents d ON d.id=v.document_id WHERE v.id=%s",
     "iid": "SELECT matter_id FROM workspaces WHERE issue_ids @> ARRAY[%s]::uuid[]",
     "rid": "SELECT matter_id FROM workflow_runs WHERE id=%s",
+    "pid": "SELECT matter_id FROM proposal_sets WHERE proposal_set_id=%s",
     "token": "SELECT matter_id FROM upload_tickets WHERE token=%s",
 }
 
