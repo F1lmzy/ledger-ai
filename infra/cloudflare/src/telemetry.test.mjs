@@ -7,6 +7,7 @@ test("classifyRoute bounds paths and drops IDs/canaries", () => {
   assert.equal(classifyRoute(`/api/matters/123/upload-url`), "upload_url");
   assert.equal(classifyRoute(`/api/uploads/${canary}`), "put_upload");
   assert.equal(classifyRoute(`/api/runs/abc/events`), "events");
+  assert.equal(classifyRoute(`/_internal/process/11111111-2222-3333-4444-555555555555`), "internal_process");
   assert.equal(classifyRoute(`/api/matters/${canary}/unknown`), "other");
   assert.equal(classifyRoute(`/api/matters/${canary}/unknown`).includes(canary), false);
 });
@@ -45,12 +46,15 @@ test("observeResponse streams SSE without buffering and records disconnects", as
   assert.equal(events[0].bytes, chunk.byteLength);
 });
 
-test("collector failure never breaks response streaming", async () => {
+test("collector failure never breaks response streaming and triggers onDone once", async () => {
+  let destroyed = 0;
   const body = new TextEncoder().encode("published-bytes");
   const res = observeResponse(
     new Response(body, { status: 200 }),
-    { cid: "11111111-2222-3333-4444-555555555555", route: "register", edgeStart: Date.now(), upstreamMs: 2 },
+    { cid: "11111111-2222-3333-4444-555555555555", route: "internal_process", edgeStart: Date.now(), upstreamMs: 2 },
     () => { throw new Error("collector down"); },
+    () => { destroyed += 1; },
   );
   assert.equal(await res.text(), "published-bytes");
+  assert.equal(destroyed, 1);
 });

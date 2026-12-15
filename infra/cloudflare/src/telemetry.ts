@@ -21,6 +21,7 @@ export function classifyRoute(pathname: string): string {
   if (pathname === "/_health") return "health";
   if (pathname === "/_live") return "live";
   if (pathname === "/_internal/start") return "start";
+  if (pathname.startsWith("/_internal/process/")) return "internal_process";
   if (pathname.startsWith("/_internal/step/")) return "internal_step";
   if (pathname.startsWith("/api/uploads/")) return "put_upload";
   if (pathname.startsWith("/api/download/")) return "download";
@@ -56,12 +57,16 @@ export function observeResponse(
   response: Response,
   meta: { cid: string; route: string; edgeStart: number; upstreamMs: number },
   emit: (ev: EdgeEvent) => void = defaultEmit,
+  onDone?: () => void,
 ): Response {
   const headers = new Headers(response.headers);
   headers.set("X-Request-ID", meta.cid);
   const sClass = statusClass(response.status);
   const outcome = response.status >= 500 ? "dependency_error" : response.status >= 400 ? "client_error" : "ok";
   const isSse = (headers.get("content-type") || "").toLowerCase().includes("text/event-stream");
+  const done = () => {
+    try { onDone?.(); } catch {}
+  };
 
   if (!response.body) {
     safeEmit(emit, {
@@ -74,6 +79,7 @@ export function observeResponse(
       upstream_ms: meta.upstreamMs,
       bytes: Number(headers.get("content-length") || 0) || 0,
     });
+    done();
     return new Response(null, { status: response.status, statusText: response.statusText, headers });
   }
 
@@ -93,6 +99,7 @@ export function observeResponse(
       bytes,
       ...(isSse ? { sse_disconnect: disconnected } : {}),
     });
+    done();
   };
 
   const reader = response.body.getReader();
