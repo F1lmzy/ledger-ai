@@ -1,0 +1,46 @@
+from io import BytesIO
+
+import pytest
+from pypdf import PdfWriter
+from pypdf.generic import ArrayObject, DictionaryObject, NameObject, TextStringObject
+
+from backend.pdf_policy import validate_pdf
+
+
+def exhibit(action="/URI", uri="https://example.invalid/exhibit"):
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=200, height=200)
+    widget = DictionaryObject({
+        NameObject("/Subtype"): NameObject("/Widget"),
+        NameObject("/FT"): NameObject("/Tx"),
+        NameObject("/T"): TextStringObject("Witness"),
+    })
+    fields = ArrayObject([writer._add_object(widget)])
+    writer.root_object[NameObject("/AcroForm")] = DictionaryObject({NameObject("/Fields"): fields})
+    page[NameObject("/Annots")] = fields
+    if action:
+        link = DictionaryObject({
+            NameObject("/S"): NameObject(action),
+            NameObject("/URI"): TextStringObject(uri),
+        })
+        widget[NameObject("/A")] = writer._add_object(link)
+    out = BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+def test_inert_forms_and_links():
+    validate_pdf(exhibit(None))
+    validate_pdf(exhibit())
+    validate_pdf(exhibit(uri="mailto:counsel@example.invalid"))
+
+
+@pytest.mark.parametrize("action", ["/JavaScript", "/Launch", "/SubmitForm", "/GoToR"])
+def test_active_form(action):
+    with pytest.raises(ValueError):
+        validate_pdf(exhibit(action))
+
+
+def test_external_handler():
+    with pytest.raises(ValueError):
+        validate_pdf(exhibit(uri="file:///tmp/test"))
