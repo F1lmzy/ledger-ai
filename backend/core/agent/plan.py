@@ -5,6 +5,7 @@ from collections import defaultdict
 from decimal import Decimal
 
 from .candidate import Candidate
+from .structure import annotate, structure
 from backend.core.word.batch import EmptyCell
 from packages.contracts import tools as t
 
@@ -303,11 +304,15 @@ class Plan:
                     note += "".join("\n" + source for source in self.references(f))
         self.notes[i].append((title, note, NOTE_KEYS.get(title, [])))
 
-    def inventory(self):
+    def inventory(self, data=None):
+        layout = list(structure(data, self.target)) if data else None
         for i, c in enumerate(self.target.clauses):
             text = c.accepted_text
             if not text:
-                self.schedule(i, c)
+                if layout and layout[i]["cell"]:
+                    self.schedule(i, c)
+                    if not any(r["paragraph"] == i + 1 for r in self.rows):
+                        self.row(i, c, "", 0, "OPEN_ITEM", layout[i]["cell"]["header"])
                 continue
             self.prior(i, c)
             if c.has_agent_revisions or any(
@@ -344,6 +349,8 @@ class Plan:
                     )
                 )
         self.add_notes()
+        if layout:
+            annotate(self.rows, layout)
 
     def prior(self, i, c):
         if not c.has_prior_revisions:

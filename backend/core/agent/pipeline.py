@@ -96,7 +96,7 @@ class Pipeline(DraftingAgent):
         self.seen = set()
         self.phase("Mapping clauses, exhibits and prior revisions")
         plan = Plan(self, target)
-        await asyncio.to_thread(plan.inventory)
+        await asyncio.to_thread(plan.inventory, await self.commit.read_head())
         if isinstance(self.provider, LiteLLMProvider):
             self.phase("Model review of unresolved drafting decisions")
             await self.review(plan)
