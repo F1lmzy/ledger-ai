@@ -310,7 +310,9 @@ async def finish(db, run, index, plan):
             return True
         if row["checkpoint"] != index:
             return False
-        if "policy" in row["inputs"]:
+        # A no-inference audit has no Word batch or disclosure to authorize.
+        request = row["inputs"]["request"]
+        if request.get("instruction") or request.get("mode") != "audit_only":
             await guard(conn, db, run.id, row["inputs"])
         if done:
             await db.commit(conn, *prepared)
