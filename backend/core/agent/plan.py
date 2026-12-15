@@ -126,8 +126,42 @@ class Plan:
             self.links[l.fact_id].append(l)
         self.facts = {f.fact_key: f for f in agent.ledger.facts}
         self.effective = agent.effective_facts() if hasattr(agent, "effective_facts") else {}
+        self.prior_ops = self._load_prior_ops()
         self.notes = defaultdict(list)
         self.rejected = []
+
+    def _load_prior_ops(self):
+        state = getattr(self.agent, "state", None)
+        doc = getattr(self.target, "document", None)
+        if not state or not doc or doc.head_version_id not in getattr(state, "versions", {}):
+            return {}
+        from backend.core.proposals import prior_operations
+
+        return prior_operations(state, doc.id, doc.head_version_id)[0]
+
+    def _previously_reviewed(self, c):
+        if c.has_agent_revisions or c.anchor.id in self.prior_ops:
+            return True
+        if not any(x["author"] == "ledger-ai" for x in c.comments):
+            return False
+        state = getattr(self.agent, "state", None)
+        doc = getattr(self.target, "document", None)
+        if not state or not doc or doc.head_version_id not in getattr(state, "versions", {}):
+            return True
+        cur = doc.head_version_id
+        while cur and cur in state.versions:
+            v = state.versions[cur]
+            if v.parent_version_id and (v.metadata_json or {}).get("origin") not in {"counsel", "onlyoffice", "promote", "reconcile"}:
+                return True
+            cur = v.parent_version_id
+        return False
+
+    def _revisit_warranted(self, c, revisit_anchors):
+        if revisit_anchors and c.anchor.id in revisit_anchors:
+            return True
+        if c.has_agent_revisions:
+            return False
+        return any(self.resolve(c.accepted_text, m)[1] is not None for m in SLOT.finditer(c.accepted_text))
 
     def _format(self, key, raw):
         value = str(raw)
@@ -338,7 +372,7 @@ class Plan:
                     note += "".join("\n" + source for source in self.references(f))
         self.notes[i].append((title, note, NOTE_KEYS.get(title, [])))
 
-    def inventory(self, data=None):
+    def inventory(self, data=None, revisit_anchors=None):
         layout = list(structure(data, self.target)) if data else None
         for i, c in enumerate(self.target.clauses):
             text = c.accepted_text
@@ -349,9 +383,8 @@ class Plan:
                         self.row(i, c, "", 0, "OPEN_ITEM", layout[i]["cell"]["header"])
                 continue
             self.prior(i, c)
-            if c.has_agent_revisions or any(
-                x["author"] == "ledger-ai" for x in c.comments
-            ):
+            reviewed = self._previously_reviewed(c)
+            if reviewed and not self._revisit_warranted(c, revisit_anchors):
                 self.row(
                     i, c, text[:90], 0, "INTENTIONALLY_UNCHANGED", "previously reviewed"
                 )
@@ -373,7 +406,7 @@ class Plan:
                     continue
                 if self.decide_slot(i, c, m):
                     unresolved_slots.append(m[0])
-            if unresolved_slots:
+            if unresolved_slots and not reviewed:
                 self.instruction(i, text, unresolved_slots)
             if "Tranche Closing Condition” means" in text:
                 self.notes[i].append(
@@ -417,7 +450,9 @@ class Plan:
     def add_notes(self):
         for i, entries in self.notes.items():
             c = self.target.clauses[i]
-            if any(x["author"] == "ledger-ai" for x in c.comments):
+            if any(x["author"] == "ledger-ai" for x in c.comments) or any(
+                o["kind"] == "open_item" for o in self.prior_ops.get(c.anchor.id, ())
+            ):
                 continue
             lines = []
             for title, note, keys in entries:
