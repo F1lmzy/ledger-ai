@@ -5,7 +5,7 @@ from collections import defaultdict
 from decimal import Decimal
 
 from .candidate import Candidate
-from .structure import annotate, schedule_roles, structure
+from .structure import annotate, bracket_ends, schedule_roles, structure
 from .subscription import binding_for
 from backend.core.word.batch import EmptyCell
 from packages.contracts import tools as t
@@ -341,6 +341,7 @@ class Plan:
                 )
                 continue
             unresolved_slots = []
+            ends = bracket_ends(text)
             matches = {m.start(): m for m in SLOT.finditer(text)}
             for start in re.finditer(r"\[", text):
                 m = matches.get(start.start())
@@ -348,7 +349,7 @@ class Plan:
                     self.row(
                         i,
                         c,
-                        text[start.start() : start.start() + 80],
+                        text[start.start() : ends.get(start.start(), len(text))],
                         start.start(),
                         "INTENTIONALLY_UNCHANGED",
                         "optional block",

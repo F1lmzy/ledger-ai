@@ -318,3 +318,18 @@ def test_schedule_roles_follow_reordered_columns():
     assert schedule_roles(headers) == {1: "lead_cash", 3: "lead"}
     assert schedule_roles(list(reversed(headers))) == {4: "lead_cash", 2: "lead"}
     assert not schedule_roles(headers[:-1] + ["Tranche Shares"])
+
+
+def test_nested_election_and_repeated_slots_roundtrip(matter):
+    template = "Payment [__]; [elect " + "deferred " * 12 + "shares [__]]; end."
+    agent, target, _ = arrange(matter, template, "No election.")
+    agent.assumptions = {}
+    plan = Plan(agent, target)
+    plan.inventory(matter[1].portal.call(agent.commit.read_head))
+    frozen = json.loads(json.dumps(freeze(plan)))
+    docs = agent.state.current(agent.ledger.matter_id)
+    first, election, second = restore(agent, target, docs, frozen, agent.emit).rows
+    assert first["original"] == second["original"] == "[__]"
+    assert first["offset"] < election["offset"] < second["offset"]
+    assert election["kind"] == "optional_block"
+    assert election["end"] == second["end"] + 1 == template.index("; end")

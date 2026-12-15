@@ -58,6 +58,16 @@ def structure(data, target):
         yield dict(section=anchor.section_path, cell=cell_info(p), protected=protected)
 
 
+def bracket_ends(text):
+    stack, ends = [], {}
+    for i, char in enumerate(text):
+        if char == "[":
+            stack.append(i)
+        elif char == "]" and stack:
+            ends[stack.pop()] = i + 1
+    return ends
+
+
 def annotate(rows, layout):
     for row in rows:
         row.update(layout[row["paragraph"] - 1])
@@ -70,6 +80,11 @@ def kind(row):
         return "blank_cell"
     if row["fact"] == "prior revision":
         return "revision"
+    if row["fact"] == "optional block":
+        return "optional_block"
+    if re.fullmatch(r"\[(?:term|duration|period|payment|quantity|cash|investor|deposit)\]",
+                    row["original"], re.I):
+        return "slot"
     if row["fact"].startswith("optional"):
         return "optional"
     if row["original"].startswith("["):
