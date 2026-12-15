@@ -230,3 +230,34 @@ def test_distinct_claims_on_disputed_page(tmp_path):
 
     result = evaluate(prepare(tmp_path), tmp_path)
     assert result["status"] == "PASS", result["decisions"]
+
+
+def test_mixed_contract_projections(tmp_path):
+    from backend.core.word.oracle import (
+        accept_agent_only, accept_all, reject_agent_only, reject_all, verify_roundtrip,
+    )
+    from evals.drafting.adapter import draft, offline
+    from evals.drafting.fixtures import write_inputs
+
+    paragraphs = [
+        "Subscriber: [party].",
+        "Issue [count] units to the subscriber.",
+        ("Delivery period: [amount]; ", "prior counsel requires courier."),
+        "Execution date: [date].",
+    ]
+    sources = {"Instructions.pdf": [
+        "Subscriber: Alder Trust.", "Alder Trust investment: $360.",
+        "Price per unit: $1.50.", "Delivery period: 12 days;",
+    ]}
+    write_inputs(tmp_path, "Draft.docx", paragraphs, sources)
+    path = tmp_path / "Draft.docx"
+    before = path.read_bytes()
+    with offline() as client:
+        after, _ = draft(client, path, [tmp_path / "Instructions.pdf"])
+
+    intended = accept_all(before).replace("[party]", "Alder Trust")
+    intended = intended.replace("[count]", "240").replace("[amount]", "12 days")
+    assert accept_agent_only(after) == accept_all(after) == intended
+    assert reject_agent_only(after) == accept_all(before)
+    assert reject_all(after) == reject_all(before)
+    assert verify_roundtrip(before, after, expected_text=intended).passed

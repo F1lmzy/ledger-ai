@@ -387,6 +387,11 @@ class Plan:
             "prior revision",
         )
         if not re.search(r"additional closings?", c.accepted_text, re.I):
+            if "[" in c.accepted_text:
+                self.notes[i].append((
+                    "Protected revision", "Preserve prior counsel edits. Confirm any "
+                    "conflicting terms separately from the proposed fill.", [],
+                ))
             return
         f = self.facts.get("additional_closing_days")
         if not f or f.status != "conflicting":
