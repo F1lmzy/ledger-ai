@@ -450,17 +450,21 @@ function Workspace({ mid }: { mid: string }) {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    Promise.all([
-      api<C.MatterInventoryResponse>(
-        base + "/inventory",
-        undefined,
-        ctrl.signal,
-      ),
-      api<C.MatterLedgerResponse>(base + "/ledger", undefined, ctrl.signal),
-    ])
-      .then(([inv, l]) => {
-        setInventory(inv);
-        setLedger(l);
+    api<C.MatterInventoryResponse>(base + "/inventory", undefined, ctrl.signal)
+      .then((inv) => {
+        if (!ctrl.signal.aborted) setInventory(inv);
+      })
+      .catch((err) => {
+        if (!ctrl.signal.aborted) setError(String(err));
+      });
+    return () => ctrl.abort();
+  }, [base, revision, ingestion.inventoryRevision]);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    api<C.MatterLedgerResponse>(base + "/ledger", undefined, ctrl.signal)
+      .then((next) => {
+        if (!ctrl.signal.aborted) setLedger(next);
       })
       .catch((err) => {
         if (!ctrl.signal.aborted) setError(String(err));
@@ -786,7 +790,7 @@ function Workspace({ mid }: { mid: string }) {
                 {id && version && session?.native_editor && (
                   <button
                     className="primary"
-                    disabled={working || (editable && locked)}
+                    disabled={busy || (editable && locked)}
                     onClick={() =>
                       setOffice({
                         document_id: id,
@@ -1026,7 +1030,7 @@ function Workspace({ mid }: { mid: string }) {
                     <small>{d.role.replace("_", " ")}</small>
                     <button
                       className="link"
-                      disabled={working || !!office}
+                      disabled={busy || !!office}
                       onClick={() => choose(d.id)}
                     >
                       {d.filename}

@@ -13,6 +13,8 @@ const unfinished = (job: Job) => job.state === "queued" || job.state === "runnin
 export function useIngestions(base: string, enabled: boolean, refresh: () => void) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [polling, setPolling] = useState(false);
+  const [inventoryRevision, updateInventory] = useState(0);
+  const published = useRef(0);
   const [unavailable, setUnavailable] = useState(false);
   const generation = useRef(0);
   const draft = useRef<string | undefined>(undefined);
@@ -50,9 +52,20 @@ export function useIngestions(base: string, enabled: boolean, refresh: () => voi
             setSelectedDraft(target.document_id);
           }
           const done = outstanding.current.size > 0 && !active.length;
+          const newlyReady = rows.filter(
+            (j) => j.state === "ready" && outstanding.current.has(j.token),
+          ).length;
           outstanding.current = new Set(active.map((j) => j.token));
           setJobs(rows);
-          if (done || target?.document_id) refresh();
+          const before = published.current;
+          published.current += newlyReady;
+          if (done || target?.document_id) {
+            published.current = 0;
+            refresh();
+          } else if (newlyReady && (before === 0 || Math.floor(before / 5) < Math.floor(published.current / 5))) {
+            // Reveal the first publication promptly, then refresh only the file list in groups.
+            updateInventory((n) => n + 1);
+          }
           if (!active.length) {
             setPolling(false);
             return;
@@ -72,7 +85,7 @@ export function useIngestions(base: string, enabled: boolean, refresh: () => voi
   }, [base, polling, refresh]);
 
   return {
-    jobs, track, selectedDraft, unavailable, draft,
+    jobs, track, selectedDraft, unavailable, draft, inventoryRevision,
     processing: polling || jobs.some(unfinished),
   };
 }

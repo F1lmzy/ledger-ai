@@ -50,11 +50,14 @@ test("30 transfers can finish before indexing; status recovers after reload", as
   await expect(page.getByLabel("Run mode")).toBeDisabled();
   await page.reload();
   await expect(page.getByText(/Queued: 30/)).toBeVisible();
+  jobs[1].state = "ready";
+  await expect.poll(() => inventories, { timeout: 9000 }).toBe(3);
+  await expect(page.getByLabel("Run mode")).toBeDisabled();
   for (const job of jobs) job.state = "ready";
   jobs[0].state = "failed";
   await expect(page.getByText(/Ready: 29/)).toBeVisible({ timeout: 9000 });
   await expect(page.getByRole("alert")).toContainText(jobs[0].filename);
   await expect(page.getByLabel("Run mode")).toBeEnabled();
-  await expect.poll(() => inventories).toBe(3);
+  await expect.poll(() => inventories).toBe(4);
   expect(unexpected).toEqual([]);
 });
