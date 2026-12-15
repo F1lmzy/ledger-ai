@@ -5,13 +5,42 @@ import hashlib
 import os
 import stat
 import tempfile
+from contextlib import asynccontextmanager
+from threading import Lock
 from pathlib import Path
 
 from fastapi import HTTPException
 
 from backend.core.ingest.office import MAX_BYTES, MIME
-from backend.workflows.runner import Capacity
 from packages.contracts import ConversionReport
+
+class Capacity:
+    """Review threads use private event loops. Share slots, not asyncio waiters."""
+
+    def __init__(self, limit):
+        self.limit = limit
+        self.active = self.peak = 0
+        self.lock = Lock()
+
+    def acquire(self):
+        with self.lock:
+            if self.active >= self.limit:
+                return False
+            self.active += 1
+            self.peak = max(self.peak, self.active)
+            return True
+
+    @asynccontextmanager
+    async def reserve(self):
+        async with asyncio.timeout(15):
+            while not self.acquire():
+                await asyncio.sleep(0.05)
+        try:
+            yield
+        finally:
+            with self.lock:
+                self.active -= 1
+
 
 capacity = Capacity(int(os.getenv("PROCESS_LIMIT", "2")))
 
@@ -58,12 +87,12 @@ async def execute(root, doc, data, action):
         raise HTTPException(
             422, "Unsupported PDF. Remove active content or provide an unencrypted static copy."
         ) from None
-    except (OSError, ValueError, EOFError, ExceptionGroup):
-        raise HTTPException(422, "Cannot process file or isolation unavailable") from None
     except TimeoutError:
         raise HTTPException(
             422, "Processing deadline exceeded. Split the file and retry."
         ) from None
+    except (OSError, ValueError, EOFError, ExceptionGroup):
+        raise HTTPException(422, "Cannot process file or isolation unavailable") from None
 
 
 async def request(action, doc, data, operation=b"", candidate=None):

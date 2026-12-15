@@ -11,6 +11,21 @@ from backend.processing import execute
 from backend.api.tests.test_isolation import sample
 
 
+def test_parallel_reviews_share_process_slots():
+    from concurrent.futures import ThreadPoolExecutor
+    from backend.processing import Capacity
+
+    capacity = Capacity(1)
+
+    async def run():
+        async with capacity.reserve():
+            await asyncio.sleep(.05)
+
+    with ThreadPoolExecutor(3) as threads:
+        list(threads.map(lambda _: asyncio.run(run()), range(3)))
+    assert capacity.active == 0 and capacity.peak == 1
+
+
 def test_expansion_and_recovery(tmp_path):
     doc, data = sample()
     stream = BytesIO(data)
