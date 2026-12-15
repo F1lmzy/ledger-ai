@@ -90,3 +90,25 @@ def test_only_assigned_reads(matter):
     assert calls[2][-1]["role"] == "tool"
     assert "SCOPE" in calls[3][-1]["content"]
     assert not any(row for _, _, row in plan.pending)
+
+
+def replacement(anchor, span, value="50", token="[cash]", quote=None):
+    return call("propose_clause_redline", anchor_id=anchor, expected_substring=token,
+                replacement_text=value, reason="Payment",
+                citations=[dict(span_id=span.id, verbatim_quote=quote or span.text)])
+
+
+@pytest.mark.parametrize("party,accepted", [("Ash", True), ("Elm", False)])
+def test_cash_binding(matter, party, accepted):
+    plan, _ = replay(matter, party + " shall pay $[cash].", "Ash investment: $50.",
+                     lambda a, s: [replacement(a, s)])
+    edits = [r for _, _, r in plan.pending if r]
+    assert bool(edits) is accepted
+    if accepted:
+        assert edits[0]["candidate"]["origin"] == "planner"
+
+
+def test_cannot_infer_signing(matter):
+    plan, _ = replay(matter, "Signed on [date].", "Report date: May 2, 2026.",
+                     lambda a, s: [replacement(a, s, "May 2, 2026", "[date]")])
+    assert not any(r for _, _, r in plan.pending)

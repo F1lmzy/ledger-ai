@@ -196,7 +196,7 @@ class Plan:
         row = self.row(i, c, m[0], m.start(), "OPEN_ITEM", key)
         self.queue(q, row, self.agent.verify(q))
 
-    def queue(self, q, row, failure):
+    def queue(self, q, row, failure, origin="rule"):
         if failure:
             self.rejected.append(
                 dict(
@@ -208,7 +208,7 @@ class Plan:
             )
             return
         if isinstance(q, t.ProposeClauseRedlineInput):
-            candidate = Candidate.capture(self.agent, q, row["offset"], "rule")
+            candidate = Candidate.capture(self.agent, q, row["offset"], origin)
             candidate.attach(row)
             q = candidate.proposal
         message = self.agent.comment(q)
