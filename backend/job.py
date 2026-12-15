@@ -1,6 +1,6 @@
 """Wire identity is independent of document.original_blob_sha256 (edits change bytes)."""
 
-from hashlib import sha256
+from hashlib import file_digest, sha256
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -26,6 +26,20 @@ RESULTS = {
 }
 INPUTS = {"input", "document", "operation", "transcripts", "candidate"}
 MAX_INPUT = 100 << 20
+
+
+def fingerprint(root):
+    """Commit to the complete flat response, including artifacts and reports."""
+    from backend.frames import OUTPUT
+
+    digest = sha256()
+    for path in sorted(root.iterdir()):
+        if path.name == "receipt" or not OUTPUT.fullmatch(path.name):
+            continue
+        digest.update(path.name.encode("ascii") + b"\0")
+        with path.open("rb") as stream:
+            digest.update(file_digest(stream, "sha256").digest())
+    return digest.hexdigest()
 
 
 class Job(BaseModel):
@@ -60,11 +74,11 @@ class Job(BaseModel):
         if actual.model_copy(update={"nonce": self.nonce}) != self:
             raise ValueError("Processor input mismatch")
 
-    def accept(self, raw):
+    def accept(self, raw, root):
         receipt = Receipt.model_validate_json(raw)
         if receipt.job == self and receipt.error == "unsupported":
             raise UnsupportedPDF()
-        if receipt.job != self or receipt.error:
+        if receipt.job != self or receipt.error or receipt.digest != fingerprint(root):
             raise ValueError("Processor result mismatch or invalid input")
 
 
@@ -75,4 +89,5 @@ class UnsupportedPDF(ValueError):
 class Receipt(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     job: Job
+    digest: str | None = Field(default=None, pattern="^[0-9a-f]{64}$")
     error: Literal["invalid", "unsupported", "budget"] | None = None

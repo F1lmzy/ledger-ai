@@ -61,7 +61,7 @@ def main(action):
     from packages.contracts import DocumentRecord
 
     doc = DocumentRecord.model_validate_json(Path("document").read_bytes())
-    from backend.job import Job, Receipt
+    from backend.job import Job, Receipt, fingerprint
 
     job = Job.model_validate_json(Path("job").read_bytes())
     from backend.capabilities import limits
@@ -194,7 +194,8 @@ def main(action):
     if action in {"pdf", "distribution"}:
         validate_pdf(result)
     Path("result").write_bytes(result)
-    Path("receipt").write_text(Receipt(job=job).model_dump_json())
+    receipt = Receipt(job=job, digest=fingerprint(Path(".")))
+    Path("receipt").write_text(receipt.model_dump_json())
 
 
 if __name__ == "__main__":

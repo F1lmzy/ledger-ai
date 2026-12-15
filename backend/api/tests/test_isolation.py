@@ -50,14 +50,20 @@ def test_index_boundary():
 
 
 def test_cross_matter_and_modified_inputs(tmp_path):
-    from backend.job import Job, Receipt
+    from backend.job import Job, Receipt, fingerprint
 
     doc, data = sample()
     (tmp_path / "input").write_bytes(data)
     job = Job.pin(tmp_path, doc, "index")
     wrong = job.model_copy(update={"matter": uuid4()})
     with pytest.raises(ValueError):
-        job.accept(Receipt(job=wrong).model_dump_json())
+        job.accept(Receipt(job=wrong, digest=fingerprint(tmp_path)).model_dump_json(), tmp_path)
+    (tmp_path / "result").write_bytes(b"correct")
+    receipt = Receipt(job=job, digest=fingerprint(tmp_path)).model_dump_json()
+    job.accept(receipt, tmp_path)
+    (tmp_path / "result").write_bytes(b"substitution")
+    with pytest.raises(ValueError):
+        job.accept(receipt, tmp_path)
     (tmp_path / "input").write_bytes(b"changed")
     with pytest.raises(ValueError):
         job.validate_input(tmp_path, doc, "index")

@@ -82,7 +82,7 @@ async def execute(root, doc, data, action):
     (root / "job").write_text(job.model_dump_json())
     try:
         await dispatch(root)
-        job.accept(output(root / "receipt", 4096))
+        await asyncio.to_thread(job.accept, output(root / "receipt", 4096), root)
     except UnsupportedPDF:
         raise HTTPException(
             422, "Unsupported PDF. Remove active content or provide an unencrypted static copy."
