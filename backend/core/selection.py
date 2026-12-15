@@ -65,3 +65,58 @@ def validate_base(target, ps, items):
             boundary = start
         projected.append(text)
     return "\n".join(projected)
+
+
+def verified_intent(agent, item):
+    from packages.contracts.tools import CitationRef, ProposeClauseRedlineInput
+    from backend.core.word.engine import locate
+
+    change = item.ranges[0]
+    refs = []
+    for citation in item.citations:
+        span = agent.research.spans.get(citation.span_id)
+        if not span or span.version_id != citation.version_id:
+            raise ValueError("Missing evidence version.")
+        refs.append(CitationRef(**citation.model_dump(
+            include={"span_id", "verbatim_quote", "citation_kind", "formula_cell_ref"}
+        )))
+    q = ProposeClauseRedlineInput(
+        anchor_id=item.anchor_id, expected_substring=change.old_text,
+        replacement_text=change.proposed_text, prefix_ctx=change.prefix_ctx,
+        suffix_ctx=change.suffix_ctx, citations=refs, reason="Reviewed " + item.fact_key,
+    )
+    if list(locate(agent.scope[item.anchor_id].accepted_text, q)) != [change.start]:
+        raise ValueError("Ambiguous change location.")
+    if failure := agent.verify(q):
+        raise ValueError(f"Evidence gate: {failure.error_code}")
+    notes = [f"{c.filename}: {c.verbatim_quote}" for c in item.citations]
+    return q, "\n".join([q.reason, *notes])
+
+
+def compile_selection(db, run, ps, events, before):
+    from backend.core.agent.research import Research
+    from backend.core.word.batch import compile_batch
+    from backend.core.word.oracle import verify_roundtrip
+
+    target = db.index[ps.base_version_id]
+    items = selected(ps, events)
+    expected = validate_base(target, ps, items)
+    agent = db.services.agent_factory(db, run)
+    agent.ledger = db.ledgers[ps.matter_id]
+    agent.research = Research(db.current(ps.matter_id), target, agent.ledger)
+    agent.scope = agent.research.clauses
+    intents = [verified_intent(agent, i) for i in items]
+    result, failures = compile_batch(before, target, intents)
+    if failures:
+        raise ValueError("Unsafe selection: " + ", ".join(failures.values()))
+    report = verify_roundtrip(before, result, expected_text=expected)
+    if not report.passed:
+        raise ValueError(f"Projection failed: {report.mismatches}")
+
+    edits = [
+        dict(anchor=str(i.anchor_id), candidate_id=str(i.item_id), fact=i.fact_key,
+             original=q.expected_substring, replacement=q.replacement_text,
+             comment=message, citations=[agent.citation(c) for c in q.citations])
+        for i, (q, message) in zip(items, intents)
+    ]
+    return result, edits

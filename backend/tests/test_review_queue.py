@@ -92,3 +92,24 @@ def test_selection_unit(matter):
     a.fact_key, b.fact_key = "lead_cash", "pool_percent"
     with pytest.raises(ValueError, match="pool_percent"):
         selected(ps, [accept])
+
+
+def test_partial_word_selection_and_reverification(matter):
+    import pytest
+    from backend.core.selection import compile_selection
+    from backend.core.word.oracle import accept_all, reject_agent_only
+
+    db, client, *_ = matter
+    agent, target, ps = same_paragraph(matter)
+    before = client.get(f"/api/download/{ps.base_version_id}").content
+    events = [
+        dict(item=str(i.item_id), action=a)
+        for i, a in zip(ps.items, ["accept", "reject", "accept"])
+    ]
+    after, edits = compile_selection(db, agent.run, ps, events, before)
+    assert len(edits) == 2
+    assert accept_all(after) == "Additional closings: 90 days; next [___ days]; last 90 days."
+    assert reject_agent_only(after) == accept_all(before)
+    ps.items[0].citations[0].verbatim_quote = "fabricated"
+    with pytest.raises(ValueError, match="gate"):
+        compile_selection(db, agent.run, ps, events, before)
