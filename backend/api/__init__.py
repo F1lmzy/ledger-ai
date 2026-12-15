@@ -20,6 +20,7 @@ from packages.contracts import enums as e
 
 from .office import office_routes
 from .state import Services, State, now, require
+from .workbook import workbook_routes
 
 
 def create_app(services=None, *, state=None):
@@ -73,6 +74,7 @@ def create_app(services=None, *, state=None):
         readings.routes(app, store)
     app.state.db = store
     office_routes(app, store)
+    workbook_routes(app, store)
 
     @app.post("/api/matters")
     async def create(body: a.CreateMatterRequest) -> a.MatterResponse:
@@ -345,13 +347,26 @@ def create_app(services=None, *, state=None):
         doc = require(db.docs, body.target_document_id)
         if doc.matter_id != mid or not doc.role.startswith("target_"):
             raise HTTPException(422, "Invalid target")
+        if (body.workbook or body.workbook_scope) and doc.role != "target_xlsx":
+            raise HTTPException(422, "Workbook input requires an Excel target")
+        if (
+            durable
+            and doc.role == "target_xlsx"
+            and body.mode != "audit_only"
+            and not (body.workbook or body.workbook_scope)
+        ):
+            raise HTTPException(
+                422,
+                "Excel drafts support audit_only or an explicit draft_only workbook input",
+            )
         if durable:
             run = await svc.workflows.enqueue(
                 db, body, idempotency_key, expected_revision=policy_revision
             )
         elif svc.workflows:
             run = await svc.workflows.start_drafting_run(
-                matter_id=mid, **body.model_dump(exclude={"instruction"})
+                matter_id=mid,
+                **body.model_dump(exclude={"instruction", "workbook", "workbook_scope"}),
             )
         else:
             if body.mode != "audit_only" and not svc.agent_factory:

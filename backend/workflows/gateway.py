@@ -43,23 +43,26 @@ class Advice(BaseModel):
     tokens: int = Field(gt=0)
 
 
-async def complete(policy: Policy, messages: list[dict]) -> dict:
+async def complete(policy: Policy, messages: list[dict], tools: list[dict] | None = None) -> dict:
     if policy.text == "replay":
         answer = "Check the instruction against the source record before accepting changes."
         fixture = {
             "choices": [{"message": {"content": answer}}],
             "usage": {"total_tokens": 32},
         }
-        return await ReplayProvider([fixture]).complete_with_tools(messages=messages, tools=[])
+        return await ReplayProvider([fixture]).complete_with_tools(messages=messages, tools=tools or [])
 
     # Benchmark LiteLLMProvider retries and accepts ambient routing overrides.
     # Use the same completion wire format with neither behavior here.
     key = os.environ["ADVISORY_" + policy.text.upper() + "_KEY"]
+    payload = dict(model=policy.model, messages=messages, temperature=0, max_tokens=OUTPUT_LIMIT)
+    if tools:
+        payload["tools"] = tools
     async with httpx.AsyncClient(trust_env=False, timeout=15) as client:
         response = await client.post(
             ENDPOINTS[policy.text],
             headers={"Authorization": "Bearer " + key},
-            json=dict(model=policy.model, messages=messages, temperature=0, max_tokens=OUTPUT_LIMIT),
+            json=payload,
         )
         response.raise_for_status()
         return response.json()

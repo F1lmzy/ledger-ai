@@ -15,6 +15,8 @@ from backend import access
 from backend.core.agent.candidate import Candidate
 from backend.core.agent.plan import Plan
 from backend.core.agent.research import Research
+from backend.core.agent.workbook import InvalidInput
+from backend.core.excel.batch import Unverified
 from backend.core.storage.ledger import one
 from backend.core.word.batch import EmptyCell
 from packages.contracts import api as a
@@ -27,6 +29,7 @@ from .gateway import Denied
 from .journal import journal, word_section
 from .policy import intent, pinned, require_current, resolve
 from .runner import Orchestrator, connect
+from .workbook import plan_model_workbook, plan_workbook, publish_workbook
 
 ACTIVE = ("QUEUED", "RUNNING")
 PROPOSALS = {
@@ -49,6 +52,7 @@ def freeze(plan):
             ]
         )
     return dict(
+        kind="word-v1",
         rows=plan.rows,
         pending=pending,
         rejected=plan.rejected,
@@ -57,6 +61,8 @@ def freeze(plan):
 
 
 def restore(agent, target, documents, data, emit):
+    if data.get("kind", "word-v1") != "word-v1":
+        raise ValueError("Not a Word checkpoint")
     agent.emit = emit
     agent.ledger = a.MatterLedgerResponse(**data["ledger"])
     agent.research = Research(documents, target, agent.ledger)
@@ -292,7 +298,7 @@ async def finish(db, run, index, plan):
         db.emit(run, Event.RUN_COMPLETED, {})
     else:
         run.progress_json.update(
-            decisions=len(plan["rows"]), verified=len(plan["pending"])
+            decisions=len(plan.get("rows", [])), verified=len(plan["pending"])
         )
         run.current_phase = "Verified plan saved"
         db.emit(
@@ -362,6 +368,8 @@ async def advance(rid, index):
             UnknownCost: "Inference cost unknown. Check charges before starting another run.",
         }
         return await terminal(rid, "FAILED", messages[type(exc)], Event.RUN_FAILED)
+    except (InvalidInput, Unverified) as exc:
+        return await terminal(rid, "FAILED", str(exc), Event.RUN_FAILED)
     except HTTPException as exc:
         if exc.status_code not in (401, 403, 404):
             raise
@@ -410,7 +418,7 @@ async def _advance(rid, index):
         )
 
     request = a.StartRunRequest(**inputs["request"])
-    if request.instruction and index == 0:
+    if request.instruction and not request.workbook_scope and index == 0:
         await journal(
             rid,
             pinned(inputs),
@@ -441,6 +449,38 @@ async def _advance(rid, index):
     if index or request.instruction:
         async with connect() as conn:
             await guard(conn, db, rid, inputs)
+    if target.document.role == "target_xlsx":
+        if not (request.workbook or request.workbook_scope):
+            raise InvalidInput("Workbook draft requires an explicit input change")
+        if row["plan"] is None:
+            if request.workbook_scope:
+                policy = pinned(inputs)
+                if policy.text not in ("private", "remote"):
+                    raise InvalidInput(
+                        "Model workbook proposals require an authorized network policy; use explicit offline input editing without keys."
+                    )
+                from .gateway import complete
+
+                class _Authorized:
+                    async def complete_with_tools(self, *, messages, tools):
+                        async with connect() as conn:
+                            await guard(conn, db, rid, inputs)
+                        return await complete(policy, messages, tools=tools)
+
+                plan = await plan_model_workbook(
+                    db, run, agent, documents, target, ledger,
+                    request.workbook_scope, request.instruction, _Authorized(),
+                )
+            else:
+                plan = await plan_workbook(
+                    db, run, agent, documents, target, ledger, request.workbook
+                )
+            return await finish(db, run, index, plan)
+        await publish_workbook(
+            db, run, agent, documents, target, ledger, row["plan"],
+            approved=request.workbook, scope=request.workbook_scope,
+        )
+        return await finish(db, run, index, None)
     if index:
         plan = restore(agent, target, documents, row["plan"], emit)
         await agent.compile(plan)

@@ -21,6 +21,7 @@ import { Editor, type OfficeSession } from "./Editor";
 import { ReviewHistory, type History } from "./History";
 import { active, useTimeline } from "./Timeline";
 import { Advice, type Policy } from "./Advice";
+import { WorkbookEditor, type WorkbookOp } from "./Workbook";
 import "./style.css";
 
 type Session = {
@@ -339,6 +340,11 @@ function Workspace({ mid }: { mid: string }) {
   const refresh = useCallback(() => bump((r) => r + 1), []);
   const { events, message } = useTimeline(run, setRun, refresh);
   const editable = !readOnly && document?.role.startsWith("target_");
+  const isExcel = !!document?.role.endsWith("_xlsx");
+  const isTargetExcel = document?.role === "target_xlsx";
+  useEffect(() => {
+    if (isTargetExcel && mode !== "audit_only") setMode("audit_only");
+  }, [isTargetExcel, mode]);
   const uploadsLocked = readOnly || busy || !!office || !!active(run);
   const working = busy || pending.length > 0;
   const locked = uploadsLocked || pending.length > 0;
@@ -545,9 +551,13 @@ function Workspace({ mid }: { mid: string }) {
           value={mode}
           onChange={(e) => setMode(e.target.value)}
         >
-          <option value="full">Full review</option>
+          <option value="full" disabled={isTargetExcel}>
+            Full review{isTargetExcel ? " (Word only)" : ""}
+          </option>
           <option value="audit_only">Audit only</option>
-          <option value="draft_only">Draft only</option>
+          <option value="draft_only" disabled={isTargetExcel}>
+            Draft only{isTargetExcel ? " (use workbook editor)" : ""}
+          </option>
         </select>
         <button
           className="primary"
@@ -709,6 +719,25 @@ function Workspace({ mid }: { mid: string }) {
           <div className="scroll">
             {office ? (
               <Editor session={office} close={close} />
+            ) : current && isExcel ? (
+              <WorkbookEditor
+                review={current}
+                editable={!!editable}
+                locked={locked}
+                pinned={!!pinned}
+                jump={jump}
+                apply={(workbook: WorkbookOp) =>
+                  act(async () => {
+                    const response = await api<C.RunResponse>(base + "/runs", {
+                      mode: "draft_only",
+                      target_document_id: id,
+                      workbook,
+                    });
+                    setRun(response.run);
+                    setTab("Activity");
+                  })
+                }
+              />
             ) : current ? (
               <Paper
                 review={current}

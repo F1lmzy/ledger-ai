@@ -81,6 +81,16 @@ def main(action):
         for key, raw in blobs._data.items():
             Path("blob-" + key).write_bytes(raw)
         result = INDEX.dump_json(item)
+    elif action == "workbook":
+        from backend.core.agent.workbook import check_target, inspect
+        from backend.core.excel import ExcelEngine
+        from backend.core.excel.batch import stage
+        from packages.contracts.api import WorkbookInput
+
+        op = WorkbookInput.model_validate_json(Path("operation").read_bytes())
+        check_target(doc, op)
+        inspect(data, op)
+        result, _ = stage(ExcelEngine(), data, op)
     else:
         result, report = ConversionEngine(ocr=ocr).convert(
             data, source_filename=doc.filename, target_format=action
