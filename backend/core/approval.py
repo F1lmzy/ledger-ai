@@ -149,6 +149,30 @@ def calculation_inputs(db, mid):
     return digest([sources, events])
 
 
+def drafting_blockers(db, doc, version):
+    """Read typed coverage even when the visible text no longer contains a slot."""
+    inputs = calculation_inputs(db, doc.matter_id)
+    checked = set()
+    current = version
+    while current:
+        meta = current.metadata_json
+        for row in meta.get("coverage", ()):
+            disposition = row["disposition"]
+            fact = row["fact"]
+            anchor = meta.get("anchor_updates", {}).get(row["anchor"], row["anchor"])
+            if disposition == "CALCULATED" and fact not in checked:
+                checked.add(fact)
+                if meta.get("calculation_inputs") != inputs:
+                    yield Blocker(Reason.STALE, str(doc.id), f"Recompute {fact}")
+            if current.id != version.id:
+                continue
+            if disposition == "EXPLICIT_ASSUMPTION":
+                yield Blocker(Reason.ASSUMPTION, anchor, row["original"])
+            if disposition == "OPEN_ITEM" and row.get("cell"):
+                yield Blocker(Reason.SCHEDULE, anchor, f"Complete the schedule: {fact}")
+        current = db.versions.get(current.parent_version_id)
+
+
 def assess(db, doc):
     from backend.core.financing.preview import matter_preview
 
@@ -160,6 +184,7 @@ def assess(db, doc):
     target = db.index[version.id]
     items = [i for i in db.current(mid) if not i.document.role.startswith("export_")]
     blockers = readiness(ledger, db.reviews, items, target, db.versions.values(), stale=stale)
+    blockers.extend(drafting_blockers(db, doc, version))
     for edit in version.metadata_json.get("edits", ()):
         for task in edit.get("schedule_tasks", ()):
             blockers.append(Blocker(Reason.SCHEDULE, edit["result_anchor"], task))

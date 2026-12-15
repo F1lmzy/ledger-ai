@@ -76,8 +76,8 @@ def test_published_schedule_tasks_and_agent_assumptions_survive_clean_projection
                 comments=[{"text": "Agent Assumption: permit the extension"}])
     item = NS(document=doc, clauses=[clause], spans=[])
     edit = dict(result_anchor=str(anchor), schedule_tasks=["Confirm purchaser addresses"])
-    version = NS(id=doc.head_version_id, metadata_json={"edits": [edit]})
-    db = NS(ledgers={doc.matter_id: NS(facts=[], issues=[])}, reviews=[],
+    version = NS(id=doc.head_version_id, parent_version_id=None, metadata_json={"edits": [edit]})
+    db = NS(docs={doc.id: doc}, ledgers={doc.matter_id: NS(facts=[], issues=[])}, reviews=[],
             current=lambda mid: [item], index={version.id: item}, versions={version.id: version})
     blockers = assess(db, doc)
     assert {b.reason for b in blockers} == {Reason.SCHEDULE, Reason.ASSUMPTION}
@@ -103,3 +103,28 @@ def test_recorded_helioform_findings_block_distribution():
     blockers = list(findings(recorded, []))
     assert {Reason.CONFLICT, Reason.SCHEDULE, Reason.PRIOR} <= {b.reason for b in blockers}
     assert any("Foxglove" in b.message for b in blockers)
+
+
+def test_typed_coverage_rechecks_calculation_after_unrelated_redraft():
+    from backend.core.approval import calculation_inputs, drafting_blockers
+
+    mid = uuid4()
+    source = NS(id=uuid4(), role="source_docx", matter_id=mid, head_version_id=uuid4())
+    doc = NS(id=uuid4(), matter_id=mid)
+    db = NS(docs={source.id: source}, reviews=[], versions={})
+    row = dict(anchor="base", fact="subscription_units", disposition="CALCULATED")
+    coverage = [
+        row,
+        dict(row, disposition="OPEN_ITEM", cell={"header": "Cash"}),
+        dict(row, disposition="EXPLICIT_ASSUMPTION", original="[term]"),
+    ]
+    meta = dict(coverage=coverage, calculation_inputs=calculation_inputs(db, mid),
+                anchor_updates={"base": "published"})
+    first = NS(id=uuid4(), parent_version_id=None, metadata_json=meta)
+    db.versions[first.id] = first
+    reasons = list(drafting_blockers(db, doc, first))
+    assert [b.reason for b in reasons] == [Reason.SCHEDULE, Reason.ASSUMPTION]
+    assert all(b.evidence == "published" for b in reasons)
+    source.head_version_id = uuid4()
+    second = NS(id=uuid4(), parent_version_id=first.id, metadata_json={})
+    assert [b.reason for b in drafting_blockers(db, doc, second)] == [Reason.STALE]
