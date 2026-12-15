@@ -2,13 +2,15 @@ import asyncio
 from contextlib import asynccontextmanager
 import importlib
 import os
+import time
 from uuid import UUID, uuid4
 
 import httpx
-from psycopg import AsyncConnection
+from psycopg import AsyncConnection, errors as pg_errors
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from backend import telemetry as tel
 from backend.core.storage.ledger import one
 from packages.contracts.domain import WorkflowRun
 
@@ -21,21 +23,40 @@ def load(path):
 
 
 class Capacity:
-    def __init__(self, limit):
+    def __init__(self, limit, timeout=15.0):
+        self.limit = limit
+        self.timeout = timeout
         self.slots = asyncio.Semaphore(limit)
         self.active = 0
         self.peak = 0
+        self.timeouts = 0
 
     @asynccontextmanager
-    async def reserve(self):
-        await asyncio.wait_for(self.slots.acquire(), 15)
+    async def reserve(self, timeout=None):
+        wait_start = time.monotonic()
+        try:
+            await asyncio.wait_for(self.slots.acquire(), self.timeout if timeout is None else timeout)
+        except TimeoutError:
+            wait_ms = (time.monotonic() - wait_start) * 1000.0
+            self.timeouts += 1
+            tel.metrics.inc("ledger_db_pool_timeouts_total", backend="postgres")
+            tel.metrics.observe("ledger_db_reserve_wait_ms", wait_ms, backend="postgres", outcome="timeout")
+            tel.emit("db.reserve", "timeout", duration_ms=wait_ms, backend="postgres", reason="pool_timeout")
+            raise
+        wait_ms = (time.monotonic() - wait_start) * 1000.0
         self.active += 1
         self.peak = max(self.peak, self.active)
+        tel.metrics.observe("ledger_db_reserve_wait_ms", wait_ms, backend="postgres", outcome="ok")
+        tel.metrics.gauge("ledger_db_pool_limit", self.limit, backend="postgres")
+        tel.metrics.gauge("ledger_db_pool_active", self.active, backend="postgres")
+        tel.metrics.gauge("ledger_db_pool_headroom", self.limit - self.active, backend="postgres")
         try:
             yield
         finally:
             self.active -= 1
             self.slots.release()
+            tel.metrics.gauge("ledger_db_pool_active", self.active, backend="postgres")
+            tel.metrics.gauge("ledger_db_pool_headroom", self.limit - self.active, backend="postgres")
 
 
 connections = Capacity(int(os.getenv("DB_LIMIT", "12")))
@@ -44,11 +65,39 @@ connections = Capacity(int(os.getenv("DB_LIMIT", "12")))
 @asynccontextmanager
 async def connect():
     async with connections.reserve():
-        async with await AsyncConnection.connect(
-            os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=8,
-            prepare_threshold=None,
-        ) as conn:
-            yield conn
+        c_start = time.monotonic()
+        try:
+            conn = await AsyncConnection.connect(
+                os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=8,
+                prepare_threshold=None,
+            )
+        except Exception:
+            c_ms = (time.monotonic() - c_start) * 1000.0
+            tel.metrics.observe("ledger_db_connect_ms", c_ms, backend="postgres", outcome="dependency_error")
+            tel.emit("db.connect", "dependency_error", duration_ms=c_ms, backend="postgres")
+            raise
+        c_ms = (time.monotonic() - c_start) * 1000.0
+        tel.metrics.observe("ledger_db_connect_ms", c_ms, backend="postgres", outcome="ok")
+        tx_start = time.monotonic()
+        outcome = "ok"
+        try:
+            async with conn:
+                yield conn
+        except pg_errors.SerializationFailure:
+            outcome = "conflict"
+            tel.metrics.inc("ledger_db_conflicts_total", backend="postgres", reason="serialization")
+            raise
+        except pg_errors.DeadlockDetected:
+            outcome = "conflict"
+            tel.metrics.inc("ledger_db_conflicts_total", backend="postgres", reason="deadlock")
+            raise
+        except Exception:
+            outcome = "internal_error"
+            raise
+        finally:
+            tx_ms = (time.monotonic() - tx_start) * 1000.0
+            tel.metrics.observe("ledger_db_tx_ms", tx_ms, backend="postgres", outcome=outcome)
+            tel.emit("db.tx", outcome, duration_ms=tx_ms, backend="postgres")
 
 
 async def transition(db, run_id, status, index, total, error=None):
