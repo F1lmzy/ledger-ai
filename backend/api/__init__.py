@@ -346,7 +346,7 @@ def create_app(services=None, *, state=None):
             )
         elif svc.workflows:
             run = await svc.workflows.start_drafting_run(
-                matter_id=mid, **body.model_dump(exclude={"instruction"})
+                matter_id=mid, **body.model_dump(exclude={"instruction", "workbook"})
             )
         else:
             if body.mode != "audit_only" and not svc.agent_factory:

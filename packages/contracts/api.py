@@ -6,7 +6,9 @@ from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from pydantic import Field, field_validator
+from pydantic import Field, StrictFloat, StrictInt, field_validator, model_validator
+
+from .tools import ProposeExcelInputInput
 
 from .domain import (
     ClauseAnchor,
@@ -86,8 +88,35 @@ class MatterInventoryResponse(ContractModel):
     missing_sources: list[str] = Field(default_factory=list)
 
 
+class WorkbookInput(ProposeExcelInputInput):
+    """An explicit numeric input, including a required (possibly blank) precondition."""
+
+    version_id: UUID
+    expected_old_value: StrictInt | StrictFloat | None
+    new_value: StrictInt | StrictFloat = Field(allow_inf_nan=False)
+
+    @model_validator(mode="after")
+    def changed(self):
+        if self.new_value == self.expected_old_value:
+            raise ValueError("Unchanged input")
+        return self
+
+
 # POST /api/matters/{id}/runs | GET /api/runs/{id}
 class StartRunRequest(ContractModel):
+    workbook: WorkbookInput | None = None
+
+    @model_validator(mode="after")
+    def scoped(self):
+        if self.workbook and (
+            self.workbook.document_id != self.target_document_id
+            or self.mode != "draft_only"
+            or self.authorized_assumptions
+            or self.instruction
+        ):
+            raise ValueError("Expected a single scoped workbook edit")
+        return self
+
     instruction: str | None = Field(None, min_length=1, max_length=2000)
 
     @field_validator("instruction")
