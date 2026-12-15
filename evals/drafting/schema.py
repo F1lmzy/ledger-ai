@@ -13,7 +13,8 @@ class Record(BaseModel):
 
 class Slot(Record):
     anchor: Text  # Unique substring of the original accepted paragraph
-    original: Text  # Exact replaceable text within that paragraph
+    original: Text | Literal[""]  # Empty means first data cell below the header
+    after: str = ""  # Immediate left context to distinguish identical blanks
 
 
 class Evidence(Record):
@@ -56,6 +57,8 @@ class Case(Record):
     sources: tuple[Text, ...] = Field(min_length=1)
     instruction: Text
     decisions: tuple[Decision, ...] = Field(min_length=1)
+    other_blanks: tuple[Text, ...] = ()  # Unscored literal placeholders in a partial sample
+    other_columns: tuple[Text, ...] = ()
     forbidden: tuple[Text, ...] = ()  # Additional protected original passages
 
     @model_validator(mode="after")
@@ -72,6 +75,7 @@ class Case(Record):
         for d in self.decisions:
             if any(r.file not in self.sources for r in d.requires):
                 raise ValueError("unknown evidence source")
-            if d.answers and any(s.anchor in p and s.original in p for s in d.slots for p in self.forbidden):
+            if d.answers and any(s.anchor in p and s.original in p
+                                 for s in d.slots for p in self.forbidden):
                 raise ValueError("protected answer range")
         return self
