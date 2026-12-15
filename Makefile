@@ -86,10 +86,25 @@ eval-reliability:
 	$(MAKE) test-dispatch
 	$(MAKE) test-editor
 
+.PHONY: preflight-cf verify-cf rollback-cf
 check-cf:
-	cd $(CF) && npm ci && npx tsc && npx wrangler deploy --dry-run
+	cd frontend && npm run build
+	cd $(CF) && npm ci --no-audit && npx tsc && npx wrangler deploy --dry-run
 
-deploy-cf:
-	@! grep -q '00000000000000000000000000000000' $(CF)/wrangler.jsonc || (echo 'Configure Hyperdrive first'; exit 1)
-	test -f frontend/dist/index.html
-	cd $(CF) && npm ci && npx tsc && npx wrangler deploy --assets ../../frontend/dist
+preflight-cf:
+	@test "$(ENVIRONMENT)" = staging || (echo 'Specify ENVIRONMENT=staging'; exit 1)
+	@test -n "$$CLOUDFLARE_API_TOKEN" -a -n "$$CLOUDFLARE_ACCOUNT_ID" || (echo 'Missing staging Cloudflare credentials'; exit 1)
+	cd $(CF) && node preflight.mjs
+
+deploy-cf: preflight-cf
+	git diff --quiet HEAD
+	$(MAKE) check-cf
+	cd $(CF) && npx wrangler deploy --message "staging $$(git rev-parse HEAD)"
+
+verify-cf:
+	@test "$(ENVIRONMENT)" = staging
+	$(PYTHON) -m evals.staging
+
+rollback-cf: preflight-cf
+	test -n "$(VERSION)"
+	cd $(CF) && npx wrangler rollback "$(VERSION)"

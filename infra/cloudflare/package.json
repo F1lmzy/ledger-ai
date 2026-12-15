@@ -1,9 +1,7 @@
 {
   "dependencies": {
     "@cloudflare/containers": "^0.3.7",
-    "aws4fetch": "^1.0.20",
-    "jose": "^6.3.1",
-    "postgres": "^4.3.0"
+    "jose": "^6.3.1"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261210.1",

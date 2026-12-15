@@ -5,274 +5,203 @@ import {
   type WorkflowEvent,
   type WorkflowStep,
 } from "cloudflare:workers";
-import { AwsClient } from "aws4fetch";
-import postgres from "postgres";
-import { EventFanout } from "./events";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 
-type Plan = { id: string; matter: string };
+type Plan = { id: string; matter: string; generation: number };
 interface Env {
   ENGINE_CONTAINER: DurableObjectNamespace<LedgerAIEngineContainer>;
   ONLYOFFICE_CONTAINER: DurableObjectNamespace<OnlyOfficeContainer>;
   MATTER_COORDINATOR: DurableObjectNamespace<MatterCoordinatorDO>;
   DRAFTING_WORKFLOW: Workflow<Plan>;
-  HYPERDRIVE: Hyperdrive;
   ASSETS: Fetcher;
-  R2_BUCKET: string;
-  R2_ENDPOINT: string;
-  R2_ACCESS_KEY_ID: string;
-  R2_SECRET_ACCESS_KEY: string;
-  DATABASE_URL: string;
-  WORKFLOW_TOKEN: string;
-  WORKFLOW_GATEWAY: string;
-  OFFICE_HOST: string;
-  ONLYOFFICE_JWT_SECRET: string;
-  API_APP?: string;
-  SECTION_HANDLER?: string;
-  USE_DURABLE_WORKFLOWS?: string;
-  OCR_VLLM_BASE_URL?: string;
-  LLM_API_KEY?: string;
   ACCESS_ISSUER: string;
   ACCESS_AUD: string;
-  STORAGE_MODE: string;
-  OCR_BACKEND: string;
-  OCR_MODEL_ID: string;
+  PUBLIC_URL: string;
+  DATABASE_URL: string;
+  STEP_TOKEN: string;
+  WORKFLOW_TOKEN: string;
+  OFFICE_FETCH_TOKEN: string;
+  ONLYOFFICE_JWT_SECRET: string;
+  ONLYOFFICE_PUBLIC_URL: string;
+  R2_ENDPOINT: string;
+  R2_BUCKET: string;
+  R2_ACCESS_KEY_ID: string;
+  R2_SECRET_ACCESS_KEY: string;
 }
 
 export class LedgerAIEngineContainer extends Container<Env> {
   defaultPort = 8000;
-  sleepAfter = "15m";
-  envVars = Object.fromEntries(
-    (
-      [
-        "DATABASE_URL",
-        "R2_BUCKET",
-        "R2_ENDPOINT",
-        "R2_ACCESS_KEY_ID",
-        "R2_SECRET_ACCESS_KEY",
-        "STORAGE_MODE",
-        "WORKFLOW_TOKEN",
-        "WORKFLOW_GATEWAY",
-        "API_APP",
-        "SECTION_HANDLER",
-        "USE_DURABLE_WORKFLOWS",
-        "OCR_VLLM_BASE_URL",
-        "OCR_BACKEND",
-        "OCR_MODEL_ID",
-        "LLM_API_KEY",
-        "ONLYOFFICE_JWT_SECRET",
-      ] as const
-    )
-      .map((key) => [key, this.env[key]] as const)
-      .filter((entry): entry is readonly [string, string] => typeof entry[1] === "string" && entry[1].length > 0),
-  );
+  sleepAfter = "5m";
+  envVars = {
+    LEDGER_ENV: "staging",
+    USE_DURABLE_WORKFLOWS: "1",
+    API_APP: "backend.app:app",
+    EVAL_MODE: "offline",
+    STORAGE_MODE: "r2",
+    PUBLIC_URL: this.env.PUBLIC_URL,
+    WORKFLOW_GATEWAY: this.env.PUBLIC_URL,
+    EDITOR_API_URL: this.env.PUBLIC_URL,
+    ONLYOFFICE_INTERNAL_URL: this.env.ONLYOFFICE_PUBLIC_URL || "",
+    DATABASE_URL: this.env.DATABASE_URL,
+    STEP_TOKEN: this.env.STEP_TOKEN,
+    WORKFLOW_TOKEN: this.env.WORKFLOW_TOKEN,
+    ACCESS_ISSUER: this.env.ACCESS_ISSUER,
+    ACCESS_AUD: this.env.ACCESS_AUD,
+    R2_BUCKET: this.env.R2_BUCKET,
+    R2_ENDPOINT: this.env.R2_ENDPOINT,
+    R2_ACCESS_KEY_ID: this.env.R2_ACCESS_KEY_ID,
+    R2_SECRET_ACCESS_KEY: this.env.R2_SECRET_ACCESS_KEY,
+    ONLYOFFICE_PUBLIC_URL: this.env.ONLYOFFICE_PUBLIC_URL || "",
+    ONLYOFFICE_JWT_SECRET: this.env.ONLYOFFICE_JWT_SECRET || "",
+    OFFICE_FETCH_TOKEN: this.env.OFFICE_FETCH_TOKEN || "",
+  };
 }
 
 export class OnlyOfficeContainer extends Container<Env> {
   defaultPort = 80;
   sleepAfter = "30m";
-  envVars = { JWT_SECRET: this.env.ONLYOFFICE_JWT_SECRET };
+  envVars = {
+    JWT_SECRET: this.env.ONLYOFFICE_JWT_SECRET,
+    JWT_HEADER: "Authorization",
+    PLUGINS_ENABLED: "false",
+  };
 }
 
-function coordinator(env: Env, matter: string) {
-  return env.MATTER_COORDINATOR.getByName(matter.toLowerCase());
-}
-
+// All projections, including SSE, go through the same authenticated ASGI app.
+// PostgreSQL grant locks and revision/checkpoint CAS, not DO arrival order, decide commits.
 export class MatterCoordinatorDO extends DurableObject<Env> {
-  private events = new EventFanout(this.env.HYPERDRIVE);
-  private tail = Promise.resolve();
-  async fetch(request: Request) {
-    const run = new URL(request.url).pathname.match(
-      /^\/api\/runs\/([0-9a-f-]+)\/events$/i,
-    );
-    if (run && request.method === "GET")
-      return this.events.subscribe(
-        run[1],
-        request.headers.get("Last-Event-ID") ?? "0",
-      );
-    const shard = parseInt(String(this.ctx.id).slice(0, 4), 16) % 9;
-    const engine = getContainer(this.env.ENGINE_CONTAINER, "engine-" + shard);
-    if (request.method === "GET") return engine.fetch(request);
-    // DO handlers interleave at await points. Queue mutations through response headers.
-    const pending = this.tail.then(() => engine.fetch(request));
-    this.tail = pending.then(
-      () => {},
-      () => {},
-    );
-    return pending;
+  fetch(request: Request) {
+    return getContainer(this.env.ENGINE_CONTAINER, "staging").fetch(request);
   }
+}
+function gateway(env: Env) {
+  return env.MATTER_COORDINATOR.getByName("staging");
 }
 
 export class DraftingWorkflow extends WorkflowEntrypoint<Env, Plan> {
   async run(event: WorkflowEvent<Plan>, step: WorkflowStep) {
-    const { id, matter } = event.payload;
+    const { id, matter, generation } = event.payload;
     const perform = async (index: number) => {
-      const result = await coordinator(this.env, matter).fetch(
-        "https://engine/_internal/step/" + id + "/" + index,
+      const response = await gateway(this.env).fetch(
+        `https://engine/_internal/step/${id}/${index}`,
         {
           method: "POST",
-          headers: { Authorization: "Bearer " + this.env.WORKFLOW_TOKEN },
+          headers: {
+            Authorization: "Bearer " + this.env.STEP_TOKEN,
+            "X-Matter": matter,
+            "X-Generation": String(generation),
+          },
         },
       );
-      if (!result.ok) throw new Error("Section failed: " + result.status);
-      return (await result.json<{ done: boolean }>()).done;
+      if (!response.ok) throw new Error("Checkpoint status " + response.status);
+      return (await response.json<{ done: boolean }>()).done;
     };
     try {
-      for (let i = 0; ; i++) {
+      for (const index of [0, 1]) {
         if (
           await step.do(
-            "section-" + i,
+            "checkpoint-" + index,
             {
               retries: { limit: 4, delay: "5 seconds", backoff: "exponential" },
               timeout: "10 minutes",
             },
-            () => perform(i),
+            () => perform(index),
           )
         )
           return;
       }
+      throw new Error("Incomplete publication");
     } catch (error) {
-      await step.do("record failure", () => perform(-1));
+      await step.do("terminal", () => perform(-1));
       throw error;
     }
   }
 }
 
-async function ledger(env: Env, id: string) {
-  const sql = postgres(env.HYPERDRIVE.connectionString, {
-    max: 1,
-    prepare: false,
-  });
-  try {
-    const [record] = await sql`
-      SELECT id, COALESCE(metadata_json->'family_deltas', '[]'::jsonb) AS family_deltas
-      FROM matters WHERE id=${id}
-    `;
-    if (!record) return new Response(null, { status: 404 });
-    const facts = await sql`SELECT * FROM deal_facts WHERE matter_id=${id}`;
-    const evidence_links =
-      await sql`SELECT e.* FROM evidence_links e JOIN deal_facts f ON f.id=e.fact_id WHERE f.matter_id=${id}`;
-    const issues = await sql`SELECT * FROM ledger_issues WHERE matter_id=${id}`;
-    return Response.json({
-      matter_id: id,
-      facts,
-      evidence_links,
-      issues,
-      family_deltas: Array.isArray(record.family_deltas) ? record.family_deltas : [],
-    });
-  } finally {
-    await sql.end();
-  }
+const denied = () => new Response(null, { status: 403 });
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+function service(request: Request, secret: string) {
+  if (!secret || secret.length < 32) return false;
+  const enc = new TextEncoder();
+  const a = enc.encode(request.headers.get("Authorization") || "");
+  const b = enc.encode("Bearer " + secret);
+  return a.length === b.length && crypto.subtle.timingSafeEqual(a, b);
 }
 
-async function upload(request: Request, env: Env, id: string) {
-  const input = await request.json<{
-    content_type?: string;
-    filename: string;
-    byte_size: number;
-    role: string;
-  }>();
-  const mime = input.content_type ?? "application/octet-stream";
+async function start(request: Request, env: Env) {
+  if (request.method !== "POST" || !service(request, env.WORKFLOW_TOKEN))
+    return denied();
+  const params = await request.json<Plan>();
   if (
-    !input.filename ||
-    !input.role ||
-    !Number.isSafeInteger(input.byte_size) ||
-    input.byte_size < 1 ||
-    typeof mime !== "string"
+    !uuid.test(params.id) ||
+    !uuid.test(params.matter) ||
+    !Number.isSafeInteger(params.generation) ||
+    params.generation < 0
   )
-    return new Response(null, { status: 422 });
-  const key = "uploads/" + id + "/" + crypto.randomUUID();
-  const aws = new AwsClient({
-    service: "s3",
-    region: "auto",
-    accessKeyId: env.R2_ACCESS_KEY_ID,
-    secretAccessKey: env.R2_SECRET_ACCESS_KEY,
-  });
-  const headers = { "Content-Type": mime };
-  const signed = await aws.sign(
-    env.R2_ENDPOINT + "/" + env.R2_BUCKET + "/" + key + "?X-Amz-Expires=900",
-    { method: "PUT", headers, aws: { signQuery: true, allHeaders: true } },
-  );
-  return Response.json({
-    upload_url: signed.url,
-    object_key: key,
-    storage_uri: "r2://" + env.R2_BUCKET + "/" + key,
-    required_headers: headers,
-    expires_at: new Date(Date.now() + 900000),
-  });
+    return denied();
+  const id = `${params.id}-${params.generation}`;
+  // Batch creation skips existing IDs, including a lost acknowledgement.
+  await env.DRAFTING_WORKFLOW.createBatch([{ id, params }]);
+  return new Response(null, { status: 202 });
 }
 
+let jwks: ReturnType<typeof createRemoteJWKSet> | undefined;
 async function authorized(request: Request, env: Env) {
-  const token = request.headers.get("Cf-Access-Jwt-Assertion");
-  if (!token || !env.ACCESS_AUD || !env.ACCESS_ISSUER) return false;
-  const keys = createRemoteJWKSet(
+  const assertion = request.headers.get("Cf-Access-Jwt-Assertion");
+  if (!assertion || !env.ACCESS_AUD || !env.ACCESS_ISSUER) return false;
+  jwks ??= createRemoteJWKSet(
     new URL("/cdn-cgi/access/certs", env.ACCESS_ISSUER),
   );
-  return jwtVerify(token, keys, {
-    issuer: env.ACCESS_ISSUER,
-    audience: env.ACCESS_AUD,
-  }).then(
-    () => true,
-    () => false,
-  );
-}
-
-function constantTimeEqual(a: string, b: string): boolean {
-  const enc = new TextEncoder();
-  const ab = enc.encode(a);
-  const bb = enc.encode(b);
-  if (ab.length !== bb.length) return false;
-  let diff = 0;
-  for (let i = 0; i < ab.length; i++) diff |= ab[i] ^ bb[i];
-  return diff === 0;
+  try {
+    await jwtVerify(assertion, jwks, {
+      issuer: env.ACCESS_ISSUER,
+      audience: env.ACCESS_AUD,
+      algorithms: ["RS256"],
+      requiredClaims: ["exp", "sub", "iat"],
+    });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export default {
   async fetch(request: Request, env: Env) {
-    const { pathname, hostname } = new URL(request.url);
-    if (pathname === "/_internal/start" && request.method === "POST") {
-      if (
-        !env.WORKFLOW_TOKEN ||
-        !constantTimeEqual(
-          request.headers.get("Authorization") ?? "",
-          "Bearer " + env.WORKFLOW_TOKEN,
-        )
-      )
-        return new Response(null, { status: 403 });
-      const params = await request.json<Plan>();
-      await env.DRAFTING_WORKFLOW.createBatch([{ id: params.id, params }]);
-      return new Response(null, { status: 202 });
+    const { pathname, origin } = new URL(request.url);
+    const office = origin === env.ONLYOFFICE_PUBLIC_URL;
+    if (!office && origin !== env.PUBLIC_URL) return denied();
+    if (office) {
+      const cache =
+        request.method === "GET" &&
+        pathname.startsWith("/cache/") &&
+        service(request, env.OFFICE_FETCH_TOKEN);
+      if (!cache && !(await authorized(request, env))) return denied();
+      const clean = new Request(request);
+      for (const name of ["Cookie", "Cf-Access-Jwt-Assertion", "Authorization"])
+        clean.headers.delete(name);
+      return getContainer(env.ONLYOFFICE_CONTAINER, "office").fetch(clean);
     }
-    if (!(await authorized(request, env)))
-      return new Response(null, { status: 403 });
-    if (hostname === env.OFFICE_HOST)
-      return getContainer(env.ONLYOFFICE_CONTAINER, "office").fetch(request);
-    if (!pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
-    const events = pathname.match(
-      /^\/api\/runs\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/events$/i,
-    );
-    if (events && request.method === "GET") {
-      const sql = postgres(env.HYPERDRIVE.connectionString, {
-        max: 1,
-        prepare: false,
-      });
-      try {
-        const [run] =
-          await sql`SELECT matter_id FROM workflow_runs WHERE id=${events[1]}`;
-        if (!run) return new Response(null, { status: 404 });
-        return coordinator(env, run.matter_id).fetch(request);
-      } finally {
-        await sql.end();
-      }
+    if (pathname === "/_internal/start") return start(request, env);
+    if (pathname.startsWith("/_internal") || pathname.startsWith("/_blobs"))
+      return denied();
+    const editor =
+      (pathname === "/api/editor/source" && request.method === "GET") ||
+      (pathname === "/api/editor/callback" && request.method === "POST");
+    if (!editor && !(await authorized(request, env))) return denied();
+    if (
+      pathname.startsWith("/api/") ||
+      pathname === "/_health" ||
+      pathname === "/_live"
+    ) {
+      const forwarded = new Request(request);
+      forwarded.headers.delete("x-local-user");
+      return gateway(env).fetch(forwarded);
     }
-    const match = pathname.match(
-      /^\/api\/matters\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(\/.*)?$/i,
-    );
-    if (!match) return getContainer(env.ENGINE_CONTAINER, "api").fetch(request);
-    const [, id, route] = match;
-    if (route === "/upload-url" && request.method === "POST")
-      return upload(request, env, id);
-    if (route === "/ledger" && request.method === "GET") return ledger(env, id);
-    return coordinator(env, id).fetch(request);
+    return env.ASSETS.fetch(request);
+  },
+  async scheduled(_controller: ScheduledController, env: Env) {
+    // Wake the durable dispatch loop even if the last request died before delivery.
+    const res = await gateway(env).fetch("https://engine/_health");
+    if (!res.ok) throw new Error("Dispatch wake failed");
   },
 } satisfies ExportedHandler<Env>;

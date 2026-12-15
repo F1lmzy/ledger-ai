@@ -1,0 +1,11 @@
+**
+!backend/
+!backend/**
+!packages/
+!packages/**
+!migrations/
+!migrations/*.sql
+**/__pycache__/
+**/*.pyc
+**/.env*
+**/node_modules/
