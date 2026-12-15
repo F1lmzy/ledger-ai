@@ -335,24 +335,15 @@ export function InlineIssueBox({
 
 const SLOT_RE = /\[[^\[\]\n]{0,160}\]/g;
 const MATERIAL_SLOT_RE =
-  /_|^\[(?:insert|specify|list|name|date|execution date|days|price|amount|company name|state|jurisdiction|number|monthly)\b/i;
+  /_|^\[\s*\]$|^\[(?:TBD|TBC|insert|specify|list|name|date|execution date|days|price|amount|company name|state|jurisdiction|number|monthly)\b/i;
 
 export type BlankField = {
   id: string;
   raw: string;
   label: string;
   placeholder: string;
-  context: string;
+  start: number;
 };
-
-function cleanFragment(s: string): string {
-  return s
-    .replace(/\s+/g, " ")
-    .replace(/[\[(][^\]\)]*$/g, "")
-    .replace(/\b(?:the|a|an|of|to|in|for|with|respect|as|or|and|by|at|on)\s*$/i, "")
-    .replace(/[,;:\-–—(]+\s*$/, "")
-    .trim();
-}
 
 function describeBlank(
   raw: string,
@@ -375,6 +366,19 @@ function describeBlank(
       const titled = inner.charAt(0).toUpperCase() + inner.slice(1);
       return { label: titled, placeholder: `Enter ${inner.toLowerCase()}…` };
     }
+  }
+
+  const year = /20\s*$/.test(left) && /^\[\s*_+\s*\]$/.test(raw);
+  const monthDay = /^\s*,?\s*20\[/.test(right);
+  if (year || monthDay) {
+    const fiscal = /fiscal year ended\s*(?:\[[^\]]+\],?\s*20)?\s*$/i.test(left);
+    const period = fiscal ? "Fiscal" : /balance sheet date/i.test(right.slice(0, 60)) ? "Balance sheet" : "Reporting";
+    return year
+      ? { label: period + " year (last two digits)", placeholder: "e.g. 25" }
+      : { label: fiscal ? "Fiscal year-end date" : period + " date", placeholder: "e.g. December 31" };
+  }
+  if (/^\s*[-–]?months?\b/.test(right)) {
+    return { label: "Period length (months)", placeholder: "e.g. 6" };
   }
 
   // 2. Semantic rules for standard financing / corporate agreement blanks
@@ -464,18 +468,7 @@ function describeBlank(
     return { label: `Number of days #${index + 1}`, placeholder: "e.g. 30" };
   }
 
-  // 3. Clean fallback: concise phrase without broken brackets or trailing articles
-  const shortAfter = cleanFragment(afterFull.slice(0, 42));
-  const shortBefore = cleanFragment(beforeFull.slice(-28));
-  const phrase = shortAfter
-    ? `${isDollar ? "$" : ""}[blank] ${shortAfter}`
-    : shortBefore
-      ? `${shortBefore} ${isDollar ? "$" : ""}[blank]`
-      : `Missing term #${index + 1}`;
-  return {
-    label: phrase.charAt(0).toUpperCase() + phrase.slice(1),
-    placeholder: "Enter value…",
-  };
+  return { label: "Missing term", placeholder: "Enter value…" };
 }
 
 export function extractUnfilledBlanks(clauseText: string): BlankField[] {
@@ -489,19 +482,15 @@ export function extractUnfilledBlanks(clauseText: string): BlankField[] {
     const beforeFull = clauseText.slice(0, m.index);
     const afterFull = clauseText.slice(m.index + raw.length);
     const { label, placeholder } = describeBlank(raw, beforeFull, afterFull, idx);
-    const ctxLeft = beforeFull.slice(-30).replace(/\s+/g, " ").trimStart();
-    const ctxRight = afterFull.slice(0, 36).replace(/\s+/g, " ").trimEnd();
-    const context = `${ctxLeft}${raw}${ctxRight}`.trim();
-    blanks.push({
-      id: `blank-${idx++}`,
-      raw,
-      label,
-      placeholder,
-      context,
-    });
+    blanks.push({ id: `blank-${idx++}`, raw, label, placeholder, start: m.index });
   }
   return blanks;
 }
+
+export type Term = { start: number; expected: string; value: string };
+export type ApplyInstruction = (
+  instruction: string, assumptions?: Record<string, string>, terms?: Term[],
+) => Promise<boolean>;
 
 export function InlineCustomInfo({
   sectionLabel,
@@ -585,7 +574,6 @@ export function InlineCustomInfo({
                 <label
                   className="inline-blank-label"
                   htmlFor={`${uid}-${b.id}`}
-                  title={b.context}
                 >
                   <span>
                     {blanks.length > 1 ? `${i + 1}. ` : ""}
