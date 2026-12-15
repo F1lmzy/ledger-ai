@@ -131,6 +131,8 @@ def build_solstice_inputs(*, include_unsupported: bool = False):
     convs = []
     for c in ws["convertibles"]:
         ev = [EvidenceRef(filename=c["source"][0], locator=c["source"][1], quote=str(c["principal"]), value=str(c["principal"]))]
+        cap = str(c["valuation_cap"])
+        cap_ev = [EvidenceRef(filename=c["source"][0], locator=c["source"][1], quote=cap, value=cap)]
         convs.append(
             ConvertibleInstrument(
                 instrument_id=c["instrument_id"],
@@ -138,7 +140,7 @@ def build_solstice_inputs(*, include_unsupported: bool = False):
                 instrument_family=c["instrument_family"],
                 security_class=c["security_class"],
                 principal=PricingScalar(key=f"safe:{c['holder']}", value=c["principal"], unit="currency", currency=cur, as_of=cap_date, authority="evidence", state="verified", evidence=ev),
-                valuation_cap=PricingScalar(key=f"cap:{c['holder']}", value=c["valuation_cap"], unit="currency", currency=cur, as_of=cap_date, authority="evidence", state="verified", evidence=ev),
+                valuation_cap=PricingScalar(key=f"cap:{c['holder']}", value=c["valuation_cap"], unit="currency", currency=cur, as_of=cap_date, authority="evidence", state="verified", evidence=cap_ev),
                 price_basis=c["price_basis"], approvals_complete=c["approvals_complete"],
                 share_definition_complete=c["share_definition_complete"], evidence=ev,
             )

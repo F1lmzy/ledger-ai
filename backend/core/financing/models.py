@@ -63,6 +63,8 @@ class HolderIdentity(BaseModel):
 
     @property
     def is_resolved(self) -> bool:
+        if not self.canonical_name.strip():
+            return False
         if self.match_state == "exact":
             return True
         return self.match_state == "resolved_decision" and self.decision_id is not None

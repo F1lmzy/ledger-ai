@@ -68,16 +68,52 @@ def detect_position_conflicts(
     return out
 
 
+def _validate_sources(inputs, add):
+    required = [
+        (inputs.common_outstanding, "shares"), (inputs.options_outstanding, "shares"),
+        (inputs.plan_reserve, "shares"), (inputs.post_money_valuation, "currency"),
+        (inputs.target_pool_percent, "percent"),
+    ]
+    required.extend((c.committed_amount, "currency") for c in inputs.committed_cash)
+    for c in inputs.convertibles:
+        required.append((c.principal, "currency"))
+        if c.valuation_cap:
+            required.append((c.valuation_cap, "currency"))
+
+    for s, unit in required:
+        if not s.is_resolved:
+            continue
+        if s.unit != unit or (unit == "currency" and not s.currency):
+            add("INVALID_UNIT", "deal", s.key, f"Require {unit} with applicable currency.", [s.key], True)
+        if s.state == "explicit_assumption" or s.authority == "assumption":
+            add("ASSUMPTION_ONLY", "deal", s.key, "Confirm assumption with evidence.", [s.key])
+        elif not any(e.filename and e.locator and e.quote for e in s.evidence):
+            add("MISSING_SOURCE", "deal", s.key, "Identify source and exact location.", [s.key])
+        if s.state == "selected_evidence" and not s.decision_id:
+            add("MISSING_DECISION", "deal", s.key, "Identify the selecting decision.", [s.key])
+
+    identifiers = {
+        "facts": [s.key for s in inputs.all_scalars()],
+        "instruments": [c.instrument_id for c in inputs.convertibles],
+        "commitments": [c.commitment_id for c in inputs.committed_cash],
+    }
+    for name, keys in identifiers.items():
+        if len(set(keys)) != len(keys) or any(not k.strip() for k in keys):
+            add("INVALID_IDENTIFIER", "deal", name, f"Require unique nonempty {name}.", keys, True)
+
+
 def evaluate_eligibility(inputs: FinancingInputs) -> EligibilityReport:
     """Validate supported instrument family, approvals, definitions and conflicts."""
     blockers: list[EligibilityBlocker] = []
-    preserved = {s.key: s for s in inputs.all_scalars() if s.is_resolved}
+    preserved = {s.key: s for s in inputs.all_scalars() if s.is_resolved and s.state != "explicit_assumption" and s.authority != "assumption"}
 
     def add(code, scope, target, message, keys=(), scenario=False):
         blockers.append(EligibilityBlocker(
             code=code, scope=scope, target=target, message=message,
             fact_keys=list(keys), blocks_scenario=scenario,
         ))
+
+    _validate_sources(inputs, add)
 
     def check_ccy(sc: PricingScalar, scope, target):
         if sc.currency and sc.currency != inputs.currency:
@@ -99,6 +135,8 @@ def evaluate_eligibility(inputs: FinancingInputs) -> EligibilityReport:
         add("MISSING_COMMITTED_CASH", "cash", "committed_cash", "At least one committed cash purchaser is required.", (), True)
 
     for c in inputs.committed_cash:
+        if not c.security_class or c.security_class != inputs.security_class:
+            add("CASH_CLASS_MISMATCH", "cash", c.commitment_id, "Confirm cash share class.")
         if not c.holder.is_resolved:
             add("AMBIGUOUS_ENTITY_MATCH", "holder", c.holder.raw_name or c.holder.canonical_name,
                 f"Ambiguous entity match for {c.holder.canonical_name}: {c.holder.candidate_names}.", [c.committed_amount.key])
@@ -127,7 +165,7 @@ def evaluate_eligibility(inputs: FinancingInputs) -> EligibilityReport:
             codes.append(code)
             add(code, "instrument", conv.instrument_id,
                 conv.principal.unresolved_reason or f"Principal for {conv.holder.canonical_name} is {conv.principal.state}.",
-                [conv.principal.key], conv.principal.value is None)
+                [conv.principal.key], True)
         else:
             check_ccy(conv.principal, "instrument", conv.instrument_id)
         if supported and (conv.valuation_cap is None or not conv.valuation_cap.is_resolved or conv.valuation_cap.value <= 0):
@@ -139,7 +177,7 @@ def evaluate_eligibility(inputs: FinancingInputs) -> EligibilityReport:
         if supported and conv.price_basis != SUPPORTED_PRICE_BASIS:
             codes.append("UNSPECIFIED_PRICE_BASIS")
             add("UNSPECIFIED_PRICE_BASIS", "instrument", conv.instrument_id, f"Price basis must be {SUPPORTED_PRICE_BASIS}.", [conv.principal.key])
-        if not conv.approvals_complete:
+        if not conv.approvals_complete or conv.approval_missing:
             codes.append("MISSING_APPROVALS")
             missing = ", ".join(conv.approval_missing) or "board/charter/holder consent"
             add("MISSING_APPROVALS", "instrument", conv.instrument_id, f"Missing approvals for {conv.holder.canonical_name}: {missing}.", [conv.principal.key])
