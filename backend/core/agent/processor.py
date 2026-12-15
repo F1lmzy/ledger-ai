@@ -62,6 +62,17 @@ def propose(plan, row, args):
         q = t.ProposeClauseRedlineInput.model_validate_json(args)
     except ValueError:
         return "INVALID"
+    if q.anchor_id == plan.target.clauses[row["paragraph"] - 1].anchor.id:
+        clause = plan.target.clauses[row["paragraph"] - 1]
+        positions = list(locate(clause.accepted_text, q))
+        if len(positions) == 1 and q.expected_substring != row["original"]:
+            from .arbitrate import impacts
+
+            start = positions[0]
+            warning = impacts(plan.target, clause, start, start + len(q.expected_substring))
+            if warning:
+                row["cascade"] = warning.model_dump(mode="json")
+                return "CASCADE_WARNING"
     error = validate(plan, row, q)
     if not error:
         candidate = row.copy()

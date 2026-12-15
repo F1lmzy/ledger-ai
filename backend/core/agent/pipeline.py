@@ -163,6 +163,9 @@ class Pipeline(DraftingAgent):
                 )
 
     async def compile(self, plan):
+        from .arbitrate import reconcile
+
+        reconcile(plan)
         before = await self.commit.read_head()
         intents = [(q, m) for q, m, _ in plan.pending]
         failures = {}

@@ -128,3 +128,34 @@ def test_one_citation_repair(matter, repair):
     if not repair:
         assert plan.rejected[-1]["anchor"] == plan.rows[0]["anchor"]
         assert plan.rows[0]["disposition"] == "OPEN_ITEM"
+
+
+@pytest.mark.parametrize("other,token,count", [("50", "[cash]", 1),
+                                             ("51", "[cash]", 0), ("50", "[ca", 0)])
+def test_reconcile_all_or_neither(matter, other, token, count):
+    from backend.core.agent.arbitrate import reconcile
+
+    plan, _ = replay(matter, "Ash shall pay $[cash].", "Ash investment: $50.",
+                     lambda a, s: [replacement(a, s)])
+    q, message, row = plan.pending[-1]
+    second = q.model_copy(update=dict(replacement_text=other, expected_substring=token))
+    plan.pending.append((second, message, row.copy()))
+    reconcile(plan)
+    assert len([r for _, _, r in plan.pending if r]) == count
+    if not count:
+        assert plan.rejected[-1]["code"] == "OVERLAP"
+
+
+def test_structural_impact():
+    from types import SimpleNamespace
+    from backend.core.agent.arbitrate import impacts
+    from backend.core.word.anchors import anchors
+    from backend.core.word.package import DOC, parse, unpack
+    from backend.core.word.tests.test_word import doc, para
+
+    data = doc(para('Section 2. “Option” means a right.') + para("Option under Section 2."))
+    clauses = [SimpleNamespace(anchor=a, accepted_text=t)
+               for a, _, t in anchors(parse(unpack(data)[DOC]), uuid4())]
+    warning = impacts(SimpleNamespace(clauses=clauses), clauses[0], 0, 35)
+    assert warning.orphaned_terms == ["Option"]
+    assert warning.broken_section_refs == ["Section 2"]
