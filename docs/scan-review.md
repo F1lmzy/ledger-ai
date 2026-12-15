@@ -23,7 +23,8 @@ This is not a full drafting run or an Office application test.
 | Synthetic routing and scoring | local injected DocLang, 4A ratios | 4 | 4/4 routes; 4/4 exact fields; 0 missed; 4/4 regions at IoU ≥0.8 |
 | Durable dispatch | simulated private Granite revision 1 | 2 of 4 | scan and borderless table only; malformed table uses native glyphs |
 | Offline repeat | bundled replay | 4 | missing scan unresolved, no network |
-| Real unseen scan | Granite Docling v2 2B, no authorized deployment/revision | 0 | **BLOCKED**; no model accuracy or billing claim |
+| Real unseen scan (cold) | RunPod Serverless vLLM (`runpod/worker-v1-vllm:v2.33.0`, `ibm-granite/granite-docling-v2-2b`) | 2 of 4 | timed out at 55s per call (106.21s cold start on single-page probe); 2 reservations retained, unresolved warnings emitted |
+| Real unseen scan (warm) | RunPod Serverless vLLM (`runpod/worker-v1-vllm:v2.33.0`, `ibm-granite/granite-docling-v2-2b`) | 2 of 4 | 11.48s total; 295 and 294 tokens metered; 4/4 routes; borderless table parsed; rotated scan merged 4 fields into 1 full-page box (0/4 crops at IoU ≥0.8, 0/4 exact localized fields, 3/4 text substrings present, 1 of 2 similar amounts misread); live crop confirm and PNG fetch passed |
 
 Gold is public development data. The scoring test also swaps amounts, removes
 a name and displaces a date. It reports zero correct and two missed regions.
@@ -38,7 +39,11 @@ Do not log raw inputs, transcripts, quotes, corrections, keys or provider errors
    DURABLE_OCR_PRIVATE_MICROS_PER_TOKEN (positive integer upper bound including
    overhead). Private uses inference.internal. Remote uses the analogous
    DURABLE_OCR_REMOTE_* settings plus DURABLE_OCR_REMOTE_HOST (trusted DNS
-   hostname only). Pin the served revision at the operator-controlled endpoint.
+   hostname only) and optional DURABLE_OCR_REMOTE_PATH (validated path prefix
+   such as `/v2/<endpoint-id>/openai` for RunPod Serverless). Pin the served
+   revision at the operator-controlled endpoint. Keep scale-to-zero endpoints
+   warm or expect cold starts above the 55s HTTP / 60s call ceiling to surface
+   as unavailable warnings.
    Use TLS, /v1/chat/completions, ibm-granite/granite-docling-v2-2b,
    a hard 32768-token total context ceiling and usage.total_tokens.
    Enforce spending limits at the provider too.
