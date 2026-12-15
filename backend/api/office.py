@@ -90,7 +90,7 @@ def office_routes(app, store):
             raise HTTPException(422, "Unsupported conversion")
         if not svc.conversion:
             raise HTTPException(503, "Conversion engine unavailable")
-        key = f"export:{v.id}:{fmt}"
+        key = f"review-export:{v.id}:{fmt}"
         previous = next((x for x in db.versions.values() if x.op_batch_id == key), None)
         if previous:
             return a.ExportDocumentResponse(
@@ -118,7 +118,7 @@ def office_routes(app, store):
             or report.output_blob_sha256 != sha256(data).hexdigest()
         ):
             raise HTTPException(502, "Invalid conversion report")
-        name = doc.filename.rsplit(".", 1)[0] + "." + fmt
+        name = f"review-draft-{v.id}.{fmt}"
         mime = (
             "application/pdf"
             if fmt == "pdf"

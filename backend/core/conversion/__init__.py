@@ -232,7 +232,9 @@ class ConversionEngine:
                 data, _ = ExcelEngine().pre_ingest_recalc(data)
             else:
                 data = accepted_copy(data)
-            output = run_office(data, extension)
+            from .distribution import review_pdf
+
+            output = review_pdf(run_office(data, extension))
             with pdfium.PdfDocument(output) as pdf:
                 count = len(pdf)
                 if not count:
