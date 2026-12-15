@@ -38,7 +38,19 @@ def project(root, accept, author=None, prior=()):
             visit(c) for c in node if c.tag not in (W + "p", W + "pPr", W + "rPr")
         )
 
-    return "\n".join(visit(p) for p in root.iter(W + "p"))
+    # Row insertions live under trPr, not around the paragraphs. Rejecting
+    # one removes its separators too, including those in nested tables.
+    hidden = set()
+    if not accept:
+        for row in root.iter(W + "tr"):
+            mark = row.find(W + "trPr/" + W + "ins")
+            if mark is None:
+                continue
+            if author is None or (
+                mark.get(W + "author") == author and mark.get(W + "id") not in prior
+            ):
+                hidden.update(row.iter(W + "p"))
+    return "\n".join(visit(p) for p in root.iter(W + "p") if p not in hidden)
 
 
 def accept_all(data):

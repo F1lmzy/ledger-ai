@@ -5,7 +5,7 @@ from collections import defaultdict
 from decimal import Decimal
 
 from .candidate import Candidate
-from .structure import annotate, bracket_ends, schedule_roles, structure
+from .structure import annotate, bracket_ends, structure
 from .subscription import binding_for
 from backend.core.word.batch import EmptyCell
 from packages.contracts import tools as t
@@ -277,28 +277,22 @@ class Plan:
 
     def schedule(self, i, layout):
         cell = layout[i]["cell"]
-        if cell["column"] != 0 or not cell.get("ordinary"):
+        key = cell.get("lead_key")
+        if not key:
             return
-        group = self.target.clauses[i : i + 6]
-        cells = [r["cell"] for r in layout[i : i + 6]]
-        if any(not c or not c.get("ordinary") or c["column"] != j for j, c in enumerate(cells)):
-            return
-        labels = [c["header"] for c in cells]
-        if not (roles := schedule_roles(labels)):
-            return
-        self.notes[i - 6].append(
-            (
+        if key == "lead":
+            self.notes[cell["header_index"]].append((
                 "Exhibit A",
-                "Confirm legal names, addresses and signing holders. Add separate SAFE rows and allocate shares only after resolving the conversion schedule.",
+                "Confirm legal names, addresses and signing holders. Add separate SAFE rows "
+                "and allocate shares only after resolving the conversion schedule.",
                 ["lead", "lead_cash", "additional_limit"],
-            )
-        )
-        for n, p in enumerate(group):
-            key = roles.get(n)
-            row = self.row(i + n, p, "", 0, "OPEN_ITEM", key or labels[n])
-            if key and (result := self.get(key)):
-                q = EmptyCell(p.anchor.id, *result, "lead investor" if key == "lead" else "lead investment")
-                self.queue(q, row, self.agent.verify(q))
+            ))
+        clause = self.target.clauses[i]
+        row = self.row(i, clause, "", 0, "OPEN_ITEM", key)
+        if result := self.get(key):
+            context = "lead investor" if key == "lead" else "lead investment"
+            q = EmptyCell(clause.anchor.id, *result, context)
+            self.queue(q, row, self.agent.verify(q))
 
     def resolve(self, text, m):
         key = key_for(text, m)
