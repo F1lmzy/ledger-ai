@@ -3,6 +3,7 @@ x-engine: &engine
     context: .
     dockerfile: backend/Dockerfile
   environment:
+    LEDGER_ENV: local
     DATABASE_URL: postgresql://ledger:ledger@postgres/ledger
     TEMPORAL_ADDRESS: temporal:7233
     BLOB_ROOT: /data/blobs
@@ -37,11 +38,11 @@ services:
       retries: 30
   migrate:
     image: pgvector/pgvector:pg16
-    volumes: ["./migrations:/sql:ro"]
+    volumes: ["./migrations:/sql:ro", "./infra/local.sql:/seed.sql:ro"]
     environment: {PGPASSWORD: ledger}
     depends_on:
       postgres: {condition: service_healthy}
-    command: ["sh","-ec",'for f in /sql/*.sql; do psql -v ON_ERROR_STOP=1 -h postgres -U ledger -f "$$f"; done']
+    command: ["sh","-ec",'for f in /sql/*.sql /seed.sql; do psql -v ON_ERROR_STOP=1 -h postgres -U ledger -f "$$f"; done']
   temporal:
     image: temporalio/temporal:1.10.2
     user: "0:0"

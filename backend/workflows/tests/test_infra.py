@@ -24,6 +24,7 @@ from packages.contracts.sql import sha256_text
 
 @pytest.mark.asyncio
 async def test_blobs(tmp_path, monkeypatch):
+    monkeypatch.setenv('LEDGER_ENV', 'local')
     from backend.workflows import server
 
     store = LocalBlobStore(tmp_path, secret="test")

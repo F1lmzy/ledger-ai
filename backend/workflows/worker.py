@@ -9,7 +9,7 @@ from temporalio.exceptions import ActivityError
 from temporalio.worker import Worker
 
 with workflow.unsafe.imports_passed_through():
-    from backend.workflows.runner import QUEUE, step
+    from backend.workflows.runner import QUEUE, step, connect
 
 
 @activity.defn
@@ -22,6 +22,9 @@ async def section(run_id: str, index: int) -> bool:
     pulse = asyncio.create_task(heartbeat())
     try:
         return await step(run_id, index)
+    except Exception:
+        # Temporal records exception messages and stacks. Do not serialize provider or document errors.
+        raise RuntimeError("Checkpoint interrupted; inspect run status") from None
     finally:
         pulse.cancel()
 
@@ -49,11 +52,31 @@ class DraftingWorkflow:
             raise
 
 
+async def pulse():
+    while True:
+        try:
+            async with connect() as conn:
+                await conn.execute("""INSERT INTO worker_pulse(service) VALUES ('temporal')
+                    ON CONFLICT(service) DO UPDATE SET last_seen=now()""")
+        except Exception:
+            pass
+        await asyncio.sleep(10)
+
+
 async def main():
+    from backend.access import validate_environment
+
+    validate_environment()
+    from backend.app import app  # noqa: F401 - initialize services before accepting work
     client = await Client.connect(os.getenv("TEMPORAL_ADDRESS", "localhost:7233"))
-    await Worker(
-        client, task_queue=QUEUE, workflows=[DraftingWorkflow], activities=[section]
-    ).run()
+    worker = Worker(
+        client,
+        task_queue=QUEUE,
+        workflows=[DraftingWorkflow],
+        activities=[section],
+        max_concurrent_activities=2,
+    )
+    await asyncio.gather(worker.run(), pulse())
 
 
 if __name__ == "__main__":

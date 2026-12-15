@@ -305,6 +305,10 @@ def make_agent_factory(excel_engine: ExcelEngine):
 
 def create_integrated_app():
     durable = os.getenv("USE_DURABLE_WORKFLOWS") == "1"
+    if os.getenv("LEDGER_ENV") or durable:
+        from backend.access import validate_environment
+
+        validate_environment()
     if durable and (
         not os.getenv("DATABASE_URL") or os.getenv("EVAL_MODE", "offline") != "offline"
     ):

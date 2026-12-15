@@ -13,6 +13,9 @@ from backend.core.storage import EditConflict, LocalBlobStore, blob_store
 from backend.core.storage.blobs import digest, staging
 
 from .runner import connect, load, connections, step
+from backend.access import validate_environment
+
+validate_environment()
 
 app = load(os.environ["API_APP"]) if os.getenv("API_APP") else FastAPI()
 store = blob_store()
@@ -23,10 +26,15 @@ async def conflict(request, error):
     return JSONResponse({"detail": str(error)}, status_code=409)
 
 
+@app.get("/_live")
+async def live():
+    return {"ok": True}
+
+
 @app.get("/_health")
 async def health():
     async with connect() as db:
-        await db.execute("SELECT 1 FROM run_snapshots LIMIT 1")
+        await db.execute("SELECT grant_id FROM run_snapshots LIMIT 1")
         await db.execute("SELECT summary FROM version_indexes LIMIT 1")
     if isinstance(store, LocalBlobStore):
         store.root.mkdir(parents=True, exist_ok=True)
