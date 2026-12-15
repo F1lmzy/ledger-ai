@@ -1,5 +1,8 @@
 # Ledger evaluation runner
 
+For legal drafting decisions, use the [independent offline benchmark](drafting/README.md).
+Its scores and exit codes are separate from the 30 engineering cases.
+
 Use `make eval-docker` for the 30 original cases and `make eval-reliability` for the separate PostgreSQL, worker, multi-session and native editor scenarios. These use different environments. The latter deliberately stops services in the `ledger-recovery` Compose project. Refer to [setup and limitations](../docs/phase-2.md).
 
 From the merged repository root, use Agent 1's Makefile:
