@@ -335,7 +335,10 @@ def create_app(services=None, *, state=None):
             linked = [i.id for i in ledger.issues if i.anchor_id == clause.anchor.id]
             ids = list(dict.fromkeys([*clause.linked_issue_ids, *linked]))
             clauses.append(clause.model_copy(update={"linked_issue_ids": ids}))
+        from .review import approved_fills
+
         return a.DocumentReviewResponse(
+            approved_fill_anchors=approved_fills(db, version),
             document=item.document,
             version=version,
             clauses=clauses,

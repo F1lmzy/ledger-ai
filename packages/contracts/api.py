@@ -178,6 +178,8 @@ class DocumentReviewResponse(ContractModel):
     document: DocumentRecord
     version: DocumentVersion
     clauses: list[ClauseReviewItem] = Field(default_factory=list)
+    approved_fill_anchors: list[UUID] = Field(default_factory=list)
+    edit_dependencies: str | None = None
     download_url: str | None = None
 
 

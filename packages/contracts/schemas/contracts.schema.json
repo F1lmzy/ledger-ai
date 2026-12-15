@@ -1331,6 +1331,14 @@
         }
       },
       "properties": {
+        "approved_fill_anchors": {
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "title": "Approved Fill Anchors",
+          "type": "array"
+        },
         "clauses": {
           "items": {
             "$ref": "#/$defs/ClauseReviewItem"
@@ -1352,6 +1360,18 @@
           ],
           "default": null,
           "title": "Download Url"
+        },
+        "edit_dependencies": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Edit Dependencies"
         },
         "version": {
           "$ref": "#/$defs/DocumentVersion"

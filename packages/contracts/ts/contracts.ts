@@ -396,6 +396,8 @@ export interface DocumentReviewResponse {
   document: DocumentRecord;
   version: DocumentVersion;
   clauses: ClauseReviewItem[];
+  approved_fill_anchors?: string[];
+  edit_dependencies?: string | null;
   download_url?: string | null;
 }
 

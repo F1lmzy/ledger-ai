@@ -11,6 +11,42 @@ from pydantic import BaseModel, ConfigDict, Field
 from backend import access
 from backend.core.selection import compile_selection, group
 
+from .state import now, require
+
+
+class FillReview(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    anchor: UUID
+    approved: bool
+
+
+def approved_fills(db, version):
+    approved = set(version.metadata_json.get("prior_fill_reviews", []))
+    for event in db.reviews:
+        if event.get("fill_version") != str(version.id):
+            continue
+        anchor = event["anchor"]
+        if event["approved"]:
+            approved.add(anchor)
+        else:
+            approved.discard(anchor)
+    return sorted(approved)
+
+
+def has_fill(clause, version):
+    links = version.metadata_json.get("review_links", {}).get(str(clause.anchor.id), {})
+    if links.get("fill"):
+        return True
+    for edit in version.metadata_json.get("edits", []):
+        anchor = edit.get("result_anchor") or edit.get("anchor")
+        if anchor == str(clause.anchor.id) and edit.get("citations"):
+            return True
+    return clause.has_agent_revisions and any(
+        c.get("author") == "ledger-ai"
+        and not c.get("text", "").startswith(("Agent Assumption", "Agent Open Item"))
+        for c in clause.comments
+    )
+
 
 def card(item, versions):
     row = item.model_dump(exclude={"prior_operation_provenance", "citations"})
@@ -118,6 +154,27 @@ async def publish(db, ps, revision):
 
 
 def review_routes(app, load, durable, store):
+    @app.post("/api/documents/{did}/versions/{vid}/fill-review")
+    async def review_fill(did: UUID, vid: UUID, body: FillReview):
+        """Acknowledge the displayed fills, never accept Word revisions or release a draft."""
+        db = await store.workspace(did=did, extra=[vid])
+        doc = require(db.docs, did)
+        async with db.locks[doc.matter_id]:
+            if doc.role != "target_docx" or db.docs[did].head_version_id != vid:
+                raise HTTPException(409, "Review the current Word draft before approving.")
+            version = db.versions[vid]
+            clause = require({c.anchor.id: c for c in db.index[vid].clauses}, body.anchor)
+            if not has_fill(clause, version):
+                raise HTTPException(422, "This clause has no source fill.")
+            if (str(body.anchor) in approved_fills(db, version)) != body.approved:
+                db.reviews.append(dict(
+                    document_id=str(did), fill_version=str(vid), anchor=str(body.anchor),
+                    principal=str(access.actor().principal) if durable else "offline",
+                    approved=body.approved, at=now().isoformat(),
+                ))
+                await db.flush()
+            return dict(approved_fill_anchors=approved_fills(db, version))
+
     @app.get("/api/matters/{mid}/evidence/{key}")
     async def evidence(mid: UUID, key: UUID):
         from backend.core.word.links import token
