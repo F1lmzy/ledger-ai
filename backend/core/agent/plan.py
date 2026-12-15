@@ -195,7 +195,15 @@ class Plan:
             is_assumption=key == "assumption",
         )
         row = self.row(i, c, m[0], m.start(), "OPEN_ITEM", key)
-        self.queue(q, row, self.agent.verify(q))
+        if key == "subscription_units":
+            from .subscription import allocation
+
+            if allocation(self.agent, text, m) != (value, refs):
+                raise ValueError("Allocation changed")
+            row["calculation"] = "Subscriber investment / unit price (exact units)"
+            self.queue(q, row, self.agent.verify_sources(q))
+        else:
+            self.queue(q, row, self.agent.verify(q))
 
     def queue(self, q, row, failure, origin="rule"):
         if failure:
@@ -213,6 +221,9 @@ class Plan:
             candidate.attach(row)
             q = candidate.proposal
         message = self.agent.comment(q)
+        if "calculation" in row:
+            message = row["calculation"] + "\n" + message
+            row["candidate"]["dependencies"] = sorted({str(r.span_id) for r in q.citations})
         if label := LABELS.get(row["fact"]):
             message = label + "\n" + message
         self.pending.append((q, message, row))

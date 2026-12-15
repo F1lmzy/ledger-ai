@@ -249,6 +249,11 @@ class DraftingAgent:
                     if allowed is not None and str(allowed) == q.replacement_text
                     else reject("MISSING_CITATION")
                 )
+        if failure := self.verify_sources(q):
+            return failure
+        return self.verify_claim(q)
+
+    def verify_sources(self, q):
         if not q.citations or not self.gate:
             return reject("MISSING_CITATION")
         conflicts = self.blocked_evidence()
@@ -263,6 +268,8 @@ class DraftingAgent:
             result = self.gate.verify_citation(ref, span)
             if not result.allowed:
                 return result
+
+    def verify_claim(self, q):
         from backend.core.evidence.claims import supports
         formulas = [r for r in q.citations if r.citation_kind == "CALCULATED_LINEAGE"]
         pairs = [(r.verbatim_quote, self.research.spans[r.span_id].text) for r in formulas or q.citations]
@@ -270,6 +277,7 @@ class DraftingAgent:
             return reject("QUOTE_MISMATCH")
         if isinstance(q, t.ProposeClauseRedlineInput):
             from backend.core.word.engine import locate
+            c = self.scope[q.anchor_id]
             offsets = list(locate(c.accepted_text, q))
             if len(offsets) != 1:
                 return reject("SUBSTRING_NOT_FOUND")

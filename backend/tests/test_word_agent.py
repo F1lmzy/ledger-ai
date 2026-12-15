@@ -208,3 +208,17 @@ def test_offline_binding_has_retrievable_source(matter):
     assert q.replacement_text == "75"
     assert row["fact"] == "subscription_cash"
     assert agent.citation(q.citations[0])["url"].endswith(str(span.id))
+
+
+@pytest.mark.parametrize("price,expected", [("2.50", "40"), ("3", None), ("0", None)])
+def test_exact_allocation(price, expected):
+    from types import SimpleNamespace
+    from backend.core.agent.subscription import allocation
+    from backend.core.agent.plan import SLOT
+
+    text = "Issue [count] units to the subscriber."
+    source = f"Subscriber: Elm.\nElm investment: $100.\nUnit price: ${price}."
+    span = SimpleNamespace(id=uuid4(), text=source)
+    agent = SimpleNamespace(research=SimpleNamespace(spans={span.id: span}))
+    result = allocation(agent, text, SLOT.search(text))
+    assert (result and result[0]) == expected

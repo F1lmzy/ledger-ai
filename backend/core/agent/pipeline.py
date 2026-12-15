@@ -183,7 +183,7 @@ class Pipeline(DraftingAgent):
                 fact = plan.facts.get(row["fact"])
                 row["disposition"] = (
                     "CALCULATED"
-                    if fact and fact.status == "calculated"
+                    if "calculation" in row or (fact and fact.status == "calculated")
                     else "FILLED_FROM_SOURCE"
                 )
                 if getattr(q, "is_assumption", False):
