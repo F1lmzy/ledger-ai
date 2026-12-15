@@ -58,7 +58,12 @@ def align(before, after, ranges, readings):
         slots.append(slot)
         cursor = end
     pattern.append(re.escape(before[cursor:]))
-    match = re.fullmatch("".join(pattern), after.accepted, re.S)
+    expression = "".join(pattern)
+    match = re.fullmatch(expression, after.accepted, re.S)
+    # Delimiters can recur in inserted text. Do not guess between possible splits.
+    last = match
+    if match and len(slots) > 1:
+        last = re.fullmatch(expression.replace("(.*?)", "(.*)"), after.accepted, re.S)
 
     for group, slot in enumerate(slots, 1):
         if slot is None:
@@ -67,7 +72,14 @@ def align(before, after, ranges, readings):
             readings[slot] = Reading(error="context_changed")
             continue
         a, b = match.span(group)
-        notes = tuple(s for lo, hi, s in after.notes if lo <= a and hi >= b)
+        if last.span(group) != (a, b):
+            readings[slot] = Reading(error="ambiguous_range")
+            continue
+        if match[group] == slot.original:
+            notes = tuple(s for lo, hi, s in after.notes if lo <= a and hi >= b)
+        else:
+            # A broad open-item comment must not supply evidence for a nearby edit.
+            notes = tuple(s for lo, hi, s in after.notes if (lo, hi) == (a, b))
         readings[slot] = Reading(match[group], notes)
     return match is not None
 
