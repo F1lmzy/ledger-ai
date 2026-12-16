@@ -9,11 +9,18 @@ The reviewer checks both passages and decides which deadline to use.
 
 **A review draft is not a signature copy.** Approval of a change does not authorize distribution.
 
-## Language model
+## Environment Variables Needed to Run
 
-The current live setup uses **DeepSeek V4.1 Flash (1214)** through OpenCode Go (`opencode_go/deepseek-v4.1-flash`).
-Gemini Hydrogen or other leading multimodal models may interpret complex page layouts more accurately and respond faster.
-The project has no comparative benchmark results to confirm these gains.
+Minimally
+```bash
+EVAL_MODE=live
+LLM_MODEL=opencode_go/deepseek-v4.1-flash
+OPENCODE_API_KEY=oc_sk_*********
+
+OCR_BACKEND=vllm
+RUNPOD_API_KEY=rpa_******
+RUNPOD_ENDPOINT_ID=**********
+```
 
 ## Start the local application
 
@@ -31,33 +38,6 @@ Remove these credentials from the test environment before you upload files.
 3. Open [Ledger AI](http://localhost:5173) when the web server starts.
 
 Press **Ctrl+C** to stop the application. The next start uses the same data volumes.
-
-## Deployment profiles
-
-The API and worker read the same operator-controlled files at startup.
-Set these paths in the shell or demo `.env` **before** starting the stack.
-Compose mounts them read-only. Restart both services after changes.
-Do not select a configuration file from an upload or store API keys in it.
-
-| Variable | Local default | Purpose |
-| --- | --- | --- |
-| `LEDGER_RULES_PATH` | [financing.json](backend/config/financing.json) | Drafting slots, notes, evidence extraction and workbook columns |
-| `LEDGER_PROVIDERS_PATH` | [providers.toml](backend/config/providers.toml) | Non-secret model and inference endpoint defaults |
-| `STATIC_SOURCES_DIR` | [docs/static-sources](docs/static-sources/approved.json) | Optional approved PDF manifest and passive copies; use an empty directory to disable |
-
-A rules file **replaces** the default profile. For a document type without financing
-rules, start with `{"version":1,"documents":[],"slots":[],"notes":[]}`.
-The first matching document selector supplies the patterns. Each pattern captures
-the fact value in group 1. Slot rules run in order; a null key excludes a match.
-Note rules use case-insensitive `all` and `any` phrases. Refer to
-[the profile schema](backend/core/rules.py) and [the lease example](backend/tests/test_deployment_rules.py).
-Profiles do not replace signature checks, source verification or counsel-only decisions.
-
-Explicit model settings and OCR environment overrides take precedence over provider defaults.
-For private OCR, use `DURABLE_OCR_PRIVATE_HOST` and `DURABLE_OCR_PRIVATE_PATH`;
-use `DURABLE_OCR_PRIVATE_CROSSCHECK_HOST` and `DURABLE_OCR_PRIVATE_CROSSCHECK_PATH`
-for a separate private cross-check endpoint. Remote host overrides do not apply in private mode.
-Use only trusted endpoints: they receive document data and provider credentials.
 
 ## Review an agreement
 
@@ -106,10 +86,23 @@ Run [`make eval-docker`](evals/README.md) with the supplied data room. [Saved of
 - **What I cut:** The agent does not resolve conflicting terms. A lawyer must decide which term applies.
 - **My feature:** The Deal Integrity Ledger compares sources before drafting. It flags conflicts that a single document cannot reveal.
 - **Example:** The draft allows 90 days for additional closings. The term sheet allows 120. The ledger shows both sources.
-- **Model:** I chose DeepSeek V4.1 Flash because I already had an API key for it. The model proposes edits. Code checks each quotation.
+- **Model:** I chose DeepSeek V4.1 Flash because I already had an API key for it. The model proposes edits. Code checks each quotation. Maybe using a model with better vision can make us replace the OCR system entirely streamlining the system further, I have not tested this hypothesis.
 
 ## Known failures and next steps
 
 - **Scan checks:** DeepSeek reads cropped PNG images to check OCR results. The system flags mismatches for review. Both readings can contain the same error.
 - The agent can quote a clause correctly but misinterpret it. Next, ask independent lawyers to assess drafts of unfamiliar agreements.
 - PDF-to-Word conversion can change the layout. Next, compare rendered pages and flag differences in tables and numbering.
+
+## Deployment profiles
+
+The API and worker read the same operator-controlled files at startup.
+Set these paths in the shell or demo `.env` **before** starting the stack.
+Compose mounts them read-only. Restart both services after changes.
+Do not select a configuration file from an upload or store API keys in it.
+
+| Variable | Local default | Purpose |
+| --- | --- | --- |
+| `LEDGER_RULES_PATH` | [financing.json](backend/config/financing.json) | Drafting slots, notes, evidence extraction and workbook columns |
+| `LEDGER_PROVIDERS_PATH` | [providers.toml](backend/config/providers.toml) | Non-secret model and inference endpoint defaults |
+| `STATIC_SOURCES_DIR` | [docs/static-sources](docs/static-sources/approved.json) | Optional approved PDF manifest and passive copies; use an empty directory to disable |
