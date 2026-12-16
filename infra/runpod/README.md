@@ -27,7 +27,7 @@ OCR_MODEL_ID=ibm-granite/granite-docling-v2-2b
 ```
 
 Restart `make demo`. The launcher can enable remote OCR for the local organization when both credentials exist.
-Use a fictional scan first. Compare the extracted text with the image in [scan review](../../docs/scan-review.md).
+Use a fictional scan first. Compare the extracted text with the page image.
 
 ## Run a separate live evaluation
 

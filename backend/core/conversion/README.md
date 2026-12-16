@@ -61,5 +61,5 @@ python -m pytest -q backend/core/excel backend/core/conversion -rs
 Install LibreOffice Calc, Writer, and the system Python UNO bridge. Check the test report for skipped tests.
 `UNO_PYTHON` defaults to `/usr/bin/python3`. Use the same fonts as the [worker image](../../Dockerfile) for repeatable page breaks.
 
-Run office jobs in [isolated processes](../../../docs/processor.md). Allow only one PDFium operation at a time in each process.
+Run office jobs in isolated processes. Allow only one PDFium operation at a time in each process.
 The optional `use_pdf2docx=True` path requires `pdf2docx`. Check the PyMuPDF license before deployment.

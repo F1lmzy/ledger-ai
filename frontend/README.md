@@ -44,4 +44,3 @@ Use `REAL_API=1 npm test` only with a disposable local API. The tests can create
 Use HTTPS or localhost for Web Crypto. Serve the interface and `/api` from the same origin.
 Permit browser `PUT` and `GET` requests from that origin for direct file transfers.
 Use only a trusted document server. The browser runs its editor script.
-Refer to the [editor guide](../docs/editor-pilot.md) before you enable native editing.

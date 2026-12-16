@@ -18,11 +18,11 @@ It does not deploy the Worker or test a signed-in session.
 
 ## Check an isolated candidate
 
-1. Read the [staging procedure](../../docs/staging.md). Identify the serving environment before you create a candidate.
+1. Identify the serving environment before you create a candidate.
 2. Set `SERVING_ENV` to the private environment file for the serving application. Run `make inventory-cf`.
 3. Set `CANDIDATE_ENV` to the separate candidate file. Run `make candidate-preflight`.
 4. Verify the database restore, private file storage, authentication, workflow execution, and rollback on the candidate.
 
 Keep buckets private. Disable public preview addresses. Do not bypass processor verification.
-Test the editor separately with the [editor procedure](../../docs/editor-pilot.md).
+Test the editor separately.
 A build check does not verify editor callbacks, access revocation, or saved versions.

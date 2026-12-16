@@ -90,6 +90,5 @@ The broker starts document jobs in containers without network access.
 | --- | --- |
 | Change the application | [Web interface](frontend/README.md) · [API](backend/api/README.md) · [Shared contracts](packages/contracts/) |
 | Trace a proposed change | [Source evidence](backend/core/ingest/README.md) · [Word changes](backend/core/word/README.md) · [Excel and PDF](backend/core/conversion/README.md) |
-| Review a decision | [Financing](docs/financing-review.md) · [Proposals](docs/proposal-review.md) · [Distribution approval](docs/distribution-approval.md) |
 | Test the application | [Engineering tests](evals/README.md) · [Drafting quality](evals/drafting/README.md) |
-| Operate the services | [Models](docs/durable-inference.md) · [Document jobs](docs/processor.md) · [Recovery](docs/recovery.md) · [Staging](infra/cloudflare/README.md) |
+| Operate the services | [Observability](docs/observability-runbook.md) · [Staging](infra/cloudflare/README.md) |

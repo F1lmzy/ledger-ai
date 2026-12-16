@@ -13,7 +13,6 @@ curl -fsS http://localhost:8000/_health
 ```
 
 The launcher starts the host broker. Do not use `make up` alone for isolated document jobs.
-For a separate broker, follow the [processor setup](../../docs/processor.md).
 
 ## Trace a request
 
@@ -54,5 +53,3 @@ The preview returns HTTP 503 for unavailable operations.
 - **Indexing:** Return an `IndexedDocument` with source locations, claims, and review information. Include the input cells for calculated values.
 - **Drafting:** Create one agent per run. Check citations and permissions before publication. Reject changes if the inputs no longer match.
 - **Editor:** Check the signed callback. Limit the download size and disable redirects. Retain the conversion report with the export.
-
-Refer to [recovery](../../docs/recovery.md).

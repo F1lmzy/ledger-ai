@@ -43,7 +43,7 @@ The application records the substitution and keeps the original bytes. A static 
 
 The default replay client uses the SHA-256 digest of a page image to find a stored transcript.
 It cannot read an unfamiliar scan. A manual transcript tests evidence locations, not recognition accuracy.
-Refer to [scan review](../../../docs/scan-review.md) and [remote OCR](../../../infra/runpod/README.md) for other options.
+Refer to [remote OCR](../../../infra/runpod/README.md) for other options.
 
 Run these commands from the repository root with Python 3.12:
 
