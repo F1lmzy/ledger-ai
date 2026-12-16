@@ -16,7 +16,11 @@ x-engine: &engine
     API_APP: ${API_APP:-backend.app:app}
     USE_DURABLE_WORKFLOWS: ${USE_DURABLE_WORKFLOWS:-1}
     ONLYOFFICE_PUBLIC_URL: ${ONLYOFFICE_PUBLIC_URL:-http://localhost:${OFFICE_PORT:-8082}}
-    EVAL_MODE: offline
+    EVAL_MODE: ${EVAL_MODE:-live}
+    LLM_MODEL: ${LLM_MODEL:-deepseek/deepseek-chat}
+    DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    ADVISORY_REMOTE_KEY: ${ADVISORY_REMOTE_KEY:-${DEEPSEEK_API_KEY:-}}
+    ADVISORY_REMOTE_MICROS_PER_TOKEN: ${ADVISORY_REMOTE_MICROS_PER_TOKEN:-2}
     OCR_BACKEND: replay
     ONLYOFFICE_JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:-local-onlyoffice-secret-not-for-staging}
   volumes:

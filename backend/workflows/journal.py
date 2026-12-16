@@ -18,14 +18,58 @@ from .runner import connect
 
 
 async def word_section(rid, policy, task, check, process):
-    """Journal local work under the same run lock, not as billable inference.
-
-    The worker replaces this temporary map with the complete plan at checkpoint 1.
-    Never hold a workspace lock across external I/O.
-    """
-    if policy.text != "replay":
+    """Journal Word slot drafting work. Never hold a workspace lock across external I/O."""
+    if policy.text not in ("replay", "remote", "private"):
         raise Denied
     key = identity(rid, policy, "word-v1:" + task)
+    if policy.text == "replay":
+        async with connect() as conn:
+            await conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (key,))
+            if await check(conn) != policy:
+                raise Denied
+            row = await one(
+                conn, "SELECT checkpoint,plan FROM run_snapshots WHERE run_id=%s FOR UPDATE", rid
+            )
+            if not row or row["checkpoint"]:
+                raise Denied
+            saved = (row["plan"] or {}).get("word_sections", {})
+            if key in saved:
+                tel.emit("inference.call", "ok", work_kind="word_replay", reason="duplicate")
+                return saved[key]
+
+            async def authorize():
+                return await check(conn)
+
+            started = time.monotonic()
+            saved[key] = await process(authorize)
+            await conn.execute(
+                "UPDATE run_snapshots SET plan=%s WHERE run_id=%s",
+                (Jsonb({"word_sections": saved}), rid),
+            )
+            tel.emit("inference.call", "ok", duration_ms=(time.monotonic() - started) * 1000.0,
+                     work_kind="word_replay")
+            return saved[key]
+
+    # Online remote/private inference: never hold DB locks across external HTTP calls.
+    async with connect() as conn:
+        if await check(conn) != policy:
+            raise Denied
+        row = await one(
+            conn, "SELECT checkpoint,plan FROM run_snapshots WHERE run_id=%s", rid
+        )
+        if not row or row["checkpoint"]:
+            raise Denied
+        saved = (row["plan"] or {}).get("word_sections", {})
+        if key in saved:
+            tel.emit("inference.call", "ok", work_kind="word_model", reason="duplicate")
+            return saved[key]
+
+    async def authorize():
+        async with connect() as conn:
+            return await check(conn)
+
+    started = time.monotonic()
+    result = await process(authorize)
     async with connect() as conn:
         await conn.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (key,))
         if await check(conn) != policy:
@@ -36,21 +80,13 @@ async def word_section(rid, policy, task, check, process):
         if not row or row["checkpoint"]:
             raise Denied
         saved = (row["plan"] or {}).get("word_sections", {})
-        if key in saved:
-            tel.emit("inference.call", "ok", work_kind="word_replay", reason="duplicate")
-            return saved[key]
-
-        async def authorize():
-            return await check(conn)
-
-        started = time.monotonic()
-        saved[key] = await process(authorize)
+        saved[key] = result
         await conn.execute(
             "UPDATE run_snapshots SET plan=%s WHERE run_id=%s",
             (Jsonb({"word_sections": saved}), rid),
         )
         tel.emit("inference.call", "ok", duration_ms=(time.monotonic() - started) * 1000.0,
-                 work_kind="word_replay")
+                 work_kind="word_model")
         return saved[key]
 
 

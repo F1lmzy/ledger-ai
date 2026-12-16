@@ -4,6 +4,14 @@ set -eu
 umask 077
 export COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-ledger-pearson}
 export COMPOSE_DISABLE_ENV_FILE=1
+if [ -f .env ]; then
+    for key in DEEPSEEK_API_KEY ADVISORY_REMOTE_KEY ADVISORY_REMOTE_MICROS_PER_TOKEN LLM_MODEL EVAL_MODE; do
+        val=$(grep -E "^${key}=" .env | tail -n 1 | cut -d= -f2- || true)
+        if [ -n "$val" ] && [ -z "${!key:-}" ]; then
+            export "$key=$val"
+        fi
+    done
+fi
 runtime=$(mktemp -d /tmp/ledger-demo.XXXXXXXX)
 export PROCESSOR_DIR="$runtime/jobs"
 mkdir "$PROCESSOR_DIR"
@@ -52,5 +60,8 @@ test -S "$PROCESSOR_DIR/processor.sock"
 
 started=yes
 docker compose --profile ui up --build -d
+if [ -n "${DEEPSEEK_API_KEY:-${ADVISORY_REMOTE_KEY:-}}" ]; then
+    docker compose exec -T postgres psql -U ledger -c "UPDATE organizations SET provider='remote' WHERE org='Alder';" >/dev/null
+fi
 echo "Open http://localhost:${UI_PORT:-5173} after the frontend install. Keep this terminal open. Ctrl+C stops the demo and keeps matter volumes."
 wait "$broker"

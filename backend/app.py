@@ -319,10 +319,8 @@ def create_integrated_app():
         from backend.access import validate_environment
 
         validate_environment()
-    if durable and (
-        not os.getenv("DATABASE_URL") or os.getenv("EVAL_MODE", "offline") != "offline"
-    ):
-        raise RuntimeError("Durable workspaces require PostgreSQL and offline provider policy")
+    if durable and not os.getenv("DATABASE_URL"):
+        raise RuntimeError("Durable workspaces require PostgreSQL")
     store: Any = (
         blob_store()
         if os.getenv("STORAGE_MODE") == "r2" or os.getenv("BLOB_ROOT")

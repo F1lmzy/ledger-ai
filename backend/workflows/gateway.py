@@ -15,6 +15,7 @@ ENDPOINTS = {
     "remote": "https://api.deepseek.com/chat/completions",
 }
 OUTPUT_LIMIT = 128
+WORD_OUTPUT_LIMIT = 1024
 
 
 class Denied(Exception):
@@ -22,7 +23,7 @@ class Denied(Exception):
 
 
 async def word_turn(policy, authorize, provider, messages, tools):
-    # Advisory consent never authorizes exporting matter text.
+    # Advisory consent never authorizes exporting matter text unless org/live policy permits.
     replay = policy.text == "replay" and isinstance(provider, ReplayProvider)
     benchmark = (
         policy.text == "benchmark" and not policy.org
@@ -31,9 +32,13 @@ async def word_turn(policy, authorize, provider, messages, tools):
         and os.getenv("WORD_BENCHMARK_DISCLOSURE") == "authorized"
         and os.getenv("USE_DURABLE_WORKFLOWS", "0") == "0"
     )
-    if not (replay or benchmark) or await authorize() != policy:
+    online = policy.text in ("remote", "private")
+    if not (replay or benchmark or online) or await authorize() != policy:
         raise Denied
-    response = await provider.complete_with_tools(messages=messages, tools=tools)
+    if online and provider is None:
+        response = await complete(policy, messages, tools=tools)
+    else:
+        response = await provider.complete_with_tools(messages=messages, tools=tools)
     return response["choices"][0]["message"] if "choices" in response else response
 
 
@@ -54,11 +59,21 @@ async def complete(policy: Policy, messages: list[dict], tools: list[dict] | Non
 
     # Benchmark LiteLLMProvider retries and accepts ambient routing overrides.
     # Use the same completion wire format with neither behavior here.
-    key = os.environ["ADVISORY_" + policy.text.upper() + "_KEY"]
-    payload = dict(model=policy.model, messages=messages, temperature=0, max_tokens=OUTPUT_LIMIT)
+    if policy.text == "remote":
+        key = os.getenv("ADVISORY_REMOTE_KEY") or os.getenv("DEEPSEEK_API_KEY")
+        if not key:
+            raise KeyError("ADVISORY_REMOTE_KEY")
+    else:
+        key = os.environ["ADVISORY_" + policy.text.upper() + "_KEY"]
+    payload = dict(
+        model=policy.model,
+        messages=messages,
+        temperature=0,
+        max_tokens=WORD_OUTPUT_LIMIT if tools else OUTPUT_LIMIT,
+    )
     if tools:
         payload["tools"] = tools
-    async with httpx.AsyncClient(trust_env=False, timeout=15) as client:
+    async with httpx.AsyncClient(trust_env=False, timeout=60 if tools else 15) as client:
         response = await client.post(
             ENDPOINTS[policy.text],
             headers={"Authorization": "Bearer " + key},

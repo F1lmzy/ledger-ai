@@ -555,17 +555,70 @@ async def _advance(rid, index):
             documents, target, ledger, request.authorized_assumptions, emit
         )
         if isinstance(plan, Plan):
-            from backend.core.agent.tasks import process, respect_limits
+            from backend.core.agent.tasks import local_replay, process, respect_limits
 
             respect_limits(plan, request.instruction)
-            if request.instruction and pinned(inputs).text == "replay":
+            policy = pinned(inputs)
+            if request.instruction and policy.text == "replay":
 
                 async def checkpoint(task, research):
                     return await word_section(
-                        rid, pinned(inputs), task,
+                        rid, policy, task,
                         lambda conn: guard(conn, db, rid, inputs), research,
                     )
 
-                await process(plan, request.instruction, pinned(inputs), checkpoint)
+                await process(plan, request.instruction, policy, checkpoint, local_replay)
+            elif policy.text in ("remote", "private"):
+                from .gateway import complete
+
+                class _AuthorizedWord:
+                    async def complete_with_tools(self, *, messages, tools):
+                        async with connect() as conn:
+                            await guard(conn, db, rid, inputs)
+                        started = time.monotonic()
+                        tel.metrics.inc(
+                            "ledger_inference_billable_attempts_total",
+                            work_kind="word_model",
+                        )
+                        try:
+                            res = await complete(policy, messages, tools=tools)
+                        except Exception:
+                            tel.emit(
+                                "inference.call",
+                                "dependency_error",
+                                duration_ms=(time.monotonic() - started) * 1000.0,
+                                work_kind="word_model",
+                            )
+                            raise
+                        toks = int((res.get("usage") or {}).get("total_tokens") or 0)
+                        if toks:
+                            tel.metrics.inc(
+                                "ledger_inference_tokens_total",
+                                toks,
+                                work_kind="word_model",
+                            )
+                        tel.emit(
+                            "inference.call",
+                            "ok",
+                            duration_ms=(time.monotonic() - started) * 1000.0,
+                            work_kind="word_model",
+                            fields={"tokens": toks},
+                        )
+                        return res
+
+                async def checkpoint(task, research):
+                    return await word_section(
+                        rid, policy, task,
+                        lambda conn: guard(conn, db, rid, inputs), research,
+                    )
+
+                word_provider = _AuthorizedWord()
+                await process(
+                    plan,
+                    request.instruction or "",
+                    policy,
+                    checkpoint,
+                    lambda *_: word_provider,
+                )
             return await finish(db, run, index, freeze(plan))
     return await finish(db, run, index, None)
