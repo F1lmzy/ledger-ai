@@ -10,7 +10,7 @@ PEARSON_ARTIFACTS = (
     "outputs/Helioform_SPA_Redlined.docx",
     "outputs/Helioform_SPA.pdf",
     "outputs/Closing_Issues_List.md",
-    "outputs/Review_Walkthrough.mp4",
+    "docs/demo-video.mp4",
     "outputs/Run_Summary.json",
     "outputs/Draft_Coverage.json",
     "outputs/Citation_Report.json",

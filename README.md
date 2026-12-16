@@ -92,3 +92,24 @@ The broker starts document jobs in containers without network access.
 | Trace a proposed change | [Source evidence](backend/core/ingest/README.md) · [Word changes](backend/core/word/README.md) · [Excel and PDF](backend/core/conversion/README.md) |
 | Test the application | [Engineering tests](evals/README.md) · [Drafting quality](evals/drafting/README.md) |
 | Operate the services | [Observability](docs/observability-runbook.md) · [Staging](infra/cloudflare/README.md) |
+
+## Review the results
+
+[Architecture](docs/architecture.png) · [Demo video](docs/demo-video.mp4) · [Word redline](outputs/live/Helioform_SPA_Redlined.docx) · [Review PDF](outputs/live/Helioform_SPA.pdf) · [Open issues](outputs/live/Closing_Issues_List.md)
+
+Run [`make eval-docker`](evals/README.md) with the supplied data room. [Saved offline results](evals/latest_results.json): 36 of 36 passed. These tests do not authorize signing.
+
+## Design decisions
+
+- **What I built:** Ledger AI drafts a Series A stock purchase agreement from Word, Excel and PDF files. It preserves prior edits and cites each change.
+- **Scope:** I chose targeted edits over a full Office editor to preserve revisions, formulas and formatting.
+- **What I cut:** The agent does not resolve conflicting terms. A lawyer must decide which term applies.
+- **My feature:** The Deal Integrity Ledger compares sources before drafting. It flags conflicts that a single document cannot reveal.
+- **Example:** The draft allows 90 days for additional closings. The term sheet allows 120. The ledger shows both sources.
+- **Model:** I chose DeepSeek V4.1 Flash because I already had an API key for it. The model proposes edits. Code checks each quotation.
+
+## Known failures and next steps
+
+- **Scan checks:** DeepSeek reads cropped PNG images to check OCR results. The system flags mismatches for review. Both readings can contain the same error.
+- The agent can quote a clause correctly but misinterpret it. Next, ask independent lawyers to assess drafts of unfamiliar agreements.
+- PDF-to-Word conversion can change the layout. Next, compare rendered pages and flag differences in tables and numbering.
