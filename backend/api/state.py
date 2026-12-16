@@ -330,49 +330,48 @@ class State:
         def emit(kind, payload):
             self.emit(run, kind, payload)
 
-        async with self.locks[run.matter_id]:
-            run.status = e.RunStatus.RUNNING
-            emit(e.EventType.RUN_STARTED, {})
-            try:
-                run.current_phase = "audit"
-                ledger = self.ledgers[run.matter_id]
-                emit(
-                    e.EventType.LEDGER_UPDATED,
-                    {"facts": len(ledger.facts), "issues": len(ledger.issues)},
-                )
-                if request.mode != "audit_only":
-                    run.current_phase = "draft"
-                    emit(e.EventType.PHASE_CHANGED, {"phase": "draft"})
-                    doc = self.docs[run.target_document_id]
-                    agent: DraftingAgent = self.services.agent_factory(self, run)
-                    from backend.core.agent.pipeline import Pipeline
+        run.status = e.RunStatus.RUNNING
+        emit(e.EventType.RUN_STARTED, {})
+        try:
+            run.current_phase = "audit"
+            ledger = self.ledgers[run.matter_id]
+            emit(
+                e.EventType.LEDGER_UPDATED,
+                {"facts": len(ledger.facts), "issues": len(ledger.issues)},
+            )
+            if request.mode != "audit_only":
+                run.current_phase = "draft"
+                emit(e.EventType.PHASE_CHANGED, {"phase": "draft"})
+                doc = self.docs[run.target_document_id]
+                agent: DraftingAgent = self.services.agent_factory(self, run)
+                from backend.core.agent.pipeline import Pipeline
 
-                    if isinstance(agent, Pipeline):
-                        agent.instruction = request.instruction
-                    await agent.draft(
-                        self.current(run.matter_id),
-                        self.index[doc.head_version_id],
-                        ledger,
-                        request.authorized_assumptions,
-                        emit,
-                    )
-                run.status = e.RunStatus.COMPLETED
-                emit(e.EventType.RUN_COMPLETED, {})
-            except Exception as exc:  # noqa: BLE001 - isolate provider errors at run boundary
-                import logging
-                import re
-
-                logging.getLogger(__name__).exception("Drafting run %s failed", run.id)
-                detail = re.sub(
-                    r"(?:Bearer\s+\S+|nvapi-\S+|sk-\S+|rpa_\S+)",
-                    "[REDACTED]",
-                    str(exc),
-                ).strip()
-                msg = (
-                    f"{type(exc).__name__}: {detail[:240]}"
-                    if detail
-                    else type(exc).__name__
+                if isinstance(agent, Pipeline):
+                    agent.instruction = request.instruction
+                await agent.draft(
+                    self.current(run.matter_id),
+                    self.index[doc.head_version_id],
+                    ledger,
+                    request.authorized_assumptions,
+                    emit,
                 )
-                run.status = e.RunStatus.FAILED
-                run.error_message = msg
-                emit(e.EventType.RUN_FAILED, {"error": msg})
+            run.status = e.RunStatus.COMPLETED
+            emit(e.EventType.RUN_COMPLETED, {})
+        except Exception as exc:  # noqa: BLE001 - isolate provider errors at run boundary
+            import logging
+            import re
+
+            logging.getLogger(__name__).exception("Drafting run %s failed", run.id)
+            detail = re.sub(
+                r"(?:Bearer\s+\S+|nvapi-\S+|sk-\S+|rpa_\S+|oc_sk_\S+)",
+                "[REDACTED]",
+                str(exc),
+            ).strip()
+            msg = (
+                f"{type(exc).__name__}: {detail[:240]}"
+                if detail
+                else type(exc).__name__
+            )
+            run.status = e.RunStatus.FAILED
+            run.error_message = msg
+            emit(e.EventType.RUN_FAILED, {"error": msg})

@@ -73,48 +73,99 @@ def unresolved(text, slots):
     lower = text.casefold()
     rules = (
         ("made as of" in lower or "dated as of [date]" in lower or "effective as of" in lower,
-         "Execution date", "Obtain the agreed signing date. A source document date does not establish execution."),
+         "Execution date",
+         "Missing agreed execution date; source document dates do not establish signing.",
+         "Agreed closing/signing date or executed signature pages"),
         ("purchase price of" in lower and "per share" in lower,
-         "Issue prices", "Confirm round size, closing capitalization, Preferred par and shadow-series designation. Reconcile SAFE principal before calculating either price. Confirm that the definition of Shares also covers the conversion series."),
+         "Issue prices",
+         "Cannot compute issue price until round size, closing capitalization, Preferred par, shadow-series designation, and SAFE principals are reconciled.",
+         "Reconciled Cap Table, SAFE conversion schedule, and Restated Certificate"),
         ("additional closings" in lower,
-         "Additional closings", "Confirm the share ceiling after pricing and require Company and lead approval, not a generic holder percentage."),
+         "Additional closings",
+         "Missing additional closing share ceiling and approval threshold.",
+         "Agreed additional closing share cap and Company/lead approval terms"),
         ("preferred stock" in lower and "par value" in lower,
-         "Preferred authorization", "Obtain the Restated Certificate, series designations and conversion schedule; the current common-only charter does not establish these."),
+         "Preferred authorization",
+         "Missing Preferred Stock authorized share count, par value, and series designations (current charter is common-only).",
+         "Filed Restated Certificate of Incorporation and conversion schedule"),
         ("common stock" in lower and "par value" in lower,
-         "Common authorization", "Confirm the immediately pre-closing authorized count under the Restated Certificate; do not carry forward the old charter automatically."),
+         "Common authorization",
+         "Missing immediately pre-closing authorized Common Stock count under the Restated Certificate (do not carry forward old charter count automatically).",
+         "Filed Restated Certificate of Incorporation"),
         ("stock plan" in lower and "has reserved" in lower,
-         "Plan reconciliation", "Obtain exercise history, promised grants and amended reserve. Unused capacity is not proof of uncommitted availability. Check each award against the board consent, not just the aggregate."),
+         "Plan reconciliation",
+         "Missing restricted stock issuance count and verified remaining pool availability; reconcile individual grants before signing.",
+         "Exercise history, promised grants list, and reconciled option ledger"),
         ("board of directors shall" in lower or "individual director" in lower,
-         "Director designations", "Obtain final appointments and indemnity parties. Board seats are not evidence of names."),
+         "Director designations",
+         "Missing individual director names and indemnification parties (board seat count alone does not establish names).",
+         "Final list of designated directors and Indemnification Agreement parties"),
         ("reasonable fees" in lower,
-         "Expense cap", "Confirm the firm, cap and payment mechanics in writing. A floated cap is not an agreed limit."),
+         "Expense cap",
+         "Missing Lead Purchaser counsel firm name and agreed legal fee dollar cap (Term Sheet states reasonable fees without a dollar ceiling).",
+         "Lead counsel firm name and written fee cap confirmation"),
+        ("opinion, dated" in lower and "counsel for the company" in lower,
+         "Company counsel opinion",
+         "Missing Company counsel firm name for the closing legal opinion.",
+         "Company counsel firm name and confirmation of opinion requirement"),
+        ("side letter" in lower or "management rights letter" in lower,
+         "Side letters",
+         "Missing list of Purchasers receiving a Management Rights Letter or side letter.",
+         "Final list of Management Rights Letter / side-letter recipients"),
+        ("transaction agreements" in lower and "list any other agreements" in lower,
+         "Ancillary agreements",
+         "Missing list of any additional closing agreements (such as Indemnification Agreements or side letters) included in Transaction Agreements.",
+         "Closing checklist of ancillary Transaction Agreements"),
         ("convertible" in lower,
-         "Conversion", "Reconcile each instrument, conversion price, holder consent and signature status against the closing schedule; confirm shadow-series terms."),
+         "Conversion",
+         "Cannot finalize convertible security conversion counts until each instrument principal, conversion price, and holder consent is reconciled.",
+         "Reconciled SAFE/note schedule, signed instruments, and shadow-series terms"),
         ("vesting" in lower,
-         "Vesting exceptions", "Confirm consultant terms and schedule pre-existing acceleration rights. Check founder amendments and director approval."),
-        ("amended, terminated or waived" in lower,
-         "Waiver thresholds", "Confirm amendment and waiver thresholds before and after closing. Charter protective votes are not SPA amendment votes."),
+         "Vesting exceptions",
+         "Missing consultant vesting duration and pre-existing acceleration exceptions.",
+         "Consultant vesting terms and Disclosure Schedule §2.2(d) exceptions"),
+        ("amended, terminated or waived" in lower or "otherwise waived by purchasers" in lower,
+         "Waiver thresholds",
+         "Missing Purchaser voting percentage required for pre-closing waivers or post-closing amendments.",
+         "Agreed SPA amendment and closing-waiver voting thresholds"),
         ("tranche" in lower,
-         "Tranche alternative", "Confirm whether a mandatory tranche was negotiated. If not, remove the optional block and reconcile Milestones, Outside Date and all dependent references."),
+         "Tranche alternative",
+         "Missing confirmation of whether a mandatory second tranche applies (plus Determination Date and Milestone terms).",
+         "Counsel election to keep or delete the Tranche block and Milestones"),
         ("minimum of" in lower,
-         "Minimum closing", "Confirm whether a minimum applies. A proposed investment does not establish a closing condition."),
+         "Minimum closing",
+         "Missing minimum share closing condition (a proposed lead commitment alone does not establish a closing minimum).",
+         "Counsel confirmation of minimum closing share threshold or deletion"),
         ("financial statements" in lower,
-         "Financial records", "Obtain financials and confirm the reporting period, audit status and disclosure exceptions."),
+         "Financial records",
+         "Missing audited/unaudited financial statement dates, Balance Sheet Date, and reporting period.",
+         "Company financial statements and agreed Balance Sheet Date"),
         ("in excess" in lower,
-         "Disclosure thresholds", "Agree materiality thresholds and reconcile the disclosure schedule before making this representation."),
-        ("dispute" in lower or "[state]" in lower,
-         "Venue", "Select litigation or arbitration and agree the forum. Governing law alone does not establish venue."),
+         "Disclosure thresholds",
+         "Missing materiality dollar thresholds for material contracts and liabilities.",
+         "Agreed materiality thresholds and Disclosure Schedule"),
+        ("dispute" in lower or "state courts of [state]" in lower or "code of civil procedure" in lower or "district of [_____]" in lower,
+         "Venue",
+         "Missing agreed litigation/arbitration forum and state (governing law alone does not establish venue).",
+         "Agreed venue state and litigation vs. arbitration election"),
         ("name of company counsel" in lower,
-         "Conflict waiver", "Confirm the firm and obtain informed consent before electing the waiver."),
+         "Conflict waiver",
+         "Missing Company counsel firm name and informed conflict-waiver consent.",
+         "Company counsel firm name and written conflict waiver consent"),
         ("withdrawn effective" in lower,
-         "Registration history", "Verify whether the Company withdrew a registration statement. If not, remove the optional representation."),
+         "Registration history",
+         "Missing withdrawn registration statement date (if none was withdrawn, delete the optional representation).",
+         "Confirmation of prior SEC registration withdrawal or deletion"),
     )
-    for matched, title, note in rules:
+    for matched, title, note, needed in rules:
         if matched:
-            return title, note
-    return "Counsel selection", "Confirm " + ", ".join(dict.fromkeys(slots))[
-        :90
-    ] + " against the operative record for “" + text.strip()[:90] + "…”."
+            return title, note, needed
+    slot_list = ", ".join(dict.fromkeys(slots))[:90]
+    return (
+        "Counsel selection",
+        f"Missing operative source value for {slot_list} in “{text.strip()[:90]}…”.",
+        f"Operative document or counsel instruction specifying {slot_list}",
+    )
 
 
 class Plan:
@@ -353,25 +404,35 @@ class Plan:
             yield self.agent.reference(ref)
 
     def instruction(self, i, text, slots):
-        title, note = unresolved(text, slots)
+        title, note, needed = unresolved(text, slots)
         cited_keys = []
         window = self.facts.get("additional_closing_days")
         if (window and window.status == "conflicting"
                 and re.search(r"additional closings?|closing window", text, re.I)):
             title = "Closing window conflict"
             cited_keys.append(window.fact_key)
-            note = "Reconcile the competing periods.\n" + "\n".join(self.references(window))
+            vals = " vs ".join(str(v) for v in (window.metadata_json or {}).get("values", ()))
+            note = f"Conflicting closing window periods ({vals or 'competing periods'}).\n" + "\n".join(self.references(window))
+            needed = "Counsel decision selecting the operative closing window period"
         if title == "Conversion":
             for f in self.facts.values():
                 if f.fact_key.startswith("safe:") and f.status == "conflicting":
                     note += (
-                        f" Resolve {f.fact_key[5:]} principal: "
+                        f" Resolve {f.fact_key[5:]} principal conflict: "
                         + " vs ".join(f.metadata_json["values"])
                         + "."
                     )
                     cited_keys.append(f.fact_key)
                     note += "".join("\n" + source for source in self.references(f))
-        self.notes[i].append((title, note, [*NOTE_KEYS.get(title, []), *cited_keys]))
+        if title == "Plan reconciliation":
+            mismatches = [
+                iss.description
+                for iss in self.agent.ledger.issues
+                if iss.issue_type == "ROW_RECONCILIATION_MISMATCH"
+            ]
+            if mismatches:
+                note += " Reconcile option grant mismatches: " + "; ".join(mismatches[:5]) + "."
+        self.notes[i].append((title, note, [*NOTE_KEYS.get(title, []), *cited_keys], needed))
 
     def inventory(self, data=None, revisit_anchors=None, *, layout=None):
         if data:
@@ -459,7 +520,12 @@ class Plan:
                 continue
             lines = []
             refs = []
-            for title, note, keys in entries:
+            needed_docs = []
+            for entry in entries:
+                title, note, keys = entry[0], entry[1], entry[2]
+                needed = entry[3] if len(entry) > 3 else ""
+                if needed and needed not in needed_docs:
+                    needed_docs.append(needed)
                 lines.append(title + ": " + note)
                 for key in keys:
                     if (f := self.facts.get(key)) and f.status in ("verified", "calculated", "conflicting"):
@@ -469,12 +535,15 @@ class Plan:
                             if f.status in ("verified", "calculated"):
                                 lines.append(self.agent.reference(cref))
                                 break
+            requested = "; ".join(needed_docs) if needed_docs else "Counsel confirmation"
+            if needed_docs:
+                lines.append("Needed to clear: " + requested)
             q = t.FlagOpenItemInput(
                 anchor_id=c.anchor.id,
                 expected_substring=c.accepted_text,
                 missing_fact_key=entries[0][0],
                 explanation="\n".join(lines),
-                requested_doc="Counsel confirmation",
+                requested_doc=requested,
             )
             self.note_refs[id(q)] = refs
             self.pending.append((q, "Agent Open Item · " + q.explanation, None))

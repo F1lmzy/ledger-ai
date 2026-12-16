@@ -488,8 +488,37 @@ async def _advance(rid, index):
         )
         return await finish(db, run, index, None)
 
+    live_queue: asyncio.Queue[tuple[str, dict] | None] = asyncio.Queue()
+
+    async def _flush_live_events():
+        while True:
+            item = await live_queue.get()
+            if item is None:
+                live_queue.task_done()
+                break
+            kind, payload = item
+            try:
+                async with connect() as conn:
+                    await event(conn, rid, kind, payload)
+                    if kind == Event.PHASE_CHANGED.value and isinstance(payload, dict) and payload.get("phase"):
+                        await conn.execute(
+                            "UPDATE workflow_runs SET current_phase=%s,updated_at=now() WHERE id=%s AND status IN ('QUEUED','RUNNING')",
+                            (str(payload["phase"])[:200], rid),
+                        )
+            except Exception:
+                pass
+            finally:
+                live_queue.task_done()
+
+    flusher = asyncio.create_task(_flush_live_events())
+
     def emit(kind, payload):
-        db.emit(run, kind, payload)
+        kind_val = kind.value if hasattr(kind, "value") else str(kind)
+        live_queue.put_nowait((kind_val, payload))
+
+    async def _drain_live_events():
+        await live_queue.put(None)
+        await flusher
 
     from backend.core.readings import eligible
 
@@ -501,124 +530,141 @@ async def _advance(rid, index):
     if index or request.instruction:
         async with connect() as conn:
             await guard(conn, db, rid, inputs)
-    if target.document.role == "target_xlsx":
-        if not (request.workbook or request.workbook_scope):
-            raise InvalidInput("Workbook draft requires an explicit input change")
-        if row["plan"] is None:
-            if request.workbook_scope:
-                policy = pinned(inputs)
-                if policy.text not in ("private", "remote"):
-                    raise InvalidInput(
-                        "Model workbook proposals require an authorized network policy; use explicit offline input editing without keys."
-                    )
-                from .gateway import complete
-
-                class _Authorized:
-                    async def complete_with_tools(self, *, messages, tools):
-                        async with connect() as conn:
-                            await guard(conn, db, rid, inputs)
-                        started = time.monotonic()
-                        tel.metrics.inc("ledger_inference_billable_attempts_total", work_kind="excel_scoped")
-                        try:
-                            res = await complete(policy, messages, tools=tools)
-                        except Exception:
-                            tel.emit("inference.call", "dependency_error",
-                                     duration_ms=(time.monotonic() - started) * 1000.0,
-                                     work_kind="excel_scoped")
-                            raise
-                        toks = int((res.get("usage") or {}).get("total_tokens") or 0)
-                        if toks:
-                            tel.metrics.inc("ledger_inference_tokens_total", toks, work_kind="excel_scoped")
-                        tel.emit("inference.call", "ok", duration_ms=(time.monotonic() - started) * 1000.0,
-                                 work_kind="excel_scoped", fields={"tokens": toks})
-                        return res
-
-                plan = await plan_model_workbook(
-                    db, run, agent, documents, target, ledger,
-                    request.workbook_scope, request.instruction, _Authorized(),
-                )
-            else:
-                plan = await plan_workbook(
-                    db, run, agent, documents, target, ledger, request.workbook
-                )
-            return await finish(db, run, index, plan)
-        await publish_workbook(
-            db, run, agent, documents, target, ledger, row["plan"],
-            approved=request.workbook, scope=request.workbook_scope,
-        )
-        return await finish(db, run, index, None)
-    if index:
-        plan = restore(agent, target, documents, row["plan"], emit)
-        await agent.compile(plan)
-    else:
-        plan = await agent.prepare(
-            documents, target, ledger, request.authorized_assumptions, emit
-        )
-        if isinstance(plan, Plan):
-            from backend.core.agent.tasks import local_replay, process, respect_limits
-
-            respect_limits(plan, request.instruction)
-            policy = pinned(inputs)
-            if request.instruction and policy.text == "replay":
-
-                async def checkpoint(task, research):
-                    return await word_section(
-                        rid, policy, task,
-                        lambda conn: guard(conn, db, rid, inputs), research,
-                    )
-
-                await process(plan, request.instruction, policy, checkpoint, local_replay)
-            elif policy.text in ("remote", "private"):
-                from .gateway import complete
-
-                class _AuthorizedWord:
-                    async def complete_with_tools(self, *, messages, tools):
-                        async with connect() as conn:
-                            await guard(conn, db, rid, inputs)
-                        started = time.monotonic()
-                        tel.metrics.inc(
-                            "ledger_inference_billable_attempts_total",
-                            work_kind="word_model",
+    try:
+        if target.document.role == "target_xlsx":
+            if not (request.workbook or request.workbook_scope):
+                raise InvalidInput("Workbook draft requires an explicit input change")
+            if row["plan"] is None:
+                if request.workbook_scope:
+                    policy = pinned(inputs)
+                    if policy.text not in ("private", "remote"):
+                        raise InvalidInput(
+                            "Model workbook proposals require an authorized network policy; use explicit offline input editing without keys."
                         )
-                        try:
-                            res = await complete(policy, messages, tools=tools)
-                        except Exception:
+                    from .gateway import complete
+
+                    class _Authorized:
+                        async def complete_with_tools(self, *, messages, tools):
+                            async with connect() as conn:
+                                await guard(conn, db, rid, inputs)
+                            started = time.monotonic()
+                            tel.metrics.inc("ledger_inference_billable_attempts_total", work_kind="excel_scoped")
+                            try:
+                                res = await complete(policy, messages, tools=tools)
+                            except Exception:
+                                tel.emit("inference.call", "dependency_error",
+                                         duration_ms=(time.monotonic() - started) * 1000.0,
+                                         work_kind="excel_scoped")
+                                raise
+                            toks = int((res.get("usage") or {}).get("total_tokens") or 0)
+                            if toks:
+                                tel.metrics.inc("ledger_inference_tokens_total", toks, work_kind="excel_scoped")
+                            tel.emit("inference.call", "ok", duration_ms=(time.monotonic() - started) * 1000.0,
+                                     work_kind="excel_scoped", fields={"tokens": toks})
+                            return res
+
+                    plan = await plan_model_workbook(
+                        db, run, agent, documents, target, ledger,
+                        request.workbook_scope, request.instruction, _Authorized(),
+                    )
+                else:
+                    plan = await plan_workbook(
+                        db, run, agent, documents, target, ledger, request.workbook
+                    )
+                await _drain_live_events()
+                return await finish(db, run, index, plan)
+            await publish_workbook(
+                db, run, agent, documents, target, ledger, row["plan"],
+                approved=request.workbook, scope=request.workbook_scope,
+            )
+            await _drain_live_events()
+            return await finish(db, run, index, None)
+        if index:
+            plan = restore(agent, target, documents, row["plan"], emit)
+            await agent.compile(plan)
+        else:
+            policy = pinned(inputs)
+            plan = await agent.prepare(
+                documents,
+                target,
+                ledger,
+                request.authorized_assumptions,
+                emit,
+                autonomous=policy.text in ("remote", "private"),
+            )
+            if isinstance(plan, Plan):
+                from backend.core.agent.tasks import local_replay, process, respect_limits
+
+                respect_limits(plan, request.instruction)
+                if request.instruction and policy.text == "replay":
+
+                    async def checkpoint(task, research):
+                        return await word_section(
+                            rid, policy, task,
+                            lambda conn: guard(conn, db, rid, inputs), research,
+                        )
+
+                    await process(plan, request.instruction, policy, checkpoint, local_replay)
+                elif policy.text in ("remote", "private"):
+                    from backend.core.agent.section_draft import draft_sections
+                    from .gateway import complete
+
+                    class _AuthorizedWord:
+                        async def complete_with_tools(self, *, messages, tools):
+                            async with connect() as conn:
+                                await guard(conn, db, rid, inputs)
+                            started = time.monotonic()
+                            tel.metrics.inc(
+                                "ledger_inference_billable_attempts_total",
+                                work_kind="word_model",
+                            )
+                            try:
+                                res = await complete(policy, messages, tools=tools)
+                            except Exception:
+                                tel.emit(
+                                    "inference.call",
+                                    "dependency_error",
+                                    duration_ms=(time.monotonic() - started) * 1000.0,
+                                    work_kind="word_model",
+                                )
+                                raise
+                            toks = int((res.get("usage") or {}).get("total_tokens") or 0)
+                            if toks:
+                                tel.metrics.inc(
+                                    "ledger_inference_tokens_total",
+                                    toks,
+                                    work_kind="word_model",
+                                )
                             tel.emit(
                                 "inference.call",
-                                "dependency_error",
+                                "ok",
                                 duration_ms=(time.monotonic() - started) * 1000.0,
                                 work_kind="word_model",
+                                fields={"tokens": toks},
                             )
-                            raise
-                        toks = int((res.get("usage") or {}).get("total_tokens") or 0)
-                        if toks:
-                            tel.metrics.inc(
-                                "ledger_inference_tokens_total",
-                                toks,
-                                work_kind="word_model",
-                            )
-                        tel.emit(
-                            "inference.call",
-                            "ok",
-                            duration_ms=(time.monotonic() - started) * 1000.0,
-                            work_kind="word_model",
-                            fields={"tokens": toks},
+                            return res
+
+                    async def checkpoint(task, research):
+                        return await word_section(
+                            rid, policy, task,
+                            lambda conn: guard(conn, db, rid, inputs), research,
                         )
-                        return res
 
-                async def checkpoint(task, research):
-                    return await word_section(
-                        rid, policy, task,
-                        lambda conn: guard(conn, db, rid, inputs), research,
+                    word_provider = _AuthorizedWord()
+                    await draft_sections(
+                        plan,
+                        getattr(plan, "layout", None),
+                        request.instruction or "",
+                        policy,
+                        checkpoint,
+                        lambda *_: word_provider,
+                        parallel=True,
                     )
-
-                word_provider = _AuthorizedWord()
-                await process(
-                    plan,
-                    request.instruction or "",
-                    policy,
-                    checkpoint,
-                    lambda *_: word_provider,
-                )
-            return await finish(db, run, index, freeze(plan))
-    return await finish(db, run, index, None)
+                await _drain_live_events()
+                return await finish(db, run, index, freeze(plan))
+        await _drain_live_events()
+        return await finish(db, run, index, None)
+    finally:
+        if not flusher.done():
+            await live_queue.put(None)
+            await flusher

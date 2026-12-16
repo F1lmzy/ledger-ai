@@ -79,17 +79,41 @@ class Pipeline(DraftingAgent):
     async def draft(self, documents, target, ledger, assumptions=None, emit=lambda *_: None):
         plan = await self.prepare(documents, target, ledger, assumptions, emit)
         if isinstance(plan, Plan):
-            if self.instruction or isinstance(self.provider, LiteLLMProvider):
+            if isinstance(self.provider, LiteLLMProvider):
+                from .section_draft import draft_sections
+                from .tasks import respect_limits
+                from backend.workflows.policy import Policy
+
+                respect_limits(plan, self.instruction)
+                if not (self.instruction and plan.agent.run.progress_json.get("draft_warning")):
+                    self.phase("Autonomous section drafting through constrained tools")
+                    policy = Policy(text="remote", model=self.provider.model)
+
+                    async def authorize():
+                        return policy
+
+                    async def checkpoint(key, run):
+                        return await run(authorize)
+
+                    self.run.progress_json["model"] = self.provider.model
+                    await draft_sections(
+                        plan,
+                        getattr(plan, "layout", None),
+                        self.instruction or "",
+                        policy,
+                        checkpoint,
+                        lambda *_: self.provider,
+                        parallel=True,
+                    )
+            elif self.instruction:
                 from .tasks import respect_limits, standalone
 
                 respect_limits(plan, self.instruction)
-                if isinstance(self.provider, LiteLLMProvider):
-                    self.phase("Model-driven Word drafting through constrained tools")
                 await standalone(plan, self.instruction)
             await self.compile(plan)
 
     async def prepare(
-        self, documents, target, ledger, assumptions=None, emit=lambda *_: None
+        self, documents, target, ledger, assumptions=None, emit=lambda *_: None, *, autonomous=False
     ):
         if any(i.issue_type == "PROMPT_INJECTION_BLOCKED" for i in ledger.issues):
             raise ValueError(
@@ -115,14 +139,15 @@ class Pipeline(DraftingAgent):
         plan = Plan(self, target)
         raw = await self.commit.read_head()
         if self.state.services.workflows:
-            from backend.layout_jobs import layout
+            from backend.layout_jobs import layout as compute_layout
 
-            await asyncio.to_thread(plan.inventory, layout=await layout(raw, target))
+            doc_layout = await compute_layout(raw, target)
         else:
-            await asyncio.to_thread(plan.inventory, raw)
-        if isinstance(self.provider, LiteLLMProvider):
-            self.phase("Model review of unresolved drafting decisions")
-            await self.review(plan)
+            from .structure import structure
+
+            doc_layout = await asyncio.to_thread(lambda: list(structure(raw, target)))
+        plan.layout = doc_layout
+        await asyncio.to_thread(plan.inventory, layout=doc_layout)
         self.phase("Verifying Word changes and citations")
         return plan
 
@@ -186,9 +211,31 @@ class Pipeline(DraftingAgent):
                 )
 
     async def compile(self, plan):
-        from .arbitrate import reconcile
+        from .arbitrate import rebase_plan, reconcile
 
         reconcile(plan)
+        lock = (
+            self.state.locks[self.run.matter_id]
+            if not self.state.services.workflows and hasattr(self.state, "locks")
+            else None
+        )
+        if lock is not None:
+            async with lock:
+                await self._compile_and_publish(plan, rebase_plan, reconcile)
+        else:
+            await self._compile_and_publish(plan, rebase_plan, reconcile)
+
+    async def _compile_and_publish(self, plan, rebase_plan, reconcile):
+        doc = self.state.docs[self.run.target_document_id]
+        started_version_id = plan.target.document.head_version_id
+        merged_onto_version_id = None
+        rebase_stats = None
+        if doc.head_version_id != started_version_id:
+            merged_onto_version_id = doc.head_version_id
+            current_target = self.state.index[doc.head_version_id]
+            rebase_stats = rebase_plan(plan, current_target)
+            reconcile(plan)
+            self.run.progress_json["rebase"] = rebase_stats
         before = await self.commit.read_head()
         intents = [(q, m) for q, m, _ in plan.pending]
         failures = {}
@@ -248,7 +295,46 @@ class Pipeline(DraftingAgent):
         if edits:
             tel.metrics.inc("ledger_legal_gate_total", len(edits), op="legal.redline", gate="applied")
             tel.emit("legal.redline", "ok", gate="applied", fields={"edits": len(edits)})
-        metadata = dict(coverage=plan.rows, edits=edits, open_items=open_items, rejected=plan.rejected)
+        rebased = merged_onto_version_id is not None
+        source_control = {
+            "kind": "merge" if rebased else "commit",
+            "base_version_id": str(started_version_id),
+            "merged_onto_version_id": str(merged_onto_version_id) if rebased else None,
+            "workflow_id": self.run.workflow_id,
+            "model": self.run.progress_json.get("model", "deterministic"),
+            "instruction": (self.instruction or "")[:200],
+            "reader_agents": self.run.progress_json.get("reader_agents", 0),
+            "section_agents": self.run.progress_json.get("section_agents", 0),
+            "rebase": rebase_stats,
+            "conflict_free_merge": bool(
+                rebased and rebase_stats and rebase_stats.get("conflicts", 0) == 0
+            ),
+            "edit_summaries": [
+                {
+                    "paragraph": e.get("paragraph"),
+                    "original": str(e.get("original", ""))[:80],
+                    "replacement": str(e.get("replacement", ""))[:120],
+                    "disposition": e.get("disposition", ""),
+                    "citations": len(e.get("citations", [])),
+                }
+                for e in edits[:40]
+            ],
+            "conflict_summaries": [
+                {
+                    "code": r.get("code", "CONFLICT"),
+                    "expected": str(r.get("expected", ""))[:80],
+                    "proposed": str(r.get("proposed", ""))[:80],
+                }
+                for r in plan.rejected[:20]
+            ],
+        }
+        metadata = dict(
+            coverage=plan.rows,
+            edits=edits,
+            open_items=open_items,
+            rejected=plan.rejected,
+            source_control=source_control,
+        )
         if len(intents) > len(failures):
             self.phase("Publishing verified version")
             result = await self.state.publish(self.run, before, after, metadata)
