@@ -465,7 +465,14 @@ class DraftingAgent:
             return f"Agent Open Item: {q.missing_fact_key}: {q.explanation}. Request: {q.requested_doc}"
         if getattr(q, "is_assumption", False):
             return f"Agent Assumption: {q.reason}"
-        summary = f"Filled “{q.replacement_text}” for {q.expected_substring} — {q.reason}"
+        from backend.core.word.batch import EmptyCell
+
+        if isinstance(q, t.ProposeExcelInputInput):
+            summary = f"Updated {q.sheet}!{q.cell_ref} to {q.new_value}."
+        elif isinstance(q, EmptyCell):
+            summary = f"Exhibit A: filled {q.context or 'empty cell'} with “{q.replacement_text}”."
+        else:
+            summary = f"Filled “{q.replacement_text}” for {q.expected_substring} — {q.reason}"
         return "\n".join([summary, *(self.reference(c) for c in q.citations)])
 
     def reference(self, ref):

@@ -33,8 +33,9 @@ def test_pdf_comment():
     assert {b["page"] for b in boxes} == {2, 3}
     result, decision = engine.apply_redline(original, proposal)
     assert decision.allowed and accept_all(result) == "Amount: $12,000"
-    assert str(span.id).encode() in unpack(result)[COMMENTS]
-    assert ref.verbatim_quote.encode() in unpack(result)[COMMENTS]
+    comment = unpack(result)[COMMENTS]
+    assert str(span.id).encode() not in comment
+    assert f"Source: “{ref.verbatim_quote}”".encode() in comment
 
 
 @pytest.mark.skipif(not shutil.which("soffice"), reason="Requires LibreOffice + PyUNO")

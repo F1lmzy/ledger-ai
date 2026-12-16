@@ -51,7 +51,10 @@ def execute(nodes, live):
         xml = Path(directory) / "case.xml"
         args = [sys.executable, "-m", "pytest", "-q", "--tb=short",
                 f"--junitxml={xml}", *nodes]
-        proc = subprocess.run(args, cwd=ROOT, env=env, timeout=1500 if live else 480,
+        # The full 38-document job can exceed eight minutes on a small Docker host.
+        full_room = "evals/checks.py::test_benchmark" in nodes
+        timeout = 1500 if live or full_room else 480
+        proc = subprocess.run(args, cwd=ROOT, env=env, timeout=timeout,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True, errors="replace")
         if "No module named pytest" in proc.stdout:

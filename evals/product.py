@@ -14,7 +14,7 @@ from fastapi.testclient import TestClient
 
 from backend.core.evidence import CitationGate, make_span
 from backend.core.word import accept_all, verify_roundtrip
-from backend.core.word.package import COMMENTS, DOC, W, parse, unpack
+from backend.core.word.package import COMMENTS, DOC, SPECIAL, W, parse, unpack
 from packages.contracts import CitationRef, DocxSpanLocator, ProposeClauseRedlineInput
 
 from .benchmark import ROOM, register
@@ -262,13 +262,19 @@ def test_financial():
 
 def test_citations():
     edits = report("Citation_Report")
-    comments = "".join(parse(unpack(draft())[COMMENTS]).itertext())
+    comments = [
+        "".join(SPECIAL.get(part.tag, part.text or "") for part in node.iter())
+        for node in parse(unpack(draft())[COMMENTS])
+    ]
     assert len(edits) == report("Run_Summary")["progress"]["edits"]
     for e in edits:
         assert e["citations"]
+        comment = e["comment"]
+        assert comment in comments
         for r in e["citations"]:
-            assert r["span_id"] in comments and r["filename"] in comments
-            assert "".join(r["verbatim_quote"].split()) in "".join(comments.split())
+            assert r["span_id"] not in comment
+            assert f'Source: {r["filename"]} (' in comment
+            assert f'“{r["verbatim_quote"]}”' in comment
             assert r["version"] in r["url"] and r["span_id"] in r["url"]
 
 

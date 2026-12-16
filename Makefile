@@ -7,6 +7,10 @@ UI = $(if $(wildcard frontend/package.json),--profile ui)
 
 .PHONY: up down doctor draft test-infra eval eval-live eval-docker check-cf deploy-cf
 
+.PHONY: demo
+demo:
+	bash infra/demo.sh
+
 up:
 	$(COMPOSE) $(UI) up --build -d
 

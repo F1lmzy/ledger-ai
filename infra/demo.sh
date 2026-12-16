@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Run from the repository root. The broker alone can start disposable Docker jobs.
+set -eu
+umask 077
+export COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-ledger-pearson}
+export COMPOSE_DISABLE_ENV_FILE=1
+runtime=$(mktemp -d /tmp/ledger-demo.XXXXXXXX)
+export PROCESSOR_DIR="$runtime/jobs"
+mkdir "$PROCESSOR_DIR"
+unset PROCESSOR_BIND
+broker=
+started=no
+
+cleanup() {
+    if [ "$started" = yes ]; then
+        docker compose --profile ui down || echo 'Check docker compose ps before restarting.' >&2
+    fi
+    if [ -n "$broker" ]; then
+        kill "$broker" 2>/dev/null || true
+        wait "$broker" 2>/dev/null || true
+    fi
+    rm -rf -- "$runtime"
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+if [ -n "$(docker compose --profile ui ps -q)" ]; then
+    echo "Compose project $COMPOSE_PROJECT_NAME is already running. Stop it before starting a new broker." >&2
+    exit 1
+fi
+
+python="$runtime/venv/bin/python"
+deps=('httpx>=0.27,<0.30' 'pydantic>=2.9,<3')
+if command -v uv >/dev/null; then
+    uv venv --python 3.12 "$runtime/venv"
+    uv pip install --python "$python" "${deps[@]}"
+else
+    python3 -m venv "$runtime/venv"
+    "$python" -m pip install -q "${deps[@]}"
+fi
+docker build -f backend/Dockerfile --iidfile "$runtime/image" .
+PROCESSOR_IMAGE=$(docker image inspect -f '{{.Id}}' "$(<"$runtime/image")")
+export PROCESSOR_IMAGE
+"$python" -m backend.broker &
+broker=$!
+for _ in {1..100}; do
+    kill -0 "$broker"
+    if [ -S "$PROCESSOR_DIR/processor.sock" ]; then break; fi
+    sleep 0.1
+done
+test -S "$PROCESSOR_DIR/processor.sock"
+
+started=yes
+docker compose --profile ui up --build -d
+echo "Open http://localhost:${UI_PORT:-5173} after the frontend install. Keep this terminal open. Ctrl+C stops the demo and keeps matter volumes."
+wait "$broker"

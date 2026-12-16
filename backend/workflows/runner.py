@@ -272,8 +272,8 @@ async def step(run_id: str, index: int):
             raise ValueError("Out-of-order section")
         if row["status"] == "QUEUED":
             await transition(db, run_id, "RUNNING", 0, total)
-            await db.commit()
-            return await step(run_id, index)
+            # connect() owns the transaction. Keep the run lock through this section.
+            row["status"] = "RUNNING"
 
         handler = os.getenv("SECTION_HANDLER")
         if not handler:
