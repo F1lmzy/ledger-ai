@@ -29,6 +29,48 @@ def test_candidate_checkpoint(matter):
     assert load().pending[0][0].replacement_text == "12 days"
 
 
+def test_checkpoint_preserves_note_refs_and_consolidates(matter):
+    from backend.core.agent.review_notes import consolidate_notes
+    from packages.contracts import tools as t
+
+    agent, target, span = arrange(matter, "Payment: [amount]", "Payment: $5.")
+    agent.assumptions = {}
+    plan = Plan(agent, target)
+    plan.inventory()
+    anchor = target.clauses[0].anchor.id
+    ref = t.CitationRef(span_id=span.id, verbatim_quote=span.text)
+
+    def note(key):
+        proposal = t.FlagOpenItemInput(
+            anchor_id=anchor,
+            expected_substring="[amount]",
+            missing_fact_key=key,
+            explanation="Confirm " + key,
+            requested_doc="Supporting document",
+        )
+        return proposal, agent.comment(proposal), None
+
+    first, second = note("first"), note("second")
+    plan.pending = [first, second]
+    plan.note_refs = {id(first[0]): [ref], id(second[0]): [ref]}
+
+    data = json.loads(json.dumps(freeze(plan)))
+    docs = agent.state.current(agent.ledger.matter_id)
+    restored = restore(agent, target, docs, data, agent.emit)
+    consolidate_notes(restored)
+
+    assert len(restored.pending) == 1
+    grouped = restored.pending[0][0]
+    assert isinstance(grouped, t.FlagOpenItemInput)
+    assert restored.note_refs[id(grouped)] == [ref]
+
+    # Checkpoints written before note_refs were serialized still restore.
+    data.pop("note_refs")
+    legacy = restore(agent, target, docs, data, agent.emit)
+    consolidate_notes(legacy)
+    assert len(legacy.pending) == 1
+
+
 def test_structural_roles_and_protection():
     from types import SimpleNamespace
     from backend.core.agent.structure import structure

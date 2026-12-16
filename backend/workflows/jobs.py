@@ -42,7 +42,8 @@ PROPOSALS = {
 def freeze(plan):
     positions = {id(row): i for i, row in enumerate(plan.rows)}
     pending = []
-    for q, message, row in plan.pending:
+    note_refs = {}
+    for index, (q, message, row) in enumerate(plan.pending):
         kind = type(q).__name__
         pending.append(
             [
@@ -52,10 +53,17 @@ def freeze(plan):
                 positions[id(row)] if row is not None else None,
             ]
         )
+        refs = getattr(plan, "note_refs", {}).get(id(q)) or []
+        if refs:
+            note_refs[str(index)] = [
+                ref.model_dump(mode="json") if hasattr(ref, "model_dump") else ref
+                for ref in refs
+            ]
     return dict(
         kind="word-v1",
         rows=plan.rows,
         pending=pending,
+        note_refs=note_refs,
         rejected=plan.rejected,
         ledger=plan.agent.ledger.model_dump(mode="json"),
     )
@@ -70,7 +78,9 @@ def restore(agent, target, documents, data, emit):
     plan = Plan(agent, target)
     plan.rows = data["rows"]
     plan.rejected = data["rejected"]
-    for kind, payload, msg, i in data["pending"]:
+    saved_refs = data.get("note_refs") or {}
+    for index, entry in enumerate(data["pending"]):
+        kind, payload, msg, i = entry[:4]
         q = PROPOSALS[kind].validate_python(payload)
         if isinstance(q, EmptyCell):
             q.citations = [t.CitationRef(**ref) for ref in q.citations]
@@ -80,6 +90,12 @@ def restore(agent, target, documents, data, emit):
             candidate.check(target, row, q)
             q = candidate.proposal
         plan.pending.append((q, msg, row))
+        refs = saved_refs.get(str(index), []) if isinstance(saved_refs, dict) else []
+        if refs:
+            plan.note_refs[id(q)] = [
+                ref if isinstance(ref, t.CitationRef) else t.CitationRef(**ref)
+                for ref in refs
+            ]
     return plan
 
 

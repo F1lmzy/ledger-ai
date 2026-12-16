@@ -88,6 +88,7 @@ class Plan:
         self.effective = agent.effective_facts() if hasattr(agent, "effective_facts") else {}
         self.prior_ops = self._load_prior_ops()
         self.notes = defaultdict(list)
+        self.note_refs = {}
         self.rejected = []
 
     def _load_prior_ops(self):
