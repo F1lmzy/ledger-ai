@@ -80,7 +80,7 @@ does not establish a fence or authorize new infrastructure spending.
    queue before retrying. A submitted deployment can precede a failed check.
 5. Verify deployed pins, actual placement, isolation, queue delivery and health,
    then signed-in acceptance, revocation, editor open/save, synthetic 30-file
-   timings and billing per [7B](7b-cloudflare-performance.md). Refresh private
+   timings and billing. Refresh private
    pins. Release the fence only on operator clearance. Do not reuse the draft.
 
 **Rollback:** stop new admissions. Let the existing consumer and recovery cron

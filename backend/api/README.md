@@ -55,4 +55,4 @@ The preview returns HTTP 503 for unavailable operations.
 - **Drafting:** Create one agent per run. Check citations and permissions before publication. Reject changes if the inputs no longer match.
 - **Editor:** Check the signed callback. Limit the download size and disable redirects. Retain the conversion report with the export.
 
-Refer to [workflow recovery](../../docs/phase-2.md) and [access controls](../../docs/phase-3.md).
+Refer to [recovery](../../docs/recovery.md).

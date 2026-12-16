@@ -64,7 +64,7 @@ E35 checks the footer separately. It is not one of the 407 body paragraphs.
 | `make eval` | Run the suite on the host. Install [backend dependencies](../backend/requirements.txt), pytest, pytest-asyncio and reportlab in `.venv`. Supply LibreOffice, the Python UNO bridge, Temporal and a migrated test database at `TEST_DATABASE_URL`. |
 | `make benchmark` | Write a new reference job to `outputs/`. This command does not score the 36 cases. |
 | `make eval-live` | Use remote models and [live scan recognition](../infra/runpod/README.md). Obtain permission before you send documents. Read `evals/latest_live_results.json`. The fixed comparison still applies. |
-| `make eval-reliability` | Test service restarts and concurrent edits in an [isolated environment](../docs/phase-2.md). These tests stop recovery services. |
+| `make eval-reliability` | Test service restarts and concurrent edits in an isolated environment. These tests stop recovery services. |
 
 The [runner](runner.py) uses a separate pytest process for each case. Use `backend.app` for the full application test.
 For an individual test, use `python -m pytest -v` with the selector in the results. Run the full suite to generate fresh E16 inputs.
