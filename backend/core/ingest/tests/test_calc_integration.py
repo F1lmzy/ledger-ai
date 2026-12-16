@@ -1,6 +1,7 @@
 """Runs in a merged checkout with Agent 4 and LibreOffice Calc installed."""
 
 import asyncio
+import os
 from decimal import Decimal
 from pathlib import Path
 from shutil import which
@@ -14,7 +15,7 @@ from backend.core.ingest import ingest_document
 @pytest.mark.skipif(not which("soffice"), reason="LibreOffice UNO runtime unavailable")
 def test_e17_live_calc():
     pytest.importorskip("backend.core.excel")
-    room = Path(__file__).resolve().parents[4] / "AGENT-DEV-DOCS"
+    room = Path(os.getenv("DATA_ROOM_DIR") or "/nonexistent/data-room")
     path = next(room.rglob("*Cap Table*.xlsx"), None)
     if not path:
         pytest.skip("Reference workbook absent")

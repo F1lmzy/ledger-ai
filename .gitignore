@@ -27,3 +27,14 @@ frontend/dist/
 /tmp/
 *.log
 .DS_Store
+
+# Internal agent dev docs & handoff docs
+AGENT-DEV-DOCS/
+PHASE_*_HANDOFF.md
+docs/handoffs/
+docs/Architecture.pdf
+docs/observability.md
+docs/targeted-redraft.md
+docs/release-certification.md
+docs/quality-policy.md
+docs/durable-excel.md

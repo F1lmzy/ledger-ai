@@ -1,3 +1,4 @@
+import os
 import shutil
 from hashlib import sha256
 from io import BytesIO
@@ -10,7 +11,8 @@ from backend.core.conversion import ConversionEngine, write_manifest
 from packages.contracts import ConversionEngine as Protocol
 from packages.contracts import ConversionReport, ExportFormat, OcrPageOutput
 
-ROOM = Path("AGENT-DEV-DOCS/Helioform Data Room")
+_BASE = Path(os.getenv("DATA_ROOM_DIR") or "/nonexistent/data-room")
+ROOM = _BASE / "Helioform Data Room" if (_BASE / "Helioform Data Room").is_dir() else _BASE
 
 
 class Replay:

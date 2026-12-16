@@ -1,4 +1,5 @@
 import asyncio
+import os
 import json
 from decimal import Decimal
 from hashlib import sha256
@@ -34,7 +35,8 @@ from packages.contracts import (
     SpanKind,
 )
 
-ROOM = Path(__file__).resolve().parents[4] / "AGENT-DEV-DOCS" / "Helioform Data Room"
+_BASE = Path(os.getenv("DATA_ROOM_DIR") or "/nonexistent/data-room")
+ROOM = _BASE / "Helioform Data Room" if (_BASE / "Helioform Data Room").is_dir() else _BASE
 BOX = "<loc_64><loc_32><loc_448><loc_256>"
 TEXT = f"<doclang><text>{BOX}Price: $0.00001</text></doclang>"
 TABLE = f"<doclang><table>{BOX}<fcel/>Holder<fcel/>Units<nl/><fcel/>Ava<fcel/>10<nl/><fcel/>Kai<fcel/>20<nl/></table></doclang>"

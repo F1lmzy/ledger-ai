@@ -388,7 +388,9 @@ def test_signed_editor_callback_saves_separate_branch():
 
 
 def test_benchmark_native_subset():
-    root = Path("AGENT-DEV-DOCS/Helioform Data Room")
+    import os
+    base = Path(os.getenv("DATA_ROOM_DIR") or "/nonexistent/data-room")
+    root = base / "Helioform Data Room" if (base / "Helioform Data Room").is_dir() else base
     if not root.exists():
         pytest.skip("No benchmark data room")
     mid = uuid4()

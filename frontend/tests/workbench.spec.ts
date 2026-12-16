@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
+
+const DATA_ROOM = process.env.DATA_ROOM_DIR || "/nonexistent/data-room";
 
 test("review a cited redline, resolve a conflict, follow the run and open a branch", async ({
   page,
@@ -120,9 +122,7 @@ test("review a cited redline, resolve a conflict, follow the run and open a bran
         });
       case "pdf":
         return route.fulfill({
-          path: resolve(
-            "../AGENT-DEV-DOCS/Helioform Data Room/Helioform - Series A Term Sheet.pdf",
-          ),
+          path: resolve(join(DATA_ROOM, "Helioform - Series A Term Sheet.pdf")),
           contentType: "application/pdf",
         });
       case "issues/i/resolve":
@@ -275,7 +275,12 @@ test("real API: ingest a draft and audit it", async ({ page }) => {
     .locator("input[type=file]")
     .first()
     .setInputFiles(
-      "../AGENT-DEV-DOCS/Helioform Data Room/Helioform - Series A Preferred Stock Purchase Agreement (draft).docx",
+      resolve(
+        join(
+          DATA_ROOM,
+          "Helioform - Series A Preferred Stock Purchase Agreement (draft).docx",
+        ),
+      ),
     );
   await expect(page.locator(".paper")).toBeVisible({ timeout: 15000 });
   await page.getByLabel("Run mode").selectOption("audit_only");

@@ -98,12 +98,11 @@ async def test_scan_journal_releases_db_connection_during_ocr_dispatch(monkeypat
 
 
 def test_helioform_single_pass_index_or_render_both_paths(tmp_path, monkeypatch):
-    zero_ocr = Path(
-        "AGENT-DEV-DOCS/Helioform Data Room/Series A Data Room/Offer Letter - Sam Ruiz.pdf"
-    ).resolve()
-    with_ocr = Path(
-        "AGENT-DEV-DOCS/Helioform Data Room/Helioform - Series A Term Sheet.pdf"
-    ).resolve()
+    import os
+    base = Path(os.getenv("DATA_ROOM_DIR") or "/nonexistent/data-room")
+    room = base / "Helioform Data Room" if (base / "Helioform Data Room").is_dir() else base
+    zero_ocr = (room / "Series A Data Room/Offer Letter - Sam Ruiz.pdf").resolve()
+    with_ocr = (room / "Helioform - Series A Term Sheet.pdf").resolve()
     if not zero_ocr.exists() or not with_ocr.exists():
         pytest.skip("Helioform fixtures missing")
     from backend import capabilities, processor

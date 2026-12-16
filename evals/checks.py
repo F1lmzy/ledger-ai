@@ -9,7 +9,8 @@ from uuid import uuid4
 
 import pytest
 
-ROOM = Path("AGENT-DEV-DOCS/Helioform Data Room")
+_BASE = Path(os.getenv("DATA_ROOM_DIR") or "/nonexistent/data-room")
+ROOM = _BASE / "Helioform Data Room" if (_BASE / "Helioform Data Room").is_dir() else _BASE
 
 
 def test_live_ocr():

@@ -11,7 +11,7 @@ test("data room → native changes → scanned source → both downloads", async
   );
   test.setTimeout(1800000);
 
-  const root = "../AGENT-DEV-DOCS/Helioform Data Room";
+  const root = process.env.DATA_ROOM_DIR || "/nonexistent/data-room";
   const files = readdirSync(root, { recursive: true, encoding: "utf8" }).map(
     (p) => join(root, p),
   );

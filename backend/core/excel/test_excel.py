@@ -1,3 +1,4 @@
+import os
 import shutil
 from decimal import Decimal
 from io import BytesIO
@@ -17,7 +18,9 @@ from packages.contracts import (
     ProposeExcelInputInput,
 )
 
-CAP = next(Path("AGENT-DEV-DOCS").rglob("*.xlsx")).read_bytes()
+_BASE = Path(os.getenv("DATA_ROOM_DIR") or "/nonexistent/data-room")
+_CAP_PATH = next(_BASE.rglob("*.xlsx"), None)
+CAP = _CAP_PATH.read_bytes() if _CAP_PATH else b""
 engine = excel.ExcelEngine()
 office = pytest.mark.skipif(
     not shutil.which("soffice"), reason="Requires LibreOffice + PyUNO"

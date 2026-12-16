@@ -65,7 +65,10 @@ def execute(nodes, live):
 def evaluate(case_id, name, nodes, live):
     start = time.monotonic()
     try:
-        if case_id == "E16" and not (ROOT / "AGENT-DEV-DOCS/Helioform Data Room").is_dir():
+        room = Path(os.getenv("DATA_ROOM_DIR") or "/nonexistent/data-room")
+        if (room / "Helioform Data Room").is_dir():
+            room = room / "Helioform Data Room"
+        if case_id == "E16" and not room.is_dir():
             status, summary = "BLOCKED", "Helioform data room absent"
         else:
             status, summary = execute(nodes, live)

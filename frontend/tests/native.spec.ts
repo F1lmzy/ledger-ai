@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readdirSync } from "node:fs";
+import { join } from "node:path";
 
 test("ONLYOFFICE: save the SPA, review the branch and reconcile its text", async ({
   page,
@@ -38,14 +39,14 @@ test("ONLYOFFICE: save the SPA, review the branch and reconcile its text", async
       timeout: 60000,
     })
     .toBe(true);
-  const root = "../AGENT-DEV-DOCS/Helioform Data Room/";
+  const root = process.env.DATA_ROOM_DIR || "/nonexistent/data-room";
   await page.goto("/");
   await page.getByLabel("Matter name").fill("Native counsel review");
   await page.getByText("Create matter", { exact: true }).click();
   await page
     .locator("input[type=file]")
     .first()
-    .setInputFiles(process.env.REVIEW_NATIVE || root + readdirSync(root).find((p) => p.endsWith(".docx")));
+    .setInputFiles(process.env.REVIEW_NATIVE || join(root, readdirSync(root).find((p) => p.endsWith(".docx"))!));
   await page.getByRole("button", { name: "Edit in ONLYOFFICE" }).click();
   const office = page.frameLocator("iframe").first();
   await office.locator("#editor_sdk canvas").first().waitFor();
