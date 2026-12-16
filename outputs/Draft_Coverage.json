@@ -1,7 +1,7 @@
 [
   {
     "paragraph": 3,
-    "anchor": "b908cffb-3b7c-5f8d-9919-1cb1726f7751",
+    "anchor": "58fb13ce-7823-5254-adf3-cb3b4050f06c",
     "original": "SERIES A PREFERRED STOCK PURCHASE AGREEMENT",
     "offset": 0,
     "disposition": "CONFLICT_REQUIRES_COUNSEL",
@@ -28,7 +28,7 @@
   },
   {
     "paragraph": 4,
-    "anchor": "bc85e2b1-b156-5fa8-b969-427a29d5b3a8",
+    "anchor": "a806450c-9871-5940-b244-d4841da59868",
     "original": "THIS SERIES [___] PREFERRED STOCK PURCHASE AGREEMENT (this “Agreement”), is made as of [________], 20[__], by and among ",
     "offset": 0,
     "disposition": "CONFLICT_REQUIRES_COUNSEL",
@@ -55,27 +55,27 @@
   },
   {
     "paragraph": 4,
-    "anchor": "bc85e2b1-b156-5fa8-b969-427a29d5b3a8",
+    "anchor": "a806450c-9871-5940-b244-d4841da59868",
     "original": "[___]",
     "offset": 12,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "series",
     "context": "THIS SERIES [___] PREFERRED STOCK PURCHASE AGREEMENT (this “Agreement”), is made as of [________], 20[",
-    "candidate_id": "2b730487-e03a-5db3-b4e2-52bd71bde464",
+    "candidate_id": "4c9a52ae-f34a-52ed-a609-199aee0246a3",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 12,
       "proposal": {
-        "anchor_id": "bc85e2b1-b156-5fa8-b969-427a29d5b3a8",
+        "anchor_id": "a806450c-9871-5940-b244-d4841da59868",
         "expected_substring": "[___]",
         "prefix_ctx": "THIS SERIES ",
         "suffix_ctx": " PREFERRED STOCK PURCHASE AGREEMENT (t",
         "replacement_text": "A",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "Securities: Series A Preferred Stock",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -110,7 +110,7 @@
   },
   {
     "paragraph": 4,
-    "anchor": "bc85e2b1-b156-5fa8-b969-427a29d5b3a8",
+    "anchor": "a806450c-9871-5940-b244-d4841da59868",
     "original": "[________]",
     "offset": 87,
     "disposition": "OPEN_ITEM",
@@ -137,7 +137,7 @@
   },
   {
     "paragraph": 4,
-    "anchor": "bc85e2b1-b156-5fa8-b969-427a29d5b3a8",
+    "anchor": "a806450c-9871-5940-b244-d4841da59868",
     "original": "[__]",
     "offset": 101,
     "disposition": "OPEN_ITEM",
@@ -164,7 +164,7 @@
   },
   {
     "paragraph": 9,
-    "anchor": "7957a521-e35c-52e9-8e32-51460cb4c102",
+    "anchor": "cdfa445b-3ec0-50df-8f2e-8fe1d5387485",
     "original": "[applicable]",
     "offset": 157,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -178,27 +178,27 @@
   },
   {
     "paragraph": 9,
-    "anchor": "7957a521-e35c-52e9-8e32-51460cb4c102",
+    "anchor": "cdfa445b-3ec0-50df-8f2e-8fe1d5387485",
     "original": "[___]",
     "offset": 229,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "series",
     "context": "as defined below) that number of shares of Series [___] Preferred Stock, $[__] par value per share (the “Series [___] Preferred Stock”), set",
-    "candidate_id": "f0efadb0-6f77-5b70-8e53-3e7044d2287d",
+    "candidate_id": "37aae55b-b2fd-5722-9c2a-0ca4341e20a6",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 229,
       "proposal": {
-        "anchor_id": "7957a521-e35c-52e9-8e32-51460cb4c102",
+        "anchor_id": "cdfa445b-3ec0-50df-8f2e-8fe1d5387485",
         "expected_substring": "[___]",
         "prefix_ctx": "sing (as defined below) that number of shares of Series ",
         "suffix_ctx": " Preferred Stock, $[__] par value per ",
         "replacement_text": "A",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "Securities: Series A Preferred Stock",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -220,7 +220,7 @@
   },
   {
     "paragraph": 9,
-    "anchor": "7957a521-e35c-52e9-8e32-51460cb4c102",
+    "anchor": "cdfa445b-3ec0-50df-8f2e-8fe1d5387485",
     "original": "[__]",
     "offset": 253,
     "disposition": "OPEN_ITEM",
@@ -234,27 +234,27 @@
   },
   {
     "paragraph": 9,
-    "anchor": "7957a521-e35c-52e9-8e32-51460cb4c102",
+    "anchor": "cdfa445b-3ec0-50df-8f2e-8fe1d5387485",
     "original": "[___]",
     "offset": 291,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "series",
     "context": "red Stock, $[__] par value per share (the “Series [___] Preferred Stock”), set forth opposite each Purchaser’s name on Exhibit A [with respe",
-    "candidate_id": "d2f84c4d-ed71-5b16-8a9a-a9fc912236e7",
+    "candidate_id": "f59fc1ec-032e-55b5-b940-e06f2c013bfd",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 291,
       "proposal": {
-        "anchor_id": "7957a521-e35c-52e9-8e32-51460cb4c102",
+        "anchor_id": "cdfa445b-3ec0-50df-8f2e-8fe1d5387485",
         "expected_substring": "[___]",
         "prefix_ctx": "Preferred Stock, $[__] par value per share (the “Series ",
         "suffix_ctx": " Preferred Stock”), set forth opposite",
         "replacement_text": "A",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "Securities: Series A Preferred Stock",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -276,7 +276,7 @@
   },
   {
     "paragraph": 9,
-    "anchor": "7957a521-e35c-52e9-8e32-51460cb4c102",
+    "anchor": "cdfa445b-3ec0-50df-8f2e-8fe1d5387485",
     "original": "[with respect to such Closing]",
     "offset": 370,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -290,7 +290,7 @@
   },
   {
     "paragraph": 9,
-    "anchor": "7957a521-e35c-52e9-8e32-51460cb4c102",
+    "anchor": "cdfa445b-3ec0-50df-8f2e-8fe1d5387485",
     "original": "[__]",
     "offset": 426,
     "disposition": "OPEN_ITEM",
@@ -304,7 +304,7 @@
   },
   {
     "paragraph": 9,
-    "anchor": "7957a521-e35c-52e9-8e32-51460cb4c102",
+    "anchor": "cdfa445b-3ec0-50df-8f2e-8fe1d5387485",
     "original": "[or, as applicable, a purchase price of $[___] per share with respect to the shares of Series [____] Preferred Stock being issued [in the Initial Closing] pursuant to any cancellation or conversion of Convertible Securities (as defined below) as set forth in Section 1.3 below]",
     "offset": 441,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -318,7 +318,7 @@
   },
   {
     "paragraph": 9,
-    "anchor": "7957a521-e35c-52e9-8e32-51460cb4c102",
+    "anchor": "cdfa445b-3ec0-50df-8f2e-8fe1d5387485",
     "original": "[___]",
     "offset": 482,
     "disposition": "OPEN_ITEM",
@@ -332,7 +332,7 @@
   },
   {
     "paragraph": 9,
-    "anchor": "7957a521-e35c-52e9-8e32-51460cb4c102",
+    "anchor": "cdfa445b-3ec0-50df-8f2e-8fe1d5387485",
     "original": "[____]",
     "offset": 535,
     "disposition": "OPEN_ITEM",
@@ -346,7 +346,7 @@
   },
   {
     "paragraph": 9,
-    "anchor": "7957a521-e35c-52e9-8e32-51460cb4c102",
+    "anchor": "cdfa445b-3ec0-50df-8f2e-8fe1d5387485",
     "original": "[in the Initial Closing]",
     "offset": 571,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -360,27 +360,27 @@
   },
   {
     "paragraph": 9,
-    "anchor": "7957a521-e35c-52e9-8e32-51460cb4c102",
+    "anchor": "cdfa445b-3ec0-50df-8f2e-8fe1d5387485",
     "original": "[___]",
     "offset": 950,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "series",
     "context": " Closing (as defined below). The shares of Series [___] Preferred Stock issued to the Purchasers pursuant to this Agreement shall be referre",
-    "candidate_id": "9e0b74ae-7ebd-5559-b1e7-717ba8445f8c",
+    "candidate_id": "38ef402d-a5c1-55b5-abc2-8cbe1d0f4c41",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 950,
       "proposal": {
-        "anchor_id": "7957a521-e35c-52e9-8e32-51460cb4c102",
+        "anchor_id": "cdfa445b-3ec0-50df-8f2e-8fe1d5387485",
         "expected_substring": "[___]",
         "prefix_ctx": "icable Closing (as defined below). The shares of Series ",
         "suffix_ctx": " Preferred Stock issued to the Purchas",
         "replacement_text": "A",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "Securities: Series A Preferred Stock",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -402,7 +402,7 @@
   },
   {
     "paragraph": 10,
-    "anchor": "f555134e-16cb-504b-9e14-f8086f495c2d",
+    "anchor": "ec8a63f7-be66-5285-a5a1-2e5901e0c519",
     "original": "[s]",
     "offset": 7,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -416,7 +416,7 @@
   },
   {
     "paragraph": 11,
-    "anchor": "9bb230f9-1351-5ce3-9c90-02671795d8e8",
+    "anchor": "e9a8765f-b0bf-5649-8205-f8cc5e5cc7a5",
     "original": "[Initial Closing.]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -430,7 +430,7 @@
   },
   {
     "paragraph": 11,
-    "anchor": "9bb230f9-1351-5ce3-9c90-02671795d8e8",
+    "anchor": "e9a8765f-b0bf-5649-8205-f8cc5e5cc7a5",
     "original": "[initial]",
     "offset": 23,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -444,7 +444,7 @@
   },
   {
     "paragraph": 11,
-    "anchor": "9bb230f9-1351-5ce3-9c90-02671795d8e8",
+    "anchor": "e9a8765f-b0bf-5649-8205-f8cc5e5cc7a5",
     "original": "[Initial]",
     "offset": 333,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -458,7 +458,7 @@
   },
   {
     "paragraph": 11,
-    "anchor": "9bb230f9-1351-5ce3-9c90-02671795d8e8",
+    "anchor": "e9a8765f-b0bf-5649-8205-f8cc5e5cc7a5",
     "original": "[Each Purchaser at the Initial Closing shall be obligated to purchase that number of Tranche Closing Shares (as defined below) as is set forth opposite such Purchaser’s name on Exhibit A under the heading “Tranche Closing Shares” (as to any Purchaser, its “Tranche Closing Shares”), as provided in Section [1.2(c)] below.]",
     "offset": 356,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -472,7 +472,7 @@
   },
   {
     "paragraph": 11,
-    "anchor": "9bb230f9-1351-5ce3-9c90-02671795d8e8",
+    "anchor": "e9a8765f-b0bf-5649-8205-f8cc5e5cc7a5",
     "original": "[1.2(c)]",
     "offset": 662,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -486,7 +486,7 @@
   },
   {
     "paragraph": 12,
-    "anchor": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
+    "anchor": "facb4223-1b8b-5a63-91dd-012073eacdf2",
     "original": "[Additional Closings. After the Initial Closing and on or before the date that is ninety (90) days after the Initial Clo",
     "offset": 0,
     "disposition": "CONFLICT_REQUIRES_COUNSEL",
@@ -513,7 +513,7 @@
   },
   {
     "paragraph": 12,
-    "anchor": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
+    "anchor": "facb4223-1b8b-5a63-91dd-012073eacdf2",
     "original": "[Additional Closings. After the Initial Closing and on or before the date that is ninety (90) days after the Initial Closing, the Company may sell, on the same terms and conditions as those contained in this Agreement, any unsold shares [up to [_________] additional shares (subject to appropriate adjustment in the event of any stock dividend, stock split, combination or similar recapitalization affecting such shares)] of Series [___] Preferred Stock (the “Additional Shares”), to one or more purchasers (the “Additional Purchasers”) [reasonably acceptable to Purchasers holding a [specify percentage] of the then outstanding Shares] in any number of Closings (each an “Additional Closing”), provided that [(i)]  each Additional Purchaser becomes a party to the Investors’ Rights Agreement, the Voting Agreement, and the Right of First Refusal and Co-Sale Agreement, each as defined below, by executing and delivering a counterpart signature page to each of such Transaction Agreements [and (ii) each Additional Purchaser in an Additional Closing occurring prior to the Tranche Closing shall be obligated to purchase such Purchaser’s Tranche Closing Shares, as provided in Section [1.2(c)] below]. Exhibit A to this Agreement shall be updated to reflect [(i)] the number of Additional Shares purchased at each such Closing and the parties purchasing such Additional Shares [and (ii) the number of Tranche Closing Shares, if applicable, required to be purchased by each Additional Purchaser.] ",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -540,7 +540,7 @@
   },
   {
     "paragraph": 12,
-    "anchor": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
+    "anchor": "facb4223-1b8b-5a63-91dd-012073eacdf2",
     "original": "[up to [_________] additional shares (subject to appropriate adjustment in the event of any stock dividend, stock split, combination or similar recapitalization affecting such shares)]",
     "offset": 237,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -567,7 +567,7 @@
   },
   {
     "paragraph": 12,
-    "anchor": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
+    "anchor": "facb4223-1b8b-5a63-91dd-012073eacdf2",
     "original": "[_________]",
     "offset": 244,
     "disposition": "OPEN_ITEM",
@@ -594,27 +594,27 @@
   },
   {
     "paragraph": 12,
-    "anchor": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
+    "anchor": "facb4223-1b8b-5a63-91dd-012073eacdf2",
     "original": "[___]",
     "offset": 432,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "series",
     "context": "ecapitalization affecting such shares)] of Series [___] Preferred Stock (the “Additional Shares”), to one or more purchasers (the “Additiona",
-    "candidate_id": "65ec704d-416b-50c1-91eb-af1913233662",
+    "candidate_id": "299bf4a7-908a-5db7-b4e9-475194a299b9",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 432,
       "proposal": {
-        "anchor_id": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
+        "anchor_id": "facb4223-1b8b-5a63-91dd-012073eacdf2",
         "expected_substring": "[___]",
         "prefix_ctx": "ilar recapitalization affecting such shares)] of Series ",
         "suffix_ctx": " Preferred Stock (the “Additional Shar",
         "replacement_text": "A",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "Securities: Series A Preferred Stock",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -649,7 +649,7 @@
   },
   {
     "paragraph": 12,
-    "anchor": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
+    "anchor": "facb4223-1b8b-5a63-91dd-012073eacdf2",
     "original": "[reasonably acceptable to Purchasers holding a [specify percentage] of the then outstanding Shares]",
     "offset": 537,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -676,7 +676,7 @@
   },
   {
     "paragraph": 12,
-    "anchor": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
+    "anchor": "facb4223-1b8b-5a63-91dd-012073eacdf2",
     "original": "[specify percentage]",
     "offset": 584,
     "disposition": "OPEN_ITEM",
@@ -703,7 +703,7 @@
   },
   {
     "paragraph": 12,
-    "anchor": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
+    "anchor": "facb4223-1b8b-5a63-91dd-012073eacdf2",
     "original": "[(i)]",
     "offset": 709,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -730,7 +730,7 @@
   },
   {
     "paragraph": 12,
-    "anchor": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
+    "anchor": "facb4223-1b8b-5a63-91dd-012073eacdf2",
     "original": "[and (ii) each Additional Purchaser in an Additional Closing occurring prior to the Tranche Closing shall be obligated to purchase such Purchaser’s Tranche Closing Shares, as provided in Section [1.2(c)] below]",
     "offset": 989,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -757,7 +757,7 @@
   },
   {
     "paragraph": 12,
-    "anchor": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
+    "anchor": "facb4223-1b8b-5a63-91dd-012073eacdf2",
     "original": "[1.2(c)]",
     "offset": 1184,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -784,7 +784,7 @@
   },
   {
     "paragraph": 12,
-    "anchor": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
+    "anchor": "facb4223-1b8b-5a63-91dd-012073eacdf2",
     "original": "[(i)]",
     "offset": 1257,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -811,7 +811,7 @@
   },
   {
     "paragraph": 12,
-    "anchor": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
+    "anchor": "facb4223-1b8b-5a63-91dd-012073eacdf2",
     "original": "[and (ii) the number of Tranche Closing Shares, if applicable, required to be purchased by each Additional Purchaser.]",
     "offset": 1376,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -838,7 +838,7 @@
   },
   {
     "paragraph": 13,
-    "anchor": "b22e154f-c23a-5deb-b5b6-b356a52c2485",
+    "anchor": "523c268d-3c52-54b2-83bb-861fadbdb701",
     "original": "[Tranche Closing. ",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -852,7 +852,7 @@
   },
   {
     "paragraph": 14,
-    "anchor": "26f8e431-019c-5d55-a980-84dc2a8143c3",
+    "anchor": "4b94e14b-bc55-53b7-9f28-5ef8c85af4a2",
     "original": "[date]",
     "offset": 34,
     "disposition": "OPEN_ITEM",
@@ -866,7 +866,7 @@
   },
   {
     "paragraph": 15,
-    "anchor": "a6b43a94-d0db-5aa0-9fb0-ff2b46da9a79",
+    "anchor": "44b38638-8c67-5358-81cc-4c40fe71aa08",
     "original": "[Elective Closings. Each Purchaser may elect to purchase from the Company up to the full number of its Tranche Closing Shares at any time prior to the Tranche Closing, in one or more closings to occur pursuant to this Section 1.2(c) (each, an “Elective Closing”), subject, in each case, to such Purchaser providing the Company with at least [3] business days’ prior written notice (an “Elective Notice”) of the date on which such Purchaser shall purchase such Tranche Closing Shares. Promptly following receipt of any Elective Notice the Company shall provide a copy of such Elective Notice to each other Purchaser that did not submit a substantially concurrent Elective Notice.  Any purchase of such Tranche Closing Shares by such Purchaser at an Elective Closing shall proportionately reduce such Purchaser’s obligation to purchase its Tranche Closing Shares at the Tranche Closing. Exhibit A to this Agreement shall be updated to reflect the number of any Tranche Closing Shares purchased by such Purchaser at any Elective Closing.]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -880,7 +880,7 @@
   },
   {
     "paragraph": 15,
-    "anchor": "a6b43a94-d0db-5aa0-9fb0-ff2b46da9a79",
+    "anchor": "44b38638-8c67-5358-81cc-4c40fe71aa08",
     "original": "[3]",
     "offset": 341,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -894,7 +894,7 @@
   },
   {
     "paragraph": 16,
-    "anchor": "6b3cd862-9eb9-5dba-96bd-52decc0b72bc",
+    "anchor": "d1064583-2aa9-51bd-b5fa-2d2dbd967d0e",
     "original": "[5]",
     "offset": 884,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -908,7 +908,7 @@
   },
   {
     "paragraph": 16,
-    "anchor": "6b3cd862-9eb9-5dba-96bd-52decc0b72bc",
+    "anchor": "d1064583-2aa9-51bd-b5fa-2d2dbd967d0e",
     "original": "[15]",
     "offset": 2277,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -922,7 +922,7 @@
   },
   {
     "paragraph": 16,
-    "anchor": "6b3cd862-9eb9-5dba-96bd-52decc0b72bc",
+    "anchor": "d1064583-2aa9-51bd-b5fa-2d2dbd967d0e",
     "original": "[20]",
     "offset": 2320,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -936,7 +936,7 @@
   },
   {
     "paragraph": 17,
-    "anchor": "25a47844-987b-50a0-a2d6-c4e2d2f45891",
+    "anchor": "0dbd822e-7536-542f-bd45-cb5144e87089",
     "original": "[Special Mandatory Conversion.  ",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -950,7 +950,7 @@
   },
   {
     "paragraph": 18,
-    "anchor": "3b5f212d-ebb2-52f2-927f-213e6236d3b3",
+    "anchor": "ad08faf7-5a8f-5e47-a0be-732457f90577",
     "original": "[one-tenth]",
     "offset": 893,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -964,7 +964,7 @@
   },
   {
     "paragraph": 18,
-    "anchor": "3b5f212d-ebb2-52f2-927f-213e6236d3b3",
+    "anchor": "ad08faf7-5a8f-5e47-a0be-732457f90577",
     "original": "[5A.1]",
     "offset": 1060,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -978,27 +978,27 @@
   },
   {
     "paragraph": 19,
-    "anchor": "2a9b6407-8db7-5db0-9cc4-807b1dca6ba4",
+    "anchor": "33354e59-b9d2-5216-9912-1a6854ac1bb2",
     "original": "[___]",
     "offset": 75,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "series",
     "context": "Conversion, all rights with respect to the Series [___] Preferred Stock converted pursuant to such Special Mandatory Conversion, including t",
-    "candidate_id": "c4b2242e-953c-59cd-8581-9ad3f134663c",
+    "candidate_id": "adb444a2-259d-5035-ad8a-730fe0ce5100",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 75,
       "proposal": {
-        "anchor_id": "2a9b6407-8db7-5db0-9cc4-807b1dca6ba4",
+        "anchor_id": "33354e59-b9d2-5216-9912-1a6854ac1bb2",
         "expected_substring": "[___]",
         "prefix_ctx": "atory Conversion, all rights with respect to the Series ",
         "suffix_ctx": " Preferred Stock converted pursuant to",
         "replacement_text": "A",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "Securities: Series A Preferred Stock",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -1020,27 +1020,27 @@
   },
   {
     "paragraph": 21,
-    "anchor": "9967e968-d2b7-5429-a906-f4efd4e9ea05",
+    "anchor": "93436cea-03ab-5db7-ae9e-654f9cb18256",
     "original": "[___]",
     "offset": 55,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "series",
     "context": "condition to any transfer of a Purchaser’s Series [___] Preferred Stock (or Common Stock issued upon conversion thereof pursuant to Article ",
-    "candidate_id": "5a35dc96-bdb3-5353-a14e-0b3d7282e285",
+    "candidate_id": "f768f3f5-e745-556e-8a07-0b7b2006a3f3",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 55,
       "proposal": {
-        "anchor_id": "9967e968-d2b7-5429-a906-f4efd4e9ea05",
+        "anchor_id": "93436cea-03ab-5db7-ae9e-654f9cb18256",
         "expected_substring": "[___]",
         "prefix_ctx": "As a condition to any transfer of a Purchaser’s Series ",
         "suffix_ctx": " Preferred Stock (or Common Stock issu",
         "replacement_text": "A",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "Securities: Series A Preferred Stock",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -1062,27 +1062,27 @@
   },
   {
     "paragraph": 21,
-    "anchor": "9967e968-d2b7-5429-a906-f4efd4e9ea05",
+    "anchor": "93436cea-03ab-5db7-ae9e-654f9cb18256",
     "original": "[__]",
     "offset": 250,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "series",
     "context": " the transferee must agree to receive such Series [__] Preferred Stock subject to the provisions and upon the conditions specified in this A",
-    "candidate_id": "438383e7-230d-5a56-a3ba-6bcbd07521b6",
+    "candidate_id": "d94973e7-5177-5eca-af29-738cbb81547d",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 250,
       "proposal": {
-        "anchor_id": "9967e968-d2b7-5429-a906-f4efd4e9ea05",
+        "anchor_id": "93436cea-03ab-5db7-ae9e-654f9cb18256",
         "expected_substring": "[__]",
         "prefix_ctx": "cate), the transferee must agree to receive such Series ",
         "suffix_ctx": " Preferred Stock subject to the provis",
         "replacement_text": "A",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "Securities: Series A Preferred Stock",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -1104,7 +1104,7 @@
   },
   {
     "paragraph": 23,
-    "anchor": "199f2275-5cdc-5507-8742-3a82df50b278",
+    "anchor": "108ec2f6-cb91-596a-9e95-12d63ed02d17",
     "original": "[, including interest]",
     "offset": 419,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1118,7 +1118,7 @@
   },
   {
     "paragraph": 25,
-    "anchor": "4ff891cf-16b5-547e-bb47-e1260a05b3bf",
+    "anchor": "056effc9-3346-5f33-b9b2-fd4292c6d596",
     "original": "[simple agreements for future equity and/or convertible notes]",
     "offset": 79,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1132,7 +1132,7 @@
   },
   {
     "paragraph": 28,
-    "anchor": "ff8161bf-804c-5a90-997b-62b2cddca918",
+    "anchor": "7c0e5bed-0705-598c-a1bb-84d498f22f3a",
     "original": "[___]",
     "offset": 187,
     "disposition": "OPEN_ITEM",
@@ -1146,7 +1146,7 @@
   },
   {
     "paragraph": 30,
-    "anchor": "b7a8b1ff-5405-5266-a251-8da9c96505db",
+    "anchor": "3d55f132-625e-534f-9cfe-fecc6d2350f1",
     "original": "[The Company and its Affiliates and agents shall be entitled to deduct and withhold from the amounts deliverable pursuant to Purchaser’s Convertible Securities (including any Convertible Security Shares otherwise issuable with respect thereto) such amounts, if any, as are required to be deducted and withheld under the Code or any other applicable tax law. To the extent that amounts are so deducted and withheld and duly paid over to the appropriate tax authority, such withheld amounts shall be treated for all purposes of the Transaction Agreements as having been delivered to the person in respect of whom such deduction and withholding was made. Each person holding Convertible Securities shall, upon request, use its commercially reasonable efforts to provide the applicable withholding agent with all necessary tax forms, including a duly executed IRS Form W-9 or appropriate version of IRS Form W-8, as applicable. Prior to withholding any amounts pursuant to this Section 1.3(b), the Company (and its Affiliates and agents) shall use commercially reasonable efforts to notify Purchaser, and the Company and Purchaser shall cooperate in good faith to reduce or eliminate any such withholding.]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1160,7 +1160,7 @@
   },
   {
     "paragraph": 31,
-    "anchor": "0dd29662-8390-5b6c-87df-6c1f5c9014c7",
+    "anchor": "345038c7-f943-5102-986d-1860a4a4f46e",
     "original": "[, on behalf of themselves and all holders of Convertible Securities,]",
     "offset": 74,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1174,7 +1174,7 @@
   },
   {
     "paragraph": 31,
-    "anchor": "0dd29662-8390-5b6c-87df-6c1f5c9014c7",
+    "anchor": "345038c7-f943-5102-986d-1860a4a4f46e",
     "original": "[such/all]",
     "offset": 150,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1188,7 +1188,7 @@
   },
   {
     "paragraph": 31,
-    "anchor": "0dd29662-8390-5b6c-87df-6c1f5c9014c7",
+    "anchor": "345038c7-f943-5102-986d-1860a4a4f46e",
     "original": "[___]",
     "offset": 470,
     "disposition": "OPEN_ITEM",
@@ -1202,7 +1202,7 @@
   },
   {
     "paragraph": 41,
-    "anchor": "b1bd50b8-7ae2-5f8d-b66f-bf10550335ba",
+    "anchor": "1694a3b2-ef0d-5182-9193-3d2ebe94eb29",
     "original": "[list the individual director names]",
     "offset": 72,
     "disposition": "OPEN_ITEM",
@@ -1216,7 +1216,7 @@
   },
   {
     "paragraph": 43,
-    "anchor": "c3c7ea49-0db5-589d-8ff0-3e823ddb8580",
+    "anchor": "c89c728b-1f52-5042-b608-231ff23e6d23",
     "original": "[and certain other stockholders of the Company]",
     "offset": 87,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1230,7 +1230,7 @@
   },
   {
     "paragraph": 45,
-    "anchor": "03745a10-788f-5386-b710-52d623ff705c",
+    "anchor": "4700a12d-9865-5d7c-a656-425cbddc811b",
     "original": "[(i)]",
     "offset": 26,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1244,7 +1244,7 @@
   },
   {
     "paragraph": 45,
-    "anchor": "03745a10-788f-5386-b710-52d623ff705c",
+    "anchor": "4700a12d-9865-5d7c-a656-425cbddc811b",
     "original": "[and (ii) solely for purposes of Section 2.8, [specify]]",
     "offset": 45,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1258,7 +1258,7 @@
   },
   {
     "paragraph": 45,
-    "anchor": "03745a10-788f-5386-b710-52d623ff705c",
+    "anchor": "4700a12d-9865-5d7c-a656-425cbddc811b",
     "original": "[specify]",
     "offset": 91,
     "disposition": "OPEN_ITEM",
@@ -1272,7 +1272,7 @@
   },
   {
     "paragraph": 46,
-    "anchor": "555fb0b5-d7d7-5ef5-838d-6b6f3e9b0240",
+    "anchor": "07e699eb-d1df-5ea5-877a-508b01a121d3",
     "original": "[name the applicable Purchasers]",
     "offset": 71,
     "disposition": "OPEN_ITEM",
@@ -1286,7 +1286,7 @@
   },
   {
     "paragraph": 50,
-    "anchor": "0c6ee8a4-0f25-542f-bc0b-40b52072c27b",
+    "anchor": "009a74b0-906a-5116-8d1e-449b0e071ffc",
     "original": "[and the Company has timely delivered the Tranche Closing Notice]",
     "offset": 200,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1300,7 +1300,7 @@
   },
   {
     "paragraph": 52,
-    "anchor": "7f912525-0df0-5f7c-bcd0-c03dfc93ac51",
+    "anchor": "346b0cc4-fe6d-56ce-8926-a2445c30f2a7",
     "original": "[a majority]",
     "offset": 48,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1314,7 +1314,7 @@
   },
   {
     "paragraph": 56,
-    "anchor": "07c9757c-61b2-5117-8a14-3428d8ffcc22",
+    "anchor": "7986bf10-5992-5bd2-a4c8-6b92d3487f12",
     "original": "[(x)]",
     "offset": 84,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1328,7 +1328,7 @@
   },
   {
     "paragraph": 56,
-    "anchor": "07c9757c-61b2-5117-8a14-3428d8ffcc22",
+    "anchor": "7986bf10-5992-5bd2-a4c8-6b92d3487f12",
     "original": "[a majority]",
     "offset": 164,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1342,7 +1342,7 @@
   },
   {
     "paragraph": 56,
-    "anchor": "07c9757c-61b2-5117-8a14-3428d8ffcc22",
+    "anchor": "7986bf10-5992-5bd2-a4c8-6b92d3487f12",
     "original": "[and (y) the Requisite Purchasers]",
     "offset": 259,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1356,7 +1356,7 @@
   },
   {
     "paragraph": 57,
-    "anchor": "67c3d3c1-666f-5782-aedb-98dd3abfecd8",
+    "anchor": "2863b9dc-71d8-5c05-ae94-c82c45472d95",
     "original": "[a date that is no earlier than [10] business days and no later than [20] business days following delivery of the Tranche Closing Notice to the Purchasers]",
     "offset": 29,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1370,7 +1370,7 @@
   },
   {
     "paragraph": 57,
-    "anchor": "67c3d3c1-666f-5782-aedb-98dd3abfecd8",
+    "anchor": "2863b9dc-71d8-5c05-ae94-c82c45472d95",
     "original": "[10]",
     "offset": 61,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1384,7 +1384,7 @@
   },
   {
     "paragraph": 57,
-    "anchor": "67c3d3c1-666f-5782-aedb-98dd3abfecd8",
+    "anchor": "2863b9dc-71d8-5c05-ae94-c82c45472d95",
     "original": "[20]",
     "offset": 98,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1398,7 +1398,7 @@
   },
   {
     "paragraph": 58,
-    "anchor": "cddd6ca7-8f7a-5f7c-89f0-a101650e2e9a",
+    "anchor": "745ee53d-79e8-5d3e-8c5f-d32bd63c0973",
     "original": "[s]",
     "offset": 108,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1412,7 +1412,7 @@
   },
   {
     "paragraph": 58,
-    "anchor": "cddd6ca7-8f7a-5f7c-89f0-a101650e2e9a",
+    "anchor": "745ee53d-79e8-5d3e-8c5f-d32bd63c0973",
     "original": "[list any other agreements, instruments or documents entered into in connection with this Agreement, such as the Indemnification Agreement and new side letters]",
     "offset": 188,
     "disposition": "OPEN_ITEM",
@@ -1426,7 +1426,7 @@
   },
   {
     "paragraph": 61,
-    "anchor": "56e7cbc6-41b8-5579-8c77-15a5b734c39b",
+    "anchor": "f08d89ac-9a72-5c0a-8ce8-0832b50816db",
     "original": "[Initial]",
     "offset": 329,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1440,7 +1440,7 @@
   },
   {
     "paragraph": 61,
-    "anchor": "56e7cbc6-41b8-5579-8c77-15a5b734c39b",
+    "anchor": "f08d89ac-9a72-5c0a-8ce8-0832b50816db",
     "original": "[applicable]",
     "offset": 338,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1454,7 +1454,7 @@
   },
   {
     "paragraph": 62,
-    "anchor": "7cfde0aa-9315-51f5-b48a-687045c56a3c",
+    "anchor": "686bee54-11ab-5827-9044-60fe4311faf2",
     "original": "[, 2.21, 2.22, 2.23, 2.24]",
     "offset": 106,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1468,7 +1468,7 @@
   },
   {
     "paragraph": 62,
-    "anchor": "7cfde0aa-9315-51f5-b48a-687045c56a3c",
+    "anchor": "686bee54-11ab-5827-9044-60fe4311faf2",
     "original": "[and the second to last sentence of Section 2.25]",
     "offset": 142,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1482,7 +1482,7 @@
   },
   {
     "paragraph": 67,
-    "anchor": "e436912f-bb6a-5b50-a1b9-8d45c20277a3",
+    "anchor": "9198de0c-86e1-5006-8df1-154cce0b29f2",
     "original": "[Initial]",
     "offset": 73,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1496,7 +1496,7 @@
   },
   {
     "paragraph": 68,
-    "anchor": "9cfc2b88-aba6-59f5-96da-a91367928781",
+    "anchor": "d5a8bafd-0c59-50cf-afaa-2a37fdd66bb5",
     "original": "[__________]",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -1510,129 +1510,101 @@
   },
   {
     "paragraph": 68,
-    "anchor": "9cfc2b88-aba6-59f5-96da-a91367928781",
+    "anchor": "d5a8bafd-0c59-50cf-afaa-2a37fdd66bb5",
     "original": "[____]",
     "offset": 38,
-    "disposition": "FILLED_FROM_SOURCE",
-    "fact": "common_par",
+    "disposition": "OPEN_ITEM",
+    "fact": "",
     "context": "[__________] shares of common stock, $[____] par value per share (the “Common Stock”), [_________] shares of which are issued an",
-    "candidate_id": "3a632e8c-98e1-52eb-a2ed-3f90f714fbbb",
-    "candidate": {
-      "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
-      "offset": 38,
-      "proposal": {
-        "anchor_id": "9cfc2b88-aba6-59f5-96da-a91367928781",
-        "expected_substring": "[____]",
-        "prefix_ctx": "[__________] shares of common stock, $",
-        "suffix_ctx": " par value per share (the “Common Stoc",
-        "replacement_text": "0.00001",
-        "citations": [
-          {
-            "span_id": "2a0571e7-5591-50da-a82d-14524b7345c2",
-            "verbatim_quote": "Common Stock” and have a par value of $0.00001 per share",
-            "citation_kind": "VERBATIM",
-            "formula_cell_ref": null
-          }
-        ],
-        "reason": "Current charter; confirm unchanged in the Restated Certificate.",
-        "is_assumption": false
-      },
-      "dependencies": [],
-      "origin": "rule",
-      "disposition": "FILLED_FROM_SOURCE"
-    },
     "section": "Representations and Warranties of the Company / Capitalization. / The authorized capital of the Company consists, immediately prior to the [Initial] Closing, of: / [__________] shares of common stock, $[____] par value per share (the “Common Stock”), [_________] shares of which are issued and outstanding. ",
     "cell": null,
     "protected": [],
     "end": 44,
-    "kind": "slot",
-    "replacement": "0.00001"
+    "kind": "slot"
   },
   {
     "paragraph": 68,
-    "anchor": "9cfc2b88-aba6-59f5-96da-a91367928781",
+    "anchor": "d5a8bafd-0c59-50cf-afaa-2a37fdd66bb5",
     "original": "[_________]",
     "offset": 87,
     "disposition": "CALCULATED",
     "fact": "common_outstanding",
     "context": "$[____] par value per share (the “Common Stock”), [_________] shares of which are issued and outstanding. ",
-    "candidate_id": "eae79bb1-8b83-5719-9ccf-822bb3cc4b75",
+    "candidate_id": "98d01d15-be5d-50c1-9380-eb2f21808849",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 87,
       "proposal": {
-        "anchor_id": "9cfc2b88-aba6-59f5-96da-a91367928781",
+        "anchor_id": "d5a8bafd-0c59-50cf-afaa-2a37fdd66bb5",
         "expected_substring": "[_________]",
         "prefix_ctx": "tock, $[____] par value per share (the “Common Stock”), ",
         "suffix_ctx": " shares of which are issued and outsta",
         "replacement_text": "9,000,000",
         "citations": [
           {
-            "span_id": "617dddcf-af3f-54a6-862a-3681f0a87b25",
+            "span_id": "36b54c0f-cbb8-5e0d-b01c-ed264b1a6a70",
             "verbatim_quote": "9000000",
             "citation_kind": "CALCULATED_LINEAGE",
             "formula_cell_ref": "Summary!B15"
           },
           {
-            "span_id": "d86145d0-4566-5646-b812-a768650fb6da",
+            "span_id": "0c4a0637-708d-511f-8e8f-37f4c815492c",
             "verbatim_quote": "4000000",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "a1f3b32b-96df-589a-9316-880c3841a229",
+            "span_id": "e392858e-85c9-51bc-b2a2-cb2544ce388f",
             "verbatim_quote": "2000000",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "db059d8d-9557-5329-8bda-abf9dd394b70",
+            "span_id": "4bad73b6-26e6-5e2d-96de-1e76e0bd2fd3",
             "verbatim_quote": "1500000",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "2f1445b0-5447-5ef4-a8df-ead69d05cca4",
+            "span_id": "f67ee77f-0104-5e21-8939-2efa59f04a6d",
             "verbatim_quote": "1500000",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "b3e84e54-7ccd-5ec9-82f9-9fa693d24ced",
+            "span_id": "6b874394-dfe2-5bb3-9bad-55b5ac52b33e",
             "verbatim_quote": "0",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "a4fc994a-814c-502f-bf6f-de765d64954e",
+            "span_id": "2d72bfae-e191-5031-86f8-052e6dd6d9c1",
             "verbatim_quote": "0",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "320320c4-1cef-5168-866a-2c9b1409786e",
+            "span_id": "1e45bc0a-e334-5482-9cb3-be67002d960c",
             "verbatim_quote": "0",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "95ab7073-c083-533a-aac2-19a0b1577dea",
+            "span_id": "167781b4-ec38-5e75-a012-c67a49093a43",
             "verbatim_quote": "0",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "d84d3b16-e2a9-5808-916e-0fd3f1c6a033",
+            "span_id": "6f0743bf-3855-5f9d-95e8-f0e5d6d883d6",
             "verbatim_quote": "0",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "75d59b12-c27c-5a72-9c88-12cfd840b791",
+            "span_id": "68da93ae-0d63-5bd4-839d-7490e1bea9b6",
             "verbatim_quote": "0",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -1642,16 +1614,16 @@
         "is_assumption": false
       },
       "dependencies": [
-        "2f1445b0-5447-5ef4-a8df-ead69d05cca4",
-        "320320c4-1cef-5168-866a-2c9b1409786e",
-        "75d59b12-c27c-5a72-9c88-12cfd840b791",
-        "95ab7073-c083-533a-aac2-19a0b1577dea",
-        "a1f3b32b-96df-589a-9316-880c3841a229",
-        "a4fc994a-814c-502f-bf6f-de765d64954e",
-        "b3e84e54-7ccd-5ec9-82f9-9fa693d24ced",
-        "d84d3b16-e2a9-5808-916e-0fd3f1c6a033",
-        "d86145d0-4566-5646-b812-a768650fb6da",
-        "db059d8d-9557-5329-8bda-abf9dd394b70"
+        "0c4a0637-708d-511f-8e8f-37f4c815492c",
+        "167781b4-ec38-5e75-a012-c67a49093a43",
+        "1e45bc0a-e334-5482-9cb3-be67002d960c",
+        "2d72bfae-e191-5031-86f8-052e6dd6d9c1",
+        "4bad73b6-26e6-5e2d-96de-1e76e0bd2fd3",
+        "68da93ae-0d63-5bd4-839d-7490e1bea9b6",
+        "6b874394-dfe2-5bb3-9bad-55b5ac52b33e",
+        "6f0743bf-3855-5f9d-95e8-f0e5d6d883d6",
+        "e392858e-85c9-51bc-b2a2-cb2544ce388f",
+        "f67ee77f-0104-5e21-8939-2efa59f04a6d"
       ],
       "origin": "rule",
       "disposition": "CALCULATED"
@@ -1665,7 +1637,7 @@
   },
   {
     "paragraph": 69,
-    "anchor": "87b3ae5e-d075-50f3-9574-6cd113072fae",
+    "anchor": "3a4ce224-e2f6-5df9-bd02-d1f2f33f2aa0",
     "original": "[__________]",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -1679,7 +1651,7 @@
   },
   {
     "paragraph": 69,
-    "anchor": "87b3ae5e-d075-50f3-9574-6cd113072fae",
+    "anchor": "3a4ce224-e2f6-5df9-bd02-d1f2f33f2aa0",
     "original": "[____]",
     "offset": 41,
     "disposition": "OPEN_ITEM",
@@ -1693,7 +1665,7 @@
   },
   {
     "paragraph": 69,
-    "anchor": "87b3ae5e-d075-50f3-9574-6cd113072fae",
+    "anchor": "3a4ce224-e2f6-5df9-bd02-d1f2f33f2aa0",
     "original": "[__________]",
     "offset": 102,
     "disposition": "OPEN_ITEM",
@@ -1707,27 +1679,27 @@
   },
   {
     "paragraph": 69,
-    "anchor": "87b3ae5e-d075-50f3-9574-6cd113072fae",
+    "anchor": "3a4ce224-e2f6-5df9-bd02-d1f2f33f2aa0",
     "original": "[___]",
     "offset": 150,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "series",
     "context": "h [__________] shares have been designated Series [___] Preferred Stock, none of which are issued and outstanding. The rights, privileges an",
-    "candidate_id": "45a3a7ba-3629-5579-93ae-100f6c8549a1",
+    "candidate_id": "99bc76f7-1a2a-5ff6-a0ca-da0da35a9ba5",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 150,
       "proposal": {
-        "anchor_id": "87b3ae5e-d075-50f3-9574-6cd113072fae",
+        "anchor_id": "3a4ce224-e2f6-5df9-bd02-d1f2f33f2aa0",
         "expected_substring": "[___]",
         "prefix_ctx": "f which [__________] shares have been designated Series ",
         "suffix_ctx": " Preferred Stock, none of which are is",
         "replacement_text": "A",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "Securities: Series A Preferred Stock",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -1749,7 +1721,7 @@
   },
   {
     "paragraph": 69,
-    "anchor": "87b3ae5e-d075-50f3-9574-6cd113072fae",
+    "anchor": "3a4ce224-e2f6-5df9-bd02-d1f2f33f2aa0",
     "original": "[The Company has issued Convertible Securities that will convert into an aggregate of [___] shares of Series [___] Preferred Stock as of the [Initial] Closing as set forth under the column heading “Convertible Security Shares” on Exhibit A and Exhibit A-1.]",
     "offset": 389,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1763,7 +1735,7 @@
   },
   {
     "paragraph": 69,
-    "anchor": "87b3ae5e-d075-50f3-9574-6cd113072fae",
+    "anchor": "3a4ce224-e2f6-5df9-bd02-d1f2f33f2aa0",
     "original": "[___]",
     "offset": 475,
     "disposition": "OPEN_ITEM",
@@ -1777,7 +1749,7 @@
   },
   {
     "paragraph": 69,
-    "anchor": "87b3ae5e-d075-50f3-9574-6cd113072fae",
+    "anchor": "3a4ce224-e2f6-5df9-bd02-d1f2f33f2aa0",
     "original": "[___]",
     "offset": 498,
     "disposition": "OPEN_ITEM",
@@ -1791,7 +1763,7 @@
   },
   {
     "paragraph": 69,
-    "anchor": "87b3ae5e-d075-50f3-9574-6cd113072fae",
+    "anchor": "3a4ce224-e2f6-5df9-bd02-d1f2f33f2aa0",
     "original": "[Initial]",
     "offset": 530,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1805,7 +1777,7 @@
   },
   {
     "paragraph": 69,
-    "anchor": "87b3ae5e-d075-50f3-9574-6cd113072fae",
+    "anchor": "3a4ce224-e2f6-5df9-bd02-d1f2f33f2aa0",
     "original": "[Initial]",
     "offset": 720,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1819,7 +1791,7 @@
   },
   {
     "paragraph": 69,
-    "anchor": "87b3ae5e-d075-50f3-9574-6cd113072fae",
+    "anchor": "3a4ce224-e2f6-5df9-bd02-d1f2f33f2aa0",
     "original": "[Initial]",
     "offset": 817,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -1833,27 +1805,27 @@
   },
   {
     "paragraph": 71,
-    "anchor": "d501405f-6816-56c8-a052-e1266d783052",
+    "anchor": "3b611531-5fde-5f4c-882c-f7768e7bd61e",
     "original": "[__________]",
     "offset": 25,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "plan_reserve",
     "context": "The Company has reserved [__________] shares of Common Stock for issuance to officers, directors, employees and con",
-    "candidate_id": "6fff77e3-9dae-597e-8e68-166caaca02fb",
+    "candidate_id": "198a4746-afd7-5344-ba8c-74900b9e7d22",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 25,
       "proposal": {
-        "anchor_id": "d501405f-6816-56c8-a052-e1266d783052",
+        "anchor_id": "3b611531-5fde-5f4c-882c-f7768e7bd61e",
         "expected_substring": "[__________]",
         "prefix_ctx": "The Company has reserved ",
         "suffix_ctx": " shares of Common Stock for issuance t",
         "replacement_text": "1,500,000",
         "citations": [
           {
-            "span_id": "21f5fa6b-9419-5ce8-aa06-c0d008d3b4b6",
+            "span_id": "2a79d3fc-ba6d-5cb1-bd00-563a842d77ae",
             "verbatim_quote": "maximum aggregate number of Shares that may be issued under the Plan is 1,500,000 Shares",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -1875,39 +1847,39 @@
   },
   {
     "paragraph": 71,
-    "anchor": "d501405f-6816-56c8-a052-e1266d783052",
+    "anchor": "3b611531-5fde-5f4c-882c-f7768e7bd61e",
     "original": "[insert Plan Year and Name]",
     "offset": 155,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "plan_name",
     "context": "es and consultants of the Company pursuant to its [insert Plan Year and Name] Plan duly adopted by the Board of Directors and approved by th",
-    "candidate_id": "3fada20c-12e5-5ecc-8d92-85a3e34842c6",
+    "candidate_id": "3e073c1f-0b04-590a-9357-f171ae5d5697",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 155,
       "proposal": {
-        "anchor_id": "d501405f-6816-56c8-a052-e1266d783052",
+        "anchor_id": "3b611531-5fde-5f4c-882c-f7768e7bd61e",
         "expected_substring": "[insert Plan Year and Name]",
         "prefix_ctx": "mployees and consultants of the Company pursuant to its ",
         "suffix_ctx": " Plan duly adopted by the Board of Dir",
         "replacement_text": "Helioform 2026 Equity Incentive",
         "citations": [
           {
-            "span_id": "bce8a3d6-e304-5bb8-a5a1-a8d1965ec6c4",
+            "span_id": "88af5951-4ec5-5039-a8c9-0d6e8bfec935",
             "verbatim_quote": "Helioform 2026 Equity Incentive Plan",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "21f5fa6b-9419-5ce8-aa06-c0d008d3b4b6",
+            "span_id": "2a79d3fc-ba6d-5cb1-bd00-563a842d77ae",
             "verbatim_quote": "Helioform 2026 Equity Incentive Plan",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "df6ad448-71fb-5648-b0e0-0eb4795263f5",
+            "span_id": "59153d34-bc11-5a4d-b28f-46c2f84764dd",
             "verbatim_quote": "Helioform 2026 Equity Incentive Plan",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -1929,7 +1901,7 @@
   },
   {
     "paragraph": 71,
-    "anchor": "d501405f-6816-56c8-a052-e1266d783052",
+    "anchor": "3b611531-5fde-5f4c-882c-f7768e7bd61e",
     "original": "[__________]",
     "offset": 333,
     "disposition": "OPEN_ITEM",
@@ -1943,87 +1915,87 @@
   },
   {
     "paragraph": 71,
-    "anchor": "d501405f-6816-56c8-a052-e1266d783052",
+    "anchor": "3b611531-5fde-5f4c-882c-f7768e7bd61e",
     "original": "[__________]",
     "offset": 563,
     "disposition": "CALCULATED",
     "fact": "options_outstanding",
     "context": "ection 2.2(a)(i) above), (ii) options to purchase [__________] shares have been granted and are currently outstanding, and (iii) [__________",
-    "candidate_id": "bdb0a0f8-fdd0-5a3f-b9a0-00041bcfb1c4",
+    "candidate_id": "99c5b9ce-2573-53a9-a9b7-841aa7134777",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 563,
       "proposal": {
-        "anchor_id": "d501405f-6816-56c8-a052-e1266d783052",
+        "anchor_id": "3b611531-5fde-5f4c-882c-f7768e7bd61e",
         "expected_substring": "[__________]",
         "prefix_ctx": "g in Section 2.2(a)(i) above), (ii) options to purchase ",
         "suffix_ctx": " shares have been granted and are curr",
         "replacement_text": "80,000",
         "citations": [
           {
-            "span_id": "dacfe70e-09f0-5605-9baf-d89a7ec6f152",
+            "span_id": "adb67324-417b-52ad-a41d-6996b20ab8ba",
             "verbatim_quote": "80000",
             "citation_kind": "CALCULATED_LINEAGE",
             "formula_cell_ref": "Summary!C15"
           },
           {
-            "span_id": "2e5e0d6e-1063-587e-8b86-55e522c0c002",
+            "span_id": "df7767ac-efac-50a3-8f0c-3204f2efda39",
             "verbatim_quote": "0",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "8dae6cc9-70c6-5a13-9cd2-cb5883b6f113",
+            "span_id": "fcdc7196-9870-5803-bfa7-644a2ad7da5d",
             "verbatim_quote": "0",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "648c6c1e-e27f-5497-a103-8542240526bf",
+            "span_id": "42e70821-90cb-5217-a656-7b6e7131c39c",
             "verbatim_quote": "0",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "5e90a2e0-34c8-5b9f-b062-b30d544ea2f8",
+            "span_id": "b857e890-3510-54b2-8e65-c2c29c44341e",
             "verbatim_quote": "0",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "cead6fd3-cb0d-5481-856d-01ba5d999eb0",
+            "span_id": "c9dcc16c-8c00-5e47-a227-73e0da92a519",
             "verbatim_quote": "15000",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "f6dfd47c-2536-525e-8c9e-e90dfdfb883a",
+            "span_id": "fde01bb3-c388-54c4-91ac-62847dbbed54",
             "verbatim_quote": "25000",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "103e7343-1634-59ca-995c-2bb83483c105",
+            "span_id": "7dc3fdfd-d6d0-5f0c-9120-4320dc1b9d13",
             "verbatim_quote": "40000",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "a038a6bb-c733-508d-b1f7-8de890ded27d",
+            "span_id": "645ccf18-5875-59a3-bcab-50b8d4793677",
             "verbatim_quote": "0",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "ccc69c37-d5ca-51c0-ac8a-75ed7733750b",
+            "span_id": "bd9fed4b-2d4d-5323-a5b1-e66eab4ac8d1",
             "verbatim_quote": "0",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
           },
           {
-            "span_id": "677a3fce-138e-56a5-9a54-feb2310a79e0",
+            "span_id": "c4725e68-65bb-5b48-9617-b0548aa2c420",
             "verbatim_quote": "0",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -2033,16 +2005,16 @@
         "is_assumption": false
       },
       "dependencies": [
-        "103e7343-1634-59ca-995c-2bb83483c105",
-        "2e5e0d6e-1063-587e-8b86-55e522c0c002",
-        "5e90a2e0-34c8-5b9f-b062-b30d544ea2f8",
-        "648c6c1e-e27f-5497-a103-8542240526bf",
-        "677a3fce-138e-56a5-9a54-feb2310a79e0",
-        "8dae6cc9-70c6-5a13-9cd2-cb5883b6f113",
-        "a038a6bb-c733-508d-b1f7-8de890ded27d",
-        "ccc69c37-d5ca-51c0-ac8a-75ed7733750b",
-        "cead6fd3-cb0d-5481-856d-01ba5d999eb0",
-        "f6dfd47c-2536-525e-8c9e-e90dfdfb883a"
+        "42e70821-90cb-5217-a656-7b6e7131c39c",
+        "645ccf18-5875-59a3-bcab-50b8d4793677",
+        "7dc3fdfd-d6d0-5f0c-9120-4320dc1b9d13",
+        "b857e890-3510-54b2-8e65-c2c29c44341e",
+        "bd9fed4b-2d4d-5323-a5b1-e66eab4ac8d1",
+        "c4725e68-65bb-5b48-9617-b0548aa2c420",
+        "c9dcc16c-8c00-5e47-a227-73e0da92a519",
+        "df7767ac-efac-50a3-8f0c-3204f2efda39",
+        "fcdc7196-9870-5803-bfa7-644a2ad7da5d",
+        "fde01bb3-c388-54c4-91ac-62847dbbed54"
       ],
       "origin": "rule",
       "disposition": "CALCULATED"
@@ -2056,7 +2028,7 @@
   },
   {
     "paragraph": 71,
-    "anchor": "d501405f-6816-56c8-a052-e1266d783052",
+    "anchor": "3b611531-5fde-5f4c-882c-f7768e7bd61e",
     "original": "[__________]",
     "offset": 642,
     "disposition": "OPEN_ITEM",
@@ -2070,7 +2042,7 @@
   },
   {
     "paragraph": 72,
-    "anchor": "10d8a188-8558-5c4c-93af-b5d473a781d2",
+    "anchor": "67551fc5-8103-5a82-ad0d-4f200000e304",
     "original": "[Section 2.2(c) of the Disclosure Schedule sets forth the summary capitalization of the Company immediately following the [Initial] Closing including the aggregate number of shares of, or issuable pursuant to, each of the following: (i) issued and outstanding Common Stock, including, with respect to restricted Common Stock; (ii) outstanding stock options; (iii) shares of Common Stock reserved for future award grants under the Stock Plan; (iv) issued and outstanding Preferred Stock, by series; and (v) warrants or stock purchase rights, if any.]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2084,7 +2056,7 @@
   },
   {
     "paragraph": 72,
-    "anchor": "10d8a188-8558-5c4c-93af-b5d473a781d2",
+    "anchor": "67551fc5-8103-5a82-ad0d-4f200000e304",
     "original": "[Initial]",
     "offset": 122,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2098,27 +2070,27 @@
   },
   {
     "paragraph": 73,
-    "anchor": "0c824a3d-2f22-51b3-9871-653cf76fd4d2",
+    "anchor": "c35c68dd-3b9a-5258-b7bc-271804789c58",
     "original": "[monthly]",
     "offset": 222,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "employee_frequency",
     "context": "mary vesting schedule either (x) as to employees, [monthly] over four years with a one-year cliff, or (y) as to consultants, [monthly] over ",
-    "candidate_id": "9e387e9c-06fe-5705-9f34-625f52541cc1",
+    "candidate_id": "25f653c0-a689-598d-9a21-810cb778990c",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 222,
       "proposal": {
-        "anchor_id": "0c824a3d-2f22-51b3-9871-653cf76fd4d2",
+        "anchor_id": "c35c68dd-3b9a-5258-b7bc-271804789c58",
         "expected_substring": "[monthly]",
         "prefix_ctx": " customary vesting schedule either (x) as to employees, ",
         "suffix_ctx": " over four years with a one-year cliff",
         "replacement_text": "monthly",
         "citations": [
           {
-            "span_id": "36cff00d-9f62-5178-803e-e71bbb9724a3",
+            "span_id": "b5c6418d-0b82-564a-b1b1-1de80ad66060",
             "verbatim_quote": "Employees: 4-year monthly vesting with 1-year cliff",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -2140,7 +2112,7 @@
   },
   {
     "paragraph": 73,
-    "anchor": "0c824a3d-2f22-51b3-9871-653cf76fd4d2",
+    "anchor": "c35c68dd-3b9a-5258-b7bc-271804789c58",
     "original": "[monthly]",
     "offset": 297,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2154,7 +2126,7 @@
   },
   {
     "paragraph": 73,
-    "anchor": "0c824a3d-2f22-51b3-9871-653cf76fd4d2",
+    "anchor": "c35c68dd-3b9a-5258-b7bc-271804789c58",
     "original": "[___]",
     "offset": 312,
     "disposition": "OPEN_ITEM",
@@ -2168,21 +2140,21 @@
   },
   {
     "paragraph": 78,
-    "anchor": "3cc38258-2399-59dd-bcb6-6647963c922b",
+    "anchor": "5434743f-3e7b-5c37-b472-c978a7d5ec41",
     "original": "[applicable]",
     "offset": 208,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "closing election",
     "context": "action Agreements, and to issue the Shares at the [applicable] Closing and the Common Stock issuable upon conversion of the Shares, has been",
     "section": "Representations and Warranties of the Company / Authorization",
     "cell": null,
     "protected": [],
     "end": 220,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 78,
-    "anchor": "3cc38258-2399-59dd-bcb6-6647963c922b",
+    "anchor": "5434743f-3e7b-5c37-b472-c978a7d5ec41",
     "original": "[ or will be taken prior to the [applicable] Closing]",
     "offset": 304,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2196,35 +2168,35 @@
   },
   {
     "paragraph": 78,
-    "anchor": "3cc38258-2399-59dd-bcb6-6647963c922b",
+    "anchor": "5434743f-3e7b-5c37-b472-c978a7d5ec41",
     "original": "[applicable]",
     "offset": 336,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "closing election",
     "context": "es, has been taken[ or will be taken prior to the [applicable] Closing]. All action on the part of the officers of the Company necessary for",
     "section": "Representations and Warranties of the Company / Authorization",
     "cell": null,
     "protected": [],
     "end": 348,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 78,
-    "anchor": "3cc38258-2399-59dd-bcb6-6647963c922b",
+    "anchor": "5434743f-3e7b-5c37-b472-c978a7d5ec41",
     "original": "[applicable]",
     "offset": 594,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "closing election",
     "context": " Transaction Agreements to be performed as of the [applicable] Closing, and the issuance and delivery of the Shares has been taken[ or will ",
     "section": "Representations and Warranties of the Company / Authorization",
     "cell": null,
     "protected": [],
     "end": 606,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 78,
-    "anchor": "3cc38258-2399-59dd-bcb6-6647963c922b",
+    "anchor": "5434743f-3e7b-5c37-b472-c978a7d5ec41",
     "original": "[ or will be taken prior to the [applicable] Closing]",
     "offset": 674,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2238,21 +2210,21 @@
   },
   {
     "paragraph": 78,
-    "anchor": "3cc38258-2399-59dd-bcb6-6647963c922b",
+    "anchor": "5434743f-3e7b-5c37-b472-c978a7d5ec41",
     "original": "[applicable]",
     "offset": 706,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "closing election",
     "context": "res has been taken[ or will be taken prior to the [applicable] Closing]. The Transaction Agreements, when executed and delivered by the Comp",
     "section": "Representations and Warranties of the Company / Authorization",
     "cell": null,
     "protected": [],
     "end": 718,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 82,
-    "anchor": "64e37885-b886-55fc-a974-ed169c173a59",
+    "anchor": "80ba4885-8ba0-56d7-aa3c-ad1ff1a821ff",
     "original": "[(i) the filing of the Restated Certificate, which will have been filed as of the [Initial] Closing, and (ii)]",
     "offset": 413,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2266,7 +2238,7 @@
   },
   {
     "paragraph": 82,
-    "anchor": "64e37885-b886-55fc-a974-ed169c173a59",
+    "anchor": "80ba4885-8ba0-56d7-aa3c-ad1ff1a821ff",
     "original": "[Initial]",
     "offset": 495,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2280,7 +2252,7 @@
   },
   {
     "paragraph": 87,
-    "anchor": "b3c3c989-e13a-5835-b12e-861dd6cd71b9",
+    "anchor": "9dd3e6bb-4472-5a16-b26c-1e15a55ecb11",
     "original": "[with respect to patents and trademarks]",
     "offset": 277,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2294,7 +2266,7 @@
   },
   {
     "paragraph": 88,
-    "anchor": "805af15c-497d-5d1c-8994-fb080ab8229c",
+    "anchor": "8ed123cc-9400-5f13-aa50-62c6c9e4158e",
     "original": "[with respect to patents and trademarks]",
     "offset": 257,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2308,7 +2280,7 @@
   },
   {
     "paragraph": 92,
-    "anchor": "2ad7196a-3959-5619-9452-ac99fded2f15",
+    "anchor": "00af136e-f7f5-5169-81af-6a4a19067100",
     "original": "[, which products and cloud services are not incorporated into the Company’s products or services]",
     "offset": 179,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2322,7 +2294,7 @@
   },
   {
     "paragraph": 93,
-    "anchor": "fb21cf7a-08a3-52c6-94ed-b1c2066de8a3",
+    "anchor": "46047747-2f97-5384-a86a-744da4705191",
     "original": "[, except as would not reasonably be expected to result in a Material Adverse Effect]",
     "offset": 240,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2336,7 +2308,7 @@
   },
   {
     "paragraph": 94,
-    "anchor": "9a860524-1f31-5cb3-bfd5-8c3ccf31acdf",
+    "anchor": "4b5f2ee4-ee87-5140-89d9-9f3b2485b059",
     "original": "[material]",
     "offset": 784,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2350,7 +2322,7 @@
   },
   {
     "paragraph": 94,
-    "anchor": "9a860524-1f31-5cb3-bfd5-8c3ccf31acdf",
+    "anchor": "4b5f2ee4-ee87-5140-89d9-9f3b2485b059",
     "original": "[substantially]",
     "offset": 1425,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2364,7 +2336,7 @@
   },
   {
     "paragraph": 95,
-    "anchor": "0d7725fe-5866-5908-93cd-dede3ab35840",
+    "anchor": "b83911be-a6fd-5936-9243-7b86d402e4d7",
     "original": "[material]",
     "offset": 1283,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2378,7 +2350,7 @@
   },
   {
     "paragraph": 97,
-    "anchor": "a6c5293e-3593-5499-b67c-54d16a69d641",
+    "anchor": "b4902a7b-9393-5f49-be93-3ebbe6adbeb9",
     "original": "[Generative AI. (i) The Company uses all Generative AI Tools (as defined below), and develops its own artificial intelligence technologies,  in [material] compliance with the applicable license terms, consents, agreements and laws. (ii) The Company has not included and does not include any sensitive Personal Information, trade secrets or material confidential or proprietary information of the Company, or of any third Person under an obligation of confidentiality by the Company, in any prompts or inputs into any Generative AI Tools, except in cases where such Generative AI Tools do not use such information, prompts or inputs to train the machine learning or algorithm of such tools or improve the services related to such tools. (iii) The Company has not used Generative AI Tools to develop any material Company-Controlled Intellectual Property that the Company intended to maintain as proprietary in a manner that it believes would materially affect the Company’s ownership or rights therein. (iv) For purposes hereof, “Generative AI Tools” means third-party generative artificial intelligence technology or similar tools capable of automatically producing various types of content (such as source code, text, images, audio, and synthetic data) based on user-supplied prompts.]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2392,7 +2364,7 @@
   },
   {
     "paragraph": 97,
-    "anchor": "a6c5293e-3593-5499-b67c-54d16a69d641",
+    "anchor": "b4902a7b-9393-5f49-be93-3ebbe6adbeb9",
     "original": "[material]",
     "offset": 144,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2406,7 +2378,7 @@
   },
   {
     "paragraph": 102,
-    "anchor": "431dc2cd-aea2-544b-b366-bb7c8032af8a",
+    "anchor": "ccddbcb0-77aa-5ed1-9331-2b5dc407c607",
     "original": "[__________]",
     "offset": 285,
     "disposition": "OPEN_ITEM",
@@ -2420,7 +2392,7 @@
   },
   {
     "paragraph": 102,
-    "anchor": "431dc2cd-aea2-544b-b366-bb7c8032af8a",
+    "anchor": "ccddbcb0-77aa-5ed1-9331-2b5dc407c607",
     "original": "[2.8(f) and/or 2.8(j)]",
     "offset": 422,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2434,7 +2406,7 @@
   },
   {
     "paragraph": 103,
-    "anchor": "f4b92d87-9d07-555e-9f60-aba19700b457",
+    "anchor": "75f3a8f1-e2ef-58b8-b7b1-cfee1fbdd705",
     "original": "[__________]",
     "offset": 271,
     "disposition": "OPEN_ITEM",
@@ -2448,7 +2420,7 @@
   },
   {
     "paragraph": 103,
-    "anchor": "f4b92d87-9d07-555e-9f60-aba19700b457",
+    "anchor": "75f3a8f1-e2ef-58b8-b7b1-cfee1fbdd705",
     "original": "[__________]",
     "offset": 300,
     "disposition": "OPEN_ITEM",
@@ -2462,7 +2434,7 @@
   },
   {
     "paragraph": 107,
-    "anchor": "86d3453f-3a26-5d57-b8a7-85c7dcb7021d",
+    "anchor": "96acc265-ddbe-5196-9d95-13bc9c7fa2d0",
     "original": "[or consultants]",
     "offset": 467,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2476,7 +2448,7 @@
   },
   {
     "paragraph": 107,
-    "anchor": "86d3453f-3a26-5d57-b8a7-85c7dcb7021d",
+    "anchor": "96acc265-ddbe-5196-9d95-13bc9c7fa2d0",
     "original": "[material]",
     "offset": 1370,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2490,7 +2462,7 @@
   },
   {
     "paragraph": 112,
-    "anchor": "dde43beb-1c3e-5021-be49-b3a7885cac84",
+    "anchor": "b5037ad9-ac43-5b4a-b885-386aa5bb9e10",
     "original": "[Financial Statements",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2504,7 +2476,7 @@
   },
   {
     "paragraph": 113,
-    "anchor": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
+    "anchor": "66ab3423-46d2-50ce-a46e-6d87f7453ed8",
     "original": "[The Company has delivered to each Purchaser its [unaudited] [audited] financial statements (including balance sheet, income statement and statement of cash flows) as of and for the fiscal year ended [_______ __], 20[_] [and its unaudited financial statements (including balance sheet, income statement and statement of cash flows) as of [_______ __], 20[_] (the “Balance Sheet Date”) and for the [_____]-month period ended on the Balance Sheet Date] (collectively, the “Financial Statements”). The Financial Statements have been prepared in accordance with GAAP applied on a consistent basis throughout the periods indicated[, except that the unaudited Financial Statements may not contain all footnotes required by GAAP]. The Financial Statements fairly present in all material respects the financial condition and operating results of the Company as of the dates, and for the periods, indicated therein, subject in the case of the unaudited Financial Statements to normal year-end audit adjustments. Except as set forth in the Financial Statements, the]",
     "offset": 16,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2518,7 +2490,7 @@
   },
   {
     "paragraph": 113,
-    "anchor": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
+    "anchor": "66ab3423-46d2-50ce-a46e-6d87f7453ed8",
     "original": "[unaudited]",
     "offset": 65,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2532,7 +2504,7 @@
   },
   {
     "paragraph": 113,
-    "anchor": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
+    "anchor": "66ab3423-46d2-50ce-a46e-6d87f7453ed8",
     "original": "[audited]",
     "offset": 77,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2546,7 +2518,7 @@
   },
   {
     "paragraph": 113,
-    "anchor": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
+    "anchor": "66ab3423-46d2-50ce-a46e-6d87f7453ed8",
     "original": "[_______ __]",
     "offset": 216,
     "disposition": "OPEN_ITEM",
@@ -2560,7 +2532,7 @@
   },
   {
     "paragraph": 113,
-    "anchor": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
+    "anchor": "66ab3423-46d2-50ce-a46e-6d87f7453ed8",
     "original": "[_]",
     "offset": 232,
     "disposition": "OPEN_ITEM",
@@ -2574,7 +2546,7 @@
   },
   {
     "paragraph": 113,
-    "anchor": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
+    "anchor": "66ab3423-46d2-50ce-a46e-6d87f7453ed8",
     "original": "[and its unaudited financial statements (including balance sheet, income statement and statement of cash flows) as of [_______ __], 20[_] (the “Balance Sheet Date”) and for the [_____]-month period ended on the Balance Sheet Date]",
     "offset": 236,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2588,7 +2560,7 @@
   },
   {
     "paragraph": 113,
-    "anchor": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
+    "anchor": "66ab3423-46d2-50ce-a46e-6d87f7453ed8",
     "original": "[_______ __]",
     "offset": 354,
     "disposition": "OPEN_ITEM",
@@ -2602,7 +2574,7 @@
   },
   {
     "paragraph": 113,
-    "anchor": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
+    "anchor": "66ab3423-46d2-50ce-a46e-6d87f7453ed8",
     "original": "[_]",
     "offset": 370,
     "disposition": "OPEN_ITEM",
@@ -2616,7 +2588,7 @@
   },
   {
     "paragraph": 113,
-    "anchor": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
+    "anchor": "66ab3423-46d2-50ce-a46e-6d87f7453ed8",
     "original": "[_____]",
     "offset": 413,
     "disposition": "OPEN_ITEM",
@@ -2630,7 +2602,7 @@
   },
   {
     "paragraph": 113,
-    "anchor": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
+    "anchor": "66ab3423-46d2-50ce-a46e-6d87f7453ed8",
     "original": "[, except that the unaudited Financial Statements may not contain all footnotes required by GAAP]",
     "offset": 641,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2644,7 +2616,7 @@
   },
   {
     "paragraph": 113,
-    "anchor": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
+    "anchor": "66ab3423-46d2-50ce-a46e-6d87f7453ed8",
     "original": "[The]",
     "offset": 1073,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2658,7 +2630,7 @@
   },
   {
     "paragraph": 113,
-    "anchor": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
+    "anchor": "66ab3423-46d2-50ce-a46e-6d87f7453ed8",
     "original": "[the Balance Sheet Date]",
     "offset": 1241,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2672,7 +2644,7 @@
   },
   {
     "paragraph": 113,
-    "anchor": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
+    "anchor": "66ab3423-46d2-50ce-a46e-6d87f7453ed8",
     "original": "[the Financial Statements]",
     "offset": 1462,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2686,7 +2658,7 @@
   },
   {
     "paragraph": 113,
-    "anchor": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
+    "anchor": "66ab3423-46d2-50ce-a46e-6d87f7453ed8",
     "original": "[financial statements]",
     "offset": 1489,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2700,7 +2672,7 @@
   },
   {
     "paragraph": 115,
-    "anchor": "7d3d41ed-2474-5632-8c89-1e0185777018",
+    "anchor": "f03474de-4303-5807-8710-77cc60e22e29",
     "original": "[Balance Sheet Date]",
     "offset": 12,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2714,7 +2686,7 @@
   },
   {
     "paragraph": 116,
-    "anchor": "24db556b-deda-5769-bc55-c12165a1bf3a",
+    "anchor": "aa13fb07-0881-56ee-bcc2-2bb5e285fd7a",
     "original": "[ from that reflected in the Financial Statements]",
     "offset": 94,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2728,7 +2700,7 @@
   },
   {
     "paragraph": 132,
-    "anchor": "e4df0ab6-093c-5625-9e45-88e63f4af783",
+    "anchor": "a3e8831c-6c06-51e2-97dc-8ac71aa9dea0",
     "original": "[To the Company’s knowledge,]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2742,7 +2714,7 @@
   },
   {
     "paragraph": 132,
-    "anchor": "e4df0ab6-093c-5625-9e45-88e63f4af783",
+    "anchor": "a3e8831c-6c06-51e2-97dc-8ac71aa9dea0",
     "original": "[, to the Company’s knowledge,]",
     "offset": 650,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2756,7 +2728,7 @@
   },
   {
     "paragraph": 138,
-    "anchor": "ed3c3310-1a1f-50bb-8e7e-d9df8f432393",
+    "anchor": "c6acbd34-b500-5e7b-b715-af041a41b612",
     "original": "[The Company is not bound by or subject to (and none of its assets or properties is bound by or subject to) any written or oral, express or implied, contract, commitment or arrangement with any labor union, and no labor union has requested or, to the knowledge of the Company, has sought to represent any of the employees, representatives or agents of the Company. There is no strike or other labor dispute involving the Company pending, or to the Company’s knowledge, threatened, which could have a Material Adverse Effect, nor is the Company aware of any labor organization activity involving its employees.]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2770,7 +2742,7 @@
   },
   {
     "paragraph": 139,
-    "anchor": "909fa25d-2a2f-53f2-aa35-2f3e0fe96882",
+    "anchor": "b930b3f4-094b-5cd9-bf24-c9a07f02408c",
     "original": "[To the Company’s knowledge, none of the Officers or directors of the Company has been (i) subject to voluntary or involuntary petition under the federal bankruptcy laws or any state insolvency law or the appointment of a receiver, fiscal agent or similar officer by a court for such person’s business or property; (ii) convicted in a criminal proceeding or named as a subject of a pending criminal proceeding (excluding traffic violations and other minor offenses); (iii) subject to any order, judgment or decree (not subsequently reversed, suspended, or vacated) of any court of competent jurisdiction permanently or temporarily enjoining such person from engaging, or otherwise imposing limits or conditions on such person’s engagement in any securities, investment advisory, banking, insurance, or other type of business or acting as an officer or director of a public company; or (iv) found by a court of competent jurisdiction in a civil action or by the Securities and Exchange Commission or the Commodity Futures Trading Commission to have violated any federal or state securities, commodities, or unfair trade practices law, which such judgment or finding has not been subsequently reversed, suspended, or vacated.]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2784,7 +2756,7 @@
   },
   {
     "paragraph": 141,
-    "anchor": "19b301ec-bbf7-50b0-bc3a-1792bf0025f1",
+    "anchor": "2a5a4883-552f-595b-9fb8-cd014a352e88",
     "original": "[income or other material]",
     "offset": 15,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2798,7 +2770,7 @@
   },
   {
     "paragraph": 148,
-    "anchor": "7f3d0556-9575-5627-a375-8e5e6586c139",
+    "anchor": "79dd371c-fc5f-52de-beab-020db26dfcb7",
     "original": "[Real Property Holding Corporation",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2812,7 +2784,7 @@
   },
   {
     "paragraph": 150,
-    "anchor": "20050073-3e4d-586d-a830-afab6703ce6c",
+    "anchor": "29b8b6d1-b1ca-50e9-97cb-9b28e4e1f8f1",
     "original": "[Environmental and Safety Laws",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2826,7 +2798,7 @@
   },
   {
     "paragraph": 151,
-    "anchor": "75f3f76a-5c5c-5d77-8eed-7261d5bd15ff",
+    "anchor": "d0108ee2-f389-5e37-8d07-a6e2d8e8bf2a",
     "original": "[to the best of its knowledge]",
     "offset": 79,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2840,7 +2812,7 @@
   },
   {
     "paragraph": 151,
-    "anchor": "75f3f76a-5c5c-5d77-8eed-7261d5bd15ff",
+    "anchor": "d0108ee2-f389-5e37-8d07-a6e2d8e8bf2a",
     "original": "[to the Company’s knowledge]",
     "offset": 218,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2854,7 +2826,7 @@
   },
   {
     "paragraph": 152,
-    "anchor": "4ef19417-8438-5dc8-8f8e-2c60658d7c72",
+    "anchor": "522a7ce5-252b-59f9-849f-9d8acd005bd4",
     "original": "[Qualified Small Business Stock",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2868,7 +2840,7 @@
   },
   {
     "paragraph": 153,
-    "anchor": "43160d61-61fe-5b18-9b16-212e31ddddce",
+    "anchor": "34fc9191-141e-5ee2-8447-67be3652dfdc",
     "original": "[Initial]",
     "offset": 38,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2882,7 +2854,7 @@
   },
   {
     "paragraph": 153,
-    "anchor": "43160d61-61fe-5b18-9b16-212e31ddddce",
+    "anchor": "34fc9191-141e-5ee2-8447-67be3652dfdc",
     "original": "[Initial]",
     "offset": 295,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2896,7 +2868,7 @@
   },
   {
     "paragraph": 153,
-    "anchor": "43160d61-61fe-5b18-9b16-212e31ddddce",
+    "anchor": "34fc9191-141e-5ee2-8447-67be3652dfdc",
     "original": "[Initial]",
     "offset": 558,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2910,7 +2882,7 @@
   },
   {
     "paragraph": 154,
-    "anchor": "66138e66-d961-5dd6-bd72-1ba27f0d687d",
+    "anchor": "5c4d28fc-238f-55e0-99d7-a41aee126acb",
     "original": "[Small Business Concern",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2924,7 +2896,7 @@
   },
   {
     "paragraph": 155,
-    "anchor": "7bff2c8c-4407-57a0-80e8-b8fb5df0687c",
+    "anchor": "23436a41-81c6-50a4-90df-af47c2202d86",
     "original": "[“small business concern”]",
     "offset": 150,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2938,7 +2910,7 @@
   },
   {
     "paragraph": 155,
-    "anchor": "7bff2c8c-4407-57a0-80e8-b8fb5df0687c",
+    "anchor": "23436a41-81c6-50a4-90df-af47c2202d86",
     "original": "[“smaller business”]",
     "offset": 176,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2952,7 +2924,7 @@
   },
   {
     "paragraph": 155,
-    "anchor": "7bff2c8c-4407-57a0-80e8-b8fb5df0687c",
+    "anchor": "23436a41-81c6-50a4-90df-af47c2202d86",
     "original": "[Section 121.301 of Title 13 of the CFR]",
     "offset": 355,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2966,7 +2938,7 @@
   },
   {
     "paragraph": 155,
-    "anchor": "7bff2c8c-4407-57a0-80e8-b8fb5df0687c",
+    "anchor": "23436a41-81c6-50a4-90df-af47c2202d86",
     "original": "[Section 107.710 of Title 13 of the CFR]",
     "offset": 395,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2980,7 +2952,7 @@
   },
   {
     "paragraph": 156,
-    "anchor": "daff00fd-69e5-5484-8023-19854d127de0",
+    "anchor": "ddbd0307-21a3-52fd-a441-fbc906455144",
     "original": "[Foreign Corrupt Practices Act",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -2994,7 +2966,7 @@
   },
   {
     "paragraph": 157,
-    "anchor": "21029c61-ca3a-5e36-b5d8-f7e25164f07a",
+    "anchor": "0fd3df75-4db1-5231-b5bf-c0cba91ea139",
     "original": "[The Company represents that it has maintained, and has caused its subsidiaries to maintain, systems of internal controls (accounting systems, purchasing systems and billing systems) [and written policies] reasonably designed to ensure compliance with the FCPA or any other applicable anti-bribery or anti-corruption law (collectively, “Anti-Corruption Laws”), and reasonably designed to ensure that all books and records of the Company accurately and fairly reflect, in reasonable detail, all transactions and dispositions of funds and assets.]",
     "offset": 1460,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3008,7 +2980,7 @@
   },
   {
     "paragraph": 157,
-    "anchor": "21029c61-ca3a-5e36-b5d8-f7e25164f07a",
+    "anchor": "0fd3df75-4db1-5231-b5bf-c0cba91ea139",
     "original": "[and written policies]",
     "offset": 1643,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3022,7 +2994,7 @@
   },
   {
     "paragraph": 157,
-    "anchor": "21029c61-ca3a-5e36-b5d8-f7e25164f07a",
+    "anchor": "0fd3df75-4db1-5231-b5bf-c0cba91ea139",
     "original": "[, to the Company’s knowledge,]",
     "offset": 2029,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3036,7 +3008,7 @@
   },
   {
     "paragraph": 160,
-    "anchor": "16d25e34-c553-52aa-9498-a2b3869bdbe1",
+    "anchor": "5cb7702d-f78c-5995-a155-3c7cb4cbb219",
     "original": "[to the Company’s knowledge,]",
     "offset": 327,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3050,7 +3022,7 @@
   },
   {
     "paragraph": 162,
-    "anchor": "cacb7044-001f-5971-b4c1-ecbea48d165b",
+    "anchor": "ef56b2c3-9048-5ec3-bcff-7b841d4fcf9c",
     "original": "[To the Company’s knowledge, there has been no material unlawful, accidental or unauthorized access to, or destruction, loss, use, modification, disclosure, or other processing of, Personal Information in the Company’s possession or control [where Privacy Requirements obligate the Company to notify government authorities, affected individuals or other parties of such occurrence].]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3064,7 +3036,7 @@
   },
   {
     "paragraph": 162,
-    "anchor": "cacb7044-001f-5971-b4c1-ecbea48d165b",
+    "anchor": "ef56b2c3-9048-5ec3-bcff-7b841d4fcf9c",
     "original": "[where Privacy Requirements obligate the Company to notify government authorities, affected individuals or other parties of such occurrence]",
     "offset": 241,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3078,7 +3050,7 @@
   },
   {
     "paragraph": 163,
-    "anchor": "f9ee55bd-29bf-52b0-905b-d6d70c5e3fbf",
+    "anchor": "cc4dc867-e976-5ddc-9e9e-e03b9d909a03",
     "original": "[HIPAA. To the extent the Company creates, receives, maintains or transmits protected health information, as defined under 45 C.F.R. § 160.103, as a covered entity or business associate, as defined therein, the Company is in material compliance with the applicable requirements of the Health Insurance Portability and Accountability Act of 1996 (“HIPAA”), as amended by the Health Information Technology for Economic and Clinical Health Act, including all binding rules and regulations promulgated thereunder. The Company has not received any written complaints or notices of investigation from the U.S. Department of Health and Human Services, Office for Civil Rights related to the Company’s information privacy or security practices or breaches of protected health information.]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3092,7 +3064,7 @@
   },
   {
     "paragraph": 164,
-    "anchor": "84ee61e7-1845-5e0e-8320-dfb8c8a1681a",
+    "anchor": "de26b716-ff05-5f4c-b58a-80d5bba89294",
     "original": "[Export Control Laws",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3106,7 +3078,7 @@
   },
   {
     "paragraph": 165,
-    "anchor": "5d22d7aa-584a-5f0a-8a46-d888973d54a3",
+    "anchor": "0458f013-14fb-5c6c-8211-7dcd1b8f724f",
     "original": "[material/required]",
     "offset": 562,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3120,7 +3092,7 @@
   },
   {
     "paragraph": 165,
-    "anchor": "5d22d7aa-584a-5f0a-8a46-d888973d54a3",
+    "anchor": "0458f013-14fb-5c6c-8211-7dcd1b8f724f",
     "original": "[material/required]",
     "offset": 645,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3134,7 +3106,7 @@
   },
   {
     "paragraph": 165,
-    "anchor": "5d22d7aa-584a-5f0a-8a46-d888973d54a3",
+    "anchor": "0458f013-14fb-5c6c-8211-7dcd1b8f724f",
     "original": "[to the Company’s knowledge,]",
     "offset": 1035,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3148,7 +3120,7 @@
   },
   {
     "paragraph": 166,
-    "anchor": "b9c2a3ef-b403-554b-be40-a2983a138193",
+    "anchor": "2126f169-ae7a-5280-b1b3-d68c3710bf9b",
     "original": "[Healthcare Laws",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3162,7 +3134,7 @@
   },
   {
     "paragraph": 169,
-    "anchor": "d8c58840-efe2-574c-9cf7-b5912e7ade5c",
+    "anchor": "79913c9b-3d52-5c91-b136-c719fc9986f9",
     "original": "[The Company has no current intention of engaging in such activities in the future.]",
     "offset": 673,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3176,7 +3148,7 @@
   },
   {
     "paragraph": 170,
-    "anchor": "02e04e39-da9a-59e1-aecb-5e12f9b25194",
+    "anchor": "5c3a3440-3ee2-523d-86f6-2e154a1a2517",
     "original": "[Preclinical Development and Clinical Trials. The preclinical studies and clinical trials, if any, conducted or sponsored by the Company are being conducted in all material respects in accordance with all applicable laws and regulations, including the Federal Food, Drug, and Cosmetic Act and 21 C.F.R. parts 50, 54, 56, 58, [312, and 812]. To the extent applicable, the descriptions of, protocols for, and data and other results of, such studies and trials conducted or sponsored by the Company that have been furnished or made available to the Purchasers are accurate and complete in all material respects as of the date furnished or made available. The Company has not received any notices or correspondence from the U.S. Food and Drug Administration (“FDA”) or any other governmental entity or any institutional review board or comparable authority requiring the premature termination, suspension or material restriction of any studies or clinical trials conducted or sponsored by the Company due to a safety, quality, or non-compliance issue.]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3190,7 +3162,7 @@
   },
   {
     "paragraph": 170,
-    "anchor": "02e04e39-da9a-59e1-aecb-5e12f9b25194",
+    "anchor": "5c3a3440-3ee2-523d-86f6-2e154a1a2517",
     "original": "[312, and 812]",
     "offset": 325,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3204,7 +3176,7 @@
   },
   {
     "paragraph": 171,
-    "anchor": "637a86e2-9d7d-52d2-a1ae-2c36e9429c6b",
+    "anchor": "d5a41998-ca51-540e-aeba-f2a99a4a59ba",
     "original": "[FDA Approvals",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3218,7 +3190,7 @@
   },
   {
     "paragraph": 172,
-    "anchor": "a6e0097e-eaf9-55f8-bb88-c3f771df8bc7",
+    "anchor": "6b10618c-55b3-5ed4-bfec-2756d7e0ffbf",
     "original": "[as now conducted]",
     "offset": 254,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3232,7 +3204,7 @@
   },
   {
     "paragraph": 172,
-    "anchor": "a6e0097e-eaf9-55f8-bb88-c3f771df8bc7",
+    "anchor": "6b10618c-55b3-5ed4-bfec-2756d7e0ffbf",
     "original": "[drugs, pharmaceuticals, medical devices or biohazardous materials]",
     "offset": 383,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3246,7 +3218,7 @@
   },
   {
     "paragraph": 174,
-    "anchor": "2c770c1d-5683-572c-903f-93c135cd5896",
+    "anchor": "c1b304ed-8cf6-5620-bb1c-322353375ff1",
     "original": "[Since April 24, 2019]",
     "offset": 6,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3260,7 +3232,7 @@
   },
   {
     "paragraph": 174,
-    "anchor": "2c770c1d-5683-572c-903f-93c135cd5896",
+    "anchor": "c1b304ed-8cf6-5620-bb1c-322353375ff1",
     "original": "[in all material respects]",
     "offset": 77,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3274,7 +3246,7 @@
   },
   {
     "paragraph": 174,
-    "anchor": "2c770c1d-5683-572c-903f-93c135cd5896",
+    "anchor": "c1b304ed-8cf6-5620-bb1c-322353375ff1",
     "original": "[, European Union, or United Kingdom]",
     "offset": 217,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3288,7 +3260,7 @@
   },
   {
     "paragraph": 174,
-    "anchor": "2c770c1d-5683-572c-903f-93c135cd5896",
+    "anchor": "c1b304ed-8cf6-5620-bb1c-322353375ff1",
     "original": "[, European Union, or United Kingdom]",
     "offset": 786,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3302,7 +3274,7 @@
   },
   {
     "paragraph": 174,
-    "anchor": "2c770c1d-5683-572c-903f-93c135cd5896",
+    "anchor": "c1b304ed-8cf6-5620-bb1c-322353375ff1",
     "original": "[and ]",
     "offset": 1018,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3316,7 +3288,7 @@
   },
   {
     "paragraph": 174,
-    "anchor": "2c770c1d-5683-572c-903f-93c135cd5896",
+    "anchor": "c1b304ed-8cf6-5620-bb1c-322353375ff1",
     "original": "[, the Consolidated List of Persons, Groups, and Entities Subject to EU Financial Sanctions, and the UK’s Consolidated Sanctions List]",
     "offset": 1062,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3330,7 +3302,7 @@
   },
   {
     "paragraph": 174,
-    "anchor": "2c770c1d-5683-572c-903f-93c135cd5896",
+    "anchor": "c1b304ed-8cf6-5620-bb1c-322353375ff1",
     "original": "[Since April 24, 2019]",
     "offset": 1530,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3344,7 +3316,7 @@
   },
   {
     "paragraph": 174,
-    "anchor": "2c770c1d-5683-572c-903f-93c135cd5896",
+    "anchor": "c1b304ed-8cf6-5620-bb1c-322353375ff1",
     "original": "[or, [to the Company’s knowledge,] other relevant]",
     "offset": 1864,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3358,7 +3330,7 @@
   },
   {
     "paragraph": 174,
-    "anchor": "2c770c1d-5683-572c-903f-93c135cd5896",
+    "anchor": "c1b304ed-8cf6-5620-bb1c-322353375ff1",
     "original": "[to the Company’s knowledge,]",
     "offset": 1869,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3372,7 +3344,7 @@
   },
   {
     "paragraph": 175,
-    "anchor": "9be8569e-cbb1-5656-a1d1-65cf768636df",
+    "anchor": "b08afd4f-8f4e-5778-af02-e1732bb79b28",
     "original": "[FCC Regulation and Compliance",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3386,7 +3358,7 @@
   },
   {
     "paragraph": 176,
-    "anchor": "1654b7a4-2e78-53dd-ad3d-3ecbecb55b0b",
+    "anchor": "687f8de1-0f4e-56c5-80ba-8745c3570b53",
     "original": "[as now conducted]",
     "offset": 223,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3400,7 +3372,7 @@
   },
   {
     "paragraph": 176,
-    "anchor": "1654b7a4-2e78-53dd-ad3d-3ecbecb55b0b",
+    "anchor": "687f8de1-0f4e-56c5-80ba-8745c3570b53",
     "original": "[communications, media, equipment manufacturers, and technology companies]",
     "offset": 381,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3414,7 +3386,7 @@
   },
   {
     "paragraph": 178,
-    "anchor": "6e4dadad-b43f-5c30-bb55-172397bcd0ab",
+    "anchor": "ceb31d54-ebc3-50a1-96a9-4bc6472f4d56",
     "original": "[(c) The Company is not, and does not intend to become, a person that directly or indirectly holds a board seat or a voting or equity interest in, or any contractual power to direct or cause the direction of the management of policies of, any “covered foreign person” as defined in the Outbound Investment Security Program.]",
     "offset": 379,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3428,7 +3400,7 @@
   },
   {
     "paragraph": 180,
-    "anchor": "d28c22e8-b9de-5ede-b27e-f47f7ee874ed",
+    "anchor": "9ba197ff-f793-5622-9c3a-0b4c6d468108",
     "original": "[The Company maintains policies and procedures reasonably designed to promote compliance with the DSP.]",
     "offset": 386,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3442,7 +3414,7 @@
   },
   {
     "paragraph": 192,
-    "anchor": "222f63ee-0fda-5e14-9627-8a3ccaf8cbb4",
+    "anchor": "04a577e9-ee25-507a-8cfb-4f718ff1b0e9",
     "original": "[The Purchaser acknowledges that the Company filed a registration statement for a public offering of its Common Stock, which was withdrawn effective [_____ __, 20_]. The Purchaser understands that this offering is not intended to be part of the public offering, and that the Purchaser will not be able to rely on the protection of Section 11 of the Securities Act.]",
     "offset": 1389,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3456,7 +3428,7 @@
   },
   {
     "paragraph": 192,
-    "anchor": "222f63ee-0fda-5e14-9627-8a3ccaf8cbb4",
+    "anchor": "04a577e9-ee25-507a-8cfb-4f718ff1b0e9",
     "original": "[_____ __, 20_]",
     "offset": 1538,
     "disposition": "OPEN_ITEM",
@@ -3470,7 +3442,7 @@
   },
   {
     "paragraph": 204,
-    "anchor": "4bbfd3a2-1f91-5797-8ee7-5e02a114ede2",
+    "anchor": "debb0677-dea5-5d2a-864d-f01ad9bcdec3",
     "original": "[CFIUS Foreign Person Status",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3484,7 +3456,7 @@
   },
   {
     "paragraph": 205,
-    "anchor": "812ae39a-d18c-573b-9b95-4da7365484af",
+    "anchor": "33f464ce-2bd8-5be9-ae11-1472240c6f4c",
     "original": "[Except for Purchasers indicated as Known Foreign Purchasers on Exhibit A,]",
     "offset": 2,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3498,7 +3470,7 @@
   },
   {
     "paragraph": 214,
-    "anchor": "c8735fc8-784e-53e7-b854-459f55802cb7",
+    "anchor": "1cc1238b-f6c2-5601-a1a9-0f13e0cf8cb0",
     "original": "[Not a Person of a Country of Concern",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3512,7 +3484,7 @@
   },
   {
     "paragraph": 216,
-    "anchor": "959c8280-7f57-55d6-a03b-addde9c8ce1e",
+    "anchor": "005aef78-ed98-54aa-acca-b30452824069",
     "original": "[Data Security Program",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3526,21 +3498,21 @@
   },
   {
     "paragraph": 219,
-    "anchor": "6938f945-9ee2-58ba-ab6c-a8f69afd5a9f",
+    "anchor": "204698b9-487e-5a06-a485-02da679e1661",
     "original": "[Initial]",
     "offset": 62,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "closing election",
     "context": "tions of each Purchaser to purchase Shares at the [Initial] Closing [or any subsequent Closing] are subject to the fulfillment, on or before",
     "section": "Conditions to the Purchasers’ Obligations at Closing",
     "cell": null,
     "protected": [],
     "end": 71,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 219,
-    "anchor": "6938f945-9ee2-58ba-ab6c-a8f69afd5a9f",
+    "anchor": "204698b9-487e-5a06-a485-02da679e1661",
     "original": "[or any subsequent Closing]",
     "offset": 80,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3554,21 +3526,21 @@
   },
   {
     "paragraph": 219,
-    "anchor": "6938f945-9ee2-58ba-ab6c-a8f69afd5a9f",
+    "anchor": "204698b9-487e-5a06-a485-02da679e1661",
     "original": "[Initial/applicable]",
     "offset": 157,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "closing election",
     "context": " are subject to the fulfillment, on or before the [Initial/applicable] Closing, of each of the following conditions, unless otherwise waived",
     "section": "Conditions to the Purchasers’ Obligations at Closing",
     "cell": null,
     "protected": [],
     "end": 177,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 219,
-    "anchor": "6938f945-9ee2-58ba-ab6c-a8f69afd5a9f",
+    "anchor": "204698b9-487e-5a06-a485-02da679e1661",
     "original": "[at least [___]%/a majority]",
     "offset": 273,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3582,7 +3554,7 @@
   },
   {
     "paragraph": 219,
-    "anchor": "6938f945-9ee2-58ba-ab6c-a8f69afd5a9f",
+    "anchor": "204698b9-487e-5a06-a485-02da679e1661",
     "original": "[___]",
     "offset": 283,
     "disposition": "OPEN_ITEM",
@@ -3596,7 +3568,7 @@
   },
   {
     "paragraph": 221,
-    "anchor": "135106ed-1357-510f-bfe3-3024d90ab113",
+    "anchor": "21e5e06f-378c-50c5-8ddc-67fd08dbe3ca",
     "original": "[Initial]",
     "offset": 168,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3610,7 +3582,7 @@
   },
   {
     "paragraph": 221,
-    "anchor": "135106ed-1357-510f-bfe3-3024d90ab113",
+    "anchor": "21e5e06f-378c-50c5-8ddc-67fd08dbe3ca",
     "original": "[and, as to any subsequent Closing, in all material respects as of such subsequent Closing]",
     "offset": 186,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3624,7 +3596,7 @@
   },
   {
     "paragraph": 223,
-    "anchor": "705a4741-7603-5b20-889e-6e0caf6a32d9",
+    "anchor": "175f049b-02b3-55a8-a996-9ac7ba4f8cd0",
     "original": "[Initial]",
     "offset": 234,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3638,7 +3610,7 @@
   },
   {
     "paragraph": 223,
-    "anchor": "705a4741-7603-5b20-889e-6e0caf6a32d9",
+    "anchor": "175f049b-02b3-55a8-a996-9ac7ba4f8cd0",
     "original": "[and, as to any subsequent Closing, in all material respects on or before such subsequent Closing]",
     "offset": 252,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3652,7 +3624,7 @@
   },
   {
     "paragraph": 225,
-    "anchor": "0f296613-832f-5297-a9b8-eb0313207a98",
+    "anchor": "88e30d60-d89a-5b0d-8f28-cb3defdf48ae",
     "original": "[Initial/applicable]",
     "offset": 97,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3666,7 +3638,7 @@
   },
   {
     "paragraph": 227,
-    "anchor": "3d569ccf-e566-5550-93f1-2d51d47e21ff",
+    "anchor": "ccce62e7-cccb-5c76-b77d-f7da46702c2f",
     "original": "[applicable/Initial]",
     "offset": 123,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3680,7 +3652,7 @@
   },
   {
     "paragraph": 228,
-    "anchor": "98fcd733-4041-5cf1-aa3b-842a27e44dd7",
+    "anchor": "49defc68-8a06-5bcb-b297-6196ea05e2ec",
     "original": "[Opinion of Company Counsel",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3694,7 +3666,7 @@
   },
   {
     "paragraph": 229,
-    "anchor": "e7ae2a25-1b82-5ed9-9b90-3161dd4758e2",
+    "anchor": "93e4b66a-726e-51f6-9285-829ff873af74",
     "original": "[___________]",
     "offset": 42,
     "disposition": "OPEN_ITEM",
@@ -3708,21 +3680,21 @@
   },
   {
     "paragraph": 229,
-    "anchor": "e7ae2a25-1b82-5ed9-9b90-3161dd4758e2",
+    "anchor": "93e4b66a-726e-51f6-9285-829ff873af74",
     "original": "[Initial]",
     "offset": 110,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "closing election",
     "context": "nsel for the Company, an opinion, dated as of the [Initial] Closing, in substantially the form of Exhibit I attached to this Agreement.]",
     "section": "Conditions to the Purchasers’ Obligations at Closing / [Opinion of Company Counsel",
     "cell": null,
     "protected": [],
     "end": 119,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 230,
-    "anchor": "dfa5895b-c727-5af8-ab2b-1267d96a5b29",
+    "anchor": "79c8cfd9-4ad6-5fb2-8932-9dafeb0ebb19",
     "original": "[Board of Directors",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3736,41 +3708,41 @@
   },
   {
     "paragraph": 231,
-    "anchor": "bbe2c05a-11a6-5556-a85e-b8293bf51b44",
+    "anchor": "3bd8493d-0a37-521a-94cb-3b88f34f0dec",
     "original": "[Initial]",
     "offset": 12,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "closing election",
     "context": ". As of the [Initial] Closing, the authorized size of the Board of Directors shall be [______], and th",
     "section": "Conditions to the Purchasers’ Obligations at Closing / [Board of Directors",
     "cell": null,
     "protected": [],
     "end": 21,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 231,
-    "anchor": "bbe2c05a-11a6-5556-a85e-b8293bf51b44",
+    "anchor": "3bd8493d-0a37-521a-94cb-3b88f34f0dec",
     "original": "[______]",
     "offset": 86,
     "disposition": "CALCULATED",
     "fact": "board_size",
     "context": "uthorized size of the Board of Directors shall be [______], and the Board of Directors shall be comprised of [_________________].]",
-    "candidate_id": "efae29ef-a05e-5aa6-a61b-9876cacd67b5",
+    "candidate_id": "d6d03422-aeda-5eb0-b4f1-eeaf26a09ac9",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 86,
       "proposal": {
-        "anchor_id": "bbe2c05a-11a6-5556-a85e-b8293bf51b44",
+        "anchor_id": "3bd8493d-0a37-521a-94cb-3b88f34f0dec",
         "expected_substring": "[______]",
         "prefix_ctx": " the authorized size of the Board of Directors shall be ",
         "suffix_ctx": ", and the Board of Directors shall be ",
         "replacement_text": "4",
         "citations": [
           {
-            "span_id": "dadaa9f5-a951-5fc8-8669-6eb305bd2f68",
+            "span_id": "726b6384-1d9e-5824-8524-c562abc96bc5",
             "verbatim_quote": "One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -3792,7 +3764,7 @@
   },
   {
     "paragraph": 231,
-    "anchor": "bbe2c05a-11a6-5556-a85e-b8293bf51b44",
+    "anchor": "3bd8493d-0a37-521a-94cb-3b88f34f0dec",
     "original": "[_________________]",
     "offset": 145,
     "disposition": "OPEN_ITEM",
@@ -3806,7 +3778,7 @@
   },
   {
     "paragraph": 235,
-    "anchor": "a38296b4-a63d-54a8-ad49-d525a6a6b151",
+    "anchor": "a6031776-2844-5305-9bc3-d5bbea34c051",
     "original": "[and the other stockholders of the Company named as parties thereto]",
     "offset": 137,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3820,7 +3792,7 @@
   },
   {
     "paragraph": 241,
-    "anchor": "0f21f5e5-4011-5879-ac79-5d78721988cb",
+    "anchor": "d384a95d-4c33-5e11-a156-032f90ce069a",
     "original": "[Initial]",
     "offset": 115,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3834,7 +3806,7 @@
   },
   {
     "paragraph": 241,
-    "anchor": "0f21f5e5-4011-5879-ac79-5d78721988cb",
+    "anchor": "d384a95d-4c33-5e11-a156-032f90ce069a",
     "original": "[Initial]",
     "offset": 196,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3848,7 +3820,7 @@
   },
   {
     "paragraph": 243,
-    "anchor": "533eb55e-88ff-50c7-8874-cd21e3d1f59f",
+    "anchor": "5d732014-08fb-5b6f-8c0a-816f8e9404d1",
     "original": "[Initial]",
     "offset": 77,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3862,7 +3834,7 @@
   },
   {
     "paragraph": 243,
-    "anchor": "533eb55e-88ff-50c7-8874-cd21e3d1f59f",
+    "anchor": "5d732014-08fb-5b6f-8c0a-816f8e9404d1",
     "original": "[Initial]",
     "offset": 203,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3876,7 +3848,7 @@
   },
   {
     "paragraph": 245,
-    "anchor": "016b656d-d045-5645-ac88-94e3df84968d",
+    "anchor": "ab13e125-6c38-59e7-897e-3a42cb877611",
     "original": "[Initial]",
     "offset": 94,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3890,7 +3862,7 @@
   },
   {
     "paragraph": 246,
-    "anchor": "d5a7223d-3973-57a4-9c8d-3ba77a358d5f",
+    "anchor": "96a4a4bf-1d68-5b26-8171-3b2a5c00cd6f",
     "original": "[Minimum Number of Shares at [Initial] Closing",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3904,7 +3876,7 @@
   },
   {
     "paragraph": 246,
-    "anchor": "d5a7223d-3973-57a4-9c8d-3ba77a358d5f",
+    "anchor": "96a4a4bf-1d68-5b26-8171-3b2a5c00cd6f",
     "original": "[Initial]",
     "offset": 29,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3918,7 +3890,7 @@
   },
   {
     "paragraph": 247,
-    "anchor": "479318ad-f786-51b7-bf93-9037a961d018",
+    "anchor": "03ddd0e0-7aa6-5a12-816e-d21b4b0a8c0b",
     "original": "[_________]",
     "offset": 15,
     "disposition": "OPEN_ITEM",
@@ -3932,21 +3904,21 @@
   },
   {
     "paragraph": 247,
-    "anchor": "479318ad-f786-51b7-bf93-9037a961d018",
+    "anchor": "03ddd0e0-7aa6-5a12-816e-d21b4b0a8c0b",
     "original": "[Initial]",
     "offset": 54,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "closing election",
     "context": "minimum of [_________] Shares must be sold at the [Initial] Closing.] ",
     "section": "Conditions to the Purchasers’ Obligations at Closing / [Minimum Number of Shares at [Initial] Closing",
     "cell": null,
     "protected": [],
     "end": 63,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 248,
-    "anchor": "2c2016d8-93c9-59d3-a054-ef4cf1a638ba",
+    "anchor": "ad00633a-8d26-5a55-b963-cba802fc943d",
     "original": "[Management Rights",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3960,7 +3932,7 @@
   },
   {
     "paragraph": 250,
-    "anchor": "372d07dc-afb0-5059-b264-100c2e7348c5",
+    "anchor": "1c617408-2eb9-51ef-b16c-772f21f452dc",
     "original": "[SBA Matters",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -3974,21 +3946,21 @@
   },
   {
     "paragraph": 253,
-    "anchor": "fc6c25c9-ded7-5249-94b1-c98847b74158",
+    "anchor": "83fd1763-cadf-5c0d-88a0-0ff93dc34fcb",
     "original": "[Initial]",
     "offset": 73,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "closing election",
     "context": "e Company to sell Shares to the Purchasers at the [Initial] Closing or any subsequent Closing are subject to the fulfillment, on or before t",
     "section": "Conditions of the Company’s Obligations at Closing",
     "cell": null,
     "protected": [],
     "end": 82,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 266,
-    "anchor": "d810bd49-23b9-589b-8eb2-3c5200c156d7",
+    "anchor": "b301f054-928d-5230-b829-d65867b51bd1",
     "original": "[Minimum Number of Shares at [Initial] Closing",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4002,7 +3974,7 @@
   },
   {
     "paragraph": 266,
-    "anchor": "d810bd49-23b9-589b-8eb2-3c5200c156d7",
+    "anchor": "b301f054-928d-5230-b829-d65867b51bd1",
     "original": "[Initial]",
     "offset": 29,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4016,7 +3988,7 @@
   },
   {
     "paragraph": 267,
-    "anchor": "dc716f14-302c-5537-8855-6c3a1ec47987",
+    "anchor": "3bdbca8a-902a-5d4e-99dc-2c5f4525bedc",
     "original": "[_______]",
     "offset": 15,
     "disposition": "OPEN_ITEM",
@@ -4030,21 +4002,21 @@
   },
   {
     "paragraph": 267,
-    "anchor": "dc716f14-302c-5537-8855-6c3a1ec47987",
+    "anchor": "3bdbca8a-902a-5d4e-99dc-2c5f4525bedc",
     "original": "[Initial]",
     "offset": 52,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "closing election",
     "context": "A minimum of [_______] Shares must be sold at the [Initial] Closing.]",
     "section": "Conditions of the Company’s Obligations at Closing / [Minimum Number of Shares at [Initial] Closing",
     "cell": null,
     "protected": [],
     "end": 61,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 282,
-    "anchor": "c8e9521b-b766-56bf-818d-28bb8270c0dc",
+    "anchor": "a0863c7a-72f2-5c76-a94e-8e942faa916e",
     "original": "[Company Counsel Name and Address]",
     "offset": 1122,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4058,7 +4030,7 @@
   },
   {
     "paragraph": 287,
-    "anchor": "a255280a-5668-5526-8ee3-b9df4dfde9c3",
+    "anchor": "b70eedda-ea9f-5e7f-9b1f-f00754203bdb",
     "original": "[_______]",
     "offset": 179,
     "disposition": "OPEN_ITEM",
@@ -4072,27 +4044,27 @@
   },
   {
     "paragraph": 287,
-    "anchor": "a255280a-5668-5526-8ee3-b9df4dfde9c3",
+    "anchor": "b70eedda-ea9f-5e7f-9b1f-f00754203bdb",
     "original": "[name of lead Purchaser]",
     "offset": 206,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "lead",
     "context": "e fees and expenses of [_______], the counsel for [name of lead Purchaser], in an amount not to exceed, in the aggregate, $[________]; provi",
-    "candidate_id": "d4dee0ec-aaf4-5103-ab4f-18fc97f57f0d",
+    "candidate_id": "3f4fa2e5-6bf8-51f9-adfb-830abdb56449",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 206,
       "proposal": {
-        "anchor_id": "a255280a-5668-5526-8ee3-b9df4dfde9c3",
+        "anchor_id": "b70eedda-ea9f-5e7f-9b1f-f00754203bdb",
         "expected_substring": "[name of lead Purchaser]",
         "prefix_ctx": "sonable fees and expenses of [_______], the counsel for ",
         "suffix_ctx": ", in an amount not to exceed, in the a",
         "replacement_text": "Alderline Capital",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "$12 million from Alderline Capital (“Lead Investor",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -4114,7 +4086,7 @@
   },
   {
     "paragraph": 287,
-    "anchor": "a255280a-5668-5526-8ee3-b9df4dfde9c3",
+    "anchor": "b70eedda-ea9f-5e7f-9b1f-f00754203bdb",
     "original": "[________]",
     "offset": 279,
     "disposition": "OPEN_ITEM",
@@ -4128,27 +4100,27 @@
   },
   {
     "paragraph": 287,
-    "anchor": "a255280a-5668-5526-8ee3-b9df4dfde9c3",
+    "anchor": "b70eedda-ea9f-5e7f-9b1f-f00754203bdb",
     "original": "[name of lead Purchaser]",
     "offset": 345,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "lead",
     "context": "ided, however, that notwithstanding the foregoing [name of lead Purchaser] may pay such amount directly to [name of lead Purchaser’s counsel",
-    "candidate_id": "62ac9d39-b489-55e2-9a30-f406a2f8e174",
+    "candidate_id": "d9a7a7dc-88f0-5caf-b9fb-d61670c6ab09",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 345,
       "proposal": {
-        "anchor_id": "a255280a-5668-5526-8ee3-b9df4dfde9c3",
+        "anchor_id": "b70eedda-ea9f-5e7f-9b1f-f00754203bdb",
         "expected_substring": "[name of lead Purchaser]",
         "prefix_ctx": "; provided, however, that notwithstanding the foregoing ",
         "suffix_ctx": " may pay such amount directly to [name",
         "replacement_text": "Alderline Capital",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "$12 million from Alderline Capital (“Lead Investor",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -4170,7 +4142,7 @@
   },
   {
     "paragraph": 287,
-    "anchor": "a255280a-5668-5526-8ee3-b9df4dfde9c3",
+    "anchor": "b70eedda-ea9f-5e7f-9b1f-f00754203bdb",
     "original": "[name of lead Purchaser’s counsel]",
     "offset": 402,
     "disposition": "OPEN_ITEM",
@@ -4184,27 +4156,27 @@
   },
   {
     "paragraph": 287,
-    "anchor": "a255280a-5668-5526-8ee3-b9df4dfde9c3",
+    "anchor": "b70eedda-ea9f-5e7f-9b1f-f00754203bdb",
     "original": "[name of lead Purchaser]",
     "offset": 520,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "lead",
     "context": "mount shall be deducted from and credited against [name of lead Purchaser]’s purchase price and deemed paid directly to the Company and then",
-    "candidate_id": "5a421f4c-24eb-5ca6-bf50-473eacd09c73",
+    "candidate_id": "fadeb593-267e-5791-ad00-bc39f6396040",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 520,
       "proposal": {
-        "anchor_id": "a255280a-5668-5526-8ee3-b9df4dfde9c3",
+        "anchor_id": "b70eedda-ea9f-5e7f-9b1f-f00754203bdb",
         "expected_substring": "[name of lead Purchaser]",
         "prefix_ctx": "such amount shall be deducted from and credited against ",
         "suffix_ctx": "’s purchase price and deemed paid dire",
         "replacement_text": "Alderline Capital",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "$12 million from Alderline Capital (“Lead Investor",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -4226,7 +4198,7 @@
   },
   {
     "paragraph": 287,
-    "anchor": "a255280a-5668-5526-8ee3-b9df4dfde9c3",
+    "anchor": "b70eedda-ea9f-5e7f-9b1f-f00754203bdb",
     "original": "[name of lead Purchaser’s counsel]",
     "offset": 631,
     "disposition": "OPEN_ITEM",
@@ -4240,7 +4212,7 @@
   },
   {
     "paragraph": 289,
-    "anchor": "591bab07-8595-5cb5-862a-78e6ef6bbaf9",
+    "anchor": "1b9e5e49-2647-5360-b656-8ab220015b3e",
     "original": "[If any action at law or in equity (including, arbitration) is necessary to enforce or interpret the terms of any of the Transaction Agreements, the prevailing party shall be entitled to reasonable attorneys’ fees, costs and necessary disbursements in addition to any other relief to which such party may be entitled.]",
     "offset": 2,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4254,21 +4226,21 @@
   },
   {
     "paragraph": 289,
-    "anchor": "591bab07-8595-5cb5-862a-78e6ef6bbaf9",
+    "anchor": "1b9e5e49-2647-5360-b656-8ab220015b3e",
     "original": "[Each party will bear its own costs in respect of any disputes arising under this Agreement.]",
     "offset": 321,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "forum election",
     "context": "ther relief to which such party may be entitled.] [Each party will bear its own costs in respect of any disputes arising under this Agreemen",
     "section": "Miscellaneous / Costs of Enforcement",
     "cell": null,
     "protected": [],
     "end": 414,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 291,
-    "anchor": "0f2846b7-e968-525c-a8a3-f6a620e943e0",
+    "anchor": "4c0755f9-0783-51ad-ae3d-9ee7aa4376bb",
     "original": "[(i)]",
     "offset": 177,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4282,7 +4254,7 @@
   },
   {
     "paragraph": 291,
-    "anchor": "0f2846b7-e968-525c-a8a3-f6a620e943e0",
+    "anchor": "4c0755f9-0783-51ad-ae3d-9ee7aa4376bb",
     "original": "[specify percentage]",
     "offset": 207,
     "disposition": "OPEN_ITEM",
@@ -4296,7 +4268,7 @@
   },
   {
     "paragraph": 291,
-    "anchor": "0f2846b7-e968-525c-a8a3-f6a620e943e0",
+    "anchor": "4c0755f9-0783-51ad-ae3d-9ee7aa4376bb",
     "original": "[, or (ii) for an amendment, termination or waiver effected prior to the Initial Closing, Purchasers obligated to purchase [specify percentage] of the Shares to be issued at the Initial Closing]",
     "offset": 258,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4310,7 +4282,7 @@
   },
   {
     "paragraph": 291,
-    "anchor": "0f2846b7-e968-525c-a8a3-f6a620e943e0",
+    "anchor": "4c0755f9-0783-51ad-ae3d-9ee7aa4376bb",
     "original": "[specify percentage]",
     "offset": 381,
     "disposition": "OPEN_ITEM",
@@ -4324,7 +4296,7 @@
   },
   {
     "paragraph": 291,
-    "anchor": "0f2846b7-e968-525c-a8a3-f6a620e943e0",
+    "anchor": "4c0755f9-0783-51ad-ae3d-9ee7aa4376bb",
     "original": "[; provided, however, that any provision of this Agreement may be waived by any waiving party on such party’s own behalf, without the consent of any other party]",
     "offset": 452,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4338,7 +4310,7 @@
   },
   {
     "paragraph": 291,
-    "anchor": "0f2846b7-e968-525c-a8a3-f6a620e943e0",
+    "anchor": "4c0755f9-0783-51ad-ae3d-9ee7aa4376bb",
     "original": "[(i)]",
     "offset": 838,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4352,7 +4324,7 @@
   },
   {
     "paragraph": 291,
-    "anchor": "0f2846b7-e968-525c-a8a3-f6a620e943e0",
+    "anchor": "4c0755f9-0783-51ad-ae3d-9ee7aa4376bb",
     "original": "[ or (ii) if it increases the number of Shares such Purchaser is required to purchase in any Tranche Closing]",
     "offset": 935,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4366,7 +4338,7 @@
   },
   {
     "paragraph": 298,
-    "anchor": "cbe830ba-9972-53ca-b1b0-f1782edec70c",
+    "anchor": "bb119526-555c-54dc-a7a0-e690e28625a3",
     "original": "[Corporate Securities Law",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4380,7 +4352,7 @@
   },
   {
     "paragraph": 300,
-    "anchor": "9f76a66e-4303-556d-87bc-dc0365201538",
+    "anchor": "6b4ddf9a-c6f8-5d67-b57d-c7e04d9ece59",
     "original": "[Termination of Closing Obligations",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4394,7 +4366,7 @@
   },
   {
     "paragraph": 301,
-    "anchor": "4a3cc816-a811-5967-90a6-ec671f8b1325",
+    "anchor": "b0ac2eba-8953-51d3-9bcc-c8236b141ce4",
     "original": "[Initial]",
     "offset": 83,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4408,7 +4380,7 @@
   },
   {
     "paragraph": 307,
-    "anchor": "a08d6901-7184-5d1e-b8d0-d9b29a768a19",
+    "anchor": "dc7254c5-ac32-5ecc-8456-081651696211",
     "original": "[Alternative 1: Except as (i) otherwise provided in this Agreement, or (ii) any disputes, controversies, or claims arising out of either party’s intellectual property rights for which a provisional remedy or equitable relief is sought, any unresolved dispute, controversy, or claim arising out of or relating to this Agreement or the breach, termination, enforcement, interpretation, or validity thereof, including the determination of the scope or applicability of this agreement to arbitrate, shall be resolved by arbitration before a single arbitrator. Such arbitrator shall be mutually agreed upon by the parties, and if no agreement can be reached within 30 days after names of potential arbitrators have been proposed by Judicial Arbitration and Mediation Services, Inc. (“JAMS”), then JAMS shall choose one arbitrator having reasonable experience in corporate finance transactions of the type provided for in this Agreement. The arbitration shall take place in [location], pursuant to the JAMS Comprehensive Arbitration Rules and Procedures [and in accordance with the Expedited Procedures in those rules] [or pursuant to JAMS’ Streamlined Arbitration Rules and Procedures]; provided, however, that there shall be limited discovery prior to the arbitration hearing as follows: (x) exchange of witness lists and copies of documentary evidence and documents relating to the issues to be arbitrated, (y) depositions of all party witnesses, and (z) such other depositions as may be allowed by the arbitrators upon a showing of good cause. Depositions shall be conducted in accordance with the [state] Code of Civil Procedure, the arbitrator shall be required to provide in writing to the parties the basis for the award or order of such arbitrator, and a court reporter shall record all hearings, with such record constituting the official transcript of such proceedings. Judgment on the award may be entered in any court having jurisdiction.]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4422,53 +4394,53 @@
   },
   {
     "paragraph": 307,
-    "anchor": "a08d6901-7184-5d1e-b8d0-d9b29a768a19",
+    "anchor": "dc7254c5-ac32-5ecc-8456-081651696211",
     "original": "[location]",
     "offset": 968,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "forum election",
     "context": "is Agreement. The arbitration shall take place in [location], pursuant to the JAMS Comprehensive Arbitration Rules and Procedures [and in ac",
     "section": "Miscellaneous / Dispute Resolution / [Alternative 1: Except as (i) otherwise provided in this Agreement, or (ii) any disputes, controversies, or claims arising out of either party’s intellectual property rights for which a provisional remedy or equitable relief is sought, any unresolved dispute, controversy, or claim arising out of or relating to this Agreement or the breach, termination, enforcement, interpretation, or validity thereof, including the determination of the scope or applicability of this agreement to arbitrate, shall be resolved by arbitration before a single arbitrator. Such arbitrator shall be mutually agreed upon by the parties, and if no agreement can be reached within 30 days after names of potential arbitrators have been proposed by Judicial Arbitration and Mediation Services, Inc. (“JAMS”), then JAMS shall choose one arbitrator having reasonable experience in corporate finance transactions of the type provided for in this Agreement. The arbitration shall take place in [location], pursuant to the JAMS Comprehensive Arbitration Rules and Procedures [and in accordance with the Expedited Procedures in those rules] [or pursuant to JAMS’ Streamlined Arbitration Rules and Procedures]; provided, however, that there shall be limited discovery prior to the arbitration hearing as follows: (x) exchange of witness lists and copies of documentary evidence and documents relating to the issues to be arbitrated, (y) depositions of all party witnesses, and (z) such other depositions as may be allowed by the arbitrators upon a showing of good cause. Depositions shall be conducted in accordance with the [state] Code of Civil Procedure, the arbitrator shall be required to provide in writing to the parties the basis for the award or order of such arbitrator, and a court reporter shall record all hearings, with such record constituting the official transcript of such proceedings. Judgment on the award may be entered in any court having jurisdiction.] ",
     "cell": null,
     "protected": [],
     "end": 978,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 307,
-    "anchor": "a08d6901-7184-5d1e-b8d0-d9b29a768a19",
+    "anchor": "dc7254c5-ac32-5ecc-8456-081651696211",
     "original": "[and in accordance with the Expedited Procedures in those rules]",
     "offset": 1048,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "forum election",
     "context": "MS Comprehensive Arbitration Rules and Procedures [and in accordance with the Expedited Procedures in those rules] [or pursuant to JAMS’ Str",
     "section": "Miscellaneous / Dispute Resolution / [Alternative 1: Except as (i) otherwise provided in this Agreement, or (ii) any disputes, controversies, or claims arising out of either party’s intellectual property rights for which a provisional remedy or equitable relief is sought, any unresolved dispute, controversy, or claim arising out of or relating to this Agreement or the breach, termination, enforcement, interpretation, or validity thereof, including the determination of the scope or applicability of this agreement to arbitrate, shall be resolved by arbitration before a single arbitrator. Such arbitrator shall be mutually agreed upon by the parties, and if no agreement can be reached within 30 days after names of potential arbitrators have been proposed by Judicial Arbitration and Mediation Services, Inc. (“JAMS”), then JAMS shall choose one arbitrator having reasonable experience in corporate finance transactions of the type provided for in this Agreement. The arbitration shall take place in [location], pursuant to the JAMS Comprehensive Arbitration Rules and Procedures [and in accordance with the Expedited Procedures in those rules] [or pursuant to JAMS’ Streamlined Arbitration Rules and Procedures]; provided, however, that there shall be limited discovery prior to the arbitration hearing as follows: (x) exchange of witness lists and copies of documentary evidence and documents relating to the issues to be arbitrated, (y) depositions of all party witnesses, and (z) such other depositions as may be allowed by the arbitrators upon a showing of good cause. Depositions shall be conducted in accordance with the [state] Code of Civil Procedure, the arbitrator shall be required to provide in writing to the parties the basis for the award or order of such arbitrator, and a court reporter shall record all hearings, with such record constituting the official transcript of such proceedings. Judgment on the award may be entered in any court having jurisdiction.] ",
     "cell": null,
     "protected": [],
     "end": 1112,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 307,
-    "anchor": "a08d6901-7184-5d1e-b8d0-d9b29a768a19",
+    "anchor": "dc7254c5-ac32-5ecc-8456-081651696211",
     "original": "[or pursuant to JAMS’ Streamlined Arbitration Rules and Procedures]",
     "offset": 1113,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "forum election",
     "context": "nce with the Expedited Procedures in those rules] [or pursuant to JAMS’ Streamlined Arbitration Rules and Procedures]; provided, however, th",
     "section": "Miscellaneous / Dispute Resolution / [Alternative 1: Except as (i) otherwise provided in this Agreement, or (ii) any disputes, controversies, or claims arising out of either party’s intellectual property rights for which a provisional remedy or equitable relief is sought, any unresolved dispute, controversy, or claim arising out of or relating to this Agreement or the breach, termination, enforcement, interpretation, or validity thereof, including the determination of the scope or applicability of this agreement to arbitrate, shall be resolved by arbitration before a single arbitrator. Such arbitrator shall be mutually agreed upon by the parties, and if no agreement can be reached within 30 days after names of potential arbitrators have been proposed by Judicial Arbitration and Mediation Services, Inc. (“JAMS”), then JAMS shall choose one arbitrator having reasonable experience in corporate finance transactions of the type provided for in this Agreement. The arbitration shall take place in [location], pursuant to the JAMS Comprehensive Arbitration Rules and Procedures [and in accordance with the Expedited Procedures in those rules] [or pursuant to JAMS’ Streamlined Arbitration Rules and Procedures]; provided, however, that there shall be limited discovery prior to the arbitration hearing as follows: (x) exchange of witness lists and copies of documentary evidence and documents relating to the issues to be arbitrated, (y) depositions of all party witnesses, and (z) such other depositions as may be allowed by the arbitrators upon a showing of good cause. Depositions shall be conducted in accordance with the [state] Code of Civil Procedure, the arbitrator shall be required to provide in writing to the parties the basis for the award or order of such arbitrator, and a court reporter shall record all hearings, with such record constituting the official transcript of such proceedings. Judgment on the award may be entered in any court having jurisdiction.] ",
     "cell": null,
     "protected": [],
     "end": 1180,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 307,
-    "anchor": "a08d6901-7184-5d1e-b8d0-d9b29a768a19",
+    "anchor": "dc7254c5-ac32-5ecc-8456-081651696211",
     "original": "[state]",
     "offset": 1596,
     "disposition": "OPEN_ITEM",
-    "fact": "",
+    "fact": "forum election",
     "context": "sitions shall be conducted in accordance with the [state] Code of Civil Procedure, the arbitrator shall be required to provide in writing to",
     "section": "Miscellaneous / Dispute Resolution / [Alternative 1: Except as (i) otherwise provided in this Agreement, or (ii) any disputes, controversies, or claims arising out of either party’s intellectual property rights for which a provisional remedy or equitable relief is sought, any unresolved dispute, controversy, or claim arising out of or relating to this Agreement or the breach, termination, enforcement, interpretation, or validity thereof, including the determination of the scope or applicability of this agreement to arbitrate, shall be resolved by arbitration before a single arbitrator. Such arbitrator shall be mutually agreed upon by the parties, and if no agreement can be reached within 30 days after names of potential arbitrators have been proposed by Judicial Arbitration and Mediation Services, Inc. (“JAMS”), then JAMS shall choose one arbitrator having reasonable experience in corporate finance transactions of the type provided for in this Agreement. The arbitration shall take place in [location], pursuant to the JAMS Comprehensive Arbitration Rules and Procedures [and in accordance with the Expedited Procedures in those rules] [or pursuant to JAMS’ Streamlined Arbitration Rules and Procedures]; provided, however, that there shall be limited discovery prior to the arbitration hearing as follows: (x) exchange of witness lists and copies of documentary evidence and documents relating to the issues to be arbitrated, (y) depositions of all party witnesses, and (z) such other depositions as may be allowed by the arbitrators upon a showing of good cause. Depositions shall be conducted in accordance with the [state] Code of Civil Procedure, the arbitrator shall be required to provide in writing to the parties the basis for the award or order of such arbitrator, and a court reporter shall record all hearings, with such record constituting the official transcript of such proceedings. Judgment on the award may be entered in any court having jurisdiction.] ",
     "cell": null,
@@ -4478,7 +4450,7 @@
   },
   {
     "paragraph": 309,
-    "anchor": "d5f87067-7a26-5b2f-8fdf-fb8fe266d4ba",
+    "anchor": "9b83bb14-8a96-537f-862f-bd042ae36d5a",
     "original": "[Alternative 2: The parties (i) hereby irrevocably and unconditionally submit to the jurisdiction of the state courts of [state] and to the jurisdiction of the United States District Court for the District of [judicial district] for the purpose of any suit, action or other proceeding arising out of or based upon this Agreement, (ii) agree not to commence any suit, action or other proceeding arising out of or based upon this Agreement except in the state courts of [state] or the United States District Court for the District of [judicial district], and (iii) hereby waive, and agree not to assert, by way of motion, as a defense, or otherwise, in any such suit, action or proceeding, any claim that it is not subject personally to the jurisdiction of the above-named courts, that its property is exempt or immune from attachment or execution, that the suit, action or proceeding is brought in an inconvenient forum, that the venue of the suit, action or proceeding is improper or that this Agreement or the subject matter hereof may not be enforced in or by such court.]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4492,11 +4464,11 @@
   },
   {
     "paragraph": 309,
-    "anchor": "d5f87067-7a26-5b2f-8fdf-fb8fe266d4ba",
+    "anchor": "9b83bb14-8a96-537f-862f-bd042ae36d5a",
     "original": "[state]",
     "offset": 121,
     "disposition": "OPEN_ITEM",
-    "fact": "",
+    "fact": "forum election",
     "context": "submit to the jurisdiction of the state courts of [state] and to the jurisdiction of the United States District Court for the District of [j",
     "section": "Miscellaneous / Dispute Resolution / [Alternative 1: Except as (i) otherwise provided in this Agreement, or (ii) any disputes, controversies, or claims arising out of either party’s intellectual property rights for which a provisional remedy or equitable relief is sought, any unresolved dispute, controversy, or claim arising out of or relating to this Agreement or the breach, termination, enforcement, interpretation, or validity thereof, including the determination of the scope or applicability of this agreement to arbitrate, shall be resolved by arbitration before a single arbitrator. Such arbitrator shall be mutually agreed upon by the parties, and if no agreement can be reached within 30 days after names of potential arbitrators have been proposed by Judicial Arbitration and Mediation Services, Inc. (“JAMS”), then JAMS shall choose one arbitrator having reasonable experience in corporate finance transactions of the type provided for in this Agreement. The arbitration shall take place in [location], pursuant to the JAMS Comprehensive Arbitration Rules and Procedures [and in accordance with the Expedited Procedures in those rules] [or pursuant to JAMS’ Streamlined Arbitration Rules and Procedures]; provided, however, that there shall be limited discovery prior to the arbitration hearing as follows: (x) exchange of witness lists and copies of documentary evidence and documents relating to the issues to be arbitrated, (y) depositions of all party witnesses, and (z) such other depositions as may be allowed by the arbitrators upon a showing of good cause. Depositions shall be conducted in accordance with the [state] Code of Civil Procedure, the arbitrator shall be required to provide in writing to the parties the basis for the award or order of such arbitrator, and a court reporter shall record all hearings, with such record constituting the official transcript of such proceedings. Judgment on the award may be entered in any court having jurisdiction.] ",
     "cell": null,
@@ -4506,25 +4478,25 @@
   },
   {
     "paragraph": 309,
-    "anchor": "d5f87067-7a26-5b2f-8fdf-fb8fe266d4ba",
+    "anchor": "9b83bb14-8a96-537f-862f-bd042ae36d5a",
     "original": "[judicial district]",
     "offset": 209,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "forum election",
     "context": " United States District Court for the District of [judicial district] for the purpose of any suit, action or other proceeding arising out of",
     "section": "Miscellaneous / Dispute Resolution / [Alternative 1: Except as (i) otherwise provided in this Agreement, or (ii) any disputes, controversies, or claims arising out of either party’s intellectual property rights for which a provisional remedy or equitable relief is sought, any unresolved dispute, controversy, or claim arising out of or relating to this Agreement or the breach, termination, enforcement, interpretation, or validity thereof, including the determination of the scope or applicability of this agreement to arbitrate, shall be resolved by arbitration before a single arbitrator. Such arbitrator shall be mutually agreed upon by the parties, and if no agreement can be reached within 30 days after names of potential arbitrators have been proposed by Judicial Arbitration and Mediation Services, Inc. (“JAMS”), then JAMS shall choose one arbitrator having reasonable experience in corporate finance transactions of the type provided for in this Agreement. The arbitration shall take place in [location], pursuant to the JAMS Comprehensive Arbitration Rules and Procedures [and in accordance with the Expedited Procedures in those rules] [or pursuant to JAMS’ Streamlined Arbitration Rules and Procedures]; provided, however, that there shall be limited discovery prior to the arbitration hearing as follows: (x) exchange of witness lists and copies of documentary evidence and documents relating to the issues to be arbitrated, (y) depositions of all party witnesses, and (z) such other depositions as may be allowed by the arbitrators upon a showing of good cause. Depositions shall be conducted in accordance with the [state] Code of Civil Procedure, the arbitrator shall be required to provide in writing to the parties the basis for the award or order of such arbitrator, and a court reporter shall record all hearings, with such record constituting the official transcript of such proceedings. Judgment on the award may be entered in any court having jurisdiction.] ",
     "cell": null,
     "protected": [],
     "end": 228,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 309,
-    "anchor": "d5f87067-7a26-5b2f-8fdf-fb8fe266d4ba",
+    "anchor": "9b83bb14-8a96-537f-862f-bd042ae36d5a",
     "original": "[state]",
     "offset": 468,
     "disposition": "OPEN_ITEM",
-    "fact": "",
+    "fact": "forum election",
     "context": "upon this Agreement except in the state courts of [state] or the United States District Court for the District of [judicial district], and (",
     "section": "Miscellaneous / Dispute Resolution / [Alternative 1: Except as (i) otherwise provided in this Agreement, or (ii) any disputes, controversies, or claims arising out of either party’s intellectual property rights for which a provisional remedy or equitable relief is sought, any unresolved dispute, controversy, or claim arising out of or relating to this Agreement or the breach, termination, enforcement, interpretation, or validity thereof, including the determination of the scope or applicability of this agreement to arbitrate, shall be resolved by arbitration before a single arbitrator. Such arbitrator shall be mutually agreed upon by the parties, and if no agreement can be reached within 30 days after names of potential arbitrators have been proposed by Judicial Arbitration and Mediation Services, Inc. (“JAMS”), then JAMS shall choose one arbitrator having reasonable experience in corporate finance transactions of the type provided for in this Agreement. The arbitration shall take place in [location], pursuant to the JAMS Comprehensive Arbitration Rules and Procedures [and in accordance with the Expedited Procedures in those rules] [or pursuant to JAMS’ Streamlined Arbitration Rules and Procedures]; provided, however, that there shall be limited discovery prior to the arbitration hearing as follows: (x) exchange of witness lists and copies of documentary evidence and documents relating to the issues to be arbitrated, (y) depositions of all party witnesses, and (z) such other depositions as may be allowed by the arbitrators upon a showing of good cause. Depositions shall be conducted in accordance with the [state] Code of Civil Procedure, the arbitrator shall be required to provide in writing to the parties the basis for the award or order of such arbitrator, and a court reporter shall record all hearings, with such record constituting the official transcript of such proceedings. Judgment on the award may be entered in any court having jurisdiction.] ",
     "cell": null,
@@ -4534,25 +4506,25 @@
   },
   {
     "paragraph": 309,
-    "anchor": "d5f87067-7a26-5b2f-8fdf-fb8fe266d4ba",
+    "anchor": "9b83bb14-8a96-537f-862f-bd042ae36d5a",
     "original": "[judicial district]",
     "offset": 532,
-    "disposition": "INTENTIONALLY_UNCHANGED",
-    "fact": "optional language; counsel election",
+    "disposition": "OPEN_ITEM",
+    "fact": "forum election",
     "context": " United States District Court for the District of [judicial district], and (iii) hereby waive, and agree not to assert, by way of motion, as",
     "section": "Miscellaneous / Dispute Resolution / [Alternative 1: Except as (i) otherwise provided in this Agreement, or (ii) any disputes, controversies, or claims arising out of either party’s intellectual property rights for which a provisional remedy or equitable relief is sought, any unresolved dispute, controversy, or claim arising out of or relating to this Agreement or the breach, termination, enforcement, interpretation, or validity thereof, including the determination of the scope or applicability of this agreement to arbitrate, shall be resolved by arbitration before a single arbitrator. Such arbitrator shall be mutually agreed upon by the parties, and if no agreement can be reached within 30 days after names of potential arbitrators have been proposed by Judicial Arbitration and Mediation Services, Inc. (“JAMS”), then JAMS shall choose one arbitrator having reasonable experience in corporate finance transactions of the type provided for in this Agreement. The arbitration shall take place in [location], pursuant to the JAMS Comprehensive Arbitration Rules and Procedures [and in accordance with the Expedited Procedures in those rules] [or pursuant to JAMS’ Streamlined Arbitration Rules and Procedures]; provided, however, that there shall be limited discovery prior to the arbitration hearing as follows: (x) exchange of witness lists and copies of documentary evidence and documents relating to the issues to be arbitrated, (y) depositions of all party witnesses, and (z) such other depositions as may be allowed by the arbitrators upon a showing of good cause. Depositions shall be conducted in accordance with the [state] Code of Civil Procedure, the arbitrator shall be required to provide in writing to the parties the basis for the award or order of such arbitrator, and a court reporter shall record all hearings, with such record constituting the official transcript of such proceedings. Judgment on the award may be entered in any court having jurisdiction.] ",
     "cell": null,
     "protected": [],
     "end": 551,
-    "kind": "optional"
+    "kind": "slot"
   },
   {
     "paragraph": 310,
-    "anchor": "e8af377e-92a0-5b96-b8ad-573cebdd6c86",
+    "anchor": "8137ba10-da2a-5825-a011-e2cf1f1681eb",
     "original": "[_____]",
     "offset": 151,
     "disposition": "OPEN_ITEM",
-    "fact": "",
+    "fact": "forum election",
     "context": "ht in the U.S. District Court for the District of [_____] or any state court of [state] having subject matter jurisdiction. ",
     "section": "Miscellaneous / Dispute Resolution / Each of the parties to this Agreement consents to personal jurisdiction for any equitable action sought in the U.S. District Court for the District of [_____] or any state court of [state] having subject matter jurisdiction. ",
     "cell": null,
@@ -4562,11 +4534,11 @@
   },
   {
     "paragraph": 310,
-    "anchor": "e8af377e-92a0-5b96-b8ad-573cebdd6c86",
+    "anchor": "8137ba10-da2a-5825-a011-e2cf1f1681eb",
     "original": "[state]",
     "offset": 181,
     "disposition": "OPEN_ITEM",
-    "fact": "",
+    "fact": "forum election",
     "context": "for the District of [_____] or any state court of [state] having subject matter jurisdiction. ",
     "section": "Miscellaneous / Dispute Resolution / Each of the parties to this Agreement consents to personal jurisdiction for any equitable action sought in the U.S. District Court for the District of [_____] or any state court of [state] having subject matter jurisdiction. ",
     "cell": null,
@@ -4576,7 +4548,7 @@
   },
   {
     "paragraph": 312,
-    "anchor": "d9a2c20e-93cb-5291-99f8-b70100f750db",
+    "anchor": "32081f78-4c21-5098-b6a0-1e4318f0a727",
     "original": "[No Commitment for Additional Financing",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4590,7 +4562,7 @@
   },
   {
     "paragraph": 313,
-    "anchor": "ccc4b151-a6ef-52ad-b6ac-75c0bbe11237",
+    "anchor": "e6c828e4-c9a3-58a6-b9ec-4c973be7354c",
     "original": "[(including, without limitation, as provided for any Tranche Closing)]",
     "offset": 273,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4604,7 +4576,7 @@
   },
   {
     "paragraph": 313,
-    "anchor": "ccc4b151-a6ef-52ad-b6ac-75c0bbe11237",
+    "anchor": "e6c828e4-c9a3-58a6-b9ec-4c973be7354c",
     "original": "[(including, without limitation, as provided for any Tranche Closing)]",
     "offset": 498,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4618,7 +4590,7 @@
   },
   {
     "paragraph": 313,
-    "anchor": "ccc4b151-a6ef-52ad-b6ac-75c0bbe11237",
+    "anchor": "e6c828e4-c9a3-58a6-b9ec-4c973be7354c",
     "original": "[other than as may be required pursuant to any Tranche Closing]",
     "offset": 1459,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4632,7 +4604,7 @@
   },
   {
     "paragraph": 313,
-    "anchor": "ccc4b151-a6ef-52ad-b6ac-75c0bbe11237",
+    "anchor": "e6c828e4-c9a3-58a6-b9ec-4c973be7354c",
     "original": "[Notwithstanding anything to the contrary in this Section 6.17, nothing in this Section 6.17 speaks to or modifies the obligations of the Purchasers to consummate the Tranche Closing, if and as applicable, upon the terms and subject to the conditions and penalties set forth in Section 1.2(c) above.]",
     "offset": 1652,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4646,7 +4618,7 @@
   },
   {
     "paragraph": 314,
-    "anchor": "eb443654-6fcc-57a8-a395-6a4faf740604",
+    "anchor": "25d99deb-86ee-5970-b43f-10160e3d5ce6",
     "original": "[Waiver of Conflicts",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4660,7 +4632,7 @@
   },
   {
     "paragraph": 315,
-    "anchor": "0affc135-43d5-5404-9309-a08276124fab",
+    "anchor": "df53e6bc-f20f-5cab-a27d-3c3b4ec4f8a5",
     "original": "[insert name of Company counsel]",
     "offset": 49,
     "disposition": "OPEN_ITEM",
@@ -4674,7 +4646,7 @@
   },
   {
     "paragraph": 315,
-    "anchor": "0affc135-43d5-5404-9309-a08276124fab",
+    "anchor": "df53e6bc-f20f-5cab-a27d-3c3b4ec4f8a5",
     "original": "[insert name of Company counsel]",
     "offset": 597,
     "disposition": "OPEN_ITEM",
@@ -4688,7 +4660,7 @@
   },
   {
     "paragraph": 315,
-    "anchor": "0affc135-43d5-5404-9309-a08276124fab",
+    "anchor": "df53e6bc-f20f-5cab-a27d-3c3b4ec4f8a5",
     "original": "[insert name of Company counsel]",
     "offset": 772,
     "disposition": "OPEN_ITEM",
@@ -4702,7 +4674,7 @@
   },
   {
     "paragraph": 315,
-    "anchor": "0affc135-43d5-5404-9309-a08276124fab",
+    "anchor": "df53e6bc-f20f-5cab-a27d-3c3b4ec4f8a5",
     "original": "[insert name of Company counsel]",
     "offset": 971,
     "disposition": "OPEN_ITEM",
@@ -4716,7 +4688,7 @@
   },
   {
     "paragraph": 316,
-    "anchor": "93f6652b-38c2-5eb4-b578-8dd903e200fb",
+    "anchor": "ffccdc5a-7250-5285-8740-23e23b63c9ff",
     "original": "[Signature Page Follows]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4730,27 +4702,27 @@
   },
   {
     "paragraph": 318,
-    "anchor": "75a1d15e-e0d9-5062-a5d8-d2e6485066d1",
+    "anchor": "62ea6fdf-7b82-5e92-85be-984175aa2d9e",
     "original": "[___]",
     "offset": 58,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "series",
     "context": "SS WHEREOF, the parties have executed this Series [___] Preferred Stock Purchase Agreement as of the date first written above.",
-    "candidate_id": "858614dd-b02a-516d-93d6-d4ae2175e7ef",
+    "candidate_id": "3707f8b6-e450-5f1e-980c-d558e28c47d5",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 58,
       "proposal": {
-        "anchor_id": "75a1d15e-e0d9-5062-a5d8-d2e6485066d1",
+        "anchor_id": "62ea6fdf-7b82-5e92-85be-984175aa2d9e",
         "expected_substring": "[___]",
         "prefix_ctx": " WITNESS WHEREOF, the parties have executed this Series ",
         "suffix_ctx": " Preferred Stock Purchase Agreement as",
         "replacement_text": "A",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "Securities: Series A Preferred Stock",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -4772,27 +4744,27 @@
   },
   {
     "paragraph": 319,
-    "anchor": "15ebf521-fff3-5173-9659-79334f25aaeb",
+    "anchor": "d0577e9b-2c89-5634-b18f-2f24fc2b18f0",
     "original": "[Insert Company Name]",
     "offset": 9,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "company",
     "context": "COMPANY:\t[Insert Company Name]",
-    "candidate_id": "99bb6c19-be2c-5edb-9f98-5dbe8796757d",
+    "candidate_id": "6134b289-4dff-546a-a679-9f771de007c2",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 9,
       "proposal": {
-        "anchor_id": "15ebf521-fff3-5173-9659-79334f25aaeb",
+        "anchor_id": "d0577e9b-2c89-5634-b18f-2f24fc2b18f0",
         "expected_substring": "[Insert Company Name]",
         "prefix_ctx": "COMPANY:\t",
         "suffix_ctx": "",
         "replacement_text": "Helioform Technologies, Inc.",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "Company: Helioform Technologies, Inc., a Delaware corporation",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -4814,27 +4786,27 @@
   },
   {
     "paragraph": 327,
-    "anchor": "55c3e167-9e0e-5b68-b0e9-a0f68ef806bc",
+    "anchor": "684d5e80-f9bc-52a6-8a89-8e975e2a22a8",
     "original": "[Insert Investor Name]",
     "offset": 11,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "lead",
     "context": "PURCHASER:\t[Insert Investor Name]",
-    "candidate_id": "5c15f2cf-45e5-550c-9aa5-b355ff209ecb",
+    "candidate_id": "35592bfa-6951-5737-88f6-59dae54ab106",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 11,
       "proposal": {
-        "anchor_id": "55c3e167-9e0e-5b68-b0e9-a0f68ef806bc",
+        "anchor_id": "684d5e80-f9bc-52a6-8a89-8e975e2a22a8",
         "expected_substring": "[Insert Investor Name]",
         "prefix_ctx": "PURCHASER:\t",
         "suffix_ctx": "",
         "replacement_text": "Alderline Capital",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "$12 million from Alderline Capital (“Lead Investor",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -4856,7 +4828,7 @@
   },
   {
     "paragraph": 344,
-    "anchor": "1162c0c8-f25b-564c-bb2c-80131da54878",
+    "anchor": "d558c890-90fe-5175-8989-f0158a8db617",
     "original": "",
     "offset": 0,
     "disposition": "FILLED_FROM_SOURCE",
@@ -4877,7 +4849,7 @@
   },
   {
     "paragraph": 345,
-    "anchor": "dc8c7a9c-8247-557f-aa2f-2c8a30b9696d",
+    "anchor": "14598790-8c69-51a6-9349-1b3eba1fbac0",
     "original": "",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -4895,7 +4867,7 @@
   },
   {
     "paragraph": 346,
-    "anchor": "a8aa46c8-b19c-565f-8827-5deaa596fb19",
+    "anchor": "f0773d80-1200-5dcb-9a52-917517291917",
     "original": "",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -4913,7 +4885,7 @@
   },
   {
     "paragraph": 347,
-    "anchor": "0b1e9612-64fb-56d7-a0a5-1183ac397734",
+    "anchor": "c4be931a-c478-5464-a2ef-9b85ad98a343",
     "original": "",
     "offset": 0,
     "disposition": "FILLED_FROM_SOURCE",
@@ -4934,7 +4906,7 @@
   },
   {
     "paragraph": 348,
-    "anchor": "e89d00c5-a1e9-5452-bd9b-94f67addff99",
+    "anchor": "7b7593ed-902a-58bc-82ec-ec5426f0ffe1",
     "original": "",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -4952,7 +4924,7 @@
   },
   {
     "paragraph": 349,
-    "anchor": "5ac623d6-4f19-5643-8f30-7c1b923d9824",
+    "anchor": "90d1b18d-0cb3-5731-96f3-e25551c7dd33",
     "original": "",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -4970,7 +4942,7 @@
   },
   {
     "paragraph": 352,
-    "anchor": "ef22d501-b401-579b-87f0-fde23057cb84",
+    "anchor": "5277819c-bbaa-5978-a64e-c6b0b8968646",
     "original": "[[Alternative if there is a mandatory tranche closing:",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4984,7 +4956,7 @@
   },
   {
     "paragraph": 352,
-    "anchor": "ef22d501-b401-579b-87f0-fde23057cb84",
+    "anchor": "5277819c-bbaa-5978-a64e-c6b0b8968646",
     "original": "[Alternative if there is a mandatory tranche closing:",
     "offset": 1,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -4998,7 +4970,7 @@
   },
   {
     "paragraph": 358,
-    "anchor": "205becb1-3f55-550d-a3d9-4e1d4ffb49ad",
+    "anchor": "20da66d4-a24a-5a0d-b5bf-e4efcb3c5558",
     "original": "[Initial]",
     "offset": 16,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -5016,7 +4988,7 @@
   },
   {
     "paragraph": 360,
-    "anchor": "c0e5a58c-a6fa-5782-8e11-e651092d8b50",
+    "anchor": "df8dc86a-3f27-57d9-863f-5acc79ea7755",
     "original": "",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -5034,7 +5006,7 @@
   },
   {
     "paragraph": 361,
-    "anchor": "a8ed13b7-0723-5db9-8166-bbe89561805c",
+    "anchor": "71fb51e4-03ff-521b-8571-7b43c391a522",
     "original": "",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -5052,7 +5024,7 @@
   },
   {
     "paragraph": 362,
-    "anchor": "5f3eba47-0c94-5fe2-ae01-158002420eb8",
+    "anchor": "13557dcf-2ee5-57cc-9227-da0c66129257",
     "original": "",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -5070,7 +5042,7 @@
   },
   {
     "paragraph": 363,
-    "anchor": "09dcd071-4735-536a-b713-8a1c9a0188fe",
+    "anchor": "673d353d-f49c-5240-92b9-ee0504770acf",
     "original": "",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -5088,7 +5060,7 @@
   },
   {
     "paragraph": 364,
-    "anchor": "c789b4a3-6cf6-55df-aea5-184f54a1a147",
+    "anchor": "6f91f9e9-c7d6-5546-860a-568345613a73",
     "original": "",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -5106,7 +5078,7 @@
   },
   {
     "paragraph": 365,
-    "anchor": "479cf2fa-7bb5-5229-9f8b-c79d9e210c9e",
+    "anchor": "7bb52c4a-026c-5128-902a-378be73ce3f2",
     "original": "",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -5124,7 +5096,7 @@
   },
   {
     "paragraph": 366,
-    "anchor": "fc081f3b-3f32-5ba6-9966-cce8830a52fa",
+    "anchor": "3b6bbad4-f727-562f-a54c-09cabc26d4f1",
     "original": "",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -5142,7 +5114,7 @@
   },
   {
     "paragraph": 374,
-    "anchor": "2e939c70-d084-5ff1-b0ee-ea7054aaa09a",
+    "anchor": "4df22961-9f83-512c-991c-8691dd3f4feb",
     "original": "",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -5160,7 +5132,7 @@
   },
   {
     "paragraph": 375,
-    "anchor": "71f4867c-6ea5-5aab-be64-f05b9840839e",
+    "anchor": "2f6d7463-683e-580e-a94f-dee7e5959014",
     "original": "",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -5178,7 +5150,7 @@
   },
   {
     "paragraph": 376,
-    "anchor": "3b10ae81-f4d1-5ddb-b05e-0b5d5725f816",
+    "anchor": "45ae78e5-2685-5a19-98b0-4b6e3934abc6",
     "original": "",
     "offset": 0,
     "disposition": "OPEN_ITEM",
@@ -5196,7 +5168,7 @@
   },
   {
     "paragraph": 386,
-    "anchor": "63d99cfe-bf63-5398-b3e6-5a708f639a9e",
+    "anchor": "d45e9e0d-5e1e-5dbe-9a6a-252289fa7dcb",
     "original": "[This Disclosure Schedule is made and given pursuant to Section 2 of the Series [___] Preferred Stock Purchase Agreement, dated as of [date] (the “Agreement”), by and among [Company name] (the “Company”) and the Purchasers listed on Exhibit A attached thereto. All capitalized terms used but not defined herein shall have the meanings as defined in the Agreement, unless otherwise provided. The section numbers below correspond to the section numbers of the representations and warranties in the Agreement; provided, however, that any information disclosed herein under any section number shall be deemed to be disclosed and incorporated into any other section number under the Agreement where such disclosure would be appropriate and such appropriateness is readily apparent from the face of such disclosure. Nothing in this Disclosure Schedule is intended to broaden the scope of any representation or warranty contained in the Agreement or to create any covenant. Inclusion of any item in this Disclosure Schedule (1) does not represent a determination that such item is material or establish a standard of materiality, (2) does not represent a determination that such item did not arise in the ordinary course of business, (3) does not represent a determination that the transactions contemplated by the Agreement require the consent of third parties, and (4) shall not constitute, or be deemed to be, an admission to any third party concerning such item. This Disclosure Schedule includes brief descriptions or summaries of certain agreements and instruments. Such descriptions do not purport to be comprehensive and are qualified in their entirety by reference to the text of the documents described, true and complete copies of which have been made available to the Purchasers or their respective counsel.]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -5210,27 +5182,27 @@
   },
   {
     "paragraph": 386,
-    "anchor": "63d99cfe-bf63-5398-b3e6-5a708f639a9e",
+    "anchor": "d45e9e0d-5e1e-5dbe-9a6a-252289fa7dcb",
     "original": "[___]",
     "offset": 80,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "series",
     "context": "ade and given pursuant to Section 2 of the Series [___] Preferred Stock Purchase Agreement, dated as of [date] (the “Agreement”), by and amo",
-    "candidate_id": "dc70c570-cbc4-5957-b234-c5e2075b4300",
+    "candidate_id": "dc4aa166-2583-52dc-8cc3-e6e1150f5b33",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 80,
       "proposal": {
-        "anchor_id": "63d99cfe-bf63-5398-b3e6-5a708f639a9e",
+        "anchor_id": "d45e9e0d-5e1e-5dbe-9a6a-252289fa7dcb",
         "expected_substring": "[___]",
         "prefix_ctx": "e is made and given pursuant to Section 2 of the Series ",
         "suffix_ctx": " Preferred Stock Purchase Agreement, d",
         "replacement_text": "A",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "Securities: Series A Preferred Stock",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -5252,7 +5224,7 @@
   },
   {
     "paragraph": 386,
-    "anchor": "63d99cfe-bf63-5398-b3e6-5a708f639a9e",
+    "anchor": "d45e9e0d-5e1e-5dbe-9a6a-252289fa7dcb",
     "original": "[date]",
     "offset": 134,
     "disposition": "OPEN_ITEM",
@@ -5266,27 +5238,27 @@
   },
   {
     "paragraph": 386,
-    "anchor": "63d99cfe-bf63-5398-b3e6-5a708f639a9e",
+    "anchor": "d45e9e0d-5e1e-5dbe-9a6a-252289fa7dcb",
     "original": "[Company name]",
     "offset": 173,
     "disposition": "FILLED_FROM_SOURCE",
     "fact": "company",
     "context": "ated as of [date] (the “Agreement”), by and among [Company name] (the “Company”) and the Purchasers listed on Exhibit A attached thereto. Al",
-    "candidate_id": "a483fe0c-9760-5bd3-8e72-07d56d95c36f",
+    "candidate_id": "d7c4def4-68e3-5c3a-b281-0fc7fb3e9ee2",
     "candidate": {
       "schema_version": 1,
-      "document": "f8a52ab2-6f6f-44fc-b436-03f12f2eed5f",
-      "version": "29f70eca-2fa9-4ee2-9300-a9623d5f16a8",
+      "document": "c4ccd3fd-81cd-4665-98a6-89fbddf937e2",
+      "version": "d8796760-515d-4be9-af61-5fc30c9102c3",
       "offset": 173,
       "proposal": {
-        "anchor_id": "63d99cfe-bf63-5398-b3e6-5a708f639a9e",
+        "anchor_id": "d45e9e0d-5e1e-5dbe-9a6a-252289fa7dcb",
         "expected_substring": "[Company name]",
         "prefix_ctx": "ent, dated as of [date] (the “Agreement”), by and among ",
         "suffix_ctx": " (the “Company”) and the Purchasers li",
         "replacement_text": "Helioform Technologies, Inc.",
         "citations": [
           {
-            "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
+            "span_id": "dead7814-8c86-5553-b8f4-281a3864aa80",
             "verbatim_quote": "Company: Helioform Technologies, Inc., a Delaware corporation",
             "citation_kind": "VERBATIM",
             "formula_cell_ref": null
@@ -5308,7 +5280,7 @@
   },
   {
     "paragraph": 389,
-    "anchor": "a95c80b3-8be5-593e-8db0-9f343ef9f0d0",
+    "anchor": "dc54435a-c24f-5944-b894-024ec481cf84",
     "original": "[FORM OF INDEMNIFICATION AGREEMENT]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -5322,7 +5294,7 @@
   },
   {
     "paragraph": 395,
-    "anchor": "17117be7-2506-52ce-a4a1-80c99d71c5a0",
+    "anchor": "40896b8f-6cc1-523b-b455-81bcbf92eb2e",
     "original": "[FORM OF MANAGEMENT RIGHTS LETTER]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",
@@ -5336,7 +5308,7 @@
   },
   {
     "paragraph": 407,
-    "anchor": "2e2e649d-a9b6-57e2-8949-19b1f706e129",
+    "anchor": "15d13a21-790e-5417-8c7b-e95eaaceccbc",
     "original": "[FORM OF LEGAL OPINION]",
     "offset": 0,
     "disposition": "INTENTIONALLY_UNCHANGED",

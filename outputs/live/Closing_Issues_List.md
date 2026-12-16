@@ -30,7 +30,9 @@ Paragraph numbers refer to the workbench. Verify the signed originals and bring 
 
 - Board Consent - May 13, 2026 (SAFE Approval).pdf · EXHIBIT A: unexecuted, missing company signature, missing counterparty signature, [Investor Name], [_____________], [Date of Safe]
 
-- Helioform Technologies, Inc. - Bylaws.pdf: [Secretary Name]
+- Helioform Certificate of Incorporation.pdf: partially_executed
+
+- Helioform Technologies, Inc. - Bylaws.pdf: partially_executed, [Secretary Name]
 
 - Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf: partially_executed, missing company signature
 
@@ -156,7 +158,7 @@ Paragraph numbers refer to the workbench. Verify the signed originals and bring 
 
 - **¶4** Agent Open Item · Protected revision: Preserve prior counsel edits. Confirm any conflicting terms separately from the proposed fill.
 
-- **¶9** Agent Open Item · Issue prices: Cannot compute issue price until round size, closing capitalization, Preferred par, shadow-series designation, and SAFE principals are reconciled.
+- **¶9** Agent Open Item · Issue prices: Confirm the issue price against the agreed financing terms and reconciled closing capitalization.
 
 - **¶12** Agent Open Item · Protected revision: Preserve counsel’s window pending instructions. Reconcile with Source: Helioform - Series A Term Sheet.pdf (p. 1) — “Investor within 120 days of the Lead Investor’s closing (together with the Lead”
 
@@ -172,13 +174,13 @@ Paragraph numbers refer to the workbench. Verify the signed originals and bring 
 
 - **¶46** Agent Open Item · Side letters: Missing list of Purchasers receiving a Management Rights Letter or side letter.
 
-- **¶56** Agent Open Item · Cascade review: A strike of the tranche alternative affects the closing mechanics, default remedy, termination, defined terms and Exhibit A. Review them together.
+- **¶56** Agent Open Item · Cascade review: Review related closing mechanics, remedies, termination, defined terms and exhibits before changing tranche conditions.
 
 - **¶58** Agent Open Item · Side letters: Missing list of Purchasers receiving a Management Rights Letter or side letter.
 
 - **¶68** Agent Open Item · Common authorization: Missing immediately pre-closing authorized Common Stock count under the Restated Certificate (do not carry forward old charter count automatically).
 
-- **¶69** Agent Open Item · Preferred authorization: Missing Preferred Stock authorized share count, par value, and series designations (current charter is common-only).
+- **¶69** Agent Open Item · Preferred authorization: Confirm authorized share count, par value and series designations against the operative charter.
 
 - **¶71** Agent Open Item · Plan reconciliation: Missing restricted stock issuance count and verified remaining pool availability; reconcile individual grants before signing. Reconcile option grant mismatches: position:Sam Ruiz:options:0: 15000 vs 25000; position:Mei Chen:options:1: 25000 vs 15000.
 
@@ -194,23 +196,23 @@ Paragraph numbers refer to the workbench. Verify the signed originals and bring 
 
 - **¶192** Agent Open Item · Registration history: Missing withdrawn registration statement date (if none was withdrawn, delete the optional representation).
 
-- **¶219** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. SAFE timing does not decide this.
+- **¶219** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. Conversion timing does not decide this.
 
-- **¶229** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. SAFE timing does not decide this.
+- **¶229** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. Conversion timing does not decide this.
 
-- **¶231** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. SAFE timing does not decide this.
+- **¶231** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. Conversion timing does not decide this.
 
-- **¶247** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. SAFE timing does not decide this.
+- **¶247** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. Conversion timing does not decide this.
 
-- **¶253** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. SAFE timing does not decide this.
+- **¶253** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. Conversion timing does not decide this.
 
-- **¶267** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. SAFE timing does not decide this.
+- **¶267** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. Conversion timing does not decide this.
 
 - **¶287** Agent Open Item · Review together
 
-- **¶289** Agent Open Item · Forum election: Confirm arbitration, venue, court jurisdiction and procedural rules. Incorporation and registered office do not establish agreement.
+- **¶289** Agent Open Item · Review together
 
-- **¶291** Agent Open Item · Waiver thresholds: Missing Purchaser voting percentage required for pre-closing waivers or post-closing amendments.
+- **¶291** Agent Open Item · Review together
 
 - **¶307** Agent Open Item · Review together
 
@@ -218,33 +220,33 @@ Paragraph numbers refer to the workbench. Verify the signed originals and bring 
 
 - **¶310** Agent Open Item · Review together
 
-- **¶315** Agent Open Item · Review together
+- **¶315** Agent Open Item · Conflict waiver: Missing Company counsel firm name and informed conflict-waiver consent.
 
-- **¶338** Agent Open Item · Exhibit A: Confirm legal names, addresses and signing holders. Add separate SAFE rows and allocate shares only after resolving the conversion schedule.
+- **¶338** Agent Open Item · Exhibit A: Confirm legal names, addresses and signing holders. Reconcile any conversion schedule before allocating shares.
 
-- **¶386** Agent Open Item · Review together
+- **¶386** Agent Open Item · Execution date: Missing agreed execution date; source document dates do not establish signing.
 
-- **¶345** Agent Open Item: exhibit_a_convertible_holder_invested_amount_row_345: Empty "Invested in Convertible Securities ($)" cell. The corpus contains three separate SAFEs — Ridge Fund II, LP ($250,000), Foxglove Ventures, LLC ($300,000 per the SAFE but $250,000 per the May 13, 2026 cap table), and Felix Brennan ($150,000) — with no evidence identifying which holder belongs in this row or how the rows are ordered, and the two amounts cannot be reconciled. No amount may be allocated to this cell without that determination.. Request: Executed Series A Purchase Agreement Exhibit A schedule of convertible security holders (or a closing capitalization table) allocating each SAFE holder to a specific row, together with resolution of the Foxglove Ventures, LLC amount conflict.
+- **¶345** Agent Open Item: Invested in Convertible Securities ($): Confirm the entry or mark this cell not applicable. Request: Approved purchaser or conversion schedule
 
-- **¶346** Agent Open Item: exhibit_a_convertible_security_shares_row_346: Empty "Convertible Security Shares" cell. The number of shadow-series shares issuable on pre-money conversion of each SAFE requires the Series A original issue price and the SAFE conversion calculation (greater of Purchase Amount / lowest Standard Preferred price or Purchase Amount / Safe Price), neither of which is stated in the deal room; the row identity is also unestablished. No share number can be derived or substituted (zero would be wrong).. Request: Executed Series A Purchase Agreement (stating the original issue price per share) and the Company's SAFE conversion calculation / pro forma capitalization table for the convertible security holder rows.
+- **¶346** Agent Open Item: Convertible Security Shares: Confirm the entry or mark this cell not applicable. Request: Approved purchaser or conversion schedule
 
-- **¶348** Agent Open Item: exhibit_a_shares_purchased_by_cash_row_348: Empty "Shares Purchased by Cash" cell. Shares purchased for cash equal the cash purchase price divided by the Series A original issue price per share, and that price is not stated in the term sheet or any other document in the corpus.. Request: Executed Series A Purchase Agreement (original issue price per share and Schedule of Purchasers) enabling calculation of the cash share count for this row.
+- **¶348** Agent Open Item: Shares Purchased by Cash: Confirm the entry or mark this cell not applicable. Request: Approved purchaser or conversion schedule
 
-- **¶349** Agent Open Item: exhibit_a_total_shares_row_349: Empty "Total Shares" cell. This total is the sum of the convertible security shares and shares purchased by cash for the same row; both inputs are unresolved (no Series A price per share, unallocated SAFE holders, and the Foxglove Ventures amount conflict), so no total may be computed.. Request: Closing capitalization table / Exhibit A schedule of holders from the executed Series A Purchase Agreement once the per-share price and holder allocations are confirmed.
+- **¶349** Agent Open Item: Total Shares: Confirm the entry or mark this cell not applicable. Request: Approved purchaser or conversion schedule
 
-- **¶360** Agent Open Item: exhibit_a_purchaser_name_and_address_row_360: Empty "Name and Address of Purchaser" cell. The only identified Series A purchaser is the Lead Investor, Alderline Capital, committing $12 million per the term sheet; no street address for Alderline Capital appears anywhere in the deal room, and the "other investors" for the additional up-to-$4 million are not named in any document.. Request: Schedule of Purchasers / signature pages from the executed Series A Purchase Agreement listing each Purchaser's legal name and notice address (including Alderline Capital's address and the identities and addresses of any additional investors).
+- **¶360** Agent Open Item: Name and Address of Purchaser: Confirm the entry or mark this cell not applicable. Request: Approved purchaser or conversion schedule
 
-- **¶361** Agent Open Item: exhibit_a_purchaser_invested_in_convertibles_row_361: Empty "Invested in Convertible Securities ($)" cell in the Purchaser table. It is not established which Purchaser (if any) also holds a SAFE, and the available SAFE holders (Ridge Fund II, LP $250,000; Foxglove Ventures, LLC $300,000 vs $250,000; Felix Brennan $150,000) cannot be matched to this row.. Request: Executed Series A Purchase Agreement Schedule of Purchasers and the Company's convertible security holder schedule identifying any Purchaser that also holds a SAFE, with the reconciled amount.
+- **¶361** Agent Open Item: Invested in Convertible Securities ($): Confirm the entry or mark this cell not applicable. Request: Approved purchaser or conversion schedule
 
-- **¶362** Agent Open Item: exhibit_a_purchaser_convertible_security_shares_row_362: Empty "Convertible Security Shares" cell in the Purchaser table. No share count can be computed: the Series A original issue price is not in the corpus, no SAFE conversion calculation is provided, and it is not established which Purchaser, if any, holds a convertible security.. Request: Executed Series A Purchase Agreement (original issue price) and the Company's SAFE conversion / pro forma capitalization tables supporting this row.
+- **¶362** Agent Open Item: Convertible Security Shares: Confirm the entry or mark this cell not applicable. Request: Approved purchaser or conversion schedule
 
-- **¶363** Agent Open Item: exhibit_a_total_cash_purchase_price_row_363: Empty "Total Cash Purchase Price ($)" cell. The term sheet states $12 million from Alderline Capital plus up to $4 million from other investors, but the row identity is unestablished, the additional investors and their individual commitments are not allocated in any document, and the term sheet "additional closing" period is itself conflicted (90 vs 120 days). A single purchase price therefore cannot be assigned to this cell.. Request: Executed Series A Purchase Agreement signature pages / Schedule of Purchasers showing each Purchaser's actual cash purchase price, and counsel's resolution of the 90-day vs 120-day additional closing conflict.
+- **¶363** Agent Open Item: Total Cash Purchase Price ($): Confirm the entry or mark this cell not applicable. Request: Approved purchaser or conversion schedule
 
-- **¶364** Agent Open Item: exhibit_a_purchaser_shares_purchased_by_cash_row_364: Empty "Shares Purchased by Cash" cell. The cash share count requires the Series A original issue price per share and the specific Purchaser's cash commitment, neither of which is established for this row.. Request: Executed Series A Purchase Agreement (original issue price per share and Schedule of Purchasers) to compute the cash shares for this row.
+- **¶364** Agent Open Item: Shares Purchased by Cash: Confirm the entry or mark this cell not applicable. Request: Approved purchaser or conversion schedule
 
-- **¶365** Agent Open Item: exhibit_a_total_shares_at_initial_closing_row_365: Empty "Total Shares at [Initial] Closing" cell. The total equals cash shares plus any convertible security shares for the row; both components are unresolved (no original issue price, no holder allocation, and the Foxglove Ventures amount conflict), so no total can be computed.. Request: Closing capitalization table / Exhibit A schedule from the executed Series A Purchase Agreement once the per-share price and holder allocations are confirmed.
+- **¶365** Agent Open Item: Total Shares at [Initial] Closing: Confirm the entry or mark this cell not applicable. Request: Approved purchaser or conversion schedule
 
-- **¶366** Agent Open Item: exhibit_a_tranche_closing_shares_row_366: Empty "Tranche Closing Shares" cell. The amount of any tranche closing shares depends on the additional closing mechanics, which are conflicted in the deal room (term sheet says additional investors within 120 days of the Lead Investor's closing; the draft agreement states 90 days) and on which investors participate in a tranche, none of whom are identified. Timing elections of this kind are for counsel.. Request: Counsel's resolution of the 90-day vs 120-day additional closing conflict and the executed tranche closing schedule / signature pages identifying any tranche purchasers and their share amounts.
+- **¶366** Agent Open Item: Tranche Closing Shares: Confirm the entry or mark this cell not applicable. Request: Approved purchaser or conversion schedule
 
 - **¶374** Agent Open Item: Name and Address of Convertible Security Holder: Confirm the entry or mark this cell not applicable. Request: Approved purchaser or conversion schedule
 

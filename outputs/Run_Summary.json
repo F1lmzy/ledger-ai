@@ -59,6 +59,26 @@
       "backend": "native"
     },
     {
+      "file": "Helioform Technologies, Inc. - Section 83(b) Election Form - Daniel Okafor.pdf",
+      "page": 1,
+      "backend": "native"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Section 83(b) Election Form - Ethan Wright.pdf",
+      "page": 1,
+      "backend": "native"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Section 83(b) Election Form - Lena Park.pdf",
+      "page": 1,
+      "backend": "native"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Section 83(b) Election Form - Maya Castillo.pdf",
+      "page": 1,
+      "backend": "native"
+    },
+    {
       "file": "Option Agreement - Grace Holland.pdf",
       "page": 1,
       "backend": "native"
@@ -75,23 +95,23 @@
     }
   ],
   "documents": 38,
-  "duration_seconds": 300.47,
+  "duration_seconds": 145.38,
   "status": "REQUIRES_COUNSEL_REVIEW",
   "model": "deterministic",
   "estimated_cost_usd": 0,
-  "issues": 97,
-  "blocking": 28,
+  "issues": 101,
+  "blocking": 29,
   "progress": {
     "coverage": {
       "CONFLICT_REQUIRES_COUNSEL": 3,
-      "FILLED_FROM_SOURCE": 23,
-      "OPEN_ITEM": 68,
-      "INTENTIONALLY_UNCHANGED": 205,
+      "FILLED_FROM_SOURCE": 22,
+      "OPEN_ITEM": 86,
+      "INTENTIONALLY_UNCHANGED": 188,
       "CALCULATED": 3
     },
-    "edits": 26,
+    "edits": 25,
     "rejected": 0,
-    "open_comments": 32,
+    "open_comments": 35,
     "paragraphs": 407
   },
   "rejected": [],

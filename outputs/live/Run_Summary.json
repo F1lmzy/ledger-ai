@@ -95,25 +95,25 @@
     }
   ],
   "documents": 38,
-  "duration_seconds": 633.24,
+  "duration_seconds": 1436.15,
   "status": "REQUIRES_COUNSEL_REVIEW",
   "model": "opencode_go/deepseek-v4.1-flash",
   "estimated_cost_usd": null,
-  "issues": 121,
-  "blocking": 28,
+  "issues": 122,
+  "blocking": 29,
   "progress": {
     "model": "opencode_go/deepseek-v4.1-flash",
-    "reader_agents": 17,
+    "reader_agents": 15,
     "section_agents": 7,
     "coverage": {
       "CONFLICT_REQUIRES_COUNSEL": 3,
-      "FILLED_FROM_SOURCE": 23,
-      "OPEN_ITEM": 85,
+      "FILLED_FROM_SOURCE": 22,
+      "OPEN_ITEM": 86,
       "INTENTIONALLY_UNCHANGED": 188,
       "CALCULATED": 3,
-      "DUPLICATE": 6
+      "DUPLICATE": 4
     },
-    "edits": 26,
+    "edits": 25,
     "rejected": 0,
     "open_comments": 49,
     "paragraphs": 407

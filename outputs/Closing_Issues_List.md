@@ -30,7 +30,9 @@ Paragraph numbers refer to the workbench. Verify the signed originals and bring 
 
 - Board Consent - May 13, 2026 (SAFE Approval).pdf · EXHIBIT A: unexecuted, missing company signature, missing counterparty signature, [Investor Name], [_____________], [Date of Safe]
 
-- Helioform Technologies, Inc. - Bylaws.pdf: [Secretary Name]
+- Helioform Certificate of Incorporation.pdf: partially_executed
+
+- Helioform Technologies, Inc. - Bylaws.pdf: partially_executed, [Secretary Name]
 
 - Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf: partially_executed, missing company signature
 
@@ -142,67 +144,73 @@ Paragraph numbers refer to the workbench. Verify the signed originals and bring 
 
 - **¶4** Agent Open Item · Protected revision: Preserve prior counsel edits. Confirm any conflicting terms separately from the proposed fill.
 
-- **¶9** Agent Open Item · Issue prices: Confirm round size, closing capitalization, Preferred par and shadow-series designation. Reconcile SAFE principal before calculating either price. Confirm that the definition of Shares also covers the conversion series.
+- **¶9** Agent Open Item · Issue prices: Confirm the issue price against the agreed financing terms and reconciled closing capitalization.
 
 - **¶12** Agent Open Item · Protected revision: Preserve counsel’s window pending instructions. Reconcile with Source: Helioform - Series A Term Sheet.pdf (p. 1) — “Investor within 120 days of the Lead Investor’s closing (together with the Lead”
 
-- **¶14** Agent Open Item · Closing window conflict: Reconcile the competing periods.
+- **¶14** Agent Open Item · Closing window conflict: Conflicting closing window periods (90 vs 120).
 
-- **¶28** Agent Open Item · Conversion: Reconcile each instrument, conversion price, holder consent and signature status against the closing schedule; confirm shadow-series terms. Resolve Foxglove Ventures, LLC principal: 250000 vs 300000.
+- **¶28** Agent Open Item · Conversion: Cannot finalize convertible security conversion counts until each instrument principal, conversion price, and holder consent is reconciled. Resolve Foxglove Ventures, LLC principal conflict: 250000 vs 300000.
 
-- **¶31** Agent Open Item · Conversion: Reconcile each instrument, conversion price, holder consent and signature status against the closing schedule; confirm shadow-series terms. Resolve Foxglove Ventures, LLC principal: 250000 vs 300000.
+- **¶31** Agent Open Item · Conversion: Cannot finalize convertible security conversion counts until each instrument principal, conversion price, and holder consent is reconciled. Resolve Foxglove Ventures, LLC principal conflict: 250000 vs 300000.
 
-- **¶41** Agent Open Item · Director designations: Obtain final appointments and indemnity parties. Board seats are not evidence of names.
+- **¶41** Agent Open Item · Director designations: Missing individual director names and indemnification parties (board seat count alone does not establish names).
 
-- **¶45** Agent Open Item · Counsel selection: Confirm [specify] against the operative record for ““Knowledge Parties” means [(i)] the Officers [and (ii) solely for purposes of Section 2.8,…”.
+- **¶45** Agent Open Item · Counsel selection: Missing operative source value for [specify] in ““Knowledge Parties” means [(i)] the Officers [and (ii) solely for purposes of Section 2.8,…”.
 
-- **¶46** Agent Open Item · Counsel selection: Confirm [name the applicable Purchasers] against the operative record for ““Management Rights Letter” means the agreement between the Company and [name the applicabl…”.
+- **¶46** Agent Open Item · Side letters: Missing list of Purchasers receiving a Management Rights Letter or side letter.
 
-- **¶56** Agent Open Item · Cascade review: A strike of the tranche alternative affects the closing mechanics, default remedy, termination, defined terms and Exhibit A. Review them together.
+- **¶56** Agent Open Item · Cascade review: Review related closing mechanics, remedies, termination, defined terms and exhibits before changing tranche conditions.
 
-- **¶58** Agent Open Item · Counsel selection: Confirm [list any other agreements, instruments or documents entered into in connection with this  against the operative record for ““Transaction Agreements” means this Agreement, the Investors’ Rights Agreement, the Manage…”.
+- **¶58** Agent Open Item · Side letters: Missing list of Purchasers receiving a Management Rights Letter or side letter.
 
-- **¶68** Agent Open Item · Common authorization: Confirm the immediately pre-closing authorized count under the Restated Certificate; do not carry forward the old charter automatically.
+- **¶68** Agent Open Item · Common authorization: Missing immediately pre-closing authorized Common Stock count under the Restated Certificate (do not carry forward old charter count automatically).
 
-- **¶69** Agent Open Item · Preferred authorization: Obtain the Restated Certificate, series designations and conversion schedule; the current common-only charter does not establish these.
+- **¶69** Agent Open Item · Preferred authorization: Confirm authorized share count, par value and series designations against the operative charter.
 
-- **¶71** Agent Open Item · Plan reconciliation: Obtain exercise history, promised grants and amended reserve. Unused capacity is not proof of uncommitted availability. Check each award against the board consent, not just the aggregate.
+- **¶71** Agent Open Item · Plan reconciliation: Missing restricted stock issuance count and verified remaining pool availability; reconcile individual grants before signing. Reconcile option grant mismatches: position:Sam Ruiz:options:0: 15000 vs 25000; position:Mei Chen:options:1: 25000 vs 15000.
 
-- **¶73** Agent Open Item · Vesting exceptions: Confirm consultant terms and schedule pre-existing acceleration rights. Check founder amendments and director approval.
+- **¶73** Agent Open Item · Vesting exceptions: Missing consultant vesting duration and pre-existing acceleration exceptions.
 
-- **¶102** Agent Open Item · Disclosure thresholds: Agree materiality thresholds and reconcile the disclosure schedule before making this representation.
+- **¶78** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. Conversion timing does not decide this.
 
-- **¶103** Agent Open Item · Disclosure thresholds: Agree materiality thresholds and reconcile the disclosure schedule before making this representation.
+- **¶102** Agent Open Item · Disclosure thresholds: Missing materiality dollar thresholds for material contracts and liabilities.
 
-- **¶113** Agent Open Item · Financial records: Obtain financials and confirm the reporting period, audit status and disclosure exceptions.
+- **¶103** Agent Open Item · Disclosure thresholds: Missing materiality dollar thresholds for material contracts and liabilities.
 
-- **¶192** Agent Open Item · Registration history: Verify whether the Company withdrew a registration statement. If not, remove the optional representation.
+- **¶113** Agent Open Item · Financial records: Missing audited/unaudited financial statement dates, Balance Sheet Date, and reporting period.
 
-- **¶219** Agent Open Item · Counsel selection: Confirm [___] against the operative record for “. The obligations of each Purchaser to purchase Shares at the [Initial] Closing [or any su…”.
+- **¶192** Agent Open Item · Registration history: Missing withdrawn registration statement date (if none was withdrawn, delete the optional representation).
 
-- **¶229** Agent Open Item · Counsel selection: Confirm [___________] against the operative record for “. The Purchasers shall have received from [___________], counsel for the Company, an opini…”.
+- **¶219** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. Conversion timing does not decide this.
 
-- **¶231** Agent Open Item · Director designations: Obtain final appointments and indemnity parties. Board seats are not evidence of names.
+- **¶229** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. Conversion timing does not decide this.
 
-- **¶247** Agent Open Item · Minimum closing: Confirm whether a minimum applies. A proposed investment does not establish a closing condition.
+- **¶231** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. Conversion timing does not decide this.
 
-- **¶267** Agent Open Item · Minimum closing: Confirm whether a minimum applies. A proposed investment does not establish a closing condition.
+- **¶247** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. Conversion timing does not decide this.
 
-- **¶287** Agent Open Item · Expense cap: Confirm the firm, cap and payment mechanics in writing. A floated cap is not an agreed limit.
+- **¶253** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. Conversion timing does not decide this.
 
-- **¶291** Agent Open Item · Waiver thresholds: Confirm amendment and waiver thresholds before and after closing. Charter protective votes are not SPA amendment votes.
+- **¶267** Agent Open Item · Closing scope: Confirm whether this condition applies at the initial closing only or also at later closings. Conversion timing does not decide this.
 
-- **¶307** Agent Open Item · Venue: Select litigation or arbitration and agree the forum. Governing law alone does not establish venue.
+- **¶287** Agent Open Item · Expense cap: Confirm the lead purchaser’s counsel and any agreed legal fee cap before filling the expense provision.
 
-- **¶309** Agent Open Item · Venue: Select litigation or arbitration and agree the forum. Governing law alone does not establish venue.
+- **¶289** Agent Open Item · Forum election: Confirm arbitration, venue, court jurisdiction and procedural rules. Incorporation and registered office do not establish agreement.
 
-- **¶310** Agent Open Item · Venue: Select litigation or arbitration and agree the forum. Governing law alone does not establish venue.
+- **¶291** Agent Open Item · Waiver thresholds: Missing Purchaser voting percentage required for pre-closing waivers or post-closing amendments.
 
-- **¶315** Agent Open Item · Conflict waiver: Confirm the firm and obtain informed consent before electing the waiver.
+- **¶307** Agent Open Item · Forum election: Confirm arbitration, venue, court jurisdiction and procedural rules. Incorporation and registered office do not establish agreement.
 
-- **¶338** Agent Open Item · Exhibit A: Confirm legal names, addresses and signing holders. Add separate SAFE rows and allocate shares only after resolving the conversion schedule.
+- **¶309** Agent Open Item · Forum election: Confirm arbitration, venue, court jurisdiction and procedural rules. Incorporation and registered office do not establish agreement.
 
-- **¶386** Agent Open Item · Execution date: Obtain the agreed signing date. A source document date does not establish execution.
+- **¶310** Agent Open Item · Forum election: Confirm arbitration, venue, court jurisdiction and procedural rules. Incorporation and registered office do not establish agreement.
+
+- **¶315** Agent Open Item · Conflict waiver: Missing Company counsel firm name and informed conflict-waiver consent.
+
+- **¶338** Agent Open Item · Exhibit A: Confirm legal names, addresses and signing holders. Reconcile any conversion schedule before allocating shares.
+
+- **¶386** Agent Open Item · Execution date: Missing agreed execution date; source document dates do not establish signing.
 
 ## Existing comments — retain pending client instruction
 
