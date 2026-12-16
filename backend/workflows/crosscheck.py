@@ -27,11 +27,34 @@ PROMPT = (
 def settings(mode):
     if mode not in ("private", "remote"):
         raise Denied
-    host = "inference.internal" if mode == "private" else (os.getenv("DURABLE_OCR_CROSSCHECK_HOST") or "api.deepseek.com")
-    path = "" if mode == "private" else (os.getenv("DURABLE_OCR_CROSSCHECK_PATH") or "").rstrip("/")
-    model = os.getenv("DURABLE_OCR_CROSSCHECK_MODEL") or "deepseek-flash"
+    explicit_key = os.getenv("DURABLE_OCR_CROSSCHECK_KEY") or ""
+    opencode_key = (
+        ""
+        if explicit_key or mode != "remote"
+        else (os.getenv("OPENCODE_GO_API_KEY") or os.getenv("OPENCODE_API_KEY") or "")
+    )
+    use_opencode = bool(opencode_key)
+    host = (
+        "inference.internal"
+        if mode == "private"
+        else (
+            os.getenv("DURABLE_OCR_CROSSCHECK_HOST")
+            or ("opencode.ai" if use_opencode else "api.deepseek.com")
+        )
+    )
+    path = (
+        ""
+        if mode == "private"
+        else (
+            os.getenv("DURABLE_OCR_CROSSCHECK_PATH")
+            or ("/zen/go" if use_opencode else "")
+        ).rstrip("/")
+    )
+    model = os.getenv("DURABLE_OCR_CROSSCHECK_MODEL") or (
+        "deepseek-v4.1-flash" if use_opencode else "deepseek-flash"
+    )
     revision = os.getenv("DURABLE_OCR_CROSSCHECK_REVISION") or "v1"
-    key = os.getenv("DURABLE_OCR_CROSSCHECK_KEY") or ""
+    key = explicit_key or opencode_key
     if not (
         re.fullmatch(r"[A-Za-z0-9.-]+", host)
         and re.fullmatch(r"(?:/[A-Za-z0-9][A-Za-z0-9_-]{0,63}){0,6}", path)
@@ -64,10 +87,13 @@ def payload(model, png):
 
 
 async def post(endpoint, key, body):
+    headers = {"Authorization": "Bearer " + key}
+    if endpoint.startswith("opencode.ai/"):
+        headers["x-opencode-session"] = "ledger-ocr-crosscheck"
     async with httpx.AsyncClient(trust_env=False, timeout=45) as client:
         async with client.stream(
             "POST", f"https://{endpoint}/v1/chat/completions",
-            headers={"Authorization": "Bearer " + key}, json=body,
+            headers=headers, json=body,
         ) as response:
             response.raise_for_status()
             raw = bytearray()

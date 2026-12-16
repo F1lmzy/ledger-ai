@@ -52,3 +52,26 @@ async def test_live_runpod_ocr_and_citation_gate():
     ref = CitationRef(span_id=span.id, verbatim_quote=quote)
     decision = CitationGate().verify_citation(ref, span)
     assert decision.allowed
+
+
+HAS_OPENCODE = bool(os.getenv("OPENCODE_GO_API_KEY") or os.getenv("OPENCODE_API_KEY"))
+
+
+@pytest.mark.skipif(not HAS_OPENCODE, reason="Requires OPENCODE_GO_API_KEY or OPENCODE_API_KEY")
+@pytest.mark.asyncio
+async def test_live_opencode_go_vision_crosscheck():
+    from backend.core.ingest.pdf import render_page
+    from backend.core.ingest.tests.test_scans import mixed
+    from backend.workflows.crosscheck import verify_crop
+    from backend.workflows.policy import Policy
+
+    png = render_page(mixed(), 2).image_png_bytes
+    policy = Policy(org="Alder", revision=1, text="remote", ocr="remote")
+
+    async def authorize():
+        return policy
+
+    res = await verify_crop(policy, png, "Ava Moss May 12, 2031 $18,250 $18,520", authorize)
+    assert res["model"] == "deepseek-v4.1-flash"
+    assert res["status"] in ("match", "mismatch")
+    assert "Ava Moss" in res["text"] and "$18,250" in res["text"]

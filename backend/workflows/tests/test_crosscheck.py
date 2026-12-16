@@ -32,7 +32,8 @@ async def test_crosscheck_match_and_mismatch(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_crosscheck_guards(monkeypatch):
-    monkeypatch.delenv("DURABLE_OCR_CROSSCHECK_KEY", raising=False)
+    for key in ("DURABLE_OCR_CROSSCHECK_KEY", "OPENCODE_GO_API_KEY", "OPENCODE_API_KEY"):
+        monkeypatch.delenv(key, raising=False)
     policy = Policy(ocr="remote")
 
     async def authorize():
@@ -161,3 +162,19 @@ async def test_verify_crops_parallel_isolates_failures(monkeypatch):
     assert failed == 1
     assert len(verified) == 2
     assert {v[0]: v[3]["status"] for v in verified} == {"s1": "match", "s3": "mismatch"}
+
+
+def test_crosscheck_opencode_go_fallback(monkeypatch):
+    for key in (
+        "DURABLE_OCR_CROSSCHECK_KEY",
+        "DURABLE_OCR_CROSSCHECK_HOST",
+        "DURABLE_OCR_CROSSCHECK_PATH",
+        "DURABLE_OCR_CROSSCHECK_MODEL",
+        "DURABLE_OCR_CROSSCHECK_REVISION",
+        "OPENCODE_GO_API_KEY",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("OPENCODE_API_KEY", "oc_sk_test")
+    assert settings("remote") == ("opencode.ai/zen/go", "deepseek-v4.1-flash", "v1", "oc_sk_test")
+    monkeypatch.setenv("DURABLE_OCR_CROSSCHECK_MODEL", "deepseek-v4.1-flash-fast")
+    assert settings("remote")[1] == "deepseek-v4.1-flash-fast"
