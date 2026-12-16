@@ -13,6 +13,7 @@ import {
   TriangleAlert,
   PanelsTopLeft,
   History as HistoryIcon,
+  GitBranch,
   ListChecks,
   ShieldCheck,
   FileText,
@@ -30,6 +31,9 @@ import { Editor, type OfficeSession } from "./Editor";
 import { ReviewHistory, type History } from "./History";
 import { active, useTimeline } from "./Timeline";
 import { Advice, type Policy } from "./Advice";
+import { ModelSettings } from "./ModelSettings";
+import { SourceControlTree } from "./SourceControl";
+import { AgentEventFeed, LiveRunBanner } from "./AgentStream";
 import { WorkbookEditor, type WorkbookOp } from "./Workbook";
 import "./style.css";
 
@@ -46,12 +50,15 @@ type Session = {
 
 function useSession() {
   const [session, set] = useState<Session>();
-  useEffect(() => {
+  const reload = useCallback(() => {
     api<Session>("me")
       .then(set)
       .catch(() => {});
   }, []);
-  return session;
+  useEffect(() => {
+    reload();
+  }, [reload]);
+  return { session, reload };
 }
 
 function Identity({ session }: { session?: Session }) {
@@ -90,7 +97,7 @@ function Brand() {
   );
 }
 function Home() {
-  const session = useSession();
+  const { session, reload: reloadSession } = useSession();
   const [query, search] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -117,6 +124,7 @@ function Home() {
       <nav>
         <Brand />
         <Identity session={session} />
+        <ModelSettings onUpdated={reloadSession} />
         {session?.local && (
           <select
             aria-label="Local sign in"
@@ -299,6 +307,7 @@ const tabs = {
   Issues: TriangleAlert,
   Activity: Activity,
   Files: Files,
+  "Source Control": GitBranch,
   History: HistoryIcon,
   Queue: ListChecks,
   Approval: ShieldCheck,
@@ -331,7 +340,7 @@ function PanelTabs({ tab, word, status, issues, show }: {
 }
 
 function Workspace({ mid }: { mid: string }) {
-  const session = useSession();
+  const { session, reload: reloadSession } = useSession();
   const [role, setRole] = useState<string>();
   const [accessLoaded, setAccessLoaded] = useState(false);
   useEffect(() => {
@@ -771,6 +780,7 @@ function Workspace({ mid }: { mid: string }) {
         </button>
         <Add target disabled={uploadsLocked} add={add} />
         <Add target={false} disabled={uploadsLocked} add={add} />
+        {!readOnly && <ModelSettings disabled={!!active(run)} onUpdated={reloadSession} />}
         <select
           aria-label="Run mode"
           disabled={locked}
@@ -841,6 +851,13 @@ function Workspace({ mid }: { mid: string }) {
       )}
       {run?.status === "FAILED" && (
         <header role="alert">{run.error_message || "Draft failed"}</header>
+      )}
+      {run && active(run) && (
+        <LiveRunBanner
+          run={run}
+          events={events}
+          onOpenActivity={() => setTab("Activity")}
+        />
       )}
       {run?.status === "COMPLETED" &&
         run.progress_json?.edits !== undefined && (
@@ -1042,6 +1059,16 @@ function Workspace({ mid }: { mid: string }) {
                 <Approval data={readiness} id={id!} open={openBlocker} refresh={refresh} /> :
                 <button onClick={refresh}>Status unavailable or changed. Refresh</button>
             )}
+            {tab === "Source Control" && (
+              <SourceControlTree
+                matterId={mid}
+                activeDocumentId={id ?? undefined}
+                pinnedVersion={pinned}
+                role={role}
+                onSelectVersion={pin}
+                onRefresh={refresh}
+              />
+            )}
             {tab === "History" &&
               (history && current && version ? (
                 <ReviewHistory
@@ -1125,15 +1152,7 @@ function Workspace({ mid }: { mid: string }) {
                   </>
                 )}
                 <p>{message || run?.error_message || run?.current_phase}</p>
-                {events.map((e) => (
-                  <article key={e.id}>
-                    <small>{new Date(e.created_at).toLocaleTimeString()}</small>
-                    <strong>{e.event_type}</strong>
-                    <pre>
-                      {JSON.stringify(e.redacted_payload_json, null, 2)}
-                    </pre>
-                  </article>
-                ))}
+                <AgentEventFeed events={events} activeRun={!!active(run)} />
               </>
             )}
             {tab === "Files" && (

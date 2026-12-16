@@ -77,6 +77,12 @@ export function useTimeline(
       setEvents((prev) =>
         prev.some((e) => e.id === item.id) ? prev : [item, ...prev],
       );
+      if (item.event_type === "run.phase_changed") {
+        const phase = (item.redacted_payload_json as Record<string, unknown> | undefined)?.phase;
+        if (typeof phase === "string" && run) {
+          update({ ...run, status: "RUNNING", current_phase: phase });
+        }
+      }
       if (["run.completed", "run.failed"].includes(item.event_type))
         void sync();
       else if (

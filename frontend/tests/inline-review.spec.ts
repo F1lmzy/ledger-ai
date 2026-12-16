@@ -182,3 +182,35 @@ test("a viewer can navigate but cannot approve or edit", async ({ page }) => {
   await expect(page.locator(".inline-custom-block")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
+
+test("workspace keeps scrolling inside the draft pane without an outer page scroll", async ({ page }) => {
+  const longClauses = Array.from({ length: 30 }, (_, i) => ({
+    anchor: { id: `c${i}`, section_path: `${i + 1}. Section ${i + 1}` },
+    accepted_text: `Clause ${i + 1}: ` + "Long agreement clause text for scroll testing. ".repeat(6),
+    rejected_text: `Clause ${i + 1}: ` + "Long agreement clause text for scroll testing. ".repeat(6),
+    cited_span_ids: [],
+    linked_issue_ids: [],
+    comments: [],
+  }));
+  await matter(page);
+  await page.route("**/review", route => route.fulfill({ json: {
+    document: doc, clauses: longClauses, approved_fill_anchors: [],
+    version: { id: "v2", version_num: 2, metadata_json: {} },
+  } }));
+  await page.reload();
+  await expect(page.locator(".paper")).toBeVisible();
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 850, height: 800 }, { width: 375, height: 760 }]) {
+    await page.setViewportSize(viewport);
+    const metrics = await page.evaluate(() => {
+      const pane = document.querySelector(".draft > .scroll")!;
+      return {
+        docScrollH: document.documentElement.scrollHeight,
+        viewportH: window.innerHeight,
+        paneClientH: pane.clientHeight,
+        paneScrollH: pane.scrollHeight,
+      };
+    });
+    expect(metrics.docScrollH).toBeLessThanOrEqual(metrics.viewportH);
+    expect(metrics.paneScrollH).toBeGreaterThan(metrics.paneClientH);
+  }
+});
