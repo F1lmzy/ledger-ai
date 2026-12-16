@@ -140,12 +140,24 @@ def valid_links(old, new):
     )
 
 
-def untouched(old, new):
+def untouched(old, new, author="ledger-ai"):
+    from .signature import mirrored_footers
     from .links import LINKS
 
     if not valid_links(old, new):
         return False
-    for name in (old.keys() | new.keys()) - {DOC, COMMENTS, RELS, TYPES, LINKS}:
+    mirrors = {}
+    if COMMENTS in new and old[DOC] != new[DOC]:
+        mirrors = mirrored_footers(old, parse(new[DOC]), parse(new[COMMENTS]), author)
+    for name, expected in mirrors.items():
+        if name not in new:
+            return False
+        before, after = parse(old[name]), parse(new[name])
+        if signature(after) != signature(expected) or not preserved(before, after, author):
+            return False
+        if project(after, False) != project(before, False):
+            return False
+    for name in (old.keys() | new.keys()) - {DOC, COMMENTS, RELS, TYPES, LINKS} - mirrors.keys():
         if name not in old or name not in new or digest(old[name]) != digest(new[name]):
             return False
     for name, attr, value in (
@@ -174,7 +186,7 @@ def verify_roundtrip(
     rejected = project(after, False, agent_author, prior)
     final = project(after, True)
     baseline = project(after, False)
-    hashes = untouched(old, new)
+    hashes = untouched(old, new, agent_author)
     intact = preserved(before, after, agent_author)
     checks = {
         "untouched_zip_hashes": hashes,

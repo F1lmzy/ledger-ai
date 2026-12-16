@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
 
 from PIL import Image
 
+from backend.provider_defaults import DEFAULTS
 from packages.contracts import (
     GridBoundingBox,
     OcrBackend,
@@ -134,7 +135,7 @@ def blocks_from_doclang(raw, page):
 def _remote(backend, model, png):
     base = os.getenv(f"OCR_{backend.upper()}_BASE_URL", "").rstrip("/")
     if not base and backend == OcrBackend.VLLM and (ep := os.getenv("RUNPOD_ENDPOINT_ID")):
-        base = f"https://api.runpod.ai/v2/{ep.strip()}/openai/v1"
+        base = f"https://{DEFAULTS.runpod_host}/v2/{ep.strip()}/openai/v1"
     if not base:
         raise KeyError(
             f"Set OCR_{backend.upper()}_BASE_URL (or RUNPOD_ENDPOINT_ID for RunPod Serverless)"

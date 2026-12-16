@@ -1,21 +1,32 @@
-# Excel and conversion workers
+# Workbook checks and document conversion
 
-These synchronous services implement `packages.contracts.ExcelEngine` and `packages.contracts.ConversionEngine`. Run them in a Linux worker process, not the API event loop. Serialize PDFium access per process. Use the ingestion ZIP/MIME gate first. Run office workers without network access and with container resource limits. A private LibreOffice profile is not a sandbox.
+Use [ExcelEngine](../excel/) to check formulas and change workbook inputs.
+Use [ConversionEngine](__init__.py) to make a review PDF or an editable Word copy of a PDF.
+Keep the original file. A conversion can change the layout or omit information.
 
-## Install and test
+## Check a workbook
 
-Use Python 3.12 for the application. Install `libreoffice-calc libreoffice-writer python3-uno fonts-liberation fonts-crosextra-carlito fonts-crosextra-caladea` in the Debian worker image. Pin the font packages with the image for repeatable pagination. `UNO_PYTHON` defaults to `/usr/bin/python3` and must match the distro PyUNO package.
+1. Check the file type and package contents before processing.
+2. Call `pre_ingest_recalc` to recalculate the workbook with LibreOffice Calc.
+3. Read the cells from the resulting copy. The range reader uses stored formula results.
+4. Follow each formula to its input cells. Verify the citations for those cells.
+5. Publish an edit only if `gate.allowed` is true. A rejected edit returns the input bytes.
 
-From the repository root:
+The engine copies calculated values back into the workbook package. It does not substitute the LibreOffice file.
+The editor changes existing input cells only. It uses inline text to protect shared strings.
 
-```sh
-python -m pip install -r backend/core/conversion/requirements.txt pytest
-python -m pytest -q backend/core/excel backend/core/conversion
-```
+The independent decimal check supports A1 references, ranges, arithmetic, percentages, SUM, MIN, MAX, AVERAGE, and ROUND.
+It rejects external references, unsupported formulas, errors, and differences above `0.000001`.
+The range limit is 100,000 cells. Do not index an old value if recalculation fails.
 
-The integration tests skip if `soffice` is absent. They use the real Helioform documents and replay one OCR page. The optional digital-only layout converter requires `pdf2docx==0.5.13` and `ConversionEngine(use_pdf2docx=True)`. It brings in PyMuPDF; review its license before deployment. The default path uses PDFium and python-docx.
+## Convert a document
 
-## Integration
+For Word input, the review PDF shows accepted text, including earlier insertions.
+The converter retains saved cross-reference results in the rendering copy. It does not accept changes in the original file.
+For a scanned PDF, supply an optical character recognition (OCR) client.
+Keep the conversion report with the output.
+
+The example assumes that the caller supplies the files, proposal, sheet name, OCR client, and job directory.
 
 ```python
 from backend.core.excel import ExcelEngine
@@ -35,8 +46,20 @@ editable, report = converter.convert(
 write_manifest(report, job_directory)  # job-specific conversion_report.json
 ```
 
-- Persist the original blob separately. Recalculation transplants caches only, not the LibreOffice document. The original full-calculation flag remains intact. `read_range` reads existing caches; stage before indexing.
-- Verify citations upstream. Publish `updated` only when `gate.allowed` is true. On rejection it contains the unchanged input. Only existing input cells are editable. Text edits use inline strings to avoid changing shared aliases.
-- `lineage` and `gate.details['lineage']` map `Sheet!A1` to `formula`, `decimal`, and direct `inputs`. Follow formula inputs recursively to cite the original cells. The citation and Word services own span resolution and comment insertion.
-- The Decimal interpreter supports numeric A1 references, sheet-qualified ranges, arithmetic, percentages, SUM, MIN, MAX, AVERAGE and ROUND. It rejects unsupported formulas, external references, errors and differences over `0.000001`. Ranges are limited to 100,000 cells. Ingestion raises on unverifiable data instead of indexing a guess.
-- Supply the ingestion team's `OcrClient` for scans. Conversion raises if it cannot get editable scan content. Store the returned report with the export. Use `ExportFormat.PDF` for `.docx` and `.xlsx` sources.
+`lineage` maps each formula cell to its formula, decimal result, and direct inputs.
+Use `ExportFormat.PDF` for Word or Excel input.
+
+## Test the engines
+
+Run the tests from the repository root in a Python 3.12 environment with the [backend dependencies](../../requirements.txt).
+
+```sh
+python -m pip install -r backend/core/conversion/requirements.txt pytest
+python -m pytest -q backend/core/excel backend/core/conversion -rs
+```
+
+Install LibreOffice Calc, Writer, and the system Python UNO bridge. Check the test report for skipped tests.
+`UNO_PYTHON` defaults to `/usr/bin/python3`. Use the same fonts as the [worker image](../../Dockerfile) for repeatable page breaks.
+
+Run office jobs in [isolated processes](../../../docs/processor.md). Allow only one PDFium operation at a time in each process.
+The optional `use_pdf2docx=True` path requires `pdf2docx`. Check the PyMuPDF license before deployment.

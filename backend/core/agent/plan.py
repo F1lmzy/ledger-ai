@@ -7,7 +7,9 @@ from decimal import Decimal
 from .candidate import Candidate
 from .structure import annotate, bracket_ends, structure
 from .subscription import binding_for
+from backend.core.rules import PROFILE
 from backend.core.word.batch import EmptyCell
+from backend.core.word.signature import NOTICE
 from packages.contracts import tools as t
 
 SLOT = re.compile(r"\[[^\[\]\n]{0,160}\]")
@@ -15,157 +17,64 @@ MATERIAL = re.compile(
     r"_|^(\[)?(?:insert|specify|list|name|date|execution date|days|price|amount|company name|state|jurisdiction)\b",
     re.I,
 )
-SHADOW = re.compile(
-    r"convert into (?:the number of |an aggregate of )?shares of Series\s*$|Convertible Securities.{0,70}shares of Series\s*$",
-    re.I,
+LABELS = PROFILE.labels
+NOTES = {rule.title: rule for rule in PROFILE.notes}
+NOTE_KEYS = {rule.title: rule.facts for rule in PROFILE.notes if rule.facts}
+
+
+# A corporate domicile is not a choice of forum. Reserve these elections
+# for counsel, even when a source contains the proposed place verbatim.
+FORUM = re.compile(
+    r"\b(?:arbitration|personal jurisdiction|judicial district|choice of forum|"
+    r"exclusive jurisdiction|state courts? of|code of civil procedure|venue)\b", re.I,
 )
-LABELS = {
-    "company": "Company identity",
-    "lead": "Lead purchaser only; confirm the exact signing vehicle and add separate blocks for other purchasers.",
-    "lead_cash": "Proposed lead cash commitment; confirm execution and wire instructions.",
-    "plan_reserve": "Existing plan ceiling, before any financing increase. Confirm amendments and the closing bring-down.",
-    "options_outstanding": "Workbook aggregate only. Reconcile individual awards to the board consent before signing.",
-    "common_outstanding": "Workbook snapshot only. Confirm intervening issuances and obtain fully executed founder records.",
-    "common_par": "Current charter; confirm unchanged in the Restated Certificate.",
-    "employee_frequency": "Proposed employee schedule. Confirm existing exceptions on the Disclosure Schedule.",
-    "board_size": "Count the designated director roles; exclude the observer.",
-}
+
+
+# Timing of conversion is not timing of an opinion, board requirement,
+# minimum sale or the purchaser's obligation to close.
+CLOSING_CHOICE = re.compile(
+    r"\[\s*(?:initial(?:/applicable)?|applicable)\s*\](?=\s*Closing\b)", re.I
+)
+CONDITION = re.compile(
+    r"obligations? of (?:each purchaser|the company)|opinion,? dated|"
+    r"board of directors shall|minimum of .{0,80}shares must be sold", re.I,
+)
+
+
+def closing_election(text, start, end):
+    return bool(CONDITION.search(text)) and any(
+        match.start() < end and match.end() > start
+        for match in CLOSING_CHOICE.finditer(text)
+    )
 
 
 def key_for(text, m):
-    left = text[: m.start()].casefold()
-    right = text[m.end() :].casefold()
-    slot = m[0].casefold()
-    if re.search(r"series\s*$", left) and "_" in slot:
-        if (
-            SHADOW.search(left)
-            or "being issued" in right[:55]
-            or "convert into" in left[-110:]
-        ):
-            return None
-        return "series"
-    if slot in ("[company name]", "[insert company name]"):
-        return "company"
-    if slot in ("[name of lead purchaser]", "[insert investor name]"):
-        return "lead"
-    if "plan year and name" in slot:
-        return "plan_name"
-    if "common stock, $" in left[-20:] and "par value" in right[:20]:
-        return "common_par"
-    if (
-        "shares of which are issued and outstanding" in right[:55]
-        and "common stock" in left
-    ):
-        return "common_outstanding"
-    if left.endswith("has reserved ") and "stock plan" in right:
-        return "plan_reserve"
-    if left.endswith("options to purchase ") and "shares have been granted" in right:
-        return "options_outstanding"
-    if slot == "[monthly]" and left.endswith("employees, "):
-        return "employee_frequency"
-    if "authorized size of the board of directors shall be" in left[-60:]:
-        return "board_size"
-    if "additional closings" in text.casefold() and "days" in slot:
-        return "additional_closing_days"
+    # First match wins, including explicit exclusions (null keys).
+    for rule in PROFILE.slots:
+        if rule.matches(text, m):
+            return rule.key
+    return None
 
 
 def unresolved(text, slots):
     lower = text.casefold()
-    rules = (
-        ("made as of" in lower or "dated as of [date]" in lower or "effective as of" in lower,
-         "Execution date",
-         "Missing agreed execution date; source document dates do not establish signing.",
-         "Agreed closing/signing date or executed signature pages"),
-        ("purchase price of" in lower and "per share" in lower,
-         "Issue prices",
-         "Cannot compute issue price until round size, closing capitalization, Preferred par, shadow-series designation, and SAFE principals are reconciled.",
-         "Reconciled Cap Table, SAFE conversion schedule, and Restated Certificate"),
-        ("additional closings" in lower,
-         "Additional closings",
-         "Missing additional closing share ceiling and approval threshold.",
-         "Agreed additional closing share cap and Company/lead approval terms"),
-        ("preferred stock" in lower and "par value" in lower,
-         "Preferred authorization",
-         "Missing Preferred Stock authorized share count, par value, and series designations (current charter is common-only).",
-         "Filed Restated Certificate of Incorporation and conversion schedule"),
-        ("common stock" in lower and "par value" in lower,
-         "Common authorization",
-         "Missing immediately pre-closing authorized Common Stock count under the Restated Certificate (do not carry forward old charter count automatically).",
-         "Filed Restated Certificate of Incorporation"),
-        ("stock plan" in lower and "has reserved" in lower,
-         "Plan reconciliation",
-         "Missing restricted stock issuance count and verified remaining pool availability; reconcile individual grants before signing.",
-         "Exercise history, promised grants list, and reconciled option ledger"),
-        ("board of directors shall" in lower or "individual director" in lower,
-         "Director designations",
-         "Missing individual director names and indemnification parties (board seat count alone does not establish names).",
-         "Final list of designated directors and Indemnification Agreement parties"),
-        ("reasonable fees" in lower,
-         "Expense cap",
-         "Missing Lead Purchaser counsel firm name and agreed legal fee dollar cap (Term Sheet states reasonable fees without a dollar ceiling).",
-         "Lead counsel firm name and written fee cap confirmation"),
-        ("opinion, dated" in lower and "counsel for the company" in lower,
-         "Company counsel opinion",
-         "Missing Company counsel firm name for the closing legal opinion.",
-         "Company counsel firm name and confirmation of opinion requirement"),
-        ("side letter" in lower or "management rights letter" in lower,
-         "Side letters",
-         "Missing list of Purchasers receiving a Management Rights Letter or side letter.",
-         "Final list of Management Rights Letter / side-letter recipients"),
-        ("transaction agreements" in lower and "list any other agreements" in lower,
-         "Ancillary agreements",
-         "Missing list of any additional closing agreements (such as Indemnification Agreements or side letters) included in Transaction Agreements.",
-         "Closing checklist of ancillary Transaction Agreements"),
-        ("convertible" in lower,
-         "Conversion",
-         "Cannot finalize convertible security conversion counts until each instrument principal, conversion price, and holder consent is reconciled.",
-         "Reconciled SAFE/note schedule, signed instruments, and shadow-series terms"),
-        ("vesting" in lower,
-         "Vesting exceptions",
-         "Missing consultant vesting duration and pre-existing acceleration exceptions.",
-         "Consultant vesting terms and Disclosure Schedule §2.2(d) exceptions"),
-        ("amended, terminated or waived" in lower or "otherwise waived by purchasers" in lower,
-         "Waiver thresholds",
-         "Missing Purchaser voting percentage required for pre-closing waivers or post-closing amendments.",
-         "Agreed SPA amendment and closing-waiver voting thresholds"),
-        ("tranche" in lower,
-         "Tranche alternative",
-         "Missing confirmation of whether a mandatory second tranche applies (plus Determination Date and Milestone terms).",
-         "Counsel election to keep or delete the Tranche block and Milestones"),
-        ("minimum of" in lower,
-         "Minimum closing",
-         "Missing minimum share closing condition (a proposed lead commitment alone does not establish a closing minimum).",
-         "Counsel confirmation of minimum closing share threshold or deletion"),
-        ("financial statements" in lower,
-         "Financial records",
-         "Missing audited/unaudited financial statement dates, Balance Sheet Date, and reporting period.",
-         "Company financial statements and agreed Balance Sheet Date"),
-        ("in excess" in lower,
-         "Disclosure thresholds",
-         "Missing materiality dollar thresholds for material contracts and liabilities.",
-         "Agreed materiality thresholds and Disclosure Schedule"),
-        ("dispute" in lower or "state courts of [state]" in lower or "code of civil procedure" in lower or "district of [_____]" in lower,
-         "Venue",
-         "Missing agreed litigation/arbitration forum and state (governing law alone does not establish venue).",
-         "Agreed venue state and litigation vs. arbitration election"),
-        ("name of company counsel" in lower,
-         "Conflict waiver",
-         "Missing Company counsel firm name and informed conflict-waiver consent.",
-         "Company counsel firm name and written conflict waiver consent"),
-        ("withdrawn effective" in lower,
-         "Registration history",
-         "Missing withdrawn registration statement date (if none was withdrawn, delete the optional representation).",
-         "Confirmation of prior SEC registration withdrawal or deletion"),
-    )
-    for matched, title, note, needed in rules:
-        if matched:
-            return title, note, needed
+    for rule in PROFILE.notes:
+        if rule.matches(lower):
+            return rule.title, rule.note, rule.needed
     slot_list = ", ".join(dict.fromkeys(slots))[:90]
     return (
         "Counsel selection",
         f"Missing operative source value for {slot_list} in “{text.strip()[:90]}…”.",
         f"Operative document or counsel instruction specifying {slot_list}",
     )
+
+
+def _citation_quote(fact, span, quote):
+    window = PROFILE.closing_window
+    if not window or fact.fact_key != window.key:
+        return quote
+    lines = [line for line in span.text.splitlines() if quote in line and len(line) <= 200]
+    return lines[0] if len(lines) == 1 else quote
 
 
 class Plan:
@@ -216,9 +125,10 @@ class Plan:
 
     def _format(self, key, raw):
         value = str(raw)
-        if key in ("common_outstanding", "options_outstanding", "plan_reserve", "lead_cash"):
+        style = PROFILE.formats.get(key)
+        if style:
             value = f"{Decimal(value):,.0f}"
-        return "$" + value if key == "lead_cash" else value
+        return "$" + value if style == "currency" else value
 
     def _ref(self, span, quote=None):
         loc = span.locator
@@ -322,6 +232,10 @@ class Plan:
         if "calculation" in row:
             message = row["calculation"] + "\n" + message
             row["candidate"]["dependencies"] = sorted({str(r.span_id) for r in q.citations})
+        if PROFILE.signature_series and row["fact"] == PROFILE.signature_series:
+            clause = self.target.clauses[row["paragraph"] - 1]
+            if "in witness whereof" in clause.accepted_text.lower():
+                message += "\n" + NOTICE
         if label := LABELS.get(row["fact"]):
             message = label + "\n" + message
         self.pending.append((q, message, row))
@@ -329,20 +243,17 @@ class Plan:
     def schedule(self, i, layout):
         cell = layout[i]["cell"]
         key = cell.get("lead_key")
-        if not key:
+        schedule = PROFILE.schedule
+        if not schedule or key not in schedule.contexts:
             return
-        if key == "lead":
+        if key == schedule.note_key:
             self.notes[cell["header_index"]].append((
-                "Exhibit A",
-                "Confirm legal names, addresses and signing holders. Add separate SAFE rows "
-                "and allocate shares only after resolving the conversion schedule.",
-                ["lead", "lead_cash", "additional_limit"],
+                schedule.title, schedule.note, schedule.facts,
             ))
         clause = self.target.clauses[i]
         row = self.row(i, clause, "", 0, "OPEN_ITEM", key)
         if result := self.get(key):
-            context = "lead investor" if key == "lead" else "lead investment"
-            q = EmptyCell(clause.anchor.id, *result, context)
+            q = EmptyCell(clause.anchor.id, *result, schedule.contexts[key])
             self.queue(q, row, self.agent.verify(q))
 
     def resolve(self, text, m):
@@ -354,7 +265,7 @@ class Plan:
             return key, self.get(key)
         if not key and (binding := binding_for(self.agent, text, m)):
             return binding
-        if not key and MATERIAL.search(m[0]) and "security" not in self.facts:
+        if not key and MATERIAL.search(m[0]) and PROFILE.security_fact not in self.facts:
             if result := self.agent.literal(text, m):
                 return "literal", result
         if m[0] in self.agent.assumptions:
@@ -365,12 +276,19 @@ class Plan:
         return key, None
 
     def decide_slot(self, i, c, m):
+        if closing_election(c.accepted_text, m.start(), m.end()):
+            if m[0] not in self.agent.assumptions:
+                self.row(i, c, m[0], m.start(), "OPEN_ITEM", "closing election")
+                return True
+        if FORUM.search(c.accepted_text) and m[0] not in self.agent.assumptions:
+            self.row(i, c, m[0], m.start(), "OPEN_ITEM", "forum election")
+            return True
         key, resolved = self.resolve(c.accepted_text, m)
         if resolved:
             previous = len(self.pending)
             self.propose(i, c, m, key, resolved)
             return len(self.pending) == previous
-        if MATERIAL.search(m[0]):
+        if key or MATERIAL.search(m[0]):
             self.row(i, c, m[0], m.start(), "OPEN_ITEM", key or "")
             return True
         self.row(
@@ -391,10 +309,7 @@ class Plan:
             quote = link.metadata_json.get("quote") or link.metadata_json.get("value")
             if not span or not quote:
                 continue
-            if fact.fact_key == "additional_closing_days":
-                lines = [s for s in span.text.splitlines() if quote in s and len(s) <= 200]
-                if len(lines) == 1:
-                    quote = lines[0]
+            quote = _citation_quote(fact, span, quote)
             ref = t.CitationRef(span_id=span.id, verbatim_quote=quote)
             if self.agent.gate.verify_citation(ref, span).allowed:
                 yield ref
@@ -404,34 +319,53 @@ class Plan:
             yield self.agent.reference(ref)
 
     def instruction(self, i, text, slots):
+        if FORUM.search(text):
+            self.notes[i].append((
+                "Forum election",
+                "Confirm arbitration, venue, court jurisdiction and procedural rules. "
+                "Incorporation and registered office do not establish agreement.",
+                [], "Counsel's dispute-resolution instructions",
+            ))
+            return
+        timing = {m[0] for m in CLOSING_CHOICE.finditer(text)}
+        if CONDITION.search(text) and timing.intersection(slots):
+            self.notes[i].append((
+                "Closing scope", "Confirm whether this condition applies at the initial "
+                "closing only or also at later closings. Conversion timing does not decide this.",
+                [], "Counsel confirmation of closing conditions",
+            ))
+            slots = [s for s in slots if s not in timing]
+            if not slots:
+                return
         title, note, needed = unresolved(text, slots)
         cited_keys = []
-        window = self.facts.get("additional_closing_days")
-        if (window and window.status == "conflicting"
-                and re.search(r"additional closings?|closing window", text, re.I)):
+        timing_rule = PROFILE.closing_window
+        window = timing_rule and self.facts.get(timing_rule.key)
+        if window and window.status == "conflicting" and timing_rule.pattern.search(text):
             title = "Closing window conflict"
             cited_keys.append(window.fact_key)
             vals = " vs ".join(str(v) for v in (window.metadata_json or {}).get("values", ()))
             note = f"Conflicting closing window periods ({vals or 'competing periods'}).\n" + "\n".join(self.references(window))
             needed = "Counsel decision selecting the operative closing window period"
-        if title == "Conversion":
+        rule = NOTES.get(title)
+        if rule and rule.conflict_prefix:
             for f in self.facts.values():
-                if f.fact_key.startswith("safe:") and f.status == "conflicting":
+                if f.fact_key.startswith(rule.conflict_prefix) and f.status == "conflicting":
                     note += (
-                        f" Resolve {f.fact_key[5:]} principal conflict: "
+                        f" Resolve {f.fact_key.removeprefix(rule.conflict_prefix)} {rule.conflict_label} conflict: "
                         + " vs ".join(f.metadata_json["values"])
                         + "."
                     )
                     cited_keys.append(f.fact_key)
                     note += "".join("\n" + source for source in self.references(f))
-        if title == "Plan reconciliation":
+        if rule and rule.issue_type:
             mismatches = [
                 iss.description
                 for iss in self.agent.ledger.issues
-                if iss.issue_type == "ROW_RECONCILIATION_MISMATCH"
+                if iss.issue_type == rule.issue_type
             ]
             if mismatches:
-                note += " Reconcile option grant mismatches: " + "; ".join(mismatches[:5]) + "."
+                note += f" {rule.issue_prompt}: " + "; ".join(mismatches[:5]) + "."
         self.notes[i].append((title, note, [*NOTE_KEYS.get(title, []), *cited_keys], needed))
 
     def inventory(self, data=None, revisit_anchors=None, *, layout=None):
@@ -471,14 +405,9 @@ class Plan:
                     unresolved_slots.append(m[0])
             if unresolved_slots and not reviewed:
                 self.instruction(i, text, unresolved_slots)
-            if "Tranche Closing Condition” means" in text:
-                self.notes[i].append(
-                    (
-                        "Cascade review",
-                        "A strike of the tranche alternative affects the closing mechanics, default remedy, termination, defined terms and Exhibit A. Review them together.",
-                        [],
-                    )
-                )
+            cascade = PROFILE.cascade
+            if cascade and cascade.pattern.search(text):
+                self.notes[i].append((cascade.title, cascade.note, cascade.facts))
         self.add_notes()
         if layout:
             annotate(self.rows, layout)
@@ -494,21 +423,22 @@ class Plan:
             "CONFLICT_REQUIRES_COUNSEL",
             "prior revision",
         )
-        if not re.search(r"additional closings?", c.accepted_text, re.I):
+        window = PROFILE.closing_window
+        if not window or not window.pattern.search(c.accepted_text):
             if "[" in c.accepted_text:
                 self.notes[i].append((
                     "Protected revision", "Preserve prior counsel edits. Confirm any "
                     "conflicting terms separately from the proposed fill.", [],
                 ))
             return
-        f = self.facts.get("additional_closing_days")
+        f = self.facts.get(window.key)
         if not f or f.status != "conflicting":
             return
         for ref in self.references(f):
             note = (
                 f"Preserve counsel’s window pending instructions. Reconcile with {ref}"
             )
-            self.notes[i].append(("Protected revision", note, ["additional_closing_days"]))
+            self.notes[i].append(("Protected revision", note, [window.key]))
 
     def add_notes(self):
         self.note_refs = {}
@@ -547,15 +477,3 @@ class Plan:
             )
             self.note_refs[id(q)] = refs
             self.pending.append((q, "Agent Open Item · " + q.explanation, None))
-
-
-NOTE_KEYS = {
-    "Issue prices": ["post_money", "pool_percent", "conversion"],
-    "Plan reconciliation": ["pool_percent"],
-    "Common authorization": ["authorized_common_current"],
-    "Expense cap": ["fees"],
-    "Vesting exceptions": ["founder_vesting"],
-    "Additional closings": ["additional_limit"],
-    "Director designations": ["board", "observer"],
-    "Conversion": ["conversion"],
-}

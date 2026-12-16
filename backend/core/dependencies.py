@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from backend.core.financing.graph import clause_references, pricing_edges
 from backend.core.agent.plan import NOTE_KEYS, SLOT, key_for
+from backend.core.rules import PROFILE
 
 CELL_REF = re.compile(r"(?:(?:'([^']+)'|([A-Za-z0-9_]+))!)?\$?([A-Z]{1,3})\$?(\d+)(?::\$?([A-Z]{1,3})\$?(\d+))?")
 EXHIBIT_RE = re.compile(r"\b(Exhibit\s+[A-Z0-9]+|Schedule\s+[A-Z0-9.]+)\b", re.I)
@@ -183,9 +184,10 @@ def _affected_clauses(ledger, docs, span_doc, affected_facts, affected_fids, iss
                     if "unresolved_slot" not in reasons:
                         reasons.append("unresolved_slot")
                     vias.add(k)
-            if "additional_closing_days" in affected_set and re.search(r"additional closings?|closing window", c.accepted_text, re.I):
+            window = PROFILE.closing_window
+            if window and window.key in affected_set and window.pattern.search(c.accepted_text):
                 reasons.append("prior_revision" if c.has_prior_revisions else "clause_reference")
-                vias.add("additional_closing_days")
+                vias.add(window.key)
             if refs := set(clause_references(c.accepted_text, affected_set)):
                 reasons.append("financing_reference")
                 vias.update(refs)

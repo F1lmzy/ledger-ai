@@ -356,9 +356,22 @@ class State:
                 clause.cited_span_ids = list(dict.fromkeys([*clause.cited_span_ids, *spans]))
 
     async def prepare_document(self, mid, filename, role, mime, data, parent=None, *, staged_ref=None):
-        digest = sha256(data).hexdigest()
-        if staged_ref and (staged_ref.sha256 != digest or staged_ref.byte_size != len(data)):
+        original_digest = sha256(data).hexdigest()
+        if staged_ref and (
+            staged_ref.sha256 != original_digest or staged_ref.byte_size != len(data)
+        ):
             raise HTTPException(422, "Staged object mismatch")
+        selected = None
+        if (
+            parent is None
+            and role in {"source_pdf", "target_pdf"}
+            and filename.lower().endswith(".pdf")
+        ):
+            from backend.static_sources import select_static_copy
+
+            selected = select_static_copy(data, filename)
+        readable = selected.data if selected else data
+        digest = sha256(readable).hexdigest()
         version = d.DocumentVersion(
             id=uuid4(),
             document_id=parent.document_id if parent else uuid4(),
@@ -367,11 +380,13 @@ class State:
             blob_sha256=digest,
             created_at=now(),
         )
+        if selected:
+            version.metadata_json = {"source_substitution": selected.provenance}
         doc = d.DocumentRecord(
             id=version.document_id,
             matter_id=mid,
             head_version_id=version.id,
-            original_blob_sha256=digest,
+            original_blob_sha256=original_digest,
             filename=filename,
             mime_type=mime,
             role=role,
@@ -384,19 +399,35 @@ class State:
         if role.startswith("export_"):
             item = IndexedDocument(doc)
         elif self.services.ingest:
-            item = await self.services.ingest(doc, data)
+            item = await self.services.ingest(doc, readable)
         else:
             raise HTTPException(503, "Ingestion not configured")
         if item.document.id != doc.id or item.document.head_version_id != version.id:
             raise ValueError("Ingestion returned the wrong version")
+        if selected:
+            note = (
+                "Indexed from approved passive static copy; original active PDF "
+                f"retained as evidence (SHA-256 {original_digest})."
+            )
+            audit = item.document.execution_audit
+            audit.notes = f"{audit.notes} · {note}" if audit.notes else note
+            doc.execution_audit = audit
+            item.document = doc
         if staged_ref:
-            self.refs[digest] = staged_ref
+            self.refs[original_digest] = staged_ref
         elif self.services.blobs:
-            self.refs[digest] = await self.services.blobs.put_bytes(
+            self.refs[original_digest] = await self.services.blobs.put_bytes(
                 data, content_type=mime
             )
         else:
-            self.data[digest] = data
+            self.data[original_digest] = data
+        if selected:
+            if self.services.blobs:
+                self.refs[digest] = await self.services.blobs.put_bytes(
+                    readable, content_type=mime
+                )
+            else:
+                self.data[digest] = readable
         return item, version
 
     async def save(self, mid, filename, role, mime, data, parent=None, *, staged_ref=None):

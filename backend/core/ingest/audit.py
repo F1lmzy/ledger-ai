@@ -13,7 +13,11 @@ ROLE = re.compile(
 )
 SIGN = re.compile(r"(?i)(?:^|\s)(?:(?:by|signature)\s*:\s*(?:/s/)?|\(signature\)|/s/)")
 BRACKET = re.compile(r"\[[^\[\]\n]{0,200}\]")
-FORM = re.compile(r"(?im)^\s*(?:form of\b|(?:irs\s+)?form\s+15620\b|blank form\b)")
+FORM_NUMBER = re.compile(r"(?:IRS\s+)?Form\s+\d{2,6}(?:-[A-Z0-9]+)?", re.I)
+FORM = re.compile(rf"^\s*(?:form of\b|{FORM_NUMBER.pattern}\b|blank form\b)", re.I | re.M)
+SIGNATURE_FIELD = re.compile(
+    r"^(?:[\w'’-]+\s+){0,3}signature\s*:?\s*(?:date(?: signed)?)?$", re.I
+)
 
 
 def _lines(spans):
@@ -65,6 +69,32 @@ def _signatures(lines):
     return evidence, sorted(pages)
 
 
+def _single_signer(lines, text):
+    """Require a sole signed block, not just a form title or a named party."""
+    if ROLE.search(text) or len(SIGN.findall(text)) != 1:
+        return False
+    if not re.search(r"(?im)^/s/\s*[^\W\d_]", text):
+        return False
+    # A sole signatory must sign under the same capacity declared in the text.
+    sole = re.search(r"\bundersigned,?\s+(?:being\s+)?the sole ([\w-]+)\b", text, re.I)
+    if sole and re.search(
+        rf"^/s/\s*([^\n]+)\n\1,\s*{re.escape(sole[1])}\s*$", text, re.I | re.M
+    ):
+        return True
+
+    fields = [i for i, (_, line) in enumerate(lines) if SIGNATURE_FIELD.fullmatch(line)]
+    if len(fields) != 1:
+        return False
+    index = fields[0]
+    page = lines[index][0]
+    preceding = lines[max(0, index - 10) : index]
+    declaration = " ".join(line for p, line in preceding if p == page)
+    if not re.search(r"\b(?:declares?|certif(?:y|ies)|attests?)\b", declaration, re.I):
+        return False
+    block = lines[index + 1 : index + 4]
+    return any(p == page and re.match(r"^/s/\s*[^\W\d_]", line, re.I) for p, line in block)
+
+
 def classify_execution(lines):
     text = "\n".join(s for _, s in lines)
     evidence, pages = _signatures(lines)
@@ -78,17 +108,12 @@ def classify_execution(lines):
     status = Status.NOT_APPLICABLE
     if blank:
         status = Status.BLANK_FORM_EXHIBIT
-    elif signed == 2:
+    elif signed == 2 or (signed == 1 and len(evidence) == 1 and _single_signer(lines, text)):
         status = Status.FULLY_EXECUTED
     elif signed:
         status = Status.PARTIALLY_EXECUTED
     elif evidence:
         status = Status.UNEXECUTED
-    if signed == 1 and re.search(r"/s/\s*[^\n]+\n[^\n]+, Incorporator", text):
-        # A certificate signed by the incorporator has no counterparty.
-        status = Status.FULLY_EXECUTED
-    if signed == 1 and "Section 83(b) Election" in text and "Taxpayer" in text:
-        status = Status.FULLY_EXECUTED
     return ExecutionAudit(
         status=status,
         has_company_signature=evidence.get("company"),
@@ -103,8 +128,9 @@ def audit_sections(spans):
     sections = {"document": []}
     current = "document"
     for page, line in _lines(spans):
-        if re.fullmatch(r"Form\s+15620",line,re.I) and current != "document":
-            current = f"Form 15620 (p.{page})"
+        if (current != "document" and FORM_NUMBER.fullmatch(line)
+                and not EXHIBIT.fullmatch(sections[current][-1][1])):
+            current = f"{line} (p.{page})"
             sections[current] = []
         elif EXHIBIT.fullmatch(line) or line.upper() in {
             "RECEIPT",

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readdirSync } from "node:fs";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 
 test("data room → native changes → scanned source → both downloads", async ({
   page,
@@ -23,13 +23,7 @@ test("data room → native changes → scanned source → both downloads", async
 
   const inputs = page.locator("input[type=file]");
   await inputs.first().setInputFiles(files.filter((p) => p.endsWith(".docx")));
-  const sources = files
-    .filter((p) => /\.(pdf|xlsx)$/.test(p))
-    .map((p) =>
-      p.includes("Section 83(b) Election Form")
-        ? join("../docs/static-sources", basename(p))
-        : p,
-    );
+  const sources = files.filter((p) => /\.(pdf|xlsx)$/.test(p));
   expect(sources).toHaveLength(37);
   await inputs.last().setInputFiles(sources);
 

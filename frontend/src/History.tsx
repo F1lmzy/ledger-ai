@@ -20,7 +20,15 @@ type Comparison = {
   reconcilable: boolean;
   native_safe: boolean;
 };
-type Version = DocumentVersion & { origin: string; decision?: string };
+type Version = DocumentVersion & {
+  origin: string;
+  decision?: string;
+  source_substitution?: {
+    reason: string;
+    original: { filename: string; sha256: string; byte_size: number };
+    readable_copy: { filename: string; sha256: string; byte_size: number };
+  };
+};
 type Decision = Change & {
   operation?: string;
   resolves?: string;
@@ -140,6 +148,12 @@ export function ReviewHistory({
                   (v.origin === "onlyoffice" ? "· Pending" : ""))}
             </button>
             <small>{new Date(v.created_at).toLocaleString()}</small>
+            {v.source_substitution && (
+              <small>
+                Indexed from approved static copy of active PDF · original
+                SHA-256 {v.source_substitution.original.sha256.slice(0, 12)}…
+              </small>
+            )}
             <a href={"/api/download/" + v.id} download>
               Download v{v.version_num}
             </a>

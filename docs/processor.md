@@ -93,9 +93,18 @@ and its hash; never launch a handler. Accept ordinary HTTP(S)/mailto links,
 local destinations and passive AcroForm fields. An external reader can still
 follow links. Reject encrypted files, scripts, additional/open actions, XFA,
 submissions, attachments, external streams and unsupported active media.
-An active form is **not** a passive exhibit. HTTP 422 requires a separate
-static copy; never silently rewrite the signed original. This is a parser
-policy, not proof of identical behavior in every third-party PDF viewer.
+An active form is **not** a passive exhibit. Unknown active uploads still
+return HTTP 422 and require a separate static copy; never silently rewrite the
+signed original. Set `STATIC_SOURCES_DIR` to a trusted directory containing
+`approved.json` and its pre-vetted passive copies. The manifest maps original
+SHA-256 values to approved files and their expected hashes and sizes. Local
+development defaults to [docs/static-sources](static-sources/approved.json).
+Compose mounts this directory read-only; the image contains no customer PDFs.
+A missing manifest disables substitution. The service selects
+that copy automatically, retains the original bytes and hash as evidence, and
+records the substitution in version metadata and the document audit note.
+This is a parser policy, not proof of identical behavior in every third-party
+PDF viewer.
 
 ## Cloudflare-native processor mode
 

@@ -7,6 +7,8 @@ import re
 import httpx
 
 from backend.core.ingest.ocr import MODEL, granite_request
+from backend.provider_defaults import DEFAULTS
+
 from .gateway import Denied
 
 TOKENS = 32768  # Deployment context ceiling, inclusive of 8192 output tokens.
@@ -21,15 +23,16 @@ def settings(mode):
         raise Denied
     prefix = "DURABLE_OCR_" + mode.upper()
     runpod_ep = os.getenv("RUNPOD_ENDPOINT_ID", "").strip() if mode == "remote" else ""
-    host = "inference.internal" if mode == "private" else (
-        os.getenv(prefix + "_HOST", "") or ("api.runpod.ai" if runpod_ep else "")
-    )
-    path = "" if mode == "private" else (
-        os.getenv(prefix + "_PATH", "") or (f"/v2/{runpod_ep}/openai" if runpod_ep else "")
-    ).rstrip("/")
-    revision = os.getenv(prefix + "_REVISION", "") or ("runpod-v1" if runpod_ep else "")
+    default_host = DEFAULTS.runpod_host if runpod_ep else ""
+    if mode == "private":
+        default_host = DEFAULTS.private_host
+    host = os.getenv(prefix + "_HOST") or default_host
+    path = (os.getenv(prefix + "_PATH") or (f"/v2/{runpod_ep}/openai" if runpod_ep else "")).rstrip("/")
+    revision = os.getenv(prefix + "_REVISION") or (DEFAULTS.runpod_revision if runpod_ep else "")
     key = os.getenv(prefix + "_KEY") or (os.getenv("RUNPOD_API_KEY") if runpod_ep else None)
-    rate = os.getenv(prefix + "_MICROS_PER_TOKEN", "") or ("2" if runpod_ep else "")
+    rate = os.getenv(prefix + "_MICROS_PER_TOKEN") or (
+        str(DEFAULTS.runpod_micros_per_token) if runpod_ep else ""
+    )
     if not (
         re.fullmatch(r"[A-Za-z0-9.-]+", host)
         and re.fullmatch(r"(?:/[A-Za-z0-9][A-Za-z0-9_-]{0,63}){0,6}", path)

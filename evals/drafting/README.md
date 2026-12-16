@@ -1,122 +1,76 @@
-# Drafting quality v1
+# Drafting quality evaluation
 
-Juniper and Quarry are public development cases, not blind measurements.
-Both are engineer-authored. **Reserve the final holdout for a separate
-reviewer.** Keep its inputs and v1 gold in private reviewer storage, outside
-the repository, runner defaults, retrieval and planner tuning. Freeze the
-candidate revision before that reviewer runs it. Do not represent the public
-baseline as holdout or counsel review. No private holdout was supplied.
+This evaluation checks what the application changes, preserves, or flags.
+The [engineering tests](../README.md) check software behavior separately.
+A successful run can still report incorrect drafting decisions.
 
-## Run from the repository root
+## Run the public cases
 
-Use Python 3.12 with `backend/requirements.txt`, `reportlab` and `pytest`.
-Run only the two fictional cases on shared infrastructure:
+Use Python 3.12 and a virtual environment. Run these commands from the repository root:
 
 ```sh
+uv pip install -r backend/requirements.txt reportlab pytest pytest-asyncio
 .venv/bin/python -m evals.drafting --out tmp/public
-```
-
-In an authorized private checkout with the original room, LibreOffice and
-PyUNO (`UNO_PYTHON`, default `/usr/bin/python3`), add the local sample:
-
-```sh
-.venv/bin/python -m evals.drafting --out tmp/private --helioform
 .venv/bin/python -m pytest -q evals/drafting
-.venv/bin/python -m pytest -q evals/product.py -k 'not history'
 ```
 
-The last command checks **saved** artifacts separately. No benchmark reads
-saved agent outputs. Each case uses a fresh in-memory ASGI application, real
-upload, indexing and full draft routes, bundled OCR replay and native fallback.
-The workbook goes through local Calc. No remote model, Temporal, PostgreSQL,
-PDF export or deployed service is under test. The current API accepts full
-mode, not arbitrary prompts. The instruction describes that assignment; the
-adapter sends neither gold nor answer-bearing instructions to the application.
+Use LibreOffice Calc and the system Python UNO bridge for workbook cases.
+Set `UNO_PYTHON` if the system interpreter is not `/usr/bin/python3`.
 
-## Interface for 4C–5D and 7B
+The [adapter](adapter.py) creates a new in-memory application for each case.
+It uploads the documents, indexes the sources, and requests a full draft.
+It does not send the expected answers to the application.
+The test uses local scan transcripts. It does not test remote inference, Temporal, PostgreSQL, or a deployed service.
 
-Read `<out>/drafting.json` privately. Version 1 has `mode` and `cases[]`.
-Check the requested case names and statuses first. Exit codes, highest wins:
-0 PASS, 1 QUALITY_FAIL, 2 BLOCKED (missing prerequisite), 3 ERROR (execution).
-A quality failure is a measurement, not a failed job. E01–E30 are unchanged.
+## Read the results
 
-- `material_recall`: fully correct material keys / scorable material keys.
-  Every occurrence of a key must pass. Nonmaterial checks still affect PASS.
-- `instance_coverage`: correct supported Word occurrences / scorable fill
-  and calculation slots. `by_action` counts decisions, not XML nodes.
-  Each metric has numerator, denominator and rate (null for N/A).
-- Inspect `decisions[].observations[]` for expected, actual and verdict.
-  A mapping error excludes that occurrence and its decision from their
-  respective denominators. `unscored` counts reasons. Any unscored observation
-  or `unexpected_changes` entry prevents PASS. Changes are diagnostics, not
-  independent decisions; one paragraph can violate more than one invariant.
+Open `tmp/public/drafting.json`. Check the case names and statuses first.
+The highest exit code determines the command result.
+
+| Code | Status | Meaning |
+| ---: | --- | --- |
+| 0 | PASS | All required checks passed. |
+| 1 | QUALITY_FAIL | The result did not meet the scoring rules. |
+| 2 | BLOCKED | A prerequisite was missing. |
+| 3 | ERROR | The evaluation could not finish. |
+
+- **Material recall** (`material_recall`) counts correct material decisions. Every occurrence of the same decision must pass.
+- **Instance coverage** (`instance_coverage`) counts correct, supported changes at individual locations in Word.
+- **Observations** (`decisions[].observations[]`) show the expected result, actual result, and verdict.
+
+For example, suppose the same amount belongs in two places. One correct entry gives coverage of 1/2.
+The material decision still fails because the second entry is missing.
+
+A mapping error excludes the location and its decision from their respective totals.
+A null rate means that no item qualified. Unscored observations and unexpected changes prevent a pass.
 
 ## Add a development case
 
-1. Copy `juniper.py` to a new module. Write the evidence and gold before
-   running the agent. Generate only the target and named sources in the
-   supplied folder. Keep filenames unique and the rubric outside it.
-2. Return `schema.Case` v1 from `prepare(folder)`. Use one semantic key per
-   decision and multiple slots for repeated obligations. Specify materiality,
-   authorship, action and protected passages. Anchor to original accepted
-   text, not paragraph numbers. Use `after` for repeated blanks or an empty
-   original plus a heading and sibling `row_header` for an empty schedule cell.
-3. List acceptable answers and every required file/location/role quote.
-   Matching folds case and whitespace; list punctuation variants explicitly.
-   For a ledger conflict provide a unique subject, both disputed values and
-   the opposing page/cell evidence. For a preserved draft conflict use the
-   target at `original` plus the opposing source. Test a wrong-role quotation.
-4. Register the public module in `__main__.PUBLIC`. Run its tests and the
-   command above. For a separate private assessment, keep gold unregistered:
-   load `Case.model_validate_json(...)` and call `adapter.evaluate(case, folder)`
-   with only the corresponding input files in the folder.
+1. Define the source evidence and expected decisions before you run the application.
+2. Create a [Case](schema.py) in a new module. Keep the scoring rules outside the upload folder.
+3. Use one key per decision. Specify each location, required source quotation, author, and protected passage.
+4. Anchor each change to the original accepted text. Include both values and sources for a conflict.
+5. Register the case in [PUBLIC](__main__.py). Test a quotation that has the right amount but the wrong purpose.
 
-## Measured development baseline
+## Historical comparison
 
-Phase 3 application `4a6224a`, evaluator code through `d1027e1`. A fresh
-private, network-disabled container run took 168 seconds and exited 1.
-No unscored observations or unexpected changes occurred in these cases.
+The application at `4a6224a` used the evaluator through `d1027e1`.
+The following results describe that run only. They do not measure the current revision.
 
-| Case | Status | Material decisions | Supported Word slots |
+| Case in run order | Result | Material decisions | Supported locations |
 | --- | --- | ---: | ---: |
-| Juniper | QUALITY_FAIL | 0/3 | 0/2 |
-| Quarry | QUALITY_FAIL | 1/4 | 0/3 |
-| Helioform (38 inputs) | PASS | 9/9 | 5/5 |
+| First public case | QUALITY_FAIL | 0/3 | 0/2 |
+| Second public case | QUALITY_FAIL | 1/4 | 0/3 |
+| Additional local case | PASS | 9/9 | 5/5 |
 
-Juniper: expected Beryl cash of 750,000. Actual: `[cash]` and `[payment]`.
-That is one missed decision out of three, not two missed decisions. The draft
-also missed the competing deadlines and did not flag the date. It preserved
-prior counsel's notice method (nonmaterial). Quarry flagged only the date.
-In the controlled wrong-role DOCX test, replacing the investment quote
-with the identical expense amount reduced supported coverage from 1/3 to 0/3.
+The run took 168 seconds and returned exit code 1.
+The evaluator found no unscored observations or unexpected changes.
+The two public cases exposed missed entries and conflicts.
 
-Helioform: the sample covers §1.2's protected window, §2.2 common, option
-and reserve counts, lead holder and cash, the Foxglove SAFE and each of two
-reversed awards. An initial run scored 7/9: the matcher required a closing
-quotation mark after the lead role, outside the cited excerpt. The final
-run normalizes that punctuation and requires exact edit ranges. These are
-development results, not independent validation on previously unseen matters.
-The separate saved-artifact regression passed 18 tests (history deselected).
+## Interpret the limits
 
-This host lacked PyUNO and LibreOffice (BLOCKED, exit 2). Equivalent private
-reproduction with the existing local API image and host ReportLab package:
+The public cases support development. They do not provide an independent assessment.
+For an independent test, freeze the application revision first.
+Ask a separate reviewer to keep the new documents and expected answers outside the repository.
 
-```sh
-mkdir -p tmp/assessment
-docker run --rm --network none -v "$PWD:/app:ro" -v "$PWD/tmp/assessment:/assessment" \
-  -e PYTHONPATH=/opt/extra \
-  -v "$(realpath .venv/lib/python3.12/site-packages/reportlab):/opt/extra/reportlab:ro" \
-  ledger-p3-api python -m evals.drafting --out /assessment --helioform
-```
-
-### Limits
-
-- The oracle samples the existing cap snapshot, not signed closing balances.
-  The room adapters assume these file names, clause forms and schedule layout.
-  The listed `other_blanks` can change without being graded in this partial sample.
-- Word checks cover body paragraph text in stable order, prior revision XML
-  and in-paragraph agent comments. They do not certify formatting, all package
-  parts, cross-paragraph comments or Word rendering.
-- Quote, location and flag matching use explicit text conventions. They do
-  not establish legal entailment, the sufficiency of an open-item explanation
-  or the correctness of every assertion in a linked span.
+The checks compare text, revision records, and citations. They cannot establish legal meaning or verify every aspect of Word formatting.

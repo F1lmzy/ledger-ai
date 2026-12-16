@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from fastapi import HTTPException
 
 from backend.core.storage.ledger import one
+from backend.provider_defaults import DEFAULTS
 from packages.contracts.api import StartRunRequest
 
 
@@ -32,7 +33,7 @@ MODELS = {
     "offline": "advisory-v1",
     "disabled": "",
     "private": "local-advisor-v1",
-    "remote": "deepseek-chat",
+    "remote": DEFAULTS.deepseek_model,
 }
 
 
@@ -52,7 +53,7 @@ async def resolve(conn, org):
         if env_model:
             model = env_model
         elif os.getenv("OPENCODE_GO_API_KEY") or os.getenv("OPENCODE_API_KEY"):
-            model = "opencode_go/deepseek-v4.1-flash"
+            model = f"opencode_go/{DEFAULTS.opencode_model}"
         try:
             cfg = await one(
                 conn,

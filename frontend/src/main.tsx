@@ -35,6 +35,8 @@ import { ModelSettings } from "./ModelSettings";
 import { SourceControlTree } from "./SourceControl";
 import { AgentEventFeed, LiveRunBanner } from "./AgentStream";
 import { WorkbookEditor, type WorkbookOp } from "./Workbook";
+import { PdfEditor } from "./PdfEditor";
+import { WordPages } from "./WordPages";
 import "./style.css";
 
 type Session = {
@@ -370,6 +372,7 @@ function Workspace({ mid }: { mid: string }) {
   const version = pinned || document?.head_version_id;
   const [review, setReview] = useState<C.DocumentReviewResponse>();
   const [office, setOffice] = useState<OfficeSession>();
+  const [wordView, setWordView] = useState<"review" | "pages">("review");
   const [source, setSource] = useState<C.SpanDetailResponse & { matched: boolean; quote?: string }>();
   const [output, setOutput] = useState<C.ExportDocumentResponse>();
   const [evidence] = useState(params.get("evidence"));
@@ -406,6 +409,8 @@ function Workspace({ mid }: { mid: string }) {
   const { events, message } = useTimeline(run, setRun, refresh);
   const editable = !readOnly && document?.role.startsWith("target_");
   const isExcel = !!document?.role.endsWith("_xlsx");
+  const isPdf = !!document?.role.endsWith("pdf");
+  const isWord = !!document?.role.endsWith("docx");
   const isTargetExcel = document?.role === "target_xlsx";
   useEffect(() => {
     if (isTargetExcel && mode !== "audit_only") setMode("audit_only");
@@ -534,6 +539,7 @@ function Workspace({ mid }: { mid: string }) {
 
   useEffect(() => {
     setOutput(undefined);
+    setWordView("review");
   }, [id, version]);
 
   useEffect(() => {
@@ -735,6 +741,7 @@ function Workspace({ mid }: { mid: string }) {
   useEffect(() => {
     if (tab === "Document") return;
     function dismiss(event: KeyboardEvent) {
+      if (window.document.querySelector(".word-note:popover-open")) return;
       if (event.key === "Escape" && !event.defaultPrevented) showPanel("Document");
     }
     window.addEventListener("keydown", dismiss);
@@ -939,6 +946,19 @@ function Workspace({ mid }: { mid: string }) {
                     Download
                   </a>
                 )}
+                {isWord && current && !office && (
+                  <button
+                    type="button"
+                    aria-pressed={wordView === "pages"}
+                    disabled={busy}
+                    onClick={() =>
+                      setWordView((view) => (view === "pages" ? "review" : "pages"))
+                    }
+                  >
+                    <FileText />
+                    {wordView === "pages" ? "Review text" : "Page view"}
+                  </button>
+                )}
                 {id && version && session?.native_editor && (
                   <button
                     className="primary"
@@ -986,6 +1006,29 @@ function Workspace({ mid }: { mid: string }) {
                     });
                     setRun(response.run);
                     setTab("Activity");
+                  });
+                }}
+              />
+            ) : current && isPdf ? (
+              <PdfEditor
+                key={current.version.id}
+                url={current.download_url}
+                filename={current.document.filename}
+                onSaveCopy={async (blob, name) => {
+                  await upload(mid, new File([blob], name, { type: "application/pdf" }), false);
+                  refresh();
+                }}
+              />
+            ) : current && isWord && wordView === "pages" ? (
+              <WordPages
+                key={current.version.id}
+                review={current}
+                onOpenClause={(anchor) => {
+                  setWordView("review");
+                  requestAnimationFrame(() => {
+                    const target = window.document.getElementById(anchor);
+                    target?.focus({ preventScroll: true });
+                    target?.scrollIntoView({ block: "start" });
                   });
                 }}
               />

@@ -17,8 +17,10 @@ from uuid import uuid4
 
 import httpx
 
+from backend.provider_defaults import DEFAULTS
+
 ANTHROPIC_VERSION = "2023-06-01"
-OPENCODE_GO_BASE_URL = "https://opencode.ai/zen/go/v1"
+OPENCODE_GO_BASE_URL = f"https://{DEFAULTS.opencode_host}{DEFAULTS.opencode_path}/v1"
 
 # Models on OpenCode Go that speak Anthropic's /v1/messages protocol instead of
 # OpenAI's /v1/chat/completions protocol.
@@ -43,10 +45,10 @@ PROVIDERS: dict[str, ProviderSpec] = {
     "deepseek": ProviderSpec(
         id="deepseek",
         label="DeepSeek",
-        default_model="deepseek-chat",
+        default_model=DEFAULTS.deepseek_model,
         models=("deepseek-chat", "deepseek-reasoner"),
         env_vars=("DEEPSEEK_API_KEY", "ADVISORY_REMOTE_KEY"),
-        api_base="https://api.deepseek.com",
+        api_base=f"https://{DEFAULTS.deepseek_host}",
         protocol="openai",
         key_placeholder="sk-...",
         description="Standard DeepSeek API",
@@ -92,7 +94,7 @@ PROVIDERS: dict[str, ProviderSpec] = {
     "opencode_go": ProviderSpec(
         id="opencode_go",
         label="OpenCode Go",
-        default_model="deepseek-v4.1-flash",
+        default_model=DEFAULTS.opencode_model,
         models=(
             "deepseek-v4.1-flash",
             "deepseek-v4.1-flash-fast",
@@ -117,7 +119,7 @@ PROVIDERS: dict[str, ProviderSpec] = {
 @dataclass(frozen=True)
 class RuntimeLLMConfig:
     provider: str = "deepseek"
-    model: str = "deepseek-chat"
+    model: str = DEFAULTS.deepseek_model
     api_key: str = ""
     api_base: str = ""
 
@@ -547,7 +549,7 @@ def provider_catalog() -> list[dict[str, Any]]:
             "id": spec.id,
             "label": spec.label,
             "default_model": spec.default_model,
-            "models": list(spec.models),
+            "models": list(dict.fromkeys((spec.default_model, *spec.models))),
             "key_placeholder": spec.key_placeholder,
             "requires_wrapper": spec.requires_wrapper,
             "description": spec.description,

@@ -5,6 +5,8 @@ from copy import deepcopy
 import httpx
 from dotenv import load_dotenv
 
+from backend.provider_defaults import DEFAULTS
+
 from .llm_providers import (
     PROVIDERS,
     complete_with_provider,
@@ -15,10 +17,6 @@ from .llm_providers import (
 )
 
 load_dotenv(override=False)
-
-NVIDIA_NIM_BASE_URL = "https://integrate.api.nvidia.com/v1"
-DEFAULT_NIM_MODEL = "moonshotai/kimi-k3.1-pro"
-DEFAULT_DEEPSEEK_MODEL = "deepseek/deepseek-chat"
 
 
 class ReplayProvider:
@@ -55,7 +53,8 @@ class LiteLLMProvider:
                 self.provider = "opencode_go"
                 resolved_model = PROVIDERS["opencode_go"].default_model
             elif self.deepseek_key:
-                resolved_model = DEFAULT_DEEPSEEK_MODEL
+                self.provider = "deepseek"
+                resolved_model = "deepseek/" + PROVIDERS[self.provider].default_model
             elif os.getenv("OPENAI_API_KEY"):
                 self.provider = "openai"
                 resolved_model = PROVIDERS["openai"].default_model
@@ -66,7 +65,9 @@ class LiteLLMProvider:
                 self.provider = "gemini"
                 resolved_model = PROVIDERS["gemini"].default_model
             elif self.nim_key:
-                resolved_model = DEFAULT_NIM_MODEL
+                resolved_model = DEFAULTS.nim_model
+                if not resolved_model.startswith(("nvidia_nim/", "moonshotai/")):
+                    resolved_model = "nvidia_nim/" + resolved_model
             else:
                 resolved_model = ""
 
@@ -155,7 +156,7 @@ class LiteLLMProvider:
         if is_nim and self.nim_key and not api_base:
             bare = model.removeprefix("nvidia_nim/")
             kwargs["model"] = f"openai/{bare}"
-            kwargs["api_base"] = NVIDIA_NIM_BASE_URL
+            kwargs["api_base"] = DEFAULTS.nim_base
         else:
             kwargs["model"] = model
             if api_base:

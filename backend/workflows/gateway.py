@@ -16,11 +16,13 @@ from backend.core.agent.llm_providers import (
 )
 from backend.core.agent.providers import LiteLLMProvider, ReplayProvider
 
+from backend.provider_defaults import DEFAULTS
+
 from .policy import Policy
 
 ENDPOINTS = {
-    "private": "https://inference.internal/v1/chat/completions",
-    "remote": "https://api.deepseek.com/chat/completions",
+    "private": f"https://{DEFAULTS.private_host}/v1/chat/completions",
+    "remote": f"https://{DEFAULTS.deepseek_host}/chat/completions",
 }
 OUTPUT_LIMIT = 128
 WORD_OUTPUT_LIMIT = 6144

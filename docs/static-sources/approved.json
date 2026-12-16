@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "note": "Approved passive static copies for supplied active PDFs. Original bytes and hashes remain evidence; never rewrite originals.",
+  "entries": [
+    {
+      "original": {
+        "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Daniel Okafor.pdf",
+        "sha256": "145f08639a40faed5c8d579eaf46f30823b150105b245ce2377a29773e7a2de8",
+        "byte_size": 694851
+      },
+      "static_copy": {
+        "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Daniel Okafor.pdf",
+        "sha256": "005665ae24902f5f19c6196955ad3cba23d17c5e0bc1c66800ee7f63aac096a8",
+        "byte_size": 245172
+      },
+      "reason": "ACTIVE_PDF_CONTENT",
+      "method": "Poppler pdftocairo -pdf removed active content and interactive fields",
+      "text_check": "pdftotext output matches after whitespace normalization"
+    },
+    {
+      "original": {
+        "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Ethan Wright.pdf",
+        "sha256": "84fc92ddd222e422fbf8a1d60d424ef20956e047599a022b0a0274f3fa3c6fbc",
+        "byte_size": 693961
+      },
+      "static_copy": {
+        "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Ethan Wright.pdf",
+        "sha256": "975ba7d3ccd0ef9ca3a47a88cd9f1cfb26f370b83caabf8f57c8d73283fd4445",
+        "byte_size": 244614
+      },
+      "reason": "ACTIVE_PDF_CONTENT",
+      "method": "Poppler pdftocairo -pdf removed active content and interactive fields",
+      "text_check": "pdftotext output matches after whitespace normalization"
+    },
+    {
+      "original": {
+        "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Lena Park.pdf",
+        "sha256": "6eee205e7a2c871406c1293e02fe4187ca8332f4ab70fd719a0e5500286726c2",
+        "byte_size": 694718
+      },
+      "static_copy": {
+        "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Lena Park.pdf",
+        "sha256": "50c0e579117345fc38e516eb9da291855580ce6329beed70df0fdb9ac0e24818",
+        "byte_size": 244615
+      },
+      "reason": "ACTIVE_PDF_CONTENT",
+      "method": "Poppler pdftocairo -pdf removed active content and interactive fields",
+      "text_check": "pdftotext output matches after whitespace normalization"
+    },
+    {
+      "original": {
+        "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Maya Castillo.pdf",
+        "sha256": "7e595f829fcb1bb9b0d539e71bb5511fd2ae8a0aa64998bf1c4ffe61fd39327c",
+        "byte_size": 694265
+      },
+      "static_copy": {
+        "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Maya Castillo.pdf",
+        "sha256": "f71d589d6887900887cfb55f5d582ea5dab513f98059411c9f806ab48eb9919e",
+        "byte_size": 245305
+      },
+      "reason": "ACTIVE_PDF_CONTENT",
+      "method": "Poppler pdftocairo -pdf removed active content and interactive fields",
+      "text_check": "pdftotext output matches after whitespace normalization"
+    }
+  ]
+}

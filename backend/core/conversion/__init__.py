@@ -137,6 +137,18 @@ def freeze_references(root):
                         control.getparent().remove(control)
 
 
+def _flatten_revisions(root):
+    from backend.core.word.package import W
+
+    for node in reversed(list(root.iter())):
+        if node.tag in (W + "del", W + "moveFrom"):
+            node.getparent().remove(node)
+        elif node.tag in (W + "ins", W + "moveTo"):
+            for child in list(node):
+                node.addprevious(child)
+            node.getparent().remove(node)
+
+
 def accepted_copy(data):
     """Flatten revision wrappers on a disposable render copy only.
 
@@ -149,18 +161,24 @@ def accepted_copy(data):
     parts = unpack(data)
     root = parse(parts[DOC])
     expected = project(root, True)
-    for node in reversed(list(root.iter())):
-        if node.tag in (W+"del", W+"moveFrom"):
-            node.getparent().remove(node)
-        elif node.tag in (W+"ins", W+"moveTo"):
-            for child in list(node):
-                node.addprevious(child)
-            node.getparent().remove(node)
+    _flatten_revisions(root)
     freeze_references(root)
     if project(root, True) != expected:
         raise ValueError("PDF staging changed the accepted text")
     materialize(root,parts)
-    return pack(data, {DOC:root})
+    changes = {DOC: root}
+    for name in parts:
+        if not name.startswith("word/footer") or not name.endswith(".xml"):
+            continue
+        footer = parse(parts[name])
+        if not any(n.tag in (W + "ins", W + "del") for n in footer.iter()):
+            continue
+        expected = project(footer, True)
+        _flatten_revisions(footer)
+        if project(footer, True) != expected:
+            raise ValueError("PDF staging changed the accepted footer")
+        changes[name] = footer
+    return pack(data, changes)
 
 
 class ConversionEngine:

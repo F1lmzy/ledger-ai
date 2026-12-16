@@ -1,12 +1,18 @@
-# Ingestion and evidence handoff
+# Source files and citations
 
-Run from the repository root with Python 3.12:
+The [indexer](__init__.py) reads PDF pages, Word paragraphs, and spreadsheet cells.
+It divides the contents into **spans**. Each span identifies a passage or cell in one file version.
+A citation links a proposed change to one or more spans.
 
-```sh
-uv venv --python 3.12
-uv pip install -r backend/core/ingest/requirements.txt pytest reportlab
-.venv/bin/python -m pytest -q backend/core/ingest/tests packages/contracts/tests -rs
-```
+## Process a file
+
+1. Keep the original bytes and their SHA-256 digest. Check the file type and package contents.
+2. Supply the file version to `ingest_document`. Supply an Excel engine for workbook recalculation.
+3. Store `inventory` with the version and `execution_audit` with the document. Send `exhibits` and `issues` to the ledger.
+4. Select only spans that the reviewer can access for the required versions.
+5. Verify the citations before you change the draft. Check permission for assumptions separately.
+
+Use this example inside an asynchronous function. The caller supplies the file, version, storage, and document services.
 
 ```python
 from backend.core.ingest import ingest_document
@@ -18,7 +24,32 @@ spans = {span.id: span for span in result.spans}
 decision = CitationGate().verify_redline_citations(proposal, spans)
 ```
 
-- Pass only authorized spans for the intended versions. Gate failure blocks mutation. Check assumption authorization separately. `CALCULATED_LINEAGE` checks the cited formula cell and cached result; the Excel engine verifies arithmetic and dependencies. `decision.details['citations']` contains half-open source offsets, scoped locators and API links. Native PDF boxes follow non-whitespace code points. OCR boxes cover whole blocks. Coordinates are unrotated top-left media points, not bottom-left PDF user coordinates.
-- Store `result.inventory` with version metadata and `result.execution_audit` on the document. Forward `result.exhibits` and `result.issues` to the ledger. `index_document(document, data, **options)` adapts to Agent 5's `Services.ingest` after merge. Bind the store with `functools.partial`. Without a store, `ingest_document` returns SHA-256 keyed bytes in `result.artifacts` for the caller to persist. OCR spans remain unverified until human review. The optional `audit_provider` receives signature excerpts only for advisory notes. Signature heuristics cannot authenticate handwriting.
-- `OCR_BACKEND=replay` is the offline default. Pass `GraniteOcrClient('replay', fixtures={png_sha256: raw_xml})`. Missing fixtures fail closed. `tests/term_page2.xml` is a manual transcription with approximate block coordinates, not measured model output. It tests routing, parsing and evidence mapping. For `vllm` or `mlx`, set `OCR_VLLM_BASE_URL` or `OCR_MLX_BASE_URL` to an authorized OpenAI-compatible endpoint and optionally set `OCR_API_KEY` and `OCR_MODEL_ID`. `transformers` requires PyTorch, Accelerate and `transformers>=5.23.0`. Set `OCR_RENDER_DPI` from 144 to 200 (default 160).
-- The E17 integration test needs Agent 4's Excel package, LibreOffice Calc and the system Python UNO bridge. Unit tests use an injected staging engine. Never index stale formula values as a fallback.
+Stop the change if `decision.allowed` is false.
+Without a file store, the caller must save the bytes in `result.artifacts`.
+Use `index_document` to adapt the result for the API.
+
+## Interpret the evidence
+
+- **Text:** The offsets in `decision.details["citations"]` include the start but exclude the end.
+- **PDF:** Coordinates start at the top left of the unrotated page. Native text boxes locate non-space characters.
+- **Scans:** Optical character recognition (OCR) boxes cover whole blocks. Check the page image before you rely on a reading.
+- **Formulas:** The citation check compares the cell and stored result. The [Excel engine](../conversion/README.md) checks the arithmetic and input cells.
+- **Signatures:** The audit can identify a possible signature. It cannot authenticate handwriting.
+
+The application rejects active PDFs unless an [approved static copy](../../static_sources.py) matches the original.
+The application records the substitution and keeps the original bytes. A static copy does not prove that anyone filed a form.
+
+## Test without a remote service
+
+The default replay client uses the SHA-256 digest of a page image to find a stored transcript.
+It cannot read an unfamiliar scan. A manual transcript tests evidence locations, not recognition accuracy.
+Refer to [scan review](../../../docs/scan-review.md) and [remote OCR](../../../infra/runpod/README.md) for other options.
+
+Run these commands from the repository root with Python 3.12:
+
+```sh
+uv pip install -r backend/requirements.txt pytest pytest-asyncio reportlab
+.venv/bin/python -m pytest -q backend/core/ingest/tests packages/contracts/tests -rs
+```
+
+Create the [Python environment](../../api/README.md) first. The workbook integration tests also need LibreOffice Calc and the system Python UNO bridge.

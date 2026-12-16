@@ -1,8 +1,8 @@
 {
   "mode": "offline",
-  "generated_at": "2026-12-16T02:24:38.566718+00:00",
-  "total_cases": 30,
-  "passed": 30,
+  "generated_at": "2026-12-16T07:23:21.055017+00:00",
+  "total_cases": 36,
+  "passed": 36,
   "failed": 0,
   "blocked": 0,
   "skipped": 0,
@@ -12,7 +12,7 @@
       "name": "DOCX structural inventory",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 4295,
+      "duration_ms": 2046,
       "details": {
         "selectors": [
           "backend/core/ingest/tests/test_ingest.py::test_e01_word"
@@ -24,7 +24,7 @@
       "name": "Native PDF facts",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 14264,
+      "duration_ms": 3928,
       "details": {
         "selectors": [
           "backend/core/ingest/tests/test_ingest.py::test_e02_e03_term_sheet"
@@ -36,7 +36,7 @@
       "name": "Granite scanned PDF",
       "status": "PASS",
       "summary": "2 checks passed",
-      "duration_ms": 11466,
+      "duration_ms": 3502,
       "details": {
         "selectors": [
           "backend/core/ingest/tests/test_ingest.py::test_e02_e03_term_sheet",
@@ -49,7 +49,7 @@
       "name": "Redlines and styles",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 2623,
+      "duration_ms": 1142,
       "details": {
         "selectors": [
           "backend/core/word/tests/test_word.py::test_e04"
@@ -61,7 +61,7 @@
       "name": "Prior markup",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 2027,
+      "duration_ms": 759,
       "details": {
         "selectors": [
           "backend/core/word/tests/test_word.py::test_e05_protection_and_comments"
@@ -73,7 +73,7 @@
       "name": "Accept / reject oracles",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 1515,
+      "duration_ms": 730,
       "details": {
         "selectors": [
           "backend/core/word/tests/test_word.py::test_e06_independent_oracles"
@@ -85,7 +85,7 @@
       "name": "Cross-reference cascade",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 1932,
+      "duration_ms": 694,
       "details": {
         "selectors": [
           "backend/core/word/tests/test_word.py::test_e07"
@@ -97,7 +97,7 @@
       "name": "Excel integrity",
       "status": "PASS",
       "summary": "3 checks passed",
-      "duration_ms": 5339,
+      "duration_ms": 2632,
       "details": {
         "selectors": [
           "backend/core/excel/test_excel.py::test_e08_e10",
@@ -111,7 +111,7 @@
       "name": "Citation gate",
       "status": "PASS",
       "summary": "2 checks passed",
-      "duration_ms": 6379,
+      "duration_ms": 2444,
       "details": {
         "selectors": [
           "backend/core/ingest/tests/test_ingest.py::test_e09_gate",
@@ -124,7 +124,7 @@
       "name": "Calculated lineage",
       "status": "PASS",
       "summary": "5 checks passed",
-      "duration_ms": 11316,
+      "duration_ms": 5203,
       "details": {
         "selectors": [
           "backend/core/excel/test_excel.py::test_e08_e10",
@@ -140,7 +140,7 @@
       "name": "Conversion and losses",
       "status": "PASS",
       "summary": "4 checks passed",
-      "duration_ms": 21698,
+      "duration_ms": 8041,
       "details": {
         "selectors": [
           "backend/core/conversion/test_conversion.py::test_e11_mixed",
@@ -154,7 +154,7 @@
       "name": "Conflicts and open items",
       "status": "PASS",
       "summary": "3 checks passed",
-      "duration_ms": 6148,
+      "duration_ms": 2119,
       "details": {
         "selectors": [
           "backend/api/tests/test_agent5.py::test_e12_conflict_and_open_item",
@@ -168,7 +168,7 @@
       "name": "Crash recovery",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 40480,
+      "duration_ms": 21853,
       "details": {
         "selectors": [
           "backend/workflows/tests/test_infra.py::test_e13"
@@ -180,7 +180,7 @@
       "name": "Concurrent rebase",
       "status": "PASS",
       "summary": "3 checks passed",
-      "duration_ms": 6537,
+      "duration_ms": 1589,
       "details": {
         "selectors": [
           "backend/workflows/tests/test_infra.py::test_e14",
@@ -194,7 +194,7 @@
       "name": "Prompt injection",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 6999,
+      "duration_ms": 2093,
       "details": {
         "selectors": [
           "backend/api/tests/test_agent5.py::test_e15_untrusted_source_never_reaches_model"
@@ -206,7 +206,7 @@
       "name": "Full Helioform job",
       "status": "PASS",
       "summary": "2 checks passed",
-      "duration_ms": 631357,
+      "duration_ms": 181192,
       "details": {
         "selectors": [
           "backend/api/tests/test_agent5.py::test_benchmark_native_subset",
@@ -219,7 +219,7 @@
       "name": "Empty caches and inlineStr",
       "status": "PASS",
       "summary": "5 checks passed",
-      "duration_ms": 9963,
+      "duration_ms": 3189,
       "details": {
         "selectors": [
           "backend/core/excel/test_excel.py::test_e17",
@@ -233,7 +233,7 @@
       "name": "Mixed PDF routing",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 6468,
+      "duration_ms": 2132,
       "details": {
         "selectors": [
           "backend/core/ingest/tests/test_ingest.py::test_e18_mixed"
@@ -245,7 +245,7 @@
       "name": "Execution audit",
       "status": "PASS",
       "summary": "3 checks passed",
-      "duration_ms": 20837,
+      "duration_ms": 9229,
       "details": {
         "selectors": [
           "backend/core/ingest/tests/test_ingest.py::test_e19_exhibits",
@@ -259,7 +259,7 @@
       "name": "Family and row deltas",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 5540,
+      "duration_ms": 2234,
       "details": {
         "selectors": [
           "backend/api/tests/test_agent5.py::test_e20_family_swap_and_alias"
@@ -271,7 +271,7 @@
       "name": "Claim entailment",
       "status": "PASS",
       "summary": "11 checks passed",
-      "duration_ms": 5975,
+      "duration_ms": 2798,
       "details": {
         "selectors": [
           "evals/product.py::test_claim",
@@ -284,7 +284,7 @@
       "name": "Decision coverage",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 2309,
+      "duration_ms": 1217,
       "details": {
         "selectors": [
           "evals/product.py::test_coverage"
@@ -296,7 +296,7 @@
       "name": "Post-draft PDF",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 35947,
+      "duration_ms": 14099,
       "details": {
         "selectors": [
           "evals/product.py::test_pdf"
@@ -308,7 +308,7 @@
       "name": "Version lifecycle",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 49466,
+      "duration_ms": 25576,
       "details": {
         "selectors": [
           "evals/product.py::test_history"
@@ -320,7 +320,7 @@
       "name": "Multiple independent slots",
       "status": "PASS",
       "summary": "2 checks passed",
-      "duration_ms": 4793,
+      "duration_ms": 2689,
       "details": {
         "selectors": [
           "evals/product.py::test_multiple",
@@ -333,7 +333,7 @@
       "name": "Integrated scan",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 1585,
+      "duration_ms": 1291,
       "details": {
         "selectors": [
           "evals/product.py::test_scan"
@@ -345,7 +345,7 @@
       "name": "No unsupported terms",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 2485,
+      "duration_ms": 1180,
       "details": {
         "selectors": [
           "evals/product.py::test_missing"
@@ -357,7 +357,7 @@
       "name": "Financing reconciliation",
       "status": "PASS",
       "summary": "2 checks passed",
-      "duration_ms": 11187,
+      "duration_ms": 6382,
       "details": {
         "selectors": [
           "evals/product.py::test_financial",
@@ -370,7 +370,7 @@
       "name": "Citation completeness",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 2113,
+      "duration_ms": 1361,
       "details": {
         "selectors": [
           "evals/product.py::test_citations"
@@ -382,10 +382,86 @@
       "name": "Full product regression",
       "status": "PASS",
       "summary": "1 checks passed",
-      "duration_ms": 2233,
+      "duration_ms": 1467,
       "details": {
         "selectors": [
           "evals/product.py::test_product"
+        ]
+      }
+    },
+    {
+      "case_id": "E31",
+      "name": "Forum requires counsel",
+      "status": "PASS",
+      "summary": "4 checks passed",
+      "duration_ms": 2833,
+      "details": {
+        "selectors": [
+          "backend/tests/test_spa_drafting_guards.py::test_incorporation_does_not_select_forum"
+        ]
+      }
+    },
+    {
+      "case_id": "E32",
+      "name": "Closing conditions",
+      "status": "PASS",
+      "summary": "5 checks passed",
+      "duration_ms": 2619,
+      "details": {
+        "selectors": [
+          "backend/tests/test_spa_drafting_guards.py::test_safe_conversion_does_not_set_other_closing_conditions"
+        ]
+      }
+    },
+    {
+      "case_id": "E33",
+      "name": "Exhibit A cell comments",
+      "status": "PASS",
+      "summary": "2 checks passed",
+      "duration_ms": 3510,
+      "details": {
+        "selectors": [
+          "backend/tests/test_spa_drafting_guards.py::test_empty_exhibit_comments_have_real_cell_ranges",
+          "backend/tests/test_spa_drafting_guards.py::test_silent_section_agent_does_not_hide_unresolved_schedule_cells"
+        ]
+      }
+    },
+    {
+      "case_id": "E34",
+      "name": "Review comment grouping",
+      "status": "PASS",
+      "summary": "2 checks passed",
+      "duration_ms": 2487,
+      "details": {
+        "selectors": [
+          "backend/tests/test_spa_drafting_guards.py::test_grouped_review_keeps_evidence_requests_and_separate_edits",
+          "evals/intended.py::test_review_threads"
+        ]
+      }
+    },
+    {
+      "case_id": "E35",
+      "name": "Signature footer",
+      "status": "PASS",
+      "summary": "2 checks passed",
+      "duration_ms": 3303,
+      "details": {
+        "selectors": [
+          "backend/tests/test_spa_drafting_guards.py::test_signature_footer_is_tracked_and_other_modifications_fail",
+          "evals/intended.py::test_actual_footer"
+        ]
+      }
+    },
+    {
+      "case_id": "E36",
+      "name": "Exact permitted changes",
+      "status": "PASS",
+      "summary": "3 checks passed",
+      "duration_ms": 1593,
+      "details": {
+        "selectors": [
+          "evals/intended.py::test_exact_changes",
+          "evals/intended.py::test_detect_unexpected_text"
         ]
       }
     }

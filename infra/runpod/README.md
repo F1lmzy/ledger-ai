@@ -1,32 +1,37 @@
-# RunPod Serverless OCR (`ibm-granite/granite-docling-v2-2b`)
+# Remote scan recognition with RunPod
 
-Deploy `ibm-granite/granite-docling-v2-2b` on a single 24 GB GPU (RTX 4090 / L4 / A10G) via RunPod Serverless vLLM.
+The local application can replay stored scan transcripts without a remote service.
+Use RunPod for optical character recognition (OCR) of new page images.
 
-## 1. Create the RunPod Serverless Endpoint
+**Obtain permission before you send page images to a remote service.**
+The provider can charge for processing. Keep API keys out of version control and logs.
 
-1. Build and push [Dockerfile](Dockerfile), or select `runpod/worker-v1-vllm` in the RunPod Console with:
-   - `MODEL_NAME=ibm-granite/granite-docling-v2-2b`
-   - `DTYPE=bfloat16`
-   - `MAX_MODEL_LEN=16384`
-   - `TRUST_REMOTE_CODE=true`
-   - GPU: 24 GB VRAM (RTX 4090 / L4 / A10G), idle timeout `60s`, active workers `0` (scale to zero).
-2. Copy the Endpoint ID (`<RUNPOD_ENDPOINT_ID>`) and your RunPod API Key (`<RUNPOD_API_KEY>`).
+## Configure the service
 
-## 2. Configure `.env`
+1. Review the [worker image](Dockerfile). It permits remote model code.
+2. Build the image. Publish it to a registry that the service can access.
+3. Create a serverless vLLM endpoint with that image. Start with a GPU that has 24 GB of memory.
+4. Record the endpoint ID and API key in a private location.
+
+The image selects `ibm-granite/granite-docling-v2-2b`, `bfloat16`, and a context limit of 16,384 tokens.
+Keep the structural and location tokens in the output. The [OCR client](../../backend/core/ingest/ocr.py) uses them to locate text.
+
+## Connect the local application
+
+Add these settings to the private `.env` file in the repository root. Replace the example values.
 
 ```dotenv
-OCR_BACKEND=vllm
-RUNPOD_ENDPOINT_ID=<your-endpoint-id>
-RUNPOD_API_KEY=<your-runpod-api-key>
-# Or explicitly:
-# OCR_VLLM_BASE_URL=https://api.runpod.ai/v2/<your-endpoint-id>/openai/v1
-# OCR_API_KEY=<your-runpod-api-key>
+RUNPOD_ENDPOINT_ID=your-endpoint-id
+RUNPOD_API_KEY=your-api-key
+OCR_MODEL_ID=ibm-granite/granite-docling-v2-2b
 ```
 
-`backend/core/ingest/ocr.py` automatically sends `temperature=0.0` and `skip_special_tokens=False` to preserve DocLang tags and $512 \times 512$ location tokens.
+Restart `make demo`. The launcher can enable remote OCR for the local organization when both credentials exist.
+Use a fictional scan first. Compare the extracted text with the image in [scan review](../../docs/scan-review.md).
 
-## 3. Verify Live OCR + Live Kimi K3.1 Pro
+## Run a separate live evaluation
 
-```bash
-make eval-live
-```
+For the standalone OCR client, set `OCR_BACKEND=vllm` in the shell.
+Supply the endpoint ID and key or use `OCR_VLLM_BASE_URL` and `OCR_API_KEY`.
+The [live engineering tests](../../evals/README.md) also require a language model.
+Do not use the full live suite to test only the OCR connection.

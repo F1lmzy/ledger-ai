@@ -147,6 +147,11 @@ def validate(plan, row, q):
     if q.is_assumption:
         return
 
+    from .plan import FORUM, closing_election
+
+    if FORUM.search(c.accepted_text) or closing_election(c.accepted_text, offset, end):
+        return "COUNSEL_ELECTION"
+
     # Enforce strict party/payor binding on payment slots and exact label binding on duration slots.
     if _is_payment_context(c.accepted_text, q.expected_substring, offset):
         binding = payment_slot(agent, c.accepted_text, q.expected_substring, offset)

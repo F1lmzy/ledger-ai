@@ -221,7 +221,7 @@ export function ModelSettings({
   }
 
   const currentLabel =
-    config?.providers.find((p) => p.id === config.provider)?.label ?? "Model";
+    config?.providers?.find((p) => p.id === config.provider)?.label ?? "Model";
 
   return (
     <>

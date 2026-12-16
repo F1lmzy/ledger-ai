@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "labels": {
+    "company": "Company identity",
+    "lead": "Lead purchaser only; confirm the exact signing vehicle and add separate blocks for other purchasers.",
+    "lead_cash": "Proposed lead cash commitment; confirm execution and wire instructions.",
+    "plan_reserve": "Existing plan ceiling, before any financing increase. Confirm amendments and the closing bring-down.",
+    "options_outstanding": "Workbook aggregate only. Reconcile individual awards to the board consent before signing.",
+    "common_outstanding": "Workbook snapshot only. Confirm intervening issuances and obtain fully executed founder records.",
+    "common_par": "Current charter; confirm unchanged in the Restated Certificate.",
+    "employee_frequency": "Proposed employee schedule. Confirm existing exceptions on the Disclosure Schedule.",
+    "board_size": "Count the designated director roles; exclude the observer."
+  },
+  "formats": {
+    "common_outstanding": "integer",
+    "options_outstanding": "integer",
+    "plan_reserve": "integer",
+    "lead_cash": "currency"
+  },
+  "slots": [
+    {
+      "key": null,
+      "left": "series\\s*$",
+      "slot": "_",
+      "right": "^.{0,43}being issued"
+    },
+    {
+      "key": null,
+      "left": "(?:convert into.{0,98}|Convertible Securities.{0,70}shares of )series\\s*$",
+      "slot": "_"
+    },
+    {
+      "key": "series",
+      "left": "series\\s*$",
+      "slot": "_"
+    },
+    {
+      "key": "company",
+      "slot": "^\\[(?:insert )?company name\\]$"
+    },
+    {
+      "key": "lead",
+      "slot": "^\\[(?:name of lead purchaser|insert investor name)\\]$"
+    },
+    {
+      "key": "plan_name",
+      "slot": "plan year and name"
+    },
+    {
+      "key": "common_par",
+      "left": "common stock, \\$.{0,5}$",
+      "right": "^.{0,13}shares of which are issued and outstanding"
+    },
+    {
+      "key": "common_outstanding",
+      "left": "common stock",
+      "right": "^.{0,14}shares of which are issued and outstanding"
+    },
+    {
+      "key": "plan_reserve",
+      "left": "has reserved $",
+      "right": "stock plan"
+    },
+    {
+      "key": "options_outstanding",
+      "left": "options to purchase $",
+      "right": "shares have been granted"
+    },
+    {
+      "key": "employee_frequency",
+      "slot": "^\\[monthly\\]$",
+      "left": "employees, $"
+    },
+    {
+      "key": "board_size",
+      "left": "authorized size of the board of directors shall be.{0,11}$"
+    },
+    {
+      "key": "additional_closing_days",
+      "text": "additional closings",
+      "slot": "days"
+    }
+  ],
+  "notes": [
+    {
+      "any": [
+        "made as of",
+        "dated as of [date]",
+        "effective as of"
+      ],
+      "title": "Execution date",
+      "note": "Missing agreed execution date; source document dates do not establish signing.",
+      "needed": "Agreed closing/signing date or executed signature pages"
+    },
+    {
+      "all": [
+        "purchase price of",
+        "per share"
+      ],
+      "title": "Issue prices",
+      "note": "Confirm the issue price against the agreed financing terms and reconciled closing capitalization.",
+      "needed": "Reconciled capitalization, applicable conversion schedule and governing charter",
+      "facts": [
+        "post_money",
+        "pool_percent",
+        "conversion"
+      ]
+    },
+    {
+      "all": [
+        "additional closings"
+      ],
+      "title": "Additional closings",
+      "note": "Missing additional closing share ceiling and approval threshold.",
+      "needed": "Agreed additional closing share cap and Company/lead approval terms",
+      "facts": [
+        "additional_limit"
+      ]
+    },
+    {
+      "all": [
+        "preferred stock",
+        "par value"
+      ],
+      "title": "Preferred authorization",
+      "note": "Confirm authorized share count, par value and series designations against the operative charter.",
+      "needed": "Filed Restated Certificate of Incorporation and conversion schedule"
+    },
+    {
+      "all": [
+        "common stock",
+        "par value"
+      ],
+      "title": "Common authorization",
+      "note": "Missing immediately pre-closing authorized Common Stock count under the Restated Certificate (do not carry forward old charter count automatically).",
+      "needed": "Filed Restated Certificate of Incorporation",
+      "facts": [
+        "authorized_common_current"
+      ]
+    },
+    {
+      "all": [
+        "stock plan",
+        "has reserved"
+      ],
+      "title": "Plan reconciliation",
+      "note": "Missing restricted stock issuance count and verified remaining pool availability; reconcile individual grants before signing.",
+      "needed": "Exercise history, promised grants list, and reconciled option ledger",
+      "facts": [
+        "pool_percent"
+      ],
+      "issue_type": "ROW_RECONCILIATION_MISMATCH",
+      "issue_prompt": "Reconcile option grant mismatches"
+    },
+    {
+      "any": [
+        "board of directors shall",
+        "individual director"
+      ],
+      "title": "Director designations",
+      "note": "Missing individual director names and indemnification parties (board seat count alone does not establish names).",
+      "needed": "Final list of designated directors and Indemnification Agreement parties",
+      "facts": [
+        "board",
+        "observer"
+      ]
+    },
+    {
+      "all": [
+        "reasonable fees"
+      ],
+      "title": "Expense cap",
+      "note": "Confirm the lead purchaser’s counsel and any agreed legal fee cap before filling the expense provision.",
+      "needed": "Lead counsel firm name and written fee cap confirmation",
+      "facts": [
+        "fees"
+      ]
+    },
+    {
+      "all": [
+        "opinion, dated",
+        "counsel for the company"
+      ],
+      "title": "Company counsel opinion",
+      "note": "Missing Company counsel firm name for the closing legal opinion.",
+      "needed": "Company counsel firm name and confirmation of opinion requirement"
+    },
+    {
+      "any": [
+        "side letter",
+        "management rights letter"
+      ],
+      "title": "Side letters",
+      "note": "Missing list of Purchasers receiving a Management Rights Letter or side letter.",
+      "needed": "Final list of Management Rights Letter / side-letter recipients"
+    },
+    {
+      "all": [
+        "transaction agreements",
+        "list any other agreements"
+      ],
+      "title": "Ancillary agreements",
+      "note": "Missing list of any additional closing agreements (such as Indemnification Agreements or side letters) included in Transaction Agreements.",
+      "needed": "Closing checklist of ancillary Transaction Agreements"
+    },
+    {
+      "all": [
+        "convertible"
+      ],
+      "title": "Conversion",
+      "note": "Cannot finalize convertible security conversion counts until each instrument principal, conversion price, and holder consent is reconciled.",
+      "needed": "Reconciled conversion schedule, signed instruments and applicable conversion terms",
+      "facts": [
+        "conversion"
+      ],
+      "conflict_prefix": "safe:",
+      "conflict_label": "principal"
+    },
+    {
+      "all": [
+        "vesting"
+      ],
+      "title": "Vesting exceptions",
+      "note": "Missing consultant vesting duration and pre-existing acceleration exceptions.",
+      "needed": "Consultant vesting terms and applicable disclosure schedule exceptions",
+      "facts": [
+        "founder_vesting"
+      ]
+    },
+    {
+      "any": [
+        "amended, terminated or waived",
+        "otherwise waived by purchasers"
+      ],
+      "title": "Waiver thresholds",
+      "note": "Missing Purchaser voting percentage required for pre-closing waivers or post-closing amendments.",
+      "needed": "Agreed amendment and closing-waiver voting thresholds"
+    },
+    {
+      "all": [
+        "tranche"
+      ],
+      "title": "Tranche alternative",
+      "note": "Missing confirmation of whether a mandatory second tranche applies (plus Determination Date and Milestone terms).",
+      "needed": "Counsel election to keep or delete the Tranche block and Milestones"
+    },
+    {
+      "all": [
+        "minimum of"
+      ],
+      "title": "Minimum closing",
+      "note": "Missing minimum share closing condition (a proposed lead commitment alone does not establish a closing minimum).",
+      "needed": "Counsel confirmation of minimum closing share threshold or deletion"
+    },
+    {
+      "all": [
+        "financial statements"
+      ],
+      "title": "Financial records",
+      "note": "Missing audited/unaudited financial statement dates, Balance Sheet Date, and reporting period.",
+      "needed": "Company financial statements and agreed Balance Sheet Date"
+    },
+    {
+      "all": [
+        "in excess"
+      ],
+      "title": "Disclosure thresholds",
+      "note": "Missing materiality dollar thresholds for material contracts and liabilities.",
+      "needed": "Agreed materiality thresholds and Disclosure Schedule"
+    },
+    {
+      "any": [
+        "dispute",
+        "state courts of [state]",
+        "code of civil procedure",
+        "district of [_____]"
+      ],
+      "title": "Venue",
+      "note": "Missing agreed litigation/arbitration forum and state (governing law alone does not establish venue).",
+      "needed": "Agreed venue state and litigation vs. arbitration election"
+    },
+    {
+      "all": [
+        "name of company counsel"
+      ],
+      "title": "Conflict waiver",
+      "note": "Missing Company counsel firm name and informed conflict-waiver consent.",
+      "needed": "Company counsel firm name and written conflict waiver consent"
+    },
+    {
+      "all": [
+        "withdrawn effective"
+      ],
+      "title": "Registration history",
+      "note": "Missing withdrawn registration statement date (if none was withdrawn, delete the optional representation).",
+      "needed": "Confirmation of prior SEC registration withdrawal or deletion"
+    }
+  ],
+  "schedule": {
+    "note_key": "lead",
+    "columns": {
+      "holder": "lead",
+      "cash": "lead_cash"
+    },
+    "contexts": {
+      "lead": "lead investor",
+      "lead_cash": "lead investment"
+    },
+    "title": "Exhibit A",
+    "note": "Confirm legal names, addresses and signing holders. Reconcile any conversion schedule before allocating shares.",
+    "facts": [
+      "lead",
+      "lead_cash",
+      "additional_limit"
+    ]
+  },
+  "cascade": {
+    "pattern": "tranche closing condition[”\"]?\\s+means",
+    "title": "Cascade review",
+    "note": "Review related closing mechanics, remedies, termination, defined terms and exhibits before changing tranche conditions."
+  },
+  "documents": [
+    {
+      "sample": "term sheet|summary of terms",
+      "patterns": {
+        "company": "Company:\\s*(.+?),\\s+a(?:n)?\\s+[\\w ]+corporation",
+        "jurisdiction": "Company:\\s*.+?,\\s+an?\\s+([\\w ]+?) corporation",
+        "security": "Securities:\\s*(Series [\\w-]+ Preferred Stock)",
+        "series": "Securities:\\s*Series ([\\w-]+) Preferred Stock",
+        "lead": "\\$[\\d,.]+(?: million)? from (.+?)\\s*\\([“\\\"]Lead Investor",
+        "lead_cash": "(\\$[\\d,.]+(?: million)?) from .+?\\s*\\([“\\\"]Lead Investor",
+        "additional_limit": "Up to (\\$[\\d,.]+(?: million)?) from other investors",
+        "post_money": "(\\$[\\d,.]+(?: million)?) post-money valuation",
+        "pool_percent": "available option pool equal to ([\\d.]+%) of the post-Closing fully-diluted capitalization",
+        "conversion": "(will convert, on a pre-money basis,.+?shadow series of Series [\\w-]+ with a 1x liquidation preference)",
+        "employee_frequency": "Employees:\\s*\\d+-year (monthly) vesting with \\d+-year cliff",
+        "major_investor_threshold": "Investors who purchase at least (\\$[\\d,.]+(?: million)?) in Series",
+        "fees": "(Company pays .+?reasonable legal fees\\.)",
+        "founder_vesting": "Founders:\\s*(.+?initial closing\\.)",
+        "observer": "(The Lead Investor shall have the right to designate a Board observer[^.]*\\.)",
+        "no_shop": "For (\\d+ days), the Company will not solicit",
+        "board": "(One Preferred Director.+?not be affiliated with the Company or any Investor\\.)"
+      }
+    },
+    {
+      "filename": "certificate of incorporation",
+      "patterns": {
+        "authorized_common_current": "([\\d,]+) shares of capital stock all of which shall be designated .Common Stock.",
+        "common_par": "Common Stock. and have a par value of \\$([\\d.]+) per share"
+      }
+    },
+    {
+      "filename": "equity incentive plan",
+      "patterns": {
+        "plan_name": "([\\w.-]+ \\d{4} Equity Incentive) Plan",
+        "plan_reserve": "maximum aggregate number of Shares that may be issued under the Plan is ([\\d,]+) Shares"
+      }
+    }
+  ],
+  "normalize_title": [
+    "plan_name"
+  ],
+  "board_counts": {
+    "board": "board_size"
+  },
+  "instruments": [
+    {
+      "filename": "option agreement",
+      "holder": "NOTICE OF STOCK OPTION GRANT ([A-Za-z. ’-]+?) \\d",
+      "amounts": {
+        "grant:": "Total Number of Shares:\\s*([\\d,]+)"
+      }
+    },
+    {
+      "sample": "\\bsafe\\b",
+      "holder": "payment by (.+?) \\(the .Investor.\\) of (\\$[\\d,]+)",
+      "principal": "safe:",
+      "amounts": {
+        "cap:": ".Post-Money Valuation Cap. is (\\$[\\d,]+)"
+      }
+    }
+  ],
+  "workbook": {
+    "holder": "holder",
+    "required": [
+      "common stock",
+      "options"
+    ],
+    "totals": [
+      "total",
+      "totals"
+    ],
+    "columns": {
+      "common stock": "common_outstanding",
+      "options": "options_outstanding",
+      "safe purchase amount": "safe_schedule",
+      "total": "common_plus_options"
+    },
+    "per_holder": {
+      "safe purchase amount": "safe:"
+    }
+  },
+  "closing_window": {
+    "key": "additional_closing_days",
+    "pattern": "additional closings?|closing window"
+  },
+  "signature_series": "series",
+  "security_fact": "security"
+}

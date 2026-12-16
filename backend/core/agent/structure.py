@@ -3,6 +3,7 @@
 import re
 
 from backend.core.financing.layout import HEADERS, REQUIRED, find_grid
+from backend.core.rules import PROFILE
 from backend.core.word.anchors import anchors, view
 from backend.core.word.package import DOC, W, parse, unpack
 
@@ -31,7 +32,12 @@ def schedule_roles(labels):
     roles = [HEADERS.get(label) for label in labels]
     if len(roles) != len(REQUIRED) or set(roles) != REQUIRED:
         return {}
-    return {roles.index("holder"): "lead", roles.index("cash"): "lead_cash"}
+    if not PROFILE.schedule:
+        return {}
+    return {
+        roles.index(role): key
+        for role, key in PROFILE.schedule.columns.items() if role in roles
+    }
 
 
 def _lead_cells(root):

@@ -166,6 +166,8 @@ def routes(app, store):
                 (r["action"] for r in db.reviews if r.get("branch_id") == str(v.id)),
                 None,
             )
+            if substitution := meta.get("source_substitution"):
+                info["source_substitution"] = substitution
             versions.append(info)
         async with connect() as conn:
             editor = await one(

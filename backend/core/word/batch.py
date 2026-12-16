@@ -16,6 +16,9 @@ from .package import DOC, W, comment_parts, next_id, pack, parse, unpack
 from .splice import add_comment, revision, splice, write_text
 
 
+EMPTY_CELL_NOTE = "[empty cell]"
+
+
 @dataclass
 class EmptyCell:
     anchor_id: UUID
@@ -49,6 +52,9 @@ def compile_batch(data, target, intents, author="ledger-ai"):
         )
     if groups:
         raise ValueError("Missing batch anchors")
+    from .signature import mirrored_footers
+
+    changes.update(mirrored_footers(parts, root, comments, author))
     result = pack(data, changes)
     check = verify_roundtrip(
         data, result, agent_author=author, expected_text="\n".join(expected)
@@ -110,6 +116,15 @@ def patch_paragraph(rows, anchor, p, text, pending, comments, ids, author, failu
         boundary = left
 
     for q, message in notes:
+        if q.expected_substring == EMPTY_CELL_NOTE and not original:
+            cell = p.getparent()
+            if cell.tag != W + "tc" or len(list(cell.iter(W + "p"))) != 1 or text:
+                failures[id(q)] = "ANCHOR_STALE_CONFLICT"
+                continue
+            # A zero-width range needs a run, not printable placeholder text.
+            selected = [ET.SubElement(p, W + "r")]
+            add_comment(p, selected, comments, author, message)
+            continue
         whole = q.expected_substring == original
         start = 0 if whole else text.find(q.expected_substring)
         if start < 0:

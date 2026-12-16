@@ -28,12 +28,12 @@ def test_report(tmp_path, monkeypatch, live):
     monkeypatch.setattr(runner, "REPORT", dest)
     monkeypatch.setattr(sys, "argv", ["runner", "--live"] if live else ["runner"])
     with patch.object(runner, "execute", side_effect=[RuntimeError("failure")] +
-                      [("PASS", "ok")] * 29):
+                      [("PASS", "ok")] * (len(runner.CASES) - 1)):
         assert runner.main() == 1
     data = json.loads(dest.read_text())
     report = EvalReport.model_validate(data)
-    assert report.total_cases == 30
-    assert report.failed == 1 and report.passed == 29
+    assert report.total_cases == len(runner.CASES) == 36
+    assert report.failed == 1 and report.passed == report.total_cases - 1
     assert report.mode == ("live" if live else "offline")
-    assert [c.case_id for c in report.cases] == [f"E{i:02}" for i in range(1, 31)]
+    assert [c.case_id for c in report.cases] == [f"E{i:02}" for i in range(1, report.total_cases + 1)]
     assert ("evals/checks.py::test_live_ocr" in report.cases[2].details["selectors"]) == live

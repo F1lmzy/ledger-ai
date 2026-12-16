@@ -85,13 +85,10 @@ def rebase_plan(plan, current_target):
             new_sub = q.expected_substring
             if new_sub not in new_clause.accepted_text:
                 new_sub = new_clause.accepted_text or new_sub
-            rebased.append(
-                (
-                    q.model_copy(update={"anchor_id": new_anchor, "expected_substring": new_sub}),
-                    message,
-                    None,
-                )
-            )
+            remapped = q.model_copy(update={"anchor_id": new_anchor, "expected_substring": new_sub})
+            if id(q) in getattr(plan, "note_refs", {}):
+                plan.note_refs[id(remapped)] = plan.note_refs[id(q)]
+            rebased.append((remapped, message, None))
             continue
 
         if isinstance(q, EmptyCell):

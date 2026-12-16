@@ -7,6 +7,8 @@ CONVERT = "backend/core/conversion/test_conversion.py::test_"
 API = "backend/api/tests/test_agent5.py::test_"
 INFRA = "backend/workflows/tests/test_infra.py::test_"
 CHECK = "evals/checks.py::test_"
+GUARD = "backend/tests/test_spa_drafting_guards.py::test_"
+INTENT = "evals/intended.py::test_"
 
 CASES = {
     "E01": ("DOCX structural inventory", INGEST + "e01_word"),
@@ -49,6 +51,15 @@ CASES = {
     "E28": ("Financing reconciliation", "evals/product.py::test_financial", "backend/tests/test_product.py::test_workbook_tools"),
     "E29": ("Citation completeness", "evals/product.py::test_citations"),
     "E30": ("Full product regression", "evals/product.py::test_product"),
+    "E31": ("Forum requires counsel", GUARD + "incorporation_does_not_select_forum"),
+    "E32": ("Closing conditions", GUARD + "safe_conversion_does_not_set_other_closing_conditions"),
+    "E33": ("Exhibit A cell comments", GUARD + "empty_exhibit_comments_have_real_cell_ranges",
+            GUARD + "silent_section_agent_does_not_hide_unresolved_schedule_cells"),
+    "E34": ("Review comment grouping", GUARD + "grouped_review_keeps_evidence_requests_and_separate_edits",
+            INTENT + "review_threads"),
+    "E35": ("Signature footer", GUARD + "signature_footer_is_tracked_and_other_modifications_fail",
+            INTENT + "actual_footer"),
+    "E36": ("Exact permitted changes", INTENT + "exact_changes", INTENT + "detect_unexpected_text"),
 }
 
 LIVE = {"E03": CHECK + "live_ocr", "E15": CHECK + "live_llm"}

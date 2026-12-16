@@ -1,7 +1,7 @@
 {
   "mode": "live",
   "ocr": "vllm",
-  "live_page_budget": "1",
+  "live_page_budget": null,
   "ocr_pages": [
     {
       "file": "Helioform - Series A Term Sheet.pdf",
@@ -11,51 +11,71 @@
     {
       "file": "Board Consent - May 13, 2026 (Option Grants).pdf",
       "page": 4,
-      "backend": "native"
+      "backend": "vllm"
     },
     {
       "file": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf",
       "page": 19,
-      "backend": "replay"
+      "backend": "vllm"
     },
     {
       "file": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Ethan Wright).pdf",
       "page": 19,
-      "backend": "replay"
+      "backend": "vllm"
     },
     {
       "file": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Lena Park).pdf",
       "page": 20,
-      "backend": "replay"
+      "backend": "vllm"
     },
     {
       "file": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Maya Castillo).pdf",
       "page": 20,
-      "backend": "replay"
+      "backend": "vllm"
     },
     {
       "file": "Helioform Technologies, Inc. - Initial Board Consent.pdf",
       "page": 1,
-      "backend": "native"
+      "backend": "vllm"
     },
     {
       "file": "Helioform Technologies, Inc. - Initial Board Consent.pdf",
       "page": 7,
-      "backend": "native"
+      "backend": "vllm"
     },
     {
       "file": "Helioform Technologies, Inc. - Initial Board Consent.pdf",
       "page": 8,
-      "backend": "native"
+      "backend": "vllm"
     },
     {
       "file": "Helioform Technologies, Inc. - Initial Board Consent.pdf",
       "page": 9,
-      "backend": "native"
+      "backend": "vllm"
     },
     {
       "file": "Helioform Technologies, Inc. - Initial Board Consent.pdf",
       "page": 10,
+      "backend": "vllm"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Section 83(b) Election Form - Daniel Okafor.pdf",
+      "page": 1,
+      "backend": "native"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Section 83(b) Election Form - Ethan Wright.pdf",
+      "page": 1,
+      "backend": "native"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Section 83(b) Election Form - Lena Park.pdf",
+      "page": 1,
+      "backend": "native"
+    },
+    {
+      "file": "Helioform Technologies, Inc. - Section 83(b) Election Form - Maya Castillo.pdf",
+      "page": 1,
       "backend": "native"
     },
     {
@@ -75,35 +95,27 @@
     }
   ],
   "documents": 38,
-  "duration_seconds": 374.47,
+  "duration_seconds": 633.24,
   "status": "REQUIRES_COUNSEL_REVIEW",
-  "model": "deepseek/deepseek-chat",
+  "model": "opencode_go/deepseek-v4.1-flash",
   "estimated_cost_usd": null,
-  "issues": 97,
+  "issues": 121,
   "blocking": 28,
   "progress": {
-    "model": "deepseek/deepseek-chat",
-    "usage": {
-      "completion_tokens": 189,
-      "prompt_tokens": 3564,
-      "total_tokens": 3753,
-      "completion_tokens_details": null,
-      "prompt_tokens_details": {
-        "cached_tokens": 256
-      },
-      "prompt_cache_hit_tokens": 256,
-      "prompt_cache_miss_tokens": 3308
-    },
+    "model": "opencode_go/deepseek-v4.1-flash",
+    "reader_agents": 17,
+    "section_agents": 7,
     "coverage": {
       "CONFLICT_REQUIRES_COUNSEL": 3,
       "FILLED_FROM_SOURCE": 23,
-      "OPEN_ITEM": 58,
-      "INTENTIONALLY_UNCHANGED": 205,
-      "CALCULATED": 3
+      "OPEN_ITEM": 85,
+      "INTENTIONALLY_UNCHANGED": 188,
+      "CALCULATED": 3,
+      "DUPLICATE": 6
     },
     "edits": 26,
     "rejected": 0,
-    "open_comments": 32,
+    "open_comments": 49,
     "paragraphs": 407
   },
   "rejected": [],

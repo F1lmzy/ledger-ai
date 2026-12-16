@@ -1,0 +1,14 @@
+# Deployment defaults only. Never store credentials here.
+nim_model = "moonshotai/kimi-k3.1-pro"
+nim_base = "https://integrate.api.nvidia.com/v1"
+deepseek_model = "deepseek-chat"
+deepseek_host = "api.deepseek.com"
+opencode_model = "deepseek-v4.1-flash"
+opencode_host = "opencode.ai"
+opencode_path = "/zen/go"
+private_host = "inference.internal"
+runpod_host = "api.runpod.ai"
+runpod_revision = "runpod-v1"
+runpod_micros_per_token = 2
+crosscheck_model = "deepseek-flash"
+crosscheck_revision = "v1"

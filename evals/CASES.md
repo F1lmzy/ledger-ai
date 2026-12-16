@@ -1,4 +1,6 @@
-# Helioform evaluation cards
+# Helioform regression tests
+
+Start with the [two-minute guide](README.md). Each row identifies the input, the instruction and the checks for one case.
 
 Run `make eval-docker` from the repository root. Match each ID to [the results](latest_results.json) and [the executable checks](cases.py). A case passes only if all its selected tests pass. Missing dependencies and skips are blocking outcomes.
 
@@ -37,4 +39,32 @@ Run `make eval-docker` from the repository root. Match each ID to [the results](
 | E27 | Job DOCX | Leave unsupported execution terms unresolved. | Date and aggregate limit stay bracketed; corresponding review notes survive. |
 | E28 | Job ledger and workbook tool fixtures | Reconcile principals, grants and price scenarios. | Retain both Foxglove amounts, check person-level grants and recompute valuation and pool equations. |
 | E29 | Job DOCX, citation report and summary | Audit every reported replacement. | Each reported comment exists in Word with source and exact quoted text. The API link carries the version and span, not the prose. |
-| E30 | Room and job outputs | Reconstruct the intended accepted text independently. | All 38 files accounted for; replay edits against original offsets; compare full text, dates, issues and archive integrity. |
+| E30 | Room and job outputs | Apply the changes in the agent’s report to the original text. | Check all 38 files. Compare the full text, revision dates, prior markup, issues and archive integrity. |
+| E31 | Four sample clauses and a company record | Try to select a court or arbitration location from the incorporation record. | Refuse all four edits. Keep the blanks and ask counsel. |
+| E32 | SPA paragraphs 219, 229, 231, 247 and 267; a SAFE conversion quote | Use the SAFE conversion date to select the closing for other conditions. | Refuse the five edits. The quote does not establish when those conditions apply. |
+| E33 | Original SPA and 12 cell requests; 14 cells with no model response | Add comments to empty Exhibit A cells. Repeat the request without model output. | Attach the 12 comments to the correct cells. Add one fallback note per assigned cell when the model gives no answer. Do not change cell text. |
+| E34 | Sample opinion clause, duplicate requests, source quote and job DOCX | Combine related questions. | Keep the source, the document request and the separate edit. Check for one open comment at most per paragraph. Check the five closing questions. |
+| E35 | Original SPA, test Series B change and job DOCX | Update the signature footer. Accept and reject the change. Try an unrelated footer edit. | Check the Series A job footer and the Series B test footer. Rejection restores the original. The check detects the unrelated edit. |
+| E36 | Original SPA, [fixed edit list](intended.py), job DOCX and citation report | Compare the result with 26 specified changes. Add an error to each of two test copies. | Match all 407 paragraphs and all report entries. Detect extra text in paragraph 4 and the payment cell in paragraph 347. |
+
+## Why E30 and E36 are separate
+
+E30 checks that the document agrees with the report. An incorrect change can appear in both.
+E36 checks the document and the report against a separate list. For example, paragraph 347 must contain `$12,000,000`.
+A different amount fails even if the report contains that amount. The count of changes alone cannot pass this test.
+
+The list fixes the paragraph, character position, original text and replacement for this version of the SPA.
+Review the source evidence before you change the list. Do not copy new results into the list to make a test pass.
+E35 checks the footer separately. It is not one of the 407 body paragraphs.
+
+## Other commands
+
+| Command | Use |
+|---|---|
+| `make eval` | Run the suite on the host. Install [backend dependencies](../backend/requirements.txt), pytest, pytest-asyncio and reportlab in `.venv`. Supply LibreOffice, the Python UNO bridge, Temporal and a migrated test database at `TEST_DATABASE_URL`. |
+| `make benchmark` | Write a new reference job to `outputs/`. This command does not score the 36 cases. |
+| `make eval-live` | Use remote models and [live scan recognition](../infra/runpod/README.md). Obtain permission before you send documents. Read `evals/latest_live_results.json`. The fixed comparison still applies. |
+| `make eval-reliability` | Test service restarts and concurrent edits in an [isolated environment](../docs/phase-2.md). These tests stop recovery services. |
+
+The [runner](runner.py) uses a separate pytest process for each case. Use `backend.app` for the full application test.
+For an individual test, use `python -m pytest -v` with the selector in the results. Run the full suite to generate fresh E16 inputs.

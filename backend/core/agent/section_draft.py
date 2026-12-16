@@ -27,13 +27,15 @@ from pydantic import Field
 
 from backend.core.evidence.claims import supports
 from backend.core.ledger import Claim, add_fact
-from backend.core.word.batch import EmptyCell
+from backend.core.word.batch import EMPTY_CELL_NOTE, EmptyCell
 from backend.core.word.engine import locate
 from backend.workflows.gateway import word_turn
 from packages.contracts import tools as t
 from packages.contracts.enums import EventType
 
 from .arbitrate import impacts
+from .plan import FORUM, closing_election
+from .review_notes import flag_unresolved_cells
 from .processor import (
     CONFLICT,
     OPEN_ITEM,
@@ -61,14 +63,18 @@ CRITICAL EFFICIENCY RULES:
 2. Do NOT call `list_documents` or `get_clause` unless you specifically need raw revision HTML or a file not listed in `verified_deal_brief`.
 3. Only call `search_evidence`, `get_span`, or `get_workbook_range` if a needed fact is missing from `verified_deal_brief`.
 4. Copy `expected_substring`, `prefix_ctx`, and `suffix_ctx` directly from the clause's `slots` array so repeated blanks (like `[___]`) always match uniquely.
-5. Batch ALL supported `propose_clause_redline` and `fill_table_cell` calls in parallel (up to 20 calls per turn). Fill EVERY safely resolvable blank (such as Series designation, Company legal name, Lead Purchaser, investment amounts, board size, par values, jurisdiction, plan names) whenever operative source evidence establishes it.
+5. Batch ALL supported `propose_clause_redline` and `fill_table_cell` calls in parallel (up to 20 calls per turn). Fill EVERY safely resolvable blank (such as Series designation, Company legal name, Lead Purchaser, investment amounts, board size, par values, plan names) whenever operative source evidence establishes it.
 6. You may infer, normalize, format, and compute values across verified spans (use `calculate` for arithmetic; never do mental math).
 7. Every `propose_clause_redline` and `fill_table_cell` call MUST cite exact `span_id` and character-for-character `verbatim_quote` from `verified_deal_brief` or a read tool output.
 8. Never overwrite `protected_ranges` (prior counsel tracked changes).
 9. Never infer an execution/signing date from a board memo date, report date, or term sheet date.
 10. Never assign one party's payment or obligation to a different party.
 11. Call `flag_open_item` ONLY when operative evidence is genuinely absent, unexecuted, conflicting, or requires counsel election. Always state in `explanation` what exact value is missing or conflicting, and state in `requested_doc` the exact document or counsel decision required to clear the blocker. Call `log_conflict` for genuine cross-document contradictions.
-12. Stop calling tools once every slot and empty table cell in this section has been handled."""
+12. Leave dispute-resolution elections to counsel. Never infer forum, arbitration seat or court rules from incorporation or an address.
+13. For unresolved empty table cells use flag_open_item with expected_substring="[empty cell]" and the exact cell anchor. Never substitute zero for missing allocations.
+14. A SAFE conversion date does not determine which closings require an opinion, board composition, minimum sale or performance. Leave these timing elections to counsel.
+15. Group related unknowns in one concise flag_open_item per paragraph. Keep each distinct table cell separate.
+16. Stop calling tools once every slot and empty table cell in this section has been handled."""
 
 
 class CalculateInput(t.StrictToolModel):
@@ -381,9 +387,18 @@ def _validate_section_redline(
             return str(failure.error_code), i, offset, None
         return None, i, offset, None
 
+    if FORUM.search(c.accepted_text) or closing_election(c.accepted_text, offset, end):
+        return "COUNSEL_ELECTION", i, offset, None
+
     # Every factual or inferred edit MUST have verified operative source citations.
     if failure := agent.verify_sources(q):
         return str(failure.error_code), i, offset, None
+
+    # A party name or a description of the role does not identify a law firm.
+    if re.search(r"name of .*counsel", q.expected_substring, re.I):
+        pairs = [(r.verbatim_quote, agent.research.spans[r.span_id].text) for r in q.citations]
+        if not supports(q.replacement_text, pairs, q.expected_substring):
+            return "ROLE_MISMATCH", i, offset, None
 
     # Guard against assigning Party A's payment to Party B.
     if _is_payment_context(c.accepted_text, q.expected_substring, offset):
@@ -417,7 +432,9 @@ def apply_section_redline(
     error, i, offset, cascade_info = _validate_section_redline(plan, section_map, layout, q)
     if error:
         res: dict[str, Any] = {"allowed": False, "error": error}
-        if error == "QUOTE_MISMATCH":
+        if error == "COUNSEL_ELECTION":
+            res["hint"] = "Leave this election bracketed for counsel. Use flag_open_item."
+        elif error == "QUOTE_MISMATCH":
             res["hint"] = (
                 "Each verbatim_quote must be an exact character-for-character substring of the cited span_id, "
                 "and the span must be from an operative, non-conflicting source."
@@ -463,7 +480,7 @@ def apply_fill_cell(
             "hint": "Cell is not empty; use propose_clause_redline instead.",
         }
     q = EmptyCell(req.anchor_id, req.replacement_text, req.citations, req.context)
-    if failure := plan.agent.verify_sources(q):
+    if failure := plan.agent.verify(q):
         return {
             "allowed": False,
             "error": str(failure.error_code),
@@ -477,7 +494,7 @@ def apply_fill_cell(
     return {"allowed": True, "anchor_id": str(req.anchor_id)}
 
 
-def apply_flag_open(plan, section_map: dict[UUID, int], args: str) -> dict[str, Any]:
+def apply_flag_open(plan, section_map: dict[UUID, int], args: str, layout=None) -> dict[str, Any]:
     try:
         q = t.FlagOpenItemInput.model_validate_json(args)
     except ValueError as exc:
@@ -485,8 +502,12 @@ def apply_flag_open(plan, section_map: dict[UUID, int], args: str) -> dict[str, 
     if q.anchor_id not in section_map:
         return {"allowed": False, "error": "SCOPE"}
     c = plan.target.clauses[section_map[q.anchor_id]]
-    if q.expected_substring not in c.accepted_text:
-        q = q.model_copy(update={"expected_substring": c.accepted_text or q.expected_substring})
+    if not c.accepted_text:
+        if not layout or not layout[section_map[q.anchor_id]].get("cell"):
+            return {"allowed": False, "error": "SCOPE"}
+        q = q.model_copy(update={"expected_substring": EMPTY_CELL_NOTE})
+    elif q.expected_substring not in c.accepted_text:
+        q = q.model_copy(update={"expected_substring": c.accepted_text})
     # Replace generic inventory fallback note on this clause instead of stacking duplicates.
     plan.pending = [
         item
@@ -720,7 +741,7 @@ async def draft_one_section(
                         },
                     )
             elif name == OPEN_ITEM:
-                result = apply_flag_open(plan, section_map, args)
+                result = apply_flag_open(plan, section_map, args, layout)
                 if result.get("allowed"):
                     recorded_actions.append({"kind": OPEN_ITEM, "args": args})
                     emit(
@@ -908,9 +929,10 @@ async def draft_sections(
             elif kind == FILL_CELL:
                 apply_fill_cell(plan, section_map, args)
             elif kind == OPEN_ITEM:
-                apply_flag_open(plan, section_map, args)
+                apply_flag_open(plan, section_map, args, layout)
             elif kind == CONFLICT:
                 deferred_conflicts.append((section_map, args))
     for section_map, args in deferred_conflicts:
         apply_log_conflict(plan, section_map, args, mutate_ledger=True)
     prune_resolved_open_items(plan)
+    flag_unresolved_cells(plan, layout, batches)

@@ -16,6 +16,7 @@ from packages.contracts.enums import EventType, IssueType
 from . import DraftingAgent, LiteLLMProvider
 from .plan import Plan
 from .research import Research
+from .review_notes import consolidate_notes
 
 
 class Pipeline(DraftingAgent):
@@ -236,6 +237,7 @@ class Pipeline(DraftingAgent):
             rebase_stats = rebase_plan(plan, current_target)
             reconcile(plan)
             self.run.progress_json["rebase"] = rebase_stats
+        consolidate_notes(plan)
         before = await self.commit.read_head()
         intents = [(q, m) for q, m, _ in plan.pending]
         failures = {}

@@ -10,6 +10,8 @@ import time
 import httpx
 
 from backend import telemetry as tel
+from backend.provider_defaults import DEFAULTS
+
 from .gateway import Denied
 from .vision import TOKENS, LiveUnavailable
 
@@ -34,26 +36,20 @@ def settings(mode):
         else (os.getenv("OPENCODE_GO_API_KEY") or os.getenv("OPENCODE_API_KEY") or "")
     )
     use_opencode = bool(opencode_key)
-    host = (
-        "inference.internal"
-        if mode == "private"
-        else (
-            os.getenv("DURABLE_OCR_CROSSCHECK_HOST")
-            or ("opencode.ai" if use_opencode else "api.deepseek.com")
+    if mode == "private":
+        host = os.getenv("DURABLE_OCR_PRIVATE_CROSSCHECK_HOST") or DEFAULTS.private_host
+        path = os.getenv("DURABLE_OCR_PRIVATE_CROSSCHECK_PATH", "").rstrip("/")
+    else:
+        host = os.getenv("DURABLE_OCR_CROSSCHECK_HOST") or (
+            DEFAULTS.opencode_host if use_opencode else DEFAULTS.deepseek_host
         )
-    )
-    path = (
-        ""
-        if mode == "private"
-        else (
-            os.getenv("DURABLE_OCR_CROSSCHECK_PATH")
-            or ("/zen/go" if use_opencode else "")
-        ).rstrip("/")
-    )
+        path = (os.getenv("DURABLE_OCR_CROSSCHECK_PATH") or (
+            DEFAULTS.opencode_path if use_opencode else ""
+        )).rstrip("/")
     model = os.getenv("DURABLE_OCR_CROSSCHECK_MODEL") or (
-        "deepseek-v4.1-flash" if use_opencode else "deepseek-flash"
+        DEFAULTS.opencode_model if use_opencode else DEFAULTS.crosscheck_model
     )
-    revision = os.getenv("DURABLE_OCR_CROSSCHECK_REVISION") or "v1"
+    revision = os.getenv("DURABLE_OCR_CROSSCHECK_REVISION") or DEFAULTS.crosscheck_revision
     key = explicit_key or opencode_key
     if not (
         re.fullmatch(r"[A-Za-z0-9.-]+", host)
@@ -88,7 +84,7 @@ def payload(model, png):
 
 async def post(endpoint, key, body):
     headers = {"Authorization": "Bearer " + key}
-    if endpoint.startswith("opencode.ai/"):
+    if endpoint.partition("/")[0] == DEFAULTS.opencode_host:
         headers["x-opencode-session"] = "ledger-ocr-crosscheck"
     async with httpx.AsyncClient(trust_env=False, timeout=45) as client:
         async with client.stream(
