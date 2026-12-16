@@ -53,3 +53,24 @@ def test_remote_path(monkeypatch):
         monkeypatch.setenv("DURABLE_OCR_REMOTE_PATH", bad)
         with pytest.raises(LiveUnavailable):
             settings("remote")
+
+
+def test_runpod_fallback(monkeypatch):
+    for key in (
+        "DURABLE_OCR_REMOTE_HOST",
+        "DURABLE_OCR_REMOTE_PATH",
+        "DURABLE_OCR_REMOTE_KEY",
+        "DURABLE_OCR_REMOTE_REVISION",
+        "DURABLE_OCR_REMOTE_MICROS_PER_TOKEN",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setenv("RUNPOD_ENDPOINT_ID", "ep999xyz")
+    monkeypatch.setenv("RUNPOD_API_KEY", "rpa_test_key")
+    assert settings("remote") == (
+        "api.runpod.ai/v2/ep999xyz/openai",
+        "runpod-v1",
+        "rpa_test_key",
+        2,
+    )
+    monkeypatch.setenv("DURABLE_OCR_REMOTE_REVISION", "custom-rev")
+    assert settings("remote")[1] == "custom-rev"

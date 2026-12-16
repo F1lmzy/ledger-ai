@@ -830,7 +830,7 @@ function Workspace({ mid }: { mid: string }) {
           />
           <small>
             Text: {policy.text === "replay" ? "offline replay" : policy.text}
-            {" "}{policy.model} · OCR: replay (permission: {policy.ocr})
+            {" "}{policy.model} · OCR: {policy.ocr === "replay" ? "offline replay" : `live (${policy.ocr})`}
           </small>
         </header>
       )}

@@ -20,11 +20,16 @@ def settings(mode):
     if mode not in ("private", "remote"):
         raise Denied
     prefix = "DURABLE_OCR_" + mode.upper()
-    host = "inference.internal" if mode == "private" else os.getenv(prefix + "_HOST", "")
-    path = "" if mode == "private" else os.getenv(prefix + "_PATH", "").rstrip("/")
-    revision = os.getenv(prefix + "_REVISION", "")
-    key = os.getenv(prefix + "_KEY")
-    rate = os.getenv(prefix + "_MICROS_PER_TOKEN", "")
+    runpod_ep = os.getenv("RUNPOD_ENDPOINT_ID", "").strip() if mode == "remote" else ""
+    host = "inference.internal" if mode == "private" else (
+        os.getenv(prefix + "_HOST", "") or ("api.runpod.ai" if runpod_ep else "")
+    )
+    path = "" if mode == "private" else (
+        os.getenv(prefix + "_PATH", "") or (f"/v2/{runpod_ep}/openai" if runpod_ep else "")
+    ).rstrip("/")
+    revision = os.getenv(prefix + "_REVISION", "") or ("runpod-v1" if runpod_ep else "")
+    key = os.getenv(prefix + "_KEY") or (os.getenv("RUNPOD_API_KEY") if runpod_ep else None)
+    rate = os.getenv(prefix + "_MICROS_PER_TOKEN", "") or ("2" if runpod_ep else "")
     if not (
         re.fullmatch(r"[A-Za-z0-9.-]+", host)
         and re.fullmatch(r"(?:/[A-Za-z0-9][A-Za-z0-9_-]{0,63}){0,6}", path)
@@ -55,8 +60,9 @@ async def infer(policy, png, authorize, send=None):
     host, _, key, _ = settings(policy.ocr)
     if await authorize() != policy:
         raise Denied
+    model_id = os.getenv("OCR_MODEL_ID", "").strip() or MODEL
     try:
-        result = await (send or post)(host, key, granite_request(MODEL, png))
+        result = await (send or post)(host, key, granite_request(model_id, png))
         usage = result["usage"]["total_tokens"]
         choice = result["choices"][0]
         raw = choice["message"]["content"]
