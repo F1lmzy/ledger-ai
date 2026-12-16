@@ -166,8 +166,6 @@ async def publish(db, did, before, after, key, metadata):
     version = db.versions[db.docs[did].head_version_id]
     request = metadata.get("request", {})
     anchor = request.get("anchor") if request.get("terms") else None
-    if anchor:
-        carry_review_context(db, db.versions[version.parent_version_id], version, anchor)
     issue(
         db.ledgers[db.docs[did].matter_id],
         "OPEN_ITEM",

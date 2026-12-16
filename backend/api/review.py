@@ -181,13 +181,21 @@ def review_routes(app, load, durable, store):
 
         db = await store.workspace(mid=mid)
         for version in db.versions.values():
-            meta = version.metadata_json
-            if not meta.get("review_set") or db.docs[version.document_id].matter_id != mid:
+            if db.docs[version.document_id].matter_id != mid:
                 continue
-            for edit in meta["edits"]:
-                for ref in edit["citations"]:
-                    if token(ref["version"], ref["span_id"]) == key:
-                        return dict(version=ref["version"], span=ref["span_id"])
+            meta = version.metadata_json or {}
+            refs = [
+                ref
+                for group in ("edits", "open_items")
+                for entry in meta.get(group, [])
+                for ref in entry.get("citations", [])
+            ]
+            for row in meta.get("review_links", {}).values():
+                for field in ("fill", "item"):
+                    refs.extend(row.get(field, []))
+            for ref in refs:
+                if ref.get("version") and ref.get("span_id") and token(ref["version"], ref["span_id"]) == key:
+                    return dict(version=ref["version"], span=ref["span_id"])
         raise HTTPException(404)
 
 

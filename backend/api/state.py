@@ -204,6 +204,7 @@ class State:
                 for a, b in zip(previous.clauses, item.clauses)
                 if a.anchor.id != b.anchor.id
             }
+        self._carry_citations(parent, version, previous, item)
         if version.metadata_json.get("edits") or version.metadata_json.get("open_items"):
             # Anchor IDs can change with the paragraph text. Preserve the base
             # anchor for provenance and bind the review UI to the reindexed one.
@@ -221,6 +222,7 @@ class State:
                     spans = [UUID(ref["span_id"]) for ref in entry.get("citations", [])]
                     if spans:
                         clause.cited_span_ids = list(dict.fromkeys([*clause.cited_span_ids, *spans]))
+        self._bind_review_link_spans(version, item)
         if self.services.blobs:
             self.refs[digest] = await self.services.blobs.put_bytes(
                 after, content_type=doc.mime_type
@@ -242,6 +244,116 @@ class State:
             message="Committed new canonical version",
             details={"version_id": str(version.id)},
         )
+
+    @staticmethod
+    def _merge_refs(existing, incoming):
+        seen = {
+            (r.get("span_id"), r.get("version"), r.get("verbatim_quote"))
+            for r in existing
+        }
+        merged = list(existing)
+        for ref in incoming:
+            key = (ref.get("span_id"), ref.get("version"), ref.get("verbatim_quote"))
+            if key not in seen:
+                seen.add(key)
+                merged.append(dict(ref))
+        return merged
+
+    def _carry_citations(self, parent, version, previous, item):
+        if item.document.role != "target_docx":
+            return
+        from copy import deepcopy
+        from .collaboration import relocate
+        from .review import approved_fills
+
+        clauses = {str(c.anchor.id): c for c in item.clauses}
+        updates = dict(version.metadata_json.get("anchor_updates", {}))
+        if not updates and previous.clauses:
+            for old_clause in previous.clauses:
+                oid = str(old_clause.anchor.id)
+                if oid in clauses:
+                    continue
+                found = relocate(old_clause, item.clauses)
+                if found:
+                    updates[oid] = str(found.anchor.id)
+
+        def map_anchor(aid):
+            mapped = updates.get(aid, aid)
+            return mapped if mapped in clauses else None
+
+        meta = parent.metadata_json or {}
+        links = {}
+        for old_aid, entry in meta.get("review_links", {}).items():
+            target_aid = map_anchor(old_aid)
+            if not target_aid:
+                continue
+            row = links.setdefault(target_aid, {})
+            for field in ("fill", "item"):
+                if entry.get(field):
+                    row[field] = self._merge_refs(row.get(field, []), entry[field])
+            if entry.get("issues"):
+                row["issues"] = list(dict.fromkeys([*row.get("issues", []), *entry["issues"]]))
+
+        for group, field in (("edits", "fill"), ("open_items", "item")):
+            for entry in meta.get(group, []):
+                old_aid = entry.get("result_anchor") or entry.get("anchor")
+                if not old_aid or not entry.get("citations"):
+                    continue
+                target_aid = map_anchor(old_aid)
+                if not target_aid:
+                    continue
+                row = links.setdefault(target_aid, {})
+                row[field] = self._merge_refs(row.get(field, []), entry["citations"])
+
+        ledger = self.ledgers.get(item.document.matter_id)
+        if ledger:
+            for finding in ledger.issues:
+                key = str(finding.anchor_id) if finding.anchor_id else ""
+                if key and key in updates and updates[key] in clauses:
+                    row = links.setdefault(updates[key], {})
+                    row["issues"] = list(
+                        dict.fromkeys([*row.get("issues", []), str(finding.id)])
+                    )
+
+        edited = set()
+        req = version.metadata_json.get("request") or {}
+        if req.get("anchor"):
+            edited.add(str(req["anchor"]))
+        for entry in version.metadata_json.get("edits", []):
+            if entry.get("anchor"):
+                edited.add(str(entry["anchor"]))
+        old_text = {str(c.anchor.id): c.accepted_text for c in previous.clauses}
+        for old_aid, new_aid in updates.items():
+            if new_aid in clauses and old_text.get(old_aid) != clauses[new_aid].accepted_text:
+                edited.add(old_aid)
+
+        prior_approved = [
+            mapped
+            for aid in approved_fills(self, parent)
+            if aid not in edited and (mapped := map_anchor(aid))
+        ]
+        if links:
+            version.metadata_json["review_links"] = deepcopy(links)
+        if prior_approved:
+            version.metadata_json["prior_fill_reviews"] = sorted(set(prior_approved))
+
+    @staticmethod
+    def _bind_review_link_spans(version, item):
+        links = version.metadata_json.get("review_links")
+        if not links:
+            return
+        clauses = {str(c.anchor.id): c for c in item.clauses}
+        for aid, row in links.items():
+            clause = clauses.get(aid)
+            if not clause:
+                continue
+            spans = []
+            for field in ("fill", "item"):
+                for ref in row.get(field, []):
+                    if ref.get("span_id"):
+                        spans.append(UUID(ref["span_id"]))
+            if spans:
+                clause.cited_span_ids = list(dict.fromkeys([*clause.cited_span_ids, *spans]))
 
     async def prepare_document(self, mid, filename, role, mime, data, parent=None, *, staged_ref=None):
         digest = sha256(data).hexdigest()
