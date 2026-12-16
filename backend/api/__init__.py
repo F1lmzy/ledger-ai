@@ -95,6 +95,12 @@ def create_app(services=None, *, state=None):
     from .proposals import proposal_routes
 
     proposal_routes(app, store)
+    from .llm import llm_routes
+
+    llm_routes(app, store)
+    from .source_control import source_control_routes
+
+    source_control_routes(app, store)
 
     @app.post("/api/matters")
     async def create(body: a.CreateMatterRequest) -> a.MatterResponse:
