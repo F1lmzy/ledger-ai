@@ -227,7 +227,16 @@ async def authorize(request: Request):
         who = actor()
         who.write = request.method != "GET"
         # Assignment checks admin authority; config resolves its body document in workspace.
-        if route.name in ("matters", "me", "create", "config", "assignment"):
+        if route.name in (
+            "matters",
+            "me",
+            "create",
+            "config",
+            "assignment",
+            "llm_config_get",
+            "llm_config_set",
+            "llm_models",
+        ):
             return
         params = request.path_params
         try:

@@ -5,7 +5,7 @@ umask 077
 export COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-ledger-pearson}
 export COMPOSE_DISABLE_ENV_FILE=1
 if [ -f .env ]; then
-    for key in DEEPSEEK_API_KEY ADVISORY_REMOTE_KEY ADVISORY_REMOTE_MICROS_PER_TOKEN LLM_MODEL EVAL_MODE; do
+    for key in DEEPSEEK_API_KEY OPENAI_API_KEY ANTHROPIC_API_KEY GEMINI_API_KEY OPENCODE_GO_API_KEY OPENCODE_API_KEY ADVISORY_REMOTE_KEY ADVISORY_REMOTE_MICROS_PER_TOKEN LLM_MODEL EVAL_MODE; do
         val=$(grep -E "^${key}=" .env | tail -n 1 | cut -d= -f2- || true)
         if [ -n "$val" ] && [ -z "${!key:-}" ]; then
             export "$key=$val"

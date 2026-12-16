@@ -1,5 +1,6 @@
 """Serializable authorization identity, never provider credentials."""
 
+import os
 from dataclasses import dataclass
 
 from fastapi import HTTPException
@@ -45,11 +46,34 @@ async def resolve(conn, org):
     if not row:
         raise HTTPException(403)
     mode = row["provider"]
+    model = MODELS[mode]
+    if mode == "remote":
+        env_model = os.getenv("LLM_MODEL", "").strip()
+        if env_model:
+            model = env_model
+        elif os.getenv("OPENCODE_GO_API_KEY") or os.getenv("OPENCODE_API_KEY"):
+            model = "opencode_go/deepseek-v4.1-flash"
+        try:
+            cfg = await one(
+                conn,
+                "SELECT provider,model FROM organization_llm_config WHERE org=%s",
+                org,
+            )
+            if cfg and cfg.get("model"):
+                llm_provider = cfg.get("provider") or "deepseek"
+                llm_model = cfg["model"]
+                model = (
+                    llm_model
+                    if llm_provider == "deepseek" and "/" not in llm_model
+                    else f"{llm_provider}/{llm_model}"
+                )
+        except Exception:
+            pass
     return Policy(
         org=org,
         revision=row["policy_revision"],
         text="replay" if mode == "offline" else mode,
-        model=MODELS[mode],
+        model=model,
         ocr=row["ocr_provider"].replace("offline", "replay"),
     )
 

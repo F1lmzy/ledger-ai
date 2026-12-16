@@ -301,8 +301,11 @@ def make_agent_factory(excel_engine: ExcelEngine):
             attach_comment=attach_comment if direct else None,
         )
 
-        use_live = (
-            not state.services.workflows and os.getenv("EVAL_MODE", "offline") == "live"
+        from backend.core.agent.llm_providers import get_runtime_config
+
+        use_live = not state.services.workflows and (
+            os.getenv("EVAL_MODE", "offline") == "live"
+            or bool(get_runtime_config() and get_runtime_config().api_key)
         )
         from backend.core.agent.pipeline import Pipeline
 

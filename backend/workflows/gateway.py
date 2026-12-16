@@ -6,6 +6,14 @@ from collections.abc import Awaitable, Callable
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.core.agent.llm_providers import (
+    PROVIDERS,
+    complete_with_provider,
+    env_api_key_for,
+    get_runtime_config,
+    infer_provider_from_model,
+    make_opencode_session_id,
+)
 from backend.core.agent.providers import LiteLLMProvider, ReplayProvider
 
 from .policy import Policy
@@ -15,7 +23,7 @@ ENDPOINTS = {
     "remote": "https://api.deepseek.com/chat/completions",
 }
 OUTPUT_LIMIT = 128
-WORD_OUTPUT_LIMIT = 1024
+WORD_OUTPUT_LIMIT = 6144
 
 
 class Denied(Exception):
@@ -48,6 +56,53 @@ class Advice(BaseModel):
     tokens: int = Field(gt=0)
 
 
+async def _resolve_remote_config(policy: Policy) -> tuple[str, str, str, str]:
+    """Resolve (provider_id, model, api_key, api_base) for a remote policy."""
+    provider_id, model = infer_provider_from_model(policy.model)
+    api_key = ""
+    api_base = ""
+
+    if policy.org and os.getenv("DATABASE_URL"):
+        try:
+            from backend.core.storage.ledger import one
+            from .runner import connect
+
+            async with connect() as conn:
+                cfg = await one(
+                    conn,
+                    "SELECT provider,model,api_key,api_base FROM organization_llm_config WHERE org=%s",
+                    policy.org,
+                )
+            if cfg:
+                if cfg.get("provider") in PROVIDERS:
+                    provider_id = cfg["provider"]
+                if cfg.get("model"):
+                    model = cfg["model"]
+                api_key = (cfg.get("api_key") or "").strip()
+                api_base = (cfg.get("api_base") or "").strip()
+        except Exception:
+            pass
+
+    if not api_key:
+        runtime = get_runtime_config(policy.org or "default")
+        if runtime:
+            if runtime.provider in PROVIDERS:
+                provider_id = runtime.provider
+            if runtime.model:
+                model = runtime.model
+            api_key = runtime.api_key
+            api_base = api_base or runtime.api_base
+
+    if not api_key:
+        api_key = env_api_key_for(provider_id)
+    if not api_key and provider_id == "deepseek":
+        api_key = os.getenv("ADVISORY_REMOTE_KEY") or os.getenv("DEEPSEEK_API_KEY") or ""
+    if not api_key:
+        raise KeyError(f"API key not configured for provider '{provider_id}'")
+
+    return provider_id, model, api_key, api_base
+
+
 async def complete(policy: Policy, messages: list[dict], tools: list[dict] | None = None) -> dict:
     if policy.text == "replay":
         answer = "Check the instruction against the source record before accepting changes."
@@ -57,14 +112,24 @@ async def complete(policy: Policy, messages: list[dict], tools: list[dict] | Non
         }
         return await ReplayProvider([fixture]).complete_with_tools(messages=messages, tools=tools or [])
 
-    # Benchmark LiteLLMProvider retries and accepts ambient routing overrides.
-    # Use the same completion wire format with neither behavior here.
     if policy.text == "remote":
-        key = os.getenv("ADVISORY_REMOTE_KEY") or os.getenv("DEEPSEEK_API_KEY")
-        if not key:
-            raise KeyError("ADVISORY_REMOTE_KEY")
-    else:
-        key = os.environ["ADVISORY_" + policy.text.upper() + "_KEY"]
+        provider_id, model, api_key, api_base = await _resolve_remote_config(policy)
+        session_seed = f"{policy.org}:{policy.revision}:{provider_id}:{model}"
+        return await complete_with_provider(
+            provider=provider_id,
+            model=model,
+            api_key=api_key,
+            messages=messages,
+            tools=tools,
+            temperature=0,
+            max_tokens=WORD_OUTPUT_LIMIT if tools else 4096,
+            api_base=api_base,
+            session_id=make_opencode_session_id(session_seed),
+            timeout=90.0 if tools else 60.0,
+        )
+
+    # Private / internal inference endpoint
+    key = os.environ["ADVISORY_" + policy.text.upper() + "_KEY"]
     payload = dict(
         model=policy.model,
         messages=messages,
