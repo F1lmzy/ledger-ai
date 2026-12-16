@@ -140,13 +140,13 @@ Paragraph numbers refer to the workbench. Verify the signed originals and bring 
 
 ## Draft instructions and missing evidence
 
-- **¶4** Agent Open Item · Execution date: Obtain the agreed signing date. A source document date does not establish execution.
+- **¶4** Agent Open Item · Protected revision: Preserve prior counsel edits. Confirm any conflicting terms separately from the proposed fill.
 
 - **¶9** Agent Open Item · Issue prices: Confirm round size, closing capitalization, Preferred par and shadow-series designation. Reconcile SAFE principal before calculating either price. Confirm that the definition of Shares also covers the conversion series.
 
-- **¶12** Agent Open Item · Protected revision: Preserve counsel’s window pending instructions. Reconcile with Helioform - Series A Term Sheet.pdf · p.1 · native: “120 days” Additional closings: Confirm the share ceiling after pricing and require Company and lead approval, not a generic holder percentage.
+- **¶12** Agent Open Item · Protected revision: Preserve counsel’s window pending instructions. Reconcile with Source: Helioform - Series A Term Sheet.pdf (p. 1) — “Investor within 120 days of the Lead Investor’s closing (together with the Lead”
 
-- **¶14** Agent Open Item · Tranche alternative: Confirm whether a mandatory tranche was negotiated. If not, remove the optional block and reconcile Milestones, Outside Date and all dependent references.
+- **¶14** Agent Open Item · Closing window conflict: Reconcile the competing periods.
 
 - **¶28** Agent Open Item · Conversion: Reconcile each instrument, conversion price, holder consent and signature status against the closing schedule; confirm shadow-series terms. Resolve Foxglove Ventures, LLC principal: 250000 vs 300000.
 
@@ -209,6 +209,24 @@ Paragraph numbers refer to the workbench. Verify the signed originals and bring 
 - ¶4 · R. Alvarez: Date, series and Purchasers still to fill once the term sheet is signed. Keep the NVCA footnotes in until the client has reviewed.
 
 - ¶287 · R. Alvarez: Alderline's counsel floated a $50,000 cap on yesterday's call. Not in the term sheet yet, so check before we fill this in.
+
+## Financing review — BLOCKED (not operative language)
+Known subtotals (USD): committed cash 12,000,000; converted principal 400,000; additional ceiling 4,000,000 (excluded).
+Keep bracketed: cash and conversion prices; purchaser shares; pool increase; post-close totals; safe:Foxglove Ventures, LLC; Sam Ruiz; Mei Chen.
+- capitalization_date: Confirm capitalization bring-down date before definitive pricing.
+- rounding_policy: Select an explicit fractional-share rounding policy.
+- safe:Ridge Fund II, LP: Ridge Fund II, LP (unconfirmed_safe) is outside supported post-money cap SAFEs.
+- safe:Ridge Fund II, LP: Missing approvals for Ridge Fund II, LP: board/charter/holder consent.
+- safe:Ridge Fund II, LP: Share definition incomplete for Ridge Fund II, LP.
+- safe:Felix Brennan: Felix Brennan (unconfirmed_safe) is outside supported post-money cap SAFEs.
+- safe:Felix Brennan: Missing approvals for Felix Brennan: board/charter/holder consent.
+- safe:Felix Brennan: Share definition incomplete for Felix Brennan.
+- safe:Foxglove Ventures, LLC: Foxglove Ventures, LLC (unconfirmed_safe) is outside supported post-money cap SAFEs.
+- safe:Foxglove Ventures, LLC: conflicting_unselected
+- safe:Foxglove Ventures, LLC: Missing approvals for Foxglove Ventures, LLC: board/charter/holder consent.
+- safe:Foxglove Ventures, LLC: Share definition incomplete for Foxglove Ventures, LLC.
+- Sam Ruiz: Sam Ruiz (options): 15000 vs 15000.
+- Mei Chen: Mei Chen (options): 25000 vs 25000.
 
 ## §1 and Exhibit A — sensitivity only, NOT proposed prices
 

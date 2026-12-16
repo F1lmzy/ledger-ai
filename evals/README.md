@@ -5,13 +5,13 @@ Its scores and exit codes are separate from the 30 engineering cases.
 
 Use `make eval-docker` for the 30 original cases and `make eval-reliability` for the separate PostgreSQL, worker, multi-session and native editor scenarios. These use different environments. The latter deliberately stops services in the `ledger-recovery` Compose project. Refer to [setup and limitations](../docs/phase-2.md).
 
-From the merged repository root, use Agent 1's Makefile:
+Use the [case cards](CASES.md) for inputs, instructions and expected outcomes. The host equivalents, with dependencies already installed, are:
 ```sh
 make eval
 make eval-live  # opt in to external model calls
 ```
 
-On this isolated workstream use `python3 -m evals.runner` or add `--live`.
+The underlying command is `python3 -m evals.runner` or add `--live`.
 The runner uses the current interpreter and Python's standard library.
 Install pytest, pytest-asyncio, reportlab and the backend packages' test
 dependencies in that interpreter. Run `python -m pytest evals/test_runner.py`

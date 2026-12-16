@@ -1,9 +1,9 @@
 {
-  "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+  "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
   "facts": [
     {
-      "id": "62f8e0fa-b965-51d6-99fa-ea1f882ab684",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "62482243-d9e6-5f2d-9a7a-3e9aaf29ccc6",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "additional_closing_days",
       "normalized_value": null,
       "display_value": null,
@@ -20,8 +20,8 @@
       "updated_at": null
     },
     {
-      "id": "47b1f2c7-ab79-5adb-9e5b-c5ffaf2e5499",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "cef1c6cb-4d5e-572d-a79a-b6f1b9ac1e2c",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "company",
       "normalized_value": "Helioform Technologies, Inc.",
       "display_value": null,
@@ -37,8 +37,8 @@
       "updated_at": null
     },
     {
-      "id": "78deea1a-7054-5286-a2c7-1153209841fc",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "4ae59251-ca0a-519d-bbcc-91af8e4599be",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "jurisdiction",
       "normalized_value": "Delaware",
       "display_value": null,
@@ -54,8 +54,8 @@
       "updated_at": null
     },
     {
-      "id": "39ef2c8f-4575-5dae-af21-4f331a7de3d1",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "17a55274-d10c-5d7d-8f55-cef0fe49b769",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "security",
       "normalized_value": "Series A Preferred Stock",
       "display_value": null,
@@ -71,8 +71,8 @@
       "updated_at": null
     },
     {
-      "id": "53fb031f-c800-5886-8a0d-54bcf36daf31",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "a0bd8f3d-12a5-5bde-8d20-6a76234c053a",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "series",
       "normalized_value": "A",
       "display_value": null,
@@ -88,8 +88,8 @@
       "updated_at": null
     },
     {
-      "id": "42ebdfc1-afec-5417-9426-53e0e7854f07",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "e6870b04-0d8f-5b57-aa04-f237cfb98b5e",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "lead",
       "normalized_value": "Alderline Capital",
       "display_value": null,
@@ -105,8 +105,8 @@
       "updated_at": null
     },
     {
-      "id": "9363677a-6fb5-56de-b552-65c8787392a9",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "96b37857-969f-550c-9a65-9136e84ed9e2",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "lead_cash",
       "normalized_value": "12000000",
       "display_value": null,
@@ -122,8 +122,8 @@
       "updated_at": null
     },
     {
-      "id": "c30e694f-42df-5bd8-b477-0662c36310f0",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "878ae142-719e-5cdc-bf63-73672f2b1def",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "additional_limit",
       "normalized_value": "4000000",
       "display_value": null,
@@ -139,8 +139,8 @@
       "updated_at": null
     },
     {
-      "id": "6455a473-a676-5811-8774-69792529cfeb",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "d9f65df8-8cdd-5dca-a821-2472882b5659",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "post_money",
       "normalized_value": "96000000",
       "display_value": null,
@@ -156,8 +156,8 @@
       "updated_at": null
     },
     {
-      "id": "76527809-1d03-5f28-bfee-288ac60e9afb",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "547e6dda-5687-5fd4-a23c-979d7fbc6ae2",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "pool_percent",
       "normalized_value": "15%",
       "display_value": null,
@@ -173,8 +173,8 @@
       "updated_at": null
     },
     {
-      "id": "924cb438-03d6-5bba-abfc-2c69224fdf29",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "0c6edccc-6779-5dbd-a4ae-a162d9db94f1",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "conversion",
       "normalized_value": "will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference",
       "display_value": null,
@@ -190,8 +190,8 @@
       "updated_at": null
     },
     {
-      "id": "5aa77b36-7ae2-5a7b-a9ac-9b169e85df06",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "1112c2c3-555d-5323-9ae5-c151521d9efb",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "major_investor_threshold",
       "normalized_value": "2000000",
       "display_value": null,
@@ -207,8 +207,8 @@
       "updated_at": null
     },
     {
-      "id": "1557d2a2-d5bb-5117-9483-c2c75ed372f5",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "fe59fa4e-1154-55c0-bc68-603358fbc444",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "fees",
       "normalized_value": "Company pays Lead Investor’s reasonable legal fees.",
       "display_value": null,
@@ -224,8 +224,8 @@
       "updated_at": null
     },
     {
-      "id": "79780087-c345-5850-ad93-0f5eeafcac10",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "85693970-c4eb-5a86-96e8-24d4e86f86cf",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "board",
       "normalized_value": "One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.",
       "display_value": null,
@@ -241,8 +241,8 @@
       "updated_at": null
     },
     {
-      "id": "33250b2d-683a-513f-b6d6-9f440459b7d0",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "4a55b9a4-1fe9-5d10-80fa-53e5db90d6f5",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "board_size",
       "normalized_value": "4",
       "display_value": null,
@@ -258,8 +258,8 @@
       "updated_at": null
     },
     {
-      "id": "f8f9e532-5c38-5fc5-9421-7d130de4d075",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "ee8acc72-27c7-5e93-8175-cf2a81871d59",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "observer",
       "normalized_value": "The Lead Investor shall have the right to designate a Board observer, in addition to the Preferred Director.",
       "display_value": null,
@@ -275,8 +275,8 @@
       "updated_at": null
     },
     {
-      "id": "598d9f1d-9216-5827-b718-84171654b837",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "825e7eb0-8af4-56d8-b9a5-676c93cd4883",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "employee_frequency",
       "normalized_value": "monthly",
       "display_value": null,
@@ -292,8 +292,8 @@
       "updated_at": null
     },
     {
-      "id": "8e75720a-41f5-535f-9447-105c753cab7c",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "fd778e0c-1dfb-5fcd-bd66-9a1d3be81dd5",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "founder_vesting",
       "normalized_value": "25% of the Founders’ shares shall be subject to vesting monthly over 4 years, starting on the date of the initial closing.",
       "display_value": null,
@@ -309,8 +309,8 @@
       "updated_at": null
     },
     {
-      "id": "4cfdbcf4-e3b4-55e1-a5ac-c13ae0c42a85",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "802e9e49-3d95-544c-b720-378db7662821",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "no_shop",
       "normalized_value": "45 days",
       "display_value": null,
@@ -326,8 +326,8 @@
       "updated_at": null
     },
     {
-      "id": "4d0f13cd-fcad-5adb-9ad5-d69d4711391b",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "a1612f57-0aa0-5be2-8a63-974099c6a9c2",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "authorized_common_current",
       "normalized_value": "12000000",
       "display_value": null,
@@ -343,8 +343,8 @@
       "updated_at": null
     },
     {
-      "id": "18c560da-ee6b-5299-99d3-b7ac8a760e47",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "5c097113-e312-5158-9d63-9044e3dac36f",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "common_par",
       "normalized_value": "0.00001",
       "display_value": null,
@@ -360,8 +360,8 @@
       "updated_at": null
     },
     {
-      "id": "a8784ae9-4f7e-5300-bb88-069efbebc8f9",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "c2d224b9-42d8-59a3-b39c-a79ce427ed02",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "common_outstanding",
       "normalized_value": "9000000",
       "display_value": null,
@@ -377,8 +377,8 @@
       "updated_at": null
     },
     {
-      "id": "14d2db9a-b96b-5635-9961-e4a3f58368ab",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "94bd7243-8f97-5104-a01c-67cf33343fd1",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "options_outstanding",
       "normalized_value": "80000",
       "display_value": null,
@@ -394,8 +394,8 @@
       "updated_at": null
     },
     {
-      "id": "f5a0c412-7c35-507c-a8bd-676acef8b633",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "1fa6679b-5da1-51b4-8367-afc5d527a225",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "safe:Ridge Fund II, LP",
       "normalized_value": "250000",
       "display_value": null,
@@ -411,8 +411,8 @@
       "updated_at": null
     },
     {
-      "id": "5d1c7872-6fee-5303-a74b-7b4aa5e47cc2",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "3342a3b7-762a-51df-9a43-f921b5477d22",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "safe:Felix Brennan",
       "normalized_value": "150000",
       "display_value": null,
@@ -428,8 +428,8 @@
       "updated_at": null
     },
     {
-      "id": "806ecf9a-ec80-5acc-8dd3-400d8eb81d42",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "c6744fa8-767b-5dca-ac45-0aff756b2546",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "safe:Foxglove Ventures, LLC",
       "normalized_value": null,
       "display_value": null,
@@ -446,8 +446,8 @@
       "updated_at": null
     },
     {
-      "id": "b416693e-908b-5364-b8b9-6ad243f1915c",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "ca3b860c-0e64-537a-bd63-88f582eecf7c",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "safe_schedule",
       "normalized_value": "650000",
       "display_value": null,
@@ -463,8 +463,8 @@
       "updated_at": null
     },
     {
-      "id": "55ee58b1-f1f8-5452-a132-02279df35fa9",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "329d431a-773b-5fc7-8eae-c3b1bed9a221",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "common_plus_options",
       "normalized_value": "9080000",
       "display_value": null,
@@ -480,8 +480,8 @@
       "updated_at": null
     },
     {
-      "id": "13a4347c-2380-5aaf-9235-5115b24506c1",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "061bfe45-41fb-5af0-aadb-d5a3abb4769b",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "plan_name",
       "normalized_value": "Helioform 2026 Equity Incentive",
       "display_value": null,
@@ -497,8 +497,8 @@
       "updated_at": null
     },
     {
-      "id": "c3b3cdc3-45df-554e-9bca-e0e7598455a9",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "3b2af229-2990-5ccc-a2a6-c359ff94988b",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "plan_reserve",
       "normalized_value": "1500000",
       "display_value": null,
@@ -514,8 +514,8 @@
       "updated_at": null
     },
     {
-      "id": "c71c46d7-bad0-57dc-9eec-6163513001dc",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "89fa497e-e325-5f51-98f1-e758fcd40cb6",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "grant:Grace Holland",
       "normalized_value": "40000",
       "display_value": null,
@@ -531,8 +531,8 @@
       "updated_at": null
     },
     {
-      "id": "f6ced450-345c-55cc-9671-2f6e765a1660",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "88117935-4e22-5f97-8865-5811a0556dea",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "grant:Mei Chen",
       "normalized_value": "25000",
       "display_value": null,
@@ -548,8 +548,8 @@
       "updated_at": null
     },
     {
-      "id": "0d469a46-344f-5d7c-bc98-343ecbd2992d",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "59c1a946-9039-5a2c-9477-5c652d680ccc",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "grant:Sam Ruiz",
       "normalized_value": "15000",
       "display_value": null,
@@ -565,8 +565,8 @@
       "updated_at": null
     },
     {
-      "id": "e002e1b7-736c-5670-a135-45ebf3c32c98",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "5927633d-0ca1-5a61-88d8-cb346b29cefb",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "cap:Felix Brennan",
       "normalized_value": "20000000",
       "display_value": null,
@@ -582,8 +582,8 @@
       "updated_at": null
     },
     {
-      "id": "c74ddcab-0746-5d5b-9a09-5b0fc18e4727",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "68dcd1b6-8445-5d0b-94cc-0743242646a3",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "cap:Foxglove Ventures, LLC",
       "normalized_value": "20000000",
       "display_value": null,
@@ -599,8 +599,8 @@
       "updated_at": null
     },
     {
-      "id": "e0f28c66-4b6f-55c2-aced-957a881fb943",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "95001aff-8b02-539c-b892-6f35f1a5c01c",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "cap:Ridge Fund II, LP",
       "normalized_value": "20000000",
       "display_value": null,
@@ -616,8 +616,8 @@
       "updated_at": null
     },
     {
-      "id": "7335171d-37a1-59ff-a230-0f57e6bcced3",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "6dcbd884-0262-5ad5-a1b1-da0e5fd9b146",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "position:Sam Ruiz:options:0",
       "normalized_value": null,
       "display_value": null,
@@ -634,8 +634,8 @@
       "updated_at": null
     },
     {
-      "id": "ccce613d-488b-542c-94c1-dfd31d5fba43",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "d7c05e78-d0a9-5246-b9dc-d31543e7c407",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "fact_key": "position:Mei Chen:options:1",
       "normalized_value": null,
       "display_value": null,
@@ -654,1017 +654,1017 @@
   ],
   "evidence_links": [
     {
-      "fact_id": "62f8e0fa-b965-51d6-99fa-ea1f882ab684",
-      "span_id": "9627a729-99e8-559e-b6eb-05f23f601bb1",
+      "fact_id": "62482243-d9e6-5f2d-9a7a-3e9aaf29ccc6",
+      "span_id": "f9bc1c69-ba50-5eb9-8af8-1904a74ddee0",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "90",
         "quote": "90) days",
-        "version_id": "ee25b2ce-6966-4c7f-90f6-e27b3198768a"
+        "version_id": "0a78c4f4-7e80-4b90-87eb-ee2229e5dabb"
       },
       "created_at": null
     },
     {
-      "fact_id": "62f8e0fa-b965-51d6-99fa-ea1f882ab684",
-      "span_id": "57b70d7a-0505-5207-8e7f-e5c1cdbddeba",
+      "fact_id": "62482243-d9e6-5f2d-9a7a-3e9aaf29ccc6",
+      "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
       "relationship": "CONTRADICTS",
       "metadata_json": {
         "value": "120",
         "quote": "120 days",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "47b1f2c7-ab79-5adb-9e5b-c5ffaf2e5499",
-      "span_id": "57b70d7a-0505-5207-8e7f-e5c1cdbddeba",
+      "fact_id": "cef1c6cb-4d5e-572d-a79a-b6f1b9ac1e2c",
+      "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "Helioform Technologies, Inc.",
         "quote": "Company: Helioform Technologies, Inc., a Delaware corporation",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "78deea1a-7054-5286-a2c7-1153209841fc",
-      "span_id": "57b70d7a-0505-5207-8e7f-e5c1cdbddeba",
+      "fact_id": "4ae59251-ca0a-519d-bbcc-91af8e4599be",
+      "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "Delaware",
         "quote": "Company: Helioform Technologies, Inc., a Delaware corporation",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "39ef2c8f-4575-5dae-af21-4f331a7de3d1",
-      "span_id": "57b70d7a-0505-5207-8e7f-e5c1cdbddeba",
+      "fact_id": "17a55274-d10c-5d7d-8f55-cef0fe49b769",
+      "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "Series A Preferred Stock",
         "quote": "Securities: Series A Preferred Stock",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "53fb031f-c800-5886-8a0d-54bcf36daf31",
-      "span_id": "57b70d7a-0505-5207-8e7f-e5c1cdbddeba",
+      "fact_id": "a0bd8f3d-12a5-5bde-8d20-6a76234c053a",
+      "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "A",
         "quote": "Securities: Series A Preferred Stock",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "42ebdfc1-afec-5417-9426-53e0e7854f07",
-      "span_id": "57b70d7a-0505-5207-8e7f-e5c1cdbddeba",
+      "fact_id": "e6870b04-0d8f-5b57-aa04-f237cfb98b5e",
+      "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "Alderline Capital",
         "quote": "$12 million from Alderline Capital (“Lead Investor",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "9363677a-6fb5-56de-b552-65c8787392a9",
-      "span_id": "57b70d7a-0505-5207-8e7f-e5c1cdbddeba",
+      "fact_id": "96b37857-969f-550c-9a65-9136e84ed9e2",
+      "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "12000000",
         "quote": "$12 million from Alderline Capital (“Lead Investor",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "c30e694f-42df-5bd8-b477-0662c36310f0",
-      "span_id": "57b70d7a-0505-5207-8e7f-e5c1cdbddeba",
+      "fact_id": "878ae142-719e-5cdc-bf63-73672f2b1def",
+      "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "4000000",
         "quote": "Up to $4 million from other investors",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "6455a473-a676-5811-8774-69792529cfeb",
-      "span_id": "57b70d7a-0505-5207-8e7f-e5c1cdbddeba",
+      "fact_id": "d9f65df8-8cdd-5dca-a821-2472882b5659",
+      "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "96000000",
         "quote": "$96 million post-money valuation",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "76527809-1d03-5f28-bfee-288ac60e9afb",
-      "span_id": "57b70d7a-0505-5207-8e7f-e5c1cdbddeba",
+      "fact_id": "547e6dda-5687-5fd4-a23c-979d7fbc6ae2",
+      "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "15%",
         "quote": "available option pool equal to 15% of the post-Closing fully-diluted capitalization",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "924cb438-03d6-5bba-abfc-2c69224fdf29",
-      "span_id": "57b70d7a-0505-5207-8e7f-e5c1cdbddeba",
+      "fact_id": "0c6edccc-6779-5dbd-a4ae-a162d9db94f1",
+      "span_id": "6b5fa84b-d6f7-5344-9663-51e8bfd1be0d",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference",
         "quote": "will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "5aa77b36-7ae2-5a7b-a9ac-9b169e85df06",
-      "span_id": "dd0807b7-04cd-56db-84d9-4f5202cfb4bc",
+      "fact_id": "1112c2c3-555d-5323-9ae5-c151521d9efb",
+      "span_id": "a0ab2132-f006-5799-91a3-dcec969c5462",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "2000000",
         "quote": "Investors who purchase at least $2 million in Series",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "1557d2a2-d5bb-5117-9483-c2c75ed372f5",
-      "span_id": "d25a1930-7631-5b18-b9b4-be6eaa9d7ee1",
+      "fact_id": "fe59fa4e-1154-55c0-bc68-603358fbc444",
+      "span_id": "15a3542e-44f4-5ad6-907c-35e7c3210cb8",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "Company pays Lead Investor’s reasonable legal fees.",
         "quote": "Company pays Lead Investor’s reasonable legal fees.",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "79780087-c345-5850-ad93-0f5eeafcac10",
-      "span_id": "3f81e1f9-639a-5374-ab83-b64f4ec2a86a",
+      "fact_id": "85693970-c4eb-5a86-96e8-24d4e86f86cf",
+      "span_id": "dadaa9f5-a951-5fc8-8669-6eb305bd2f68",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.",
         "quote": "One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "33250b2d-683a-513f-b6d6-9f440459b7d0",
-      "span_id": "3f81e1f9-639a-5374-ab83-b64f4ec2a86a",
+      "fact_id": "4a55b9a4-1fe9-5d10-80fa-53e5db90d6f5",
+      "span_id": "dadaa9f5-a951-5fc8-8669-6eb305bd2f68",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "4",
         "quote": "One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "33250b2d-683a-513f-b6d6-9f440459b7d0",
-      "span_id": "3f81e1f9-639a-5374-ab83-b64f4ec2a86a",
+      "fact_id": "4a55b9a4-1fe9-5d10-80fa-53e5db90d6f5",
+      "span_id": "dadaa9f5-a951-5fc8-8669-6eb305bd2f68",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "f8f9e532-5c38-5fc5-9421-7d130de4d075",
-      "span_id": "1c4b7f6e-5702-5942-9188-0bca4562705a",
+      "fact_id": "ee8acc72-27c7-5e93-8175-cf2a81871d59",
+      "span_id": "099fd4d5-3952-5ac7-9172-3c777bf21bb5",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "The Lead Investor shall have the right to designate a Board observer, in addition to the Preferred Director.",
         "quote": "The Lead Investor shall have the right to designate a Board observer, in addition to the Preferred Director.",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "598d9f1d-9216-5827-b718-84171654b837",
-      "span_id": "878d14df-ec03-5e3a-bfc5-286016ed2a0c",
+      "fact_id": "825e7eb0-8af4-56d8-b9a5-676c93cd4883",
+      "span_id": "36cff00d-9f62-5178-803e-e71bbb9724a3",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "monthly",
         "quote": "Employees: 4-year monthly vesting with 1-year cliff",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "8e75720a-41f5-535f-9447-105c753cab7c",
-      "span_id": "878d14df-ec03-5e3a-bfc5-286016ed2a0c",
+      "fact_id": "fd778e0c-1dfb-5fcd-bd66-9a1d3be81dd5",
+      "span_id": "36cff00d-9f62-5178-803e-e71bbb9724a3",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "25% of the Founders’ shares shall be subject to vesting monthly over 4 years, starting on the date of the initial closing.",
         "quote": "Founders: 25% of the Founders’ shares shall be subject to vesting monthly over 4 years, starting on the date of the initial closing.",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "4cfdbcf4-e3b4-55e1-a5ac-c13ae0c42a85",
-      "span_id": "ac4e3cde-4af2-54e2-b645-b5b0c9517ea7",
+      "fact_id": "802e9e49-3d95-544c-b720-378db7662821",
+      "span_id": "9fd3917c-0657-5cd5-8b04-5620104332c7",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "45 days",
         "quote": "For 45 days, the Company will not solicit",
-        "version_id": "ff73b3f8-6c19-4d0a-afee-37d427055f5c"
+        "version_id": "56624d7a-eabf-4095-840a-6c9102ca7a5a"
       },
       "created_at": null
     },
     {
-      "fact_id": "4d0f13cd-fcad-5adb-9ad5-d69d4711391b",
-      "span_id": "1b0dd183-2efe-569d-914f-86cacb28143c",
+      "fact_id": "a1612f57-0aa0-5be2-8a63-974099c6a9c2",
+      "span_id": "2a0571e7-5591-50da-a82d-14524b7345c2",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "12000000",
         "quote": "12,000,000 shares of capital stock all of which shall be designated “Common Stock”",
-        "version_id": "cf4c6a38-aaed-4f96-ace2-3cb7be40c8fd"
+        "version_id": "e4468853-0e89-433e-af37-0b8858b52ca8"
       },
       "created_at": null
     },
     {
-      "fact_id": "18c560da-ee6b-5299-99d3-b7ac8a760e47",
-      "span_id": "1b0dd183-2efe-569d-914f-86cacb28143c",
+      "fact_id": "5c097113-e312-5158-9d63-9044e3dac36f",
+      "span_id": "2a0571e7-5591-50da-a82d-14524b7345c2",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "0.00001",
         "quote": "Common Stock” and have a par value of $0.00001 per share",
-        "version_id": "cf4c6a38-aaed-4f96-ace2-3cb7be40c8fd"
+        "version_id": "e4468853-0e89-433e-af37-0b8858b52ca8"
       },
       "created_at": null
     },
     {
-      "fact_id": "a8784ae9-4f7e-5300-bb88-069efbebc8f9",
-      "span_id": "ad6f684a-a8a3-531b-b058-d3300743b0bc",
+      "fact_id": "c2d224b9-42d8-59a3-b39c-a79ce427ed02",
+      "span_id": "617dddcf-af3f-54a6-862a-3681f0a87b25",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "9000000",
         "quote": "9000000",
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "a8784ae9-4f7e-5300-bb88-069efbebc8f9",
-      "span_id": "64190d63-ce44-5c99-9c84-eb9b977d68a7",
+      "fact_id": "c2d224b9-42d8-59a3-b39c-a79ce427ed02",
+      "span_id": "d86145d0-4566-5646-b812-a768650fb6da",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "a8784ae9-4f7e-5300-bb88-069efbebc8f9",
-      "span_id": "2600a1c2-e680-53f9-8ac8-6786ae24c474",
+      "fact_id": "c2d224b9-42d8-59a3-b39c-a79ce427ed02",
+      "span_id": "a1f3b32b-96df-589a-9316-880c3841a229",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "a8784ae9-4f7e-5300-bb88-069efbebc8f9",
-      "span_id": "cd89960f-6a56-55fc-a993-6266b78f1097",
+      "fact_id": "c2d224b9-42d8-59a3-b39c-a79ce427ed02",
+      "span_id": "db059d8d-9557-5329-8bda-abf9dd394b70",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "a8784ae9-4f7e-5300-bb88-069efbebc8f9",
-      "span_id": "e14ba3ab-9c4d-569d-a987-c67b3fbccee1",
+      "fact_id": "c2d224b9-42d8-59a3-b39c-a79ce427ed02",
+      "span_id": "2f1445b0-5447-5ef4-a8df-ead69d05cca4",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "a8784ae9-4f7e-5300-bb88-069efbebc8f9",
-      "span_id": "3616077e-4800-5e50-953b-95c36985c99f",
+      "fact_id": "c2d224b9-42d8-59a3-b39c-a79ce427ed02",
+      "span_id": "b3e84e54-7ccd-5ec9-82f9-9fa693d24ced",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "a8784ae9-4f7e-5300-bb88-069efbebc8f9",
-      "span_id": "3bc9d2d7-aca1-5c87-8195-e083b866a623",
+      "fact_id": "c2d224b9-42d8-59a3-b39c-a79ce427ed02",
+      "span_id": "a4fc994a-814c-502f-bf6f-de765d64954e",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "a8784ae9-4f7e-5300-bb88-069efbebc8f9",
-      "span_id": "6e922508-78b0-5b81-83a5-675111b6f432",
+      "fact_id": "c2d224b9-42d8-59a3-b39c-a79ce427ed02",
+      "span_id": "320320c4-1cef-5168-866a-2c9b1409786e",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "a8784ae9-4f7e-5300-bb88-069efbebc8f9",
-      "span_id": "22eb7815-f863-54b0-8c93-1a9f0e074bf6",
+      "fact_id": "c2d224b9-42d8-59a3-b39c-a79ce427ed02",
+      "span_id": "95ab7073-c083-533a-aac2-19a0b1577dea",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "a8784ae9-4f7e-5300-bb88-069efbebc8f9",
-      "span_id": "6fa53e14-768f-5e55-a353-6f5441846b9f",
+      "fact_id": "c2d224b9-42d8-59a3-b39c-a79ce427ed02",
+      "span_id": "d84d3b16-e2a9-5808-916e-0fd3f1c6a033",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "a8784ae9-4f7e-5300-bb88-069efbebc8f9",
-      "span_id": "3fd28dd0-ccfe-5211-836e-8286d39ad4b4",
+      "fact_id": "c2d224b9-42d8-59a3-b39c-a79ce427ed02",
+      "span_id": "75d59b12-c27c-5a72-9c88-12cfd840b791",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "14d2db9a-b96b-5635-9961-e4a3f58368ab",
-      "span_id": "72544f07-3d5e-55f2-a28b-e0fc635b8b79",
+      "fact_id": "94bd7243-8f97-5104-a01c-67cf33343fd1",
+      "span_id": "dacfe70e-09f0-5605-9baf-d89a7ec6f152",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "80000",
         "quote": "80000",
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "14d2db9a-b96b-5635-9961-e4a3f58368ab",
-      "span_id": "fd8fc7f2-e745-5a4a-abb5-1f0f9a2ab5ff",
+      "fact_id": "94bd7243-8f97-5104-a01c-67cf33343fd1",
+      "span_id": "2e5e0d6e-1063-587e-8b86-55e522c0c002",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "14d2db9a-b96b-5635-9961-e4a3f58368ab",
-      "span_id": "a2ed0d26-f42c-50e8-a9f8-77e6397abd37",
+      "fact_id": "94bd7243-8f97-5104-a01c-67cf33343fd1",
+      "span_id": "8dae6cc9-70c6-5a13-9cd2-cb5883b6f113",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "14d2db9a-b96b-5635-9961-e4a3f58368ab",
-      "span_id": "3de6b99c-2b33-58d6-8ce9-b38fc3731efd",
+      "fact_id": "94bd7243-8f97-5104-a01c-67cf33343fd1",
+      "span_id": "648c6c1e-e27f-5497-a103-8542240526bf",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "14d2db9a-b96b-5635-9961-e4a3f58368ab",
-      "span_id": "8cff44af-b9f4-5154-b316-1e48385b3095",
+      "fact_id": "94bd7243-8f97-5104-a01c-67cf33343fd1",
+      "span_id": "5e90a2e0-34c8-5b9f-b062-b30d544ea2f8",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "14d2db9a-b96b-5635-9961-e4a3f58368ab",
-      "span_id": "513c7056-86bf-5659-9052-80de6c617c79",
+      "fact_id": "94bd7243-8f97-5104-a01c-67cf33343fd1",
+      "span_id": "cead6fd3-cb0d-5481-856d-01ba5d999eb0",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "14d2db9a-b96b-5635-9961-e4a3f58368ab",
-      "span_id": "5c6cee56-cdad-5b11-9a65-8a9be23d72b8",
+      "fact_id": "94bd7243-8f97-5104-a01c-67cf33343fd1",
+      "span_id": "f6dfd47c-2536-525e-8c9e-e90dfdfb883a",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "14d2db9a-b96b-5635-9961-e4a3f58368ab",
-      "span_id": "4a50037a-2f90-5ccd-b6fa-07fb0713833d",
+      "fact_id": "94bd7243-8f97-5104-a01c-67cf33343fd1",
+      "span_id": "103e7343-1634-59ca-995c-2bb83483c105",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "14d2db9a-b96b-5635-9961-e4a3f58368ab",
-      "span_id": "96a8bfd0-71fd-5f7f-af07-ef3311bf900b",
+      "fact_id": "94bd7243-8f97-5104-a01c-67cf33343fd1",
+      "span_id": "a038a6bb-c733-508d-b1f7-8de890ded27d",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "14d2db9a-b96b-5635-9961-e4a3f58368ab",
-      "span_id": "a588e33d-e6d4-5c55-be16-09ebecc52952",
+      "fact_id": "94bd7243-8f97-5104-a01c-67cf33343fd1",
+      "span_id": "ccc69c37-d5ca-51c0-ac8a-75ed7733750b",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "14d2db9a-b96b-5635-9961-e4a3f58368ab",
-      "span_id": "a27c4b27-621b-5e99-9eeb-226c1b4caff5",
+      "fact_id": "94bd7243-8f97-5104-a01c-67cf33343fd1",
+      "span_id": "677a3fce-138e-56a5-9a54-feb2310a79e0",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "f5a0c412-7c35-507c-a8bd-676acef8b633",
-      "span_id": "52332fc6-5f26-5c47-ae04-2d9b1a85479f",
+      "fact_id": "1fa6679b-5da1-51b4-8367-afc5d527a225",
+      "span_id": "6df94516-c96b-521e-8331-2f60adff6c34",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "250000",
         "quote": "250000",
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "f5a0c412-7c35-507c-a8bd-676acef8b633",
-      "span_id": "5d122e93-2a46-5905-b748-258e26f6da19",
+      "fact_id": "1fa6679b-5da1-51b4-8367-afc5d527a225",
+      "span_id": "6bcc8f4d-2a7c-5c3a-b7e7-7397ddd54c31",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "250000",
         "quote": "payment by Ridge Fund II, LP (the “Investor”) of $250,000",
-        "version_id": "6567a5e5-e4c9-4320-a140-a1e8dd85a6d7"
+        "version_id": "75d9dcb3-57f0-440b-9fe6-18c060f64e2f"
       },
       "created_at": null
     },
     {
-      "fact_id": "5d1c7872-6fee-5303-a74b-7b4aa5e47cc2",
-      "span_id": "75a52809-c760-53f7-b178-5cbff98f45af",
+      "fact_id": "3342a3b7-762a-51df-9a43-f921b5477d22",
+      "span_id": "80c001a4-d0ae-5c93-9085-d9845bbd085b",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "150000",
         "quote": "150000",
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "5d1c7872-6fee-5303-a74b-7b4aa5e47cc2",
-      "span_id": "21592fe8-fe7a-5d74-b06d-16d9e4bfa085",
+      "fact_id": "3342a3b7-762a-51df-9a43-f921b5477d22",
+      "span_id": "7e7195b4-dffd-5c3b-88dc-86df757dd2d1",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "150000",
         "quote": "payment by Felix Brennan (the “Investor”) of $150,000",
-        "version_id": "4791876b-31de-4609-8c3d-c6bb7a120354"
+        "version_id": "7167ad43-f26e-4ec9-91c0-b64c30adfe82"
       },
       "created_at": null
     },
     {
-      "fact_id": "806ecf9a-ec80-5acc-8dd3-400d8eb81d42",
-      "span_id": "d448334d-e91a-577f-84a4-7e9df155c235",
+      "fact_id": "c6744fa8-767b-5dca-ac45-0aff756b2546",
+      "span_id": "d1f9cd5a-e810-5e47-a235-27ec1bf8f844",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "250000",
         "quote": "250000",
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "806ecf9a-ec80-5acc-8dd3-400d8eb81d42",
-      "span_id": "8fe807f0-b131-5f1c-8423-d3a83f5d71a5",
+      "fact_id": "c6744fa8-767b-5dca-ac45-0aff756b2546",
+      "span_id": "273f4833-2175-5d27-9e1f-92a0bded12b7",
       "relationship": "CONTRADICTS",
       "metadata_json": {
         "value": "300000",
         "quote": "payment by Foxglove Ventures, LLC (the “Investor”) of $300,000",
-        "version_id": "c9a35697-ba51-4d27-803d-3817826cef3d"
+        "version_id": "73d5ff32-e241-42d6-9bb4-fb1f012c3985"
       },
       "created_at": null
     },
     {
-      "fact_id": "b416693e-908b-5364-b8b9-6ad243f1915c",
-      "span_id": "f90a2a9a-45a6-50e2-b361-280746219fe9",
+      "fact_id": "ca3b860c-0e64-537a-bd63-88f582eecf7c",
+      "span_id": "9dd47255-91de-59ab-a915-8712f06a4a4f",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "650000",
         "quote": "650000",
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "b416693e-908b-5364-b8b9-6ad243f1915c",
-      "span_id": "52332fc6-5f26-5c47-ae04-2d9b1a85479f",
+      "fact_id": "ca3b860c-0e64-537a-bd63-88f582eecf7c",
+      "span_id": "6df94516-c96b-521e-8331-2f60adff6c34",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "b416693e-908b-5364-b8b9-6ad243f1915c",
-      "span_id": "75a52809-c760-53f7-b178-5cbff98f45af",
+      "fact_id": "ca3b860c-0e64-537a-bd63-88f582eecf7c",
+      "span_id": "80c001a4-d0ae-5c93-9085-d9845bbd085b",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "b416693e-908b-5364-b8b9-6ad243f1915c",
-      "span_id": "d448334d-e91a-577f-84a4-7e9df155c235",
+      "fact_id": "ca3b860c-0e64-537a-bd63-88f582eecf7c",
+      "span_id": "d1f9cd5a-e810-5e47-a235-27ec1bf8f844",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "55ee58b1-f1f8-5452-a132-02279df35fa9",
-      "span_id": "25f3f717-80e7-5ae3-903a-6e5834222685",
+      "fact_id": "329d431a-773b-5fc7-8eae-c3b1bed9a221",
+      "span_id": "6e21ebee-34b3-5d32-800d-c8558bf23311",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "9080000",
         "quote": "9080000",
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "55ee58b1-f1f8-5452-a132-02279df35fa9",
-      "span_id": "add8bf4f-a34e-53b4-bae7-bf7f2c6e51ff",
+      "fact_id": "329d431a-773b-5fc7-8eae-c3b1bed9a221",
+      "span_id": "1812bd3f-c97b-540a-b5aa-eff1ecabdb80",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "55ee58b1-f1f8-5452-a132-02279df35fa9",
-      "span_id": "afcfaadb-039b-5988-b4d2-ed11ddf2bd88",
+      "fact_id": "329d431a-773b-5fc7-8eae-c3b1bed9a221",
+      "span_id": "4eb8b808-1f6f-5b34-9470-6ce76deb137d",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "55ee58b1-f1f8-5452-a132-02279df35fa9",
-      "span_id": "c10fe7ab-3730-5bd0-b76f-97ba2c62fb1b",
+      "fact_id": "329d431a-773b-5fc7-8eae-c3b1bed9a221",
+      "span_id": "e0169fc7-b73a-5a98-9d81-9b5452e170a1",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "55ee58b1-f1f8-5452-a132-02279df35fa9",
-      "span_id": "14efea52-f031-5834-9bea-c079d29307e0",
+      "fact_id": "329d431a-773b-5fc7-8eae-c3b1bed9a221",
+      "span_id": "d95969fd-7b6c-5cb1-9483-4aa19b643ec2",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "55ee58b1-f1f8-5452-a132-02279df35fa9",
-      "span_id": "09bc7e36-295c-5908-a074-75132396f360",
+      "fact_id": "329d431a-773b-5fc7-8eae-c3b1bed9a221",
+      "span_id": "1455a22c-52b5-5b28-8510-1cac495795de",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "55ee58b1-f1f8-5452-a132-02279df35fa9",
-      "span_id": "f73c55c0-5e0d-5508-be9a-33c066e96004",
+      "fact_id": "329d431a-773b-5fc7-8eae-c3b1bed9a221",
+      "span_id": "51254ca6-d3ef-55d9-b9ef-3f0c68df580d",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "55ee58b1-f1f8-5452-a132-02279df35fa9",
-      "span_id": "644ab835-96d9-5570-9c4f-164a0da8e7a3",
+      "fact_id": "329d431a-773b-5fc7-8eae-c3b1bed9a221",
+      "span_id": "68d3798d-7ef0-5446-989a-c18974aa1cea",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "55ee58b1-f1f8-5452-a132-02279df35fa9",
-      "span_id": "b047050e-641d-56b9-85ef-424f519f7a25",
+      "fact_id": "329d431a-773b-5fc7-8eae-c3b1bed9a221",
+      "span_id": "f3af86a8-f2d5-5cd8-abd6-a4631af954cc",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "55ee58b1-f1f8-5452-a132-02279df35fa9",
-      "span_id": "e20cbdf7-18ca-5dcc-bb94-2d63ab9f2288",
+      "fact_id": "329d431a-773b-5fc7-8eae-c3b1bed9a221",
+      "span_id": "00e19350-0a7f-5991-8c62-3f2e464c993c",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "55ee58b1-f1f8-5452-a132-02279df35fa9",
-      "span_id": "a90d462f-d7e9-5899-8363-07fcfd78361d",
+      "fact_id": "329d431a-773b-5fc7-8eae-c3b1bed9a221",
+      "span_id": "8ec38fb4-430b-55ba-a65c-1b547596f131",
       "relationship": "DEPENDS_ON",
       "metadata_json": {
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "13a4347c-2380-5aaf-9235-5115b24506c1",
-      "span_id": "de165470-1e72-559c-aceb-88f2287736ea",
+      "fact_id": "061bfe45-41fb-5af0-aadb-d5a3abb4769b",
+      "span_id": "bce8a3d6-e304-5bb8-a5a1-a8d1965ec6c4",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "Helioform 2026 Equity Incentive",
         "quote": "Helioform 2026 Equity Incentive Plan",
-        "version_id": "5f277e4a-e985-43f5-857f-4bf43fc610ef"
+        "version_id": "d88a59da-0b03-4f1d-b2ea-d3efcc31c94b"
       },
       "created_at": null
     },
     {
-      "fact_id": "13a4347c-2380-5aaf-9235-5115b24506c1",
-      "span_id": "c6ed1995-4707-5043-8724-ac3f5b5bb458",
+      "fact_id": "061bfe45-41fb-5af0-aadb-d5a3abb4769b",
+      "span_id": "21f5fa6b-9419-5ce8-aa06-c0d008d3b4b6",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "Helioform 2026 Equity Incentive",
         "quote": "Helioform 2026 Equity Incentive Plan",
-        "version_id": "5f277e4a-e985-43f5-857f-4bf43fc610ef"
+        "version_id": "d88a59da-0b03-4f1d-b2ea-d3efcc31c94b"
       },
       "created_at": null
     },
     {
-      "fact_id": "13a4347c-2380-5aaf-9235-5115b24506c1",
-      "span_id": "ea8f6bb9-69c8-5496-a1a6-3b5ad8ca202a",
+      "fact_id": "061bfe45-41fb-5af0-aadb-d5a3abb4769b",
+      "span_id": "df6ad448-71fb-5648-b0e0-0eb4795263f5",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "Helioform 2026 Equity Incentive",
         "quote": "Helioform 2026 Equity Incentive Plan",
-        "version_id": "5f277e4a-e985-43f5-857f-4bf43fc610ef"
+        "version_id": "d88a59da-0b03-4f1d-b2ea-d3efcc31c94b"
       },
       "created_at": null
     },
     {
-      "fact_id": "c3b3cdc3-45df-554e-9bca-e0e7598455a9",
-      "span_id": "c6ed1995-4707-5043-8724-ac3f5b5bb458",
+      "fact_id": "3b2af229-2990-5ccc-a2a6-c359ff94988b",
+      "span_id": "21f5fa6b-9419-5ce8-aa06-c0d008d3b4b6",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "1500000",
         "quote": "maximum aggregate number of Shares that may be issued under the Plan is 1,500,000 Shares",
-        "version_id": "5f277e4a-e985-43f5-857f-4bf43fc610ef"
+        "version_id": "d88a59da-0b03-4f1d-b2ea-d3efcc31c94b"
       },
       "created_at": null
     },
     {
-      "fact_id": "c71c46d7-bad0-57dc-9eec-6163513001dc",
-      "span_id": "84929987-8d64-5653-a225-60cc56b44191",
+      "fact_id": "89fa497e-e325-5f51-98f1-e758fcd40cb6",
+      "span_id": "a9558f84-951e-5d16-aaca-0b8ddfda173f",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "40000",
         "quote": "Total Number of Shares: 40,000",
-        "version_id": "35f02ed9-bd1a-49ac-bd7b-534c2e76071c"
+        "version_id": "97c997da-b13c-4541-bdb9-f8f9eb2582f2"
       },
       "created_at": null
     },
     {
-      "fact_id": "f6ced450-345c-55cc-9671-2f6e765a1660",
-      "span_id": "c0e207d0-f24d-5676-93f3-308986ec2b0e",
+      "fact_id": "88117935-4e22-5f97-8865-5811a0556dea",
+      "span_id": "2da06ac8-0527-57ac-a0d5-e690562412af",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "25000",
         "quote": "Total Number of Shares: 25,000",
-        "version_id": "669b48cf-7048-4767-8a32-841715790b49"
+        "version_id": "68cdf57d-e8d6-4b49-ad1b-aff4e2106730"
       },
       "created_at": null
     },
     {
-      "fact_id": "0d469a46-344f-5d7c-bc98-343ecbd2992d",
-      "span_id": "c2778142-9ed3-5024-9762-c1400d3bfc77",
+      "fact_id": "59c1a946-9039-5a2c-9477-5c652d680ccc",
+      "span_id": "142719a3-7949-5a2e-9e89-cf642b557f97",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "15000",
         "quote": "Total Number of Shares: 15,000",
-        "version_id": "bc53a7d8-2293-4089-92a2-75c0545aba28"
+        "version_id": "e3bfca48-295f-433a-9da4-aeab883595e2"
       },
       "created_at": null
     },
     {
-      "fact_id": "e002e1b7-736c-5670-a135-45ebf3c32c98",
-      "span_id": "21592fe8-fe7a-5d74-b06d-16d9e4bfa085",
+      "fact_id": "5927633d-0ca1-5a61-88d8-cb346b29cefb",
+      "span_id": "7e7195b4-dffd-5c3b-88dc-86df757dd2d1",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "20000000",
         "quote": "“Post-Money Valuation Cap” is $20,000,000",
-        "version_id": "4791876b-31de-4609-8c3d-c6bb7a120354"
+        "version_id": "7167ad43-f26e-4ec9-91c0-b64c30adfe82"
       },
       "created_at": null
     },
     {
-      "fact_id": "c74ddcab-0746-5d5b-9a09-5b0fc18e4727",
-      "span_id": "8fe807f0-b131-5f1c-8423-d3a83f5d71a5",
+      "fact_id": "68dcd1b6-8445-5d0b-94cc-0743242646a3",
+      "span_id": "273f4833-2175-5d27-9e1f-92a0bded12b7",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "20000000",
         "quote": "“Post-Money Valuation Cap” is $20,000,000",
-        "version_id": "c9a35697-ba51-4d27-803d-3817826cef3d"
+        "version_id": "73d5ff32-e241-42d6-9bb4-fb1f012c3985"
       },
       "created_at": null
     },
     {
-      "fact_id": "e0f28c66-4b6f-55c2-aced-957a881fb943",
-      "span_id": "5d122e93-2a46-5905-b748-258e26f6da19",
+      "fact_id": "95001aff-8b02-539c-b892-6f35f1a5c01c",
+      "span_id": "6bcc8f4d-2a7c-5c3a-b7e7-7397ddd54c31",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "20000000",
         "quote": "“Post-Money Valuation Cap” is $20,000,000",
-        "version_id": "6567a5e5-e4c9-4320-a140-a1e8dd85a6d7"
+        "version_id": "75d9dcb3-57f0-440b-9fe6-18c060f64e2f"
       },
       "created_at": null
     },
     {
-      "fact_id": "7335171d-37a1-59ff-a230-0f57e6bcced3",
-      "span_id": "513c7056-86bf-5659-9052-80de6c617c79",
+      "fact_id": "6dcbd884-0262-5ad5-a1b1-da0e5fd9b146",
+      "span_id": "cead6fd3-cb0d-5481-856d-01ba5d999eb0",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "15000",
         "quote": "",
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "7335171d-37a1-59ff-a230-0f57e6bcced3",
-      "span_id": "c675d9fd-1dcb-5f05-930e-47cbba8ee6c3",
+      "fact_id": "6dcbd884-0262-5ad5-a1b1-da0e5fd9b146",
+      "span_id": "30e8a94e-b552-5386-93ee-5a1c3271e3a7",
       "relationship": "CONTRADICTS",
       "metadata_json": {
         "value": "25000",
         "quote": "",
-        "version_id": "f9c92c46-c304-4832-b8d2-6ee6719bbdce"
+        "version_id": "9c852256-e32e-4694-987c-b27205ad805c"
       },
       "created_at": null
     },
     {
-      "fact_id": "7335171d-37a1-59ff-a230-0f57e6bcced3",
-      "span_id": "c2778142-9ed3-5024-9762-c1400d3bfc77",
+      "fact_id": "6dcbd884-0262-5ad5-a1b1-da0e5fd9b146",
+      "span_id": "142719a3-7949-5a2e-9e89-cf642b557f97",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "15000",
         "quote": "Total Number of Shares: 15,000",
-        "version_id": "bc53a7d8-2293-4089-92a2-75c0545aba28"
+        "version_id": "e3bfca48-295f-433a-9da4-aeab883595e2"
       },
       "created_at": null
     },
     {
-      "fact_id": "ccce613d-488b-542c-94c1-dfd31d5fba43",
-      "span_id": "5c6cee56-cdad-5b11-9a65-8a9be23d72b8",
+      "fact_id": "d7c05e78-d0a9-5246-b9dc-d31543e7c407",
+      "span_id": "f6dfd47c-2536-525e-8c9e-e90dfdfb883a",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "25000",
         "quote": "",
-        "version_id": "06980263-c701-49f1-a372-6f721a016aa5"
+        "version_id": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7"
       },
       "created_at": null
     },
     {
-      "fact_id": "ccce613d-488b-542c-94c1-dfd31d5fba43",
-      "span_id": "c675d9fd-1dcb-5f05-930e-47cbba8ee6c3",
+      "fact_id": "d7c05e78-d0a9-5246-b9dc-d31543e7c407",
+      "span_id": "30e8a94e-b552-5386-93ee-5a1c3271e3a7",
       "relationship": "CONTRADICTS",
       "metadata_json": {
         "value": "15000",
         "quote": "",
-        "version_id": "f9c92c46-c304-4832-b8d2-6ee6719bbdce"
+        "version_id": "9c852256-e32e-4694-987c-b27205ad805c"
       },
       "created_at": null
     },
     {
-      "fact_id": "ccce613d-488b-542c-94c1-dfd31d5fba43",
-      "span_id": "c0e207d0-f24d-5676-93f3-308986ec2b0e",
+      "fact_id": "d7c05e78-d0a9-5246-b9dc-d31543e7c407",
+      "span_id": "2da06ac8-0527-57ac-a0d5-e690562412af",
       "relationship": "SUPPORTS",
       "metadata_json": {
         "value": "25000",
         "quote": "Total Number of Shares: 25,000",
-        "version_id": "669b48cf-7048-4767-8a32-841715790b49"
+        "version_id": "68cdf57d-e8d6-4b49-ad1b-aff4e2106730"
       },
       "created_at": null
     },
     {
-      "fact_id": "53fb031f-c800-5886-8a0d-54bcf36daf31",
-      "span_id": "2ddd82e6-d002-5574-81e9-a16e9aae776e",
+      "fact_id": "a0bd8f3d-12a5-5bde-8d20-6a76234c053a",
+      "span_id": "b3c519f4-bbbf-5eda-be7e-10c7352237aa",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "53fb031f-c800-5886-8a0d-54bcf36daf31",
-      "span_id": "a3459b2d-723f-54b8-88e2-16b8328d042a",
+      "fact_id": "a0bd8f3d-12a5-5bde-8d20-6a76234c053a",
+      "span_id": "e82efecc-963d-58e3-8a14-4780fd3f8d88",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "53fb031f-c800-5886-8a0d-54bcf36daf31",
-      "span_id": "a3459b2d-723f-54b8-88e2-16b8328d042a",
+      "fact_id": "a0bd8f3d-12a5-5bde-8d20-6a76234c053a",
+      "span_id": "e82efecc-963d-58e3-8a14-4780fd3f8d88",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "53fb031f-c800-5886-8a0d-54bcf36daf31",
-      "span_id": "a3459b2d-723f-54b8-88e2-16b8328d042a",
+      "fact_id": "a0bd8f3d-12a5-5bde-8d20-6a76234c053a",
+      "span_id": "e82efecc-963d-58e3-8a14-4780fd3f8d88",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "53fb031f-c800-5886-8a0d-54bcf36daf31",
-      "span_id": "9627a729-99e8-559e-b6eb-05f23f601bb1",
+      "fact_id": "a0bd8f3d-12a5-5bde-8d20-6a76234c053a",
+      "span_id": "f9bc1c69-ba50-5eb9-8af8-1904a74ddee0",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "53fb031f-c800-5886-8a0d-54bcf36daf31",
-      "span_id": "716594e2-0083-5147-964d-3ab2ac605802",
+      "fact_id": "a0bd8f3d-12a5-5bde-8d20-6a76234c053a",
+      "span_id": "381373f0-99ba-5d5f-a034-b35fbee5be6b",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "53fb031f-c800-5886-8a0d-54bcf36daf31",
-      "span_id": "3e7de5be-13d8-53ff-971e-72a689541590",
+      "fact_id": "a0bd8f3d-12a5-5bde-8d20-6a76234c053a",
+      "span_id": "14e08d62-d0aa-52ef-9744-998c8c906685",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "53fb031f-c800-5886-8a0d-54bcf36daf31",
-      "span_id": "3e7de5be-13d8-53ff-971e-72a689541590",
+      "fact_id": "a0bd8f3d-12a5-5bde-8d20-6a76234c053a",
+      "span_id": "14e08d62-d0aa-52ef-9744-998c8c906685",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "18c560da-ee6b-5299-99d3-b7ac8a760e47",
-      "span_id": "e97dd728-2b7e-5be0-b3bb-f0cca763eb23",
+      "fact_id": "5c097113-e312-5158-9d63-9044e3dac36f",
+      "span_id": "bb126de6-304e-5e39-83d1-2c34a16242ff",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "a8784ae9-4f7e-5300-bb88-069efbebc8f9",
-      "span_id": "e97dd728-2b7e-5be0-b3bb-f0cca763eb23",
+      "fact_id": "c2d224b9-42d8-59a3-b39c-a79ce427ed02",
+      "span_id": "bb126de6-304e-5e39-83d1-2c34a16242ff",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "53fb031f-c800-5886-8a0d-54bcf36daf31",
-      "span_id": "305615c8-1d6a-5717-8d35-31d9cdae0a8d",
+      "fact_id": "a0bd8f3d-12a5-5bde-8d20-6a76234c053a",
+      "span_id": "973f6038-84a0-52ba-ac0e-c83daa9ada52",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "c3b3cdc3-45df-554e-9bca-e0e7598455a9",
-      "span_id": "018aa971-776b-5363-bf00-8e9d2307fef4",
+      "fact_id": "3b2af229-2990-5ccc-a2a6-c359ff94988b",
+      "span_id": "cda239db-6272-5cb6-998f-ed5cd0e597df",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "13a4347c-2380-5aaf-9235-5115b24506c1",
-      "span_id": "018aa971-776b-5363-bf00-8e9d2307fef4",
+      "fact_id": "061bfe45-41fb-5af0-aadb-d5a3abb4769b",
+      "span_id": "cda239db-6272-5cb6-998f-ed5cd0e597df",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "14d2db9a-b96b-5635-9961-e4a3f58368ab",
-      "span_id": "018aa971-776b-5363-bf00-8e9d2307fef4",
+      "fact_id": "94bd7243-8f97-5104-a01c-67cf33343fd1",
+      "span_id": "cda239db-6272-5cb6-998f-ed5cd0e597df",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "598d9f1d-9216-5827-b718-84171654b837",
-      "span_id": "2a1b1a15-4e64-5541-b226-29f80a1ff7df",
+      "fact_id": "825e7eb0-8af4-56d8-b9a5-676c93cd4883",
+      "span_id": "2ff4fce4-5df9-5640-841f-cc016b579542",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "33250b2d-683a-513f-b6d6-9f440459b7d0",
-      "span_id": "0c3adc76-dcdb-544f-878c-1516b33ba86f",
+      "fact_id": "4a55b9a4-1fe9-5d10-80fa-53e5db90d6f5",
+      "span_id": "da0f5c2a-7a59-5ac8-9a9a-63d4e9f6707c",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "42ebdfc1-afec-5417-9426-53e0e7854f07",
-      "span_id": "83957734-a59e-5e71-ae1e-edc6bb2773f5",
+      "fact_id": "e6870b04-0d8f-5b57-aa04-f237cfb98b5e",
+      "span_id": "082bfddf-0484-567e-9184-b4697b5d56e9",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "42ebdfc1-afec-5417-9426-53e0e7854f07",
-      "span_id": "83957734-a59e-5e71-ae1e-edc6bb2773f5",
+      "fact_id": "e6870b04-0d8f-5b57-aa04-f237cfb98b5e",
+      "span_id": "082bfddf-0484-567e-9184-b4697b5d56e9",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "42ebdfc1-afec-5417-9426-53e0e7854f07",
-      "span_id": "83957734-a59e-5e71-ae1e-edc6bb2773f5",
+      "fact_id": "e6870b04-0d8f-5b57-aa04-f237cfb98b5e",
+      "span_id": "082bfddf-0484-567e-9184-b4697b5d56e9",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "53fb031f-c800-5886-8a0d-54bcf36daf31",
-      "span_id": "3a8326e0-eb82-5e3c-8be4-edc1605c8739",
+      "fact_id": "a0bd8f3d-12a5-5bde-8d20-6a76234c053a",
+      "span_id": "28f8f4f7-7ca6-5858-ad13-5d6184f39f6a",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "47b1f2c7-ab79-5adb-9e5b-c5ffaf2e5499",
-      "span_id": "fa13d6d1-a212-5ccf-8dca-f79021944769",
+      "fact_id": "cef1c6cb-4d5e-572d-a79a-b6f1b9ac1e2c",
+      "span_id": "b23876a8-1860-56e1-80b9-bcaf4f425b76",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "42ebdfc1-afec-5417-9426-53e0e7854f07",
-      "span_id": "72c6b3b3-9402-5fdf-90ea-2c0161b6b06c",
+      "fact_id": "e6870b04-0d8f-5b57-aa04-f237cfb98b5e",
+      "span_id": "667a4ec0-3ae1-5786-ad8c-85511b5191cf",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "42ebdfc1-afec-5417-9426-53e0e7854f07",
-      "span_id": "1ea972f0-7723-5f56-a10f-a2c663c92d38",
+      "fact_id": "e6870b04-0d8f-5b57-aa04-f237cfb98b5e",
+      "span_id": "f6689aba-b171-57ce-935e-d4a41bf99553",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "9363677a-6fb5-56de-b552-65c8787392a9",
-      "span_id": "7767a95c-7e69-5399-876b-340a9005f3fa",
+      "fact_id": "96b37857-969f-550c-9a65-9136e84ed9e2",
+      "span_id": "ffe0aac9-c370-54bd-b549-f95f3634f3e7",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "53fb031f-c800-5886-8a0d-54bcf36daf31",
-      "span_id": "a2ff4339-41d3-5a4f-91d6-616e5bff53d5",
+      "fact_id": "a0bd8f3d-12a5-5bde-8d20-6a76234c053a",
+      "span_id": "167f077b-c6c7-5583-8bad-86e144e20b13",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
     },
     {
-      "fact_id": "47b1f2c7-ab79-5adb-9e5b-c5ffaf2e5499",
-      "span_id": "a2ff4339-41d3-5a4f-91d6-616e5bff53d5",
+      "fact_id": "cef1c6cb-4d5e-572d-a79a-b6f1b9ac1e2c",
+      "span_id": "167f077b-c6c7-5583-8bad-86e144e20b13",
       "relationship": "USED_IN",
       "metadata_json": {},
       "created_at": null
@@ -1672,12 +1672,12 @@
   ],
   "issues": [
     {
-      "id": "3e4c34b1-0663-5bbe-b135-4a174a2c1248",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "7dc7145a-b960-5ab8-9254-64324ab4bba8",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "PROTECTED_REVISION",
       "severity": "BLOCKING",
       "state": "OPEN",
-      "anchor_id": "e0978333-0e39-50d5-b66d-4dd22807de39",
+      "anchor_id": "b908cffb-3b7c-5f8d-9919-1cb1726f7751",
       "fact_id": null,
       "description": "Prior counsel revision: SERIES A PREFERRED STOCK PURCHASE AGREEMENT",
       "resolution_json": {},
@@ -1685,12 +1685,12 @@
       "updated_at": null
     },
     {
-      "id": "00ce5e6c-db8c-50af-af88-fe8f9346414e",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "17378fb1-5f03-5a4f-8bb8-78281e35a598",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "PROTECTED_REVISION",
       "severity": "BLOCKING",
       "state": "OPEN",
-      "anchor_id": "69c3398c-b2e7-5a88-9077-321fddf72ce0",
+      "anchor_id": "bc85e2b1-b156-5fa8-b969-427a29d5b3a8",
       "fact_id": null,
       "description": "Prior counsel revision: THIS SERIES A PREFERRED STOCK PURCHASE AGREEMENT (this “Agreement”), is made as of [________], 20[__], by and among Helioform Tech",
       "resolution_json": {},
@@ -1698,12 +1698,12 @@
       "updated_at": null
     },
     {
-      "id": "f3940268-6914-5531-8438-3981782d9136",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "ddfe3845-24be-5717-99dc-7524b7c97623",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "PROTECTED_REVISION",
       "severity": "BLOCKING",
       "state": "OPEN",
-      "anchor_id": "793c8cdf-47ca-5285-bb78-448980451397",
+      "anchor_id": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
       "fact_id": null,
       "description": "Prior counsel revision: [Additional Closings. After the Initial Closing and on or before the date that is ninety (90) days after the Initial Closing, the ",
       "resolution_json": {},
@@ -1711,8 +1711,8 @@
       "updated_at": null
     },
     {
-      "id": "6baa095d-4888-5000-a6fa-64f473440822",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "afe0f40e-e565-5a4e-ba57-aa267b52f241",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1724,8 +1724,8 @@
       "updated_at": null
     },
     {
-      "id": "669856d7-329b-5f65-8715-2b2af9991edc",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "bdfe5660-38fd-5771-bcc6-66bab365552a",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -1737,8 +1737,8 @@
       "updated_at": null
     },
     {
-      "id": "93881a51-e1c9-5f10-ac8d-cda72e83e018",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "a7f96c23-b5cf-5c54-91e6-a0d2272afe7f",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1750,8 +1750,8 @@
       "updated_at": null
     },
     {
-      "id": "36a9146d-2c20-5590-ac5f-267a90dddaf3",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "0b27e8e8-c24f-5e7c-b6d8-e8468905653e",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -1763,8 +1763,8 @@
       "updated_at": null
     },
     {
-      "id": "673490ba-f33f-5f6b-8db5-20478cb1d46e",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "f37c69b8-d83d-5c60-811c-84e89908b1cf",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -1776,8 +1776,8 @@
       "updated_at": null
     },
     {
-      "id": "564343ff-c934-5a39-89e5-41fa7d76eed7",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "529ebe9e-952a-5dd0-bcca-feda801df76f",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1789,8 +1789,8 @@
       "updated_at": null
     },
     {
-      "id": "19f9deec-7d5e-57fd-9e58-89075d4220de",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "a1bf127a-52bb-5ef7-b4f3-71c8748964b4",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1802,8 +1802,8 @@
       "updated_at": null
     },
     {
-      "id": "70fc92d8-8a2b-57e8-ac91-5db031064363",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "62a9b013-035b-5418-a0f7-31d8bbdcc24c",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1815,8 +1815,8 @@
       "updated_at": null
     },
     {
-      "id": "71ef2fcf-76e4-5288-bcd4-92362c461a46",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "2e9ed24d-2201-5ee6-9e31-490fe9944b4c",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1828,8 +1828,8 @@
       "updated_at": null
     },
     {
-      "id": "a8a33722-756b-54dd-bd31-395d291f4577",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "b0e403f5-5928-5e80-ad77-36d2a25a9b81",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1841,8 +1841,8 @@
       "updated_at": null
     },
     {
-      "id": "620d9dda-31e5-502c-af96-a2112201c1ed",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "ee271b58-72dc-5c68-ba09-9672f6ebc730",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1854,8 +1854,8 @@
       "updated_at": null
     },
     {
-      "id": "4e73fe0c-8c60-557b-8aba-877d31defd9a",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "571db7c8-cf6a-5655-ab29-4fcc9d9d411b",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -1867,8 +1867,8 @@
       "updated_at": null
     },
     {
-      "id": "4d709e1e-2b5c-5729-bce4-cf8a5991f9e9",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "4fbd5da2-be82-52eb-bfa1-66923f5e4b41",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1880,8 +1880,8 @@
       "updated_at": null
     },
     {
-      "id": "8b7498b5-1782-5cef-9c8b-4ab39f547b9a",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "6597d1cf-f5fd-5664-9f39-f4459b41cee6",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1893,8 +1893,8 @@
       "updated_at": null
     },
     {
-      "id": "aea3debd-ed4a-5ce7-a868-b3c0c7309bdb",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "45e5b007-d6ce-5a5f-be70-13c7709c9540",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1906,8 +1906,8 @@
       "updated_at": null
     },
     {
-      "id": "cce42ecd-b4e0-5ac7-870d-d1b827a63060",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "d5ab62f6-f901-5585-a3e1-88d607eb0e43",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1919,8 +1919,8 @@
       "updated_at": null
     },
     {
-      "id": "5f449bbc-98f3-536d-bbc3-07ddaf52fe69",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "ffd6829b-e9ac-58d2-bccb-f78dce451011",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1932,8 +1932,8 @@
       "updated_at": null
     },
     {
-      "id": "03c4f6ea-1175-5a6a-ab22-96ed13eaad74",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "9491cc7f-fc14-5cad-a11c-9d73acbb2a73",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1945,8 +1945,8 @@
       "updated_at": null
     },
     {
-      "id": "1737d877-7c47-56c2-8f3f-89f148ba6f92",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "637374f9-9855-538b-b58c-fbf435514d88",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -1958,8 +1958,8 @@
       "updated_at": null
     },
     {
-      "id": "424901ca-5557-564a-973f-eded79a46360",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "f3fe5e28-89e5-5365-9ddb-74ac1d92c7fc",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1971,8 +1971,8 @@
       "updated_at": null
     },
     {
-      "id": "c869d6c4-d9a3-50e8-a958-ed64155b41a8",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "005fc692-f935-5ed2-8e29-e67ca264f32b",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1984,8 +1984,8 @@
       "updated_at": null
     },
     {
-      "id": "920aad11-cfe3-565b-882b-44eef50cff7c",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "b756cb86-183b-548f-a628-d1b8d63753a1",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -1997,8 +1997,8 @@
       "updated_at": null
     },
     {
-      "id": "d2089278-7dea-58b3-a6a9-44262f326ec7",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "8cacb719-eac3-5977-a70d-0fbbeb2ca697",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2010,8 +2010,8 @@
       "updated_at": null
     },
     {
-      "id": "d61cc439-73d6-5c0f-b258-bf0fc864bdb1",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "14e031b9-30af-5e6b-9720-af2bced768c6",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2023,8 +2023,8 @@
       "updated_at": null
     },
     {
-      "id": "fcc8e636-e83a-5dd2-8b4e-d11e5ad65732",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "24ff392c-6fac-5089-9d62-2b7dfeabc171",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2036,8 +2036,8 @@
       "updated_at": null
     },
     {
-      "id": "54360bc6-0149-54b5-9760-cd1e41252adf",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "c902dfe4-f751-50c3-a0a6-1f799db5ac53",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2049,8 +2049,8 @@
       "updated_at": null
     },
     {
-      "id": "6dcf4a74-6f3f-5529-8394-637f6c25bdf4",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "ed072ffb-946b-5a41-928e-0ab047c74c2d",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2062,8 +2062,8 @@
       "updated_at": null
     },
     {
-      "id": "478e843c-40bc-5059-bc6b-0cc2f08d4416",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "ee39fbf2-5af6-5a99-8b01-87b6c9cab730",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2075,8 +2075,8 @@
       "updated_at": null
     },
     {
-      "id": "47133242-ebef-50f2-a05c-7c3942ba0736",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "bde3f31f-eb25-5998-a247-bbfcea8f9928",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2088,8 +2088,8 @@
       "updated_at": null
     },
     {
-      "id": "8d5c76a8-3634-58f3-8e86-b403c8f0b19e",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "3798ac5f-ccfd-5e72-8b48-0f311a1f6db1",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2101,8 +2101,8 @@
       "updated_at": null
     },
     {
-      "id": "285424e5-560a-5db9-b97c-0368b1f588fd",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "43bb146c-1cb2-51f7-9624-4ebe8a713e8c",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2114,8 +2114,8 @@
       "updated_at": null
     },
     {
-      "id": "b54d283b-23f9-586f-81c8-acdbb9bfd159",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "da862482-b6ce-5ace-ae47-6327a7874351",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2127,8 +2127,8 @@
       "updated_at": null
     },
     {
-      "id": "f48231d9-ef9a-578a-b1b9-94eee025ffb8",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "a4ab8452-2a15-5f16-9042-c13a75eccd6c",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2140,8 +2140,8 @@
       "updated_at": null
     },
     {
-      "id": "b3f997eb-d5c2-5897-a523-73e5540e897a",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "6b42d74d-2ce6-5a32-a677-eb93e5f1ca65",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2153,8 +2153,8 @@
       "updated_at": null
     },
     {
-      "id": "9373ccd6-0158-5fd6-8698-49254dafe084",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "7f870747-15e1-599b-ba3f-7c85ebce89a0",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2166,8 +2166,8 @@
       "updated_at": null
     },
     {
-      "id": "c43953ed-ab28-59f8-a845-a6b1abc2467a",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "998a8c99-5184-5a99-809e-be7ebed016e0",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2179,8 +2179,8 @@
       "updated_at": null
     },
     {
-      "id": "5e15d741-5779-5e9b-898d-2c2cabc88671",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "1382a823-2ec5-5d3d-84bf-173f84e24875",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2192,8 +2192,8 @@
       "updated_at": null
     },
     {
-      "id": "7eb3ae85-e7a1-57a4-890d-fcbbc182ff3d",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "37c4f14c-5662-5cbc-ac45-c774a667178f",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2205,8 +2205,8 @@
       "updated_at": null
     },
     {
-      "id": "bec4c35b-a149-51d4-86d1-59cd713b20cd",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "b6843714-e6e9-5f2e-a113-c06e0a3d5531",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2218,8 +2218,8 @@
       "updated_at": null
     },
     {
-      "id": "7148707e-2505-5074-82f8-dbe2fd21155c",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "649bc716-da32-50ac-921d-0a9f0493cc2b",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2231,8 +2231,8 @@
       "updated_at": null
     },
     {
-      "id": "fe85776a-b765-511b-a17d-47df42ec9c64",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "2e3e3144-a382-558b-a880-ebe743bf6755",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2244,8 +2244,8 @@
       "updated_at": null
     },
     {
-      "id": "fce5a3a2-0f02-52b3-91c6-22064e58cacf",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "17dcf087-7a49-5377-a106-2a4cf5722781",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2257,8 +2257,8 @@
       "updated_at": null
     },
     {
-      "id": "614574b9-c007-5b77-80ab-39cf33ede1aa",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "875e6857-a63a-5103-b728-d93feac25143",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2270,8 +2270,8 @@
       "updated_at": null
     },
     {
-      "id": "3a6a0eeb-9aca-5aaa-9465-4ab87953fc66",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "c7774d5b-17dc-58c6-960f-14e698de7bc6",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2283,8 +2283,8 @@
       "updated_at": null
     },
     {
-      "id": "44c8b0bd-c4d8-5908-8a88-d5419cf395bb",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "7f9e5ff0-52fc-5b41-b9f4-2b509791a802",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2296,8 +2296,8 @@
       "updated_at": null
     },
     {
-      "id": "f6e23d89-99bf-51b4-b55a-504f0a5433e0",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "b5a74276-c743-588a-a924-e926e0378692",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2309,8 +2309,8 @@
       "updated_at": null
     },
     {
-      "id": "8476758f-c6b9-5fad-8d69-8a557714c35a",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "402edf76-1251-5ccc-a432-ddadc7ab902b",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2322,8 +2322,8 @@
       "updated_at": null
     },
     {
-      "id": "a3ffbd9f-42db-59cd-85c7-4b101e3d1ad2",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "d849bd9b-afc3-5174-9dfb-f1c5ec79f928",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2335,8 +2335,8 @@
       "updated_at": null
     },
     {
-      "id": "a3cc7e83-df47-5f22-bf86-f724406d5a0d",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "2b8e2cb1-f957-53dd-b604-708a6197889f",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2348,8 +2348,8 @@
       "updated_at": null
     },
     {
-      "id": "2c944b31-1adc-5a99-adee-ee8893103d2b",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "63319bd6-a9d4-5e4c-9e78-3709a7f7447b",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2361,8 +2361,8 @@
       "updated_at": null
     },
     {
-      "id": "7f353033-0018-5cd1-ad3b-465cb2d02d75",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "fb4ac7fb-3af5-57f4-9130-a285d7f00299",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2374,8 +2374,8 @@
       "updated_at": null
     },
     {
-      "id": "98b7f5c1-78e4-59e8-a673-de2d4dbd8574",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "7abf7228-fdef-5267-af25-e3afd9ff58df",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2387,8 +2387,8 @@
       "updated_at": null
     },
     {
-      "id": "32414800-d73f-5b7a-9d03-f300c45bb151",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "26a09a26-c345-5a37-9eae-7dfdc03815af",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2400,8 +2400,8 @@
       "updated_at": null
     },
     {
-      "id": "abe4106f-f8fb-5763-abf6-b674aee9b40b",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "035d248c-54c4-521c-9a91-d3a7a3511900",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2413,8 +2413,8 @@
       "updated_at": null
     },
     {
-      "id": "46af72bc-c51d-5b85-8ee1-868b35e1fa53",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "00d5fad2-1729-5fe6-a750-765618941808",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2426,8 +2426,8 @@
       "updated_at": null
     },
     {
-      "id": "17db3bf2-ab24-53ee-ab8d-c1db63cbd279",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "41fc9a12-8ca8-5359-956e-a52985c7d444",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2439,8 +2439,8 @@
       "updated_at": null
     },
     {
-      "id": "0f17c6f1-f90e-53ca-9f95-ef94a140c960",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "dc5cdd14-f4aa-5df2-90b7-4b0c142f5ef5",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "EXECUTION_DEFECT",
       "severity": "WARNING",
       "state": "OPEN",
@@ -2452,60 +2452,60 @@
       "updated_at": null
     },
     {
-      "id": "b4deedde-8c03-56ec-bb7b-a5f4121e084d",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "4f56b5ce-37b8-5fc4-b2d5-2b2a81aca98d",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "CROSS_DOCUMENT_CONFLICT",
       "severity": "BLOCKING",
       "state": "OPEN",
       "anchor_id": null,
-      "fact_id": "62f8e0fa-b965-51d6-99fa-ea1f882ab684",
+      "fact_id": "62482243-d9e6-5f2d-9a7a-3e9aaf29ccc6",
       "description": "additional_closing_days: 90 vs 120",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "15396068-5167-50b0-802a-b7aa3a91f77f",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "bd872c28-e2dd-50eb-88f8-73c5cb1b3317",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "CROSS_DOCUMENT_CONFLICT",
       "severity": "BLOCKING",
       "state": "OPEN",
       "anchor_id": null,
-      "fact_id": "806ecf9a-ec80-5acc-8dd3-400d8eb81d42",
+      "fact_id": "c6744fa8-767b-5dca-ac45-0aff756b2546",
       "description": "safe:Foxglove Ventures, LLC: 250000 vs 300000",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "8ba2c492-0184-5963-8130-c253514f8643",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "43c07caa-d940-53e5-a0f7-40748295c18e",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "ROW_RECONCILIATION_MISMATCH",
       "severity": "BLOCKING",
       "state": "OPEN",
       "anchor_id": null,
-      "fact_id": "7335171d-37a1-59ff-a230-0f57e6bcced3",
+      "fact_id": "6dcbd884-0262-5ad5-a1b1-da0e5fd9b146",
       "description": "position:Sam Ruiz:options:0: 15000 vs 25000",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "1264e395-4d8b-5fdd-b7ef-ed0e97ce40b2",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "a7fcecd9-5371-5af8-b7b1-076fd4418c96",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "ROW_RECONCILIATION_MISMATCH",
       "severity": "BLOCKING",
       "state": "OPEN",
       "anchor_id": null,
-      "fact_id": "ccce613d-488b-542c-94c1-dfd31d5fba43",
+      "fact_id": "d7c05e78-d0a9-5246-b9dc-d31543e7c407",
       "description": "position:Mei Chen:options:1: 25000 vs 15000",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "bb77449b-0bd4-57db-b45b-4d5143c88832",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "484a513a-4744-54d3-9fca-a3c06f2bc363",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "CROSS_DOCUMENT_CONFLICT",
       "severity": "BLOCKING",
       "state": "OPEN",
@@ -2517,103 +2517,103 @@
       "updated_at": null
     },
     {
-      "id": "fc7aa9ef-95c5-593a-851e-da24c1c92cd9",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "b325d4d0-c20d-5153-9858-ed816a0e4146",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "69c3398c-b2e7-5a88-9077-321fddf72ce0",
+      "anchor_id": "bc85e2b1-b156-5fa8-b969-427a29d5b3a8",
       "fact_id": null,
-      "description": "Agent Open Item · Execution date: Obtain the agreed signing date. A source document date does not establish execution.",
+      "description": "Agent Open Item · Protected revision: Preserve prior counsel edits. Confirm any conflicting terms separately from the proposed fill.\nExecution date: Obtain the agreed signing date. A source document date does not establish execution.",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "c097002c-ff53-5910-84a8-ce4c10ad80ae",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "cabb0f4b-9812-58b3-9b5e-66d0e72cd102",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "dae84578-be9d-5f9a-aae2-e3c7c99bd8ee",
+      "anchor_id": "7957a521-e35c-52e9-8e32-51460cb4c102",
       "fact_id": null,
-      "description": "Agent Open Item · Issue prices: Confirm round size, closing capitalization, Preferred par and shadow-series designation. Reconcile SAFE principal before calculating either price. Confirm that the definition of Shares also covers the conversion series.\nHelioform - Series A Term Sheet.pdf · p.1 · native: “$96 million post-money valuation” [57b70d7a-0505-5207-8e7f-e5c1cdbddeba]\nHelioform - Series A Term Sheet.pdf · p.1 · native: “available option pool equal to 15% of the post-Closing fully-diluted capitalization” [57b70d7a-0505-5207-8e7f-e5c1cdbddeba]\nHelioform - Series A Term Sheet.pdf · p.1 · native: “will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference” [57b70d7a-0505-5207-8e7f-e5c1cdbddeba]",
+      "description": "Agent Open Item · Issue prices: Confirm round size, closing capitalization, Preferred par and shadow-series designation. Reconcile SAFE principal before calculating either price. Confirm that the definition of Shares also covers the conversion series.\nSource: Helioform - Series A Term Sheet.pdf (p. 1) — “$96 million post-money valuation”\nSource: Helioform - Series A Term Sheet.pdf (p. 1) — “available option pool equal to 15% of the post-Closing fully-diluted capitalization”\nSource: Helioform - Series A Term Sheet.pdf (p. 1) — “will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference”",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "29a817c3-a8ba-5c30-90e1-deb597f5f192",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "0448b36b-a781-5fda-85b8-8620c4cc8b88",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "793c8cdf-47ca-5285-bb78-448980451397",
+      "anchor_id": "1e3a5ce7-35d0-566c-b60a-bbffa1c25f4d",
       "fact_id": null,
-      "description": "Agent Open Item · Protected revision: Preserve counsel’s window pending instructions. Reconcile with Helioform - Series A Term Sheet.pdf · p.1 · native: “120 days” [57b70d7a-0505-5207-8e7f-e5c1cdbddeba]\nAdditional closings: Confirm the share ceiling after pricing and require Company and lead approval, not a generic holder percentage.\nHelioform - Series A Term Sheet.pdf · p.1 · native: “Up to $4 million from other investors” [57b70d7a-0505-5207-8e7f-e5c1cdbddeba]",
+      "description": "Agent Open Item · Protected revision: Preserve counsel’s window pending instructions. Reconcile with Source: Helioform - Series A Term Sheet.pdf (p. 1) — “Investor within 120 days of the Lead Investor’s closing (together with the Lead”\nClosing window conflict: Reconcile the competing periods.\nSource: Helioform - Series A Term Sheet.pdf (p. 1) — “Investor within 120 days of the Lead Investor’s closing (together with the Lead”",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "d9d85742-9677-5a5f-849a-183d7a24b1a0",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "3d46c176-0ea1-5b83-9fc5-9e107fdd425d",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "4b9c0918-b57e-5da7-962a-325d6d344d61",
+      "anchor_id": "26f8e431-019c-5d55-a980-84dc2a8143c3",
       "fact_id": null,
-      "description": "Agent Open Item · Tranche alternative: Confirm whether a mandatory tranche was negotiated. If not, remove the optional block and reconcile Milestones, Outside Date and all dependent references.",
+      "description": "Agent Open Item · Closing window conflict: Reconcile the competing periods.\nSource: Helioform - Series A Term Sheet.pdf (p. 1) — “Investor within 120 days of the Lead Investor’s closing (together with the Lead”",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "479168fa-d3bc-5869-a907-cecb178f2b02",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "9f07f255-7284-5ff8-bbaf-4691150f67cf",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "e08e427c-f108-56de-b6a0-d314004966e2",
+      "anchor_id": "ff8161bf-804c-5a90-997b-62b2cddca918",
       "fact_id": null,
-      "description": "Agent Open Item · Conversion: Reconcile each instrument, conversion price, holder consent and signature status against the closing schedule; confirm shadow-series terms. Resolve Foxglove Ventures, LLC principal: 250000 vs 300000.\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!G13: “250000” [d448334d-e91a-577f-84a4-7e9df155c235]\nSAFE - Foxglove Ventures, LLC.pdf · p.1 · native: “payment by Foxglove Ventures, LLC (the “Investor”) of $300,000” [8fe807f0-b131-5f1c-8423-d3a83f5d71a5]\nHelioform - Series A Term Sheet.pdf · p.1 · native: “will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference” [57b70d7a-0505-5207-8e7f-e5c1cdbddeba]",
+      "description": "Agent Open Item · Conversion: Reconcile each instrument, conversion price, holder consent and signature status against the closing schedule; confirm shadow-series terms. Resolve Foxglove Ventures, LLC principal: 250000 vs 300000.\nSource: Helioform Technologies - Cap Table (May 13, 2026).xlsx (Summary!G13) — “250000”\nSource: SAFE - Foxglove Ventures, LLC.pdf (p. 1) — “payment by Foxglove Ventures, LLC (the “Investor”) of $300,000”\nSource: Helioform - Series A Term Sheet.pdf (p. 1) — “will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference”",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "13bc101f-e6ef-5bc1-870d-fcee78cfb918",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "a3e74796-9a6f-51ff-9a46-a19935e1aaad",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "b8bb63fa-519d-5dd0-9de9-a574b0b47d97",
+      "anchor_id": "0dd29662-8390-5b6c-87df-6c1f5c9014c7",
       "fact_id": null,
-      "description": "Agent Open Item · Conversion: Reconcile each instrument, conversion price, holder consent and signature status against the closing schedule; confirm shadow-series terms. Resolve Foxglove Ventures, LLC principal: 250000 vs 300000.\nHelioform Technologies - Cap Table (May 13, 2026).xlsx · Summary!G13: “250000” [d448334d-e91a-577f-84a4-7e9df155c235]\nSAFE - Foxglove Ventures, LLC.pdf · p.1 · native: “payment by Foxglove Ventures, LLC (the “Investor”) of $300,000” [8fe807f0-b131-5f1c-8423-d3a83f5d71a5]\nHelioform - Series A Term Sheet.pdf · p.1 · native: “will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference” [57b70d7a-0505-5207-8e7f-e5c1cdbddeba]",
+      "description": "Agent Open Item · Conversion: Reconcile each instrument, conversion price, holder consent and signature status against the closing schedule; confirm shadow-series terms. Resolve Foxglove Ventures, LLC principal: 250000 vs 300000.\nSource: Helioform Technologies - Cap Table (May 13, 2026).xlsx (Summary!G13) — “250000”\nSource: SAFE - Foxglove Ventures, LLC.pdf (p. 1) — “payment by Foxglove Ventures, LLC (the “Investor”) of $300,000”\nSource: Helioform - Series A Term Sheet.pdf (p. 1) — “will convert, on a pre-money basis, in accordance with their respective terms at the initial closing into a customary shadow series of Series A with a 1x liquidation preference”",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "d09574e6-27ca-5879-93f2-153464de66a9",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "c18e01f0-2fc0-50f3-aeb4-fc41dfffbf6d",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "c4da4871-5d3a-5ebb-bc5a-8fe5631f3118",
+      "anchor_id": "b1bd50b8-7ae2-5f8d-b66f-bf10550335ba",
       "fact_id": null,
-      "description": "Agent Open Item · Director designations: Obtain final appointments and indemnity parties. Board seats are not evidence of names.\nHelioform - Series A Term Sheet.pdf · p.2 · replay: “One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.” [3f81e1f9-639a-5374-ab83-b64f4ec2a86a]\nHelioform - Series A Term Sheet.pdf · p.2 · replay: “The Lead Investor shall have the right to designate a Board observer, in addition to the Preferred Director.” [1c4b7f6e-5702-5942-9188-0bca4562705a]",
+      "description": "Agent Open Item · Director designations: Obtain final appointments and indemnity parties. Board seats are not evidence of names.\nSource: Helioform - Series A Term Sheet.pdf (p. 2) — “One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.”\nSource: Helioform - Series A Term Sheet.pdf (p. 2) — “The Lead Investor shall have the right to designate a Board observer, in addition to the Preferred Director.”",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "55e098b7-d15c-59f1-a78e-64df8173ac43",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "1c6fe3fd-3760-5dbe-92ec-e4d4a6ab6b4f",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "098b69d6-d6c1-5add-9c67-e897d55d5078",
+      "anchor_id": "03745a10-788f-5386-b710-52d623ff705c",
       "fact_id": null,
       "description": "Agent Open Item · Counsel selection: Confirm [specify] against the operative record for ““Knowledge Parties” means [(i)] the Officers [and (ii) solely for purposes of Section 2.8,…”.",
       "resolution_json": {},
@@ -2621,12 +2621,12 @@
       "updated_at": null
     },
     {
-      "id": "fc0bda68-bb5f-5d51-99cc-706f9bf8f96a",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "a43246c7-d43c-541f-adc6-1ae5c618487a",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "799c16ef-2ba7-51f2-be4d-187640f54a9c",
+      "anchor_id": "555fb0b5-d7d7-5ef5-838d-6b6f3e9b0240",
       "fact_id": null,
       "description": "Agent Open Item · Counsel selection: Confirm [name the applicable Purchasers] against the operative record for ““Management Rights Letter” means the agreement between the Company and [name the applicabl…”.",
       "resolution_json": {},
@@ -2634,12 +2634,12 @@
       "updated_at": null
     },
     {
-      "id": "8350ba56-71c2-5470-8640-af621d1491a2",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "c826dc34-21a5-55cd-9e4c-56ee6e1dd23c",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "cfa8d998-87db-51c6-931a-dd422cc50e79",
+      "anchor_id": "07c9757c-61b2-5117-8a14-3428d8ffcc22",
       "fact_id": null,
       "description": "Agent Open Item · Cascade review: A strike of the tranche alternative affects the closing mechanics, default remedy, termination, defined terms and Exhibit A. Review them together.",
       "resolution_json": {},
@@ -2647,12 +2647,12 @@
       "updated_at": null
     },
     {
-      "id": "17db10ea-f90b-565a-a439-e72d54a50544",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "e02dfd5f-9303-59f0-98b6-12a75c3eb50c",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "ffdc53d1-120b-519f-aac1-84aafe1d67c0",
+      "anchor_id": "cddd6ca7-8f7a-5f7c-89f0-a101650e2e9a",
       "fact_id": null,
       "description": "Agent Open Item · Counsel selection: Confirm [list any other agreements, instruments or documents entered into in connection with this  against the operative record for ““Transaction Agreements” means this Agreement, the Investors’ Rights Agreement, the Manage…”.",
       "resolution_json": {},
@@ -2660,25 +2660,25 @@
       "updated_at": null
     },
     {
-      "id": "d7e73605-8622-5229-9b62-1bfea91dbd0c",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "eaf2dd40-cda4-5bde-bdbe-bdf9fac47100",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "acde7a14-2d85-54ea-872a-6c950f60b2ab",
+      "anchor_id": "9cfc2b88-aba6-59f5-96da-a91367928781",
       "fact_id": null,
-      "description": "Agent Open Item · Common authorization: Confirm the immediately pre-closing authorized count under the Restated Certificate; do not carry forward the old charter automatically.\nHelioform Certificate of Incorporation.pdf · p.1 · native: “12,000,000 shares of capital stock all of which shall be designated “Common Stock”” [1b0dd183-2efe-569d-914f-86cacb28143c]",
+      "description": "Agent Open Item · Common authorization: Confirm the immediately pre-closing authorized count under the Restated Certificate; do not carry forward the old charter automatically.\nSource: Helioform Certificate of Incorporation.pdf (p. 1) — “12,000,000 shares of capital stock all of which shall be designated “Common Stock””",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "8fd600f9-f902-5a1c-9fd1-ece2d49db232",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "225f4d88-dfd9-52b2-9a36-ede660e29c9b",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "45d67fa3-7ded-5957-a455-367552a14425",
+      "anchor_id": "87b3ae5e-d075-50f3-9574-6cd113072fae",
       "fact_id": null,
       "description": "Agent Open Item · Preferred authorization: Obtain the Restated Certificate, series designations and conversion schedule; the current common-only charter does not establish these.",
       "resolution_json": {},
@@ -2686,51 +2686,38 @@
       "updated_at": null
     },
     {
-      "id": "64deca2a-0aa1-581a-b023-c6217cd95722",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "fd6bb41d-4b86-5d8f-a388-45ea439c13d2",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "1a6f3c5e-a590-5f35-b39e-19a1cc01cd96",
+      "anchor_id": "d501405f-6816-56c8-a052-e1266d783052",
       "fact_id": null,
-      "description": "Agent Open Item · Plan reconciliation: Obtain exercise history, promised grants and amended reserve. Unused capacity is not proof of uncommitted availability. Check each award against the board consent, not just the aggregate.\nHelioform - Series A Term Sheet.pdf · p.1 · native: “available option pool equal to 15% of the post-Closing fully-diluted capitalization” [57b70d7a-0505-5207-8e7f-e5c1cdbddeba]",
+      "description": "Agent Open Item · Plan reconciliation: Obtain exercise history, promised grants and amended reserve. Unused capacity is not proof of uncommitted availability. Check each award against the board consent, not just the aggregate.\nSource: Helioform - Series A Term Sheet.pdf (p. 1) — “available option pool equal to 15% of the post-Closing fully-diluted capitalization”",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "1a2fdf5f-ffa7-59e4-9767-2ed4da9a0707",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "41733552-f7e9-5094-970d-17aca8fe52b8",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "757c844d-9be8-5867-9d53-ea32fce8d53d",
+      "anchor_id": "0c824a3d-2f22-51b3-9871-653cf76fd4d2",
       "fact_id": null,
-      "description": "Agent Open Item · Vesting exceptions: Confirm consultant terms and schedule pre-existing acceleration rights. Check founder amendments and director approval.\nHelioform - Series A Term Sheet.pdf · p.2 · replay: “Founders: 25% of the Founders’ shares shall be subject to vesting monthly over 4 years, starting on the date of the initial closing.” [878d14df-ec03-5e3a-bfc5-286016ed2a0c]",
+      "description": "Agent Open Item · Vesting exceptions: Confirm consultant terms and schedule pre-existing acceleration rights. Check founder amendments and director approval.\nSource: Helioform - Series A Term Sheet.pdf (p. 2) — “Founders: 25% of the Founders’ shares shall be subject to vesting monthly over 4 years, starting on the date of the initial closing.”",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "9d5872b1-d777-570a-8434-a910188fceec",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "89e160b6-c67f-5e1c-9095-b43edca0016a",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "7c098d4a-537c-501b-823c-bd54fb54e65a",
-      "fact_id": null,
-      "description": "Agent Open Item · Disclosure thresholds: Agree materiality thresholds and reconcile the disclosure schedule before making this representation.",
-      "resolution_json": {},
-      "created_at": null,
-      "updated_at": null
-    },
-    {
-      "id": "53603924-ba01-5da1-a661-a10518cd70a1",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
-      "issue_type": "OPEN_ITEM",
-      "severity": "WARNING",
-      "state": "OPEN",
-      "anchor_id": "e1c3caca-9b8e-5853-b4c8-2a958ba55e8f",
+      "anchor_id": "431dc2cd-aea2-544b-b366-bb7c8032af8a",
       "fact_id": null,
       "description": "Agent Open Item · Disclosure thresholds: Agree materiality thresholds and reconcile the disclosure schedule before making this representation.",
       "resolution_json": {},
@@ -2738,12 +2725,25 @@
       "updated_at": null
     },
     {
-      "id": "882d5231-ca7a-5d8f-a45b-016d8bd71b9e",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "9a1fb0f5-8997-5f23-a72e-d3768a5048bc",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "f90bafae-aefc-58f0-bbd1-5e65f0303edf",
+      "anchor_id": "f4b92d87-9d07-555e-9f60-aba19700b457",
+      "fact_id": null,
+      "description": "Agent Open Item · Disclosure thresholds: Agree materiality thresholds and reconcile the disclosure schedule before making this representation.",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "0327a400-984f-5753-a6ad-224be8fbd30d",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "e9b65d55-4bef-5eb9-a9fa-fa543bd78dc8",
       "fact_id": null,
       "description": "Agent Open Item · Financial records: Obtain financials and confirm the reporting period, audit status and disclosure exceptions.",
       "resolution_json": {},
@@ -2751,12 +2751,12 @@
       "updated_at": null
     },
     {
-      "id": "9a4d13aa-5aed-5177-b6eb-bb4d445655f0",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "a3b03c63-723e-5185-a6e8-7567eff23a86",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "cfb45577-4af1-5334-8d52-e4faf55cb8b3",
+      "anchor_id": "222f63ee-0fda-5e14-9627-8a3ccaf8cbb4",
       "fact_id": null,
       "description": "Agent Open Item · Registration history: Verify whether the Company withdrew a registration statement. If not, remove the optional representation.",
       "resolution_json": {},
@@ -2764,12 +2764,12 @@
       "updated_at": null
     },
     {
-      "id": "f2687e3e-be53-5854-a532-0b48a34e25b3",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "d4772301-c5cc-58a2-8cdb-8b2aad19b347",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "c74f7636-3b04-55d4-bee2-8bbaebaee511",
+      "anchor_id": "6938f945-9ee2-58ba-ab6c-a8f69afd5a9f",
       "fact_id": null,
       "description": "Agent Open Item · Counsel selection: Confirm [___] against the operative record for “. The obligations of each Purchaser to purchase Shares at the [Initial] Closing [or any su…”.",
       "resolution_json": {},
@@ -2777,12 +2777,12 @@
       "updated_at": null
     },
     {
-      "id": "d1e05585-ab7f-59a7-8783-167d3c6b9a47",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "19b71a6e-f55f-5ad7-b500-49757cabb820",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "ca43d4d7-ccfe-52ff-9503-91a4167bbf58",
+      "anchor_id": "e7ae2a25-1b82-5ed9-9b90-3161dd4758e2",
       "fact_id": null,
       "description": "Agent Open Item · Counsel selection: Confirm [___________] against the operative record for “. The Purchasers shall have received from [___________], counsel for the Company, an opini…”.",
       "resolution_json": {},
@@ -2790,38 +2790,25 @@
       "updated_at": null
     },
     {
-      "id": "bc64fa51-d655-53fa-8b05-5074fd370e3d",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "93074635-ddec-5749-8e4b-c35dc06af436",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "dcdec660-4007-5167-a54a-8fda39c721ec",
+      "anchor_id": "bbe2c05a-11a6-5556-a85e-b8293bf51b44",
       "fact_id": null,
-      "description": "Agent Open Item · Director designations: Obtain final appointments and indemnity parties. Board seats are not evidence of names.\nHelioform - Series A Term Sheet.pdf · p.2 · replay: “One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.” [3f81e1f9-639a-5374-ab83-b64f4ec2a86a]\nHelioform - Series A Term Sheet.pdf · p.2 · replay: “The Lead Investor shall have the right to designate a Board observer, in addition to the Preferred Director.” [1c4b7f6e-5702-5942-9188-0bca4562705a]",
+      "description": "Agent Open Item · Director designations: Obtain final appointments and indemnity parties. Board seats are not evidence of names.\nSource: Helioform - Series A Term Sheet.pdf (p. 2) — “One Preferred Director designated by the Lead Investor, one director designated by the Founders who are then providing services to the Company, one director who shall be the CEO of the Company, and one mutual director who shall not be affiliated with the Company or any Investor.”\nSource: Helioform - Series A Term Sheet.pdf (p. 2) — “The Lead Investor shall have the right to designate a Board observer, in addition to the Preferred Director.”",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "db6563cb-e382-5ab2-99ca-3462286b35b4",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "fef3896e-39bb-58d6-a445-9d6e4e0d9e61",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "e6eec671-dbb6-527e-baa6-bde4c027c80d",
-      "fact_id": null,
-      "description": "Agent Open Item · Minimum closing: Confirm whether a minimum applies. A proposed investment does not establish a closing condition.",
-      "resolution_json": {},
-      "created_at": null,
-      "updated_at": null
-    },
-    {
-      "id": "e8ecb97b-5e84-5e8a-a398-7eaedd61ef56",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
-      "issue_type": "OPEN_ITEM",
-      "severity": "WARNING",
-      "state": "OPEN",
-      "anchor_id": "ed4e9f28-4eeb-5c59-8f14-726b60e83036",
+      "anchor_id": "479318ad-f786-51b7-bf93-9037a961d018",
       "fact_id": null,
       "description": "Agent Open Item · Minimum closing: Confirm whether a minimum applies. A proposed investment does not establish a closing condition.",
       "resolution_json": {},
@@ -2829,25 +2816,38 @@
       "updated_at": null
     },
     {
-      "id": "74955a23-6878-50fb-866d-549925c25c3a",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "1a098309-0185-58fa-a74d-989c4a1dd7fc",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "43458c82-7f24-5fae-9ab9-a38b16fabada",
+      "anchor_id": "dc716f14-302c-5537-8855-6c3a1ec47987",
       "fact_id": null,
-      "description": "Agent Open Item · Expense cap: Confirm the firm, cap and payment mechanics in writing. A floated cap is not an agreed limit.\nHelioform - Series A Term Sheet.pdf · p.2 · replay: “Company pays Lead Investor’s reasonable legal fees.” [d25a1930-7631-5b18-b9b4-be6eaa9d7ee1]",
+      "description": "Agent Open Item · Minimum closing: Confirm whether a minimum applies. A proposed investment does not establish a closing condition.",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "fe6f6ed5-3f0c-5bbc-af5b-d914ab9c35f7",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "20bc0250-7512-5726-a2f4-8b6769499fef",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "07d47528-48f6-5803-9279-d09ce1110441",
+      "anchor_id": "a255280a-5668-5526-8ee3-b9df4dfde9c3",
+      "fact_id": null,
+      "description": "Agent Open Item · Expense cap: Confirm the firm, cap and payment mechanics in writing. A floated cap is not an agreed limit.\nSource: Helioform - Series A Term Sheet.pdf (p. 2) — “Company pays Lead Investor’s reasonable legal fees.”",
+      "resolution_json": {},
+      "created_at": null,
+      "updated_at": null
+    },
+    {
+      "id": "c9a47a69-ac54-5e56-be20-b62335609504",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
+      "issue_type": "OPEN_ITEM",
+      "severity": "WARNING",
+      "state": "OPEN",
+      "anchor_id": "0f2846b7-e968-525c-a8a3-f6a620e943e0",
       "fact_id": null,
       "description": "Agent Open Item · Waiver thresholds: Confirm amendment and waiver thresholds before and after closing. Charter protective votes are not SPA amendment votes.",
       "resolution_json": {},
@@ -2855,12 +2855,12 @@
       "updated_at": null
     },
     {
-      "id": "de7bae11-c183-5b35-8516-6d114291143d",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "cdd6f85b-cb7a-53c8-beb2-50bc4fd6484f",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "9c524719-e8c2-57e5-8399-be99c0ab8279",
+      "anchor_id": "a08d6901-7184-5d1e-b8d0-d9b29a768a19",
       "fact_id": null,
       "description": "Agent Open Item · Venue: Select litigation or arbitration and agree the forum. Governing law alone does not establish venue.",
       "resolution_json": {},
@@ -2868,12 +2868,12 @@
       "updated_at": null
     },
     {
-      "id": "0cdc94e5-47e1-5e56-911d-39b93dfce93d",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "e556d373-7e37-5cd5-b8ce-35d5bac9efe3",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "799d7fd4-efb1-5072-81b5-0de110cd0286",
+      "anchor_id": "d5f87067-7a26-5b2f-8fdf-fb8fe266d4ba",
       "fact_id": null,
       "description": "Agent Open Item · Venue: Select litigation or arbitration and agree the forum. Governing law alone does not establish venue.",
       "resolution_json": {},
@@ -2881,12 +2881,12 @@
       "updated_at": null
     },
     {
-      "id": "68b984c1-97dd-57f1-89c1-ff780b34fe7c",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "194586e6-9db8-56d0-bfaa-aa4949f083eb",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "2af75d11-03a3-53b5-9b37-508886540418",
+      "anchor_id": "e8af377e-92a0-5b96-b8ad-573cebdd6c86",
       "fact_id": null,
       "description": "Agent Open Item · Venue: Select litigation or arbitration and agree the forum. Governing law alone does not establish venue.",
       "resolution_json": {},
@@ -2894,12 +2894,12 @@
       "updated_at": null
     },
     {
-      "id": "03392817-ba6a-5b1a-8231-122092c9fa43",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "6e1e02c4-6518-5c94-b209-3396f71a1f17",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "4ee8037f-86c3-5ee6-ae50-27df95f3c8d9",
+      "anchor_id": "0affc135-43d5-5404-9309-a08276124fab",
       "fact_id": null,
       "description": "Agent Open Item · Conflict waiver: Confirm the firm and obtain informed consent before electing the waiver.",
       "resolution_json": {},
@@ -2907,25 +2907,25 @@
       "updated_at": null
     },
     {
-      "id": "4da37391-36e8-5076-aa28-ea2203bd97ed",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "013cdb7a-ef15-5662-bd57-8d499709fd56",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "c782dc96-8332-5708-a130-017d0bcb61f5",
+      "anchor_id": "fd3f33c9-0e24-5dec-b0a9-d50bd2c0042a",
       "fact_id": null,
-      "description": "Agent Open Item · Exhibit A: Confirm legal names, addresses and signing holders. Add separate SAFE rows and allocate shares only after resolving the conversion schedule.\nHelioform - Series A Term Sheet.pdf · p.1 · native: “$12 million from Alderline Capital (“Lead Investor” [57b70d7a-0505-5207-8e7f-e5c1cdbddeba]\nHelioform - Series A Term Sheet.pdf · p.1 · native: “$12 million from Alderline Capital (“Lead Investor” [57b70d7a-0505-5207-8e7f-e5c1cdbddeba]\nHelioform - Series A Term Sheet.pdf · p.1 · native: “Up to $4 million from other investors” [57b70d7a-0505-5207-8e7f-e5c1cdbddeba]",
+      "description": "Agent Open Item · Exhibit A: Confirm legal names, addresses and signing holders. Add separate SAFE rows and allocate shares only after resolving the conversion schedule.\nSource: Helioform - Series A Term Sheet.pdf (p. 1) — “$12 million from Alderline Capital (“Lead Investor”\nSource: Helioform - Series A Term Sheet.pdf (p. 1) — “$12 million from Alderline Capital (“Lead Investor”\nSource: Helioform - Series A Term Sheet.pdf (p. 1) — “Up to $4 million from other investors”",
       "resolution_json": {},
       "created_at": null,
       "updated_at": null
     },
     {
-      "id": "c7e10b79-5c9b-5148-ac94-eea369c2429d",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "id": "fcca0299-5eae-58a6-8bc5-84f4743b52a3",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "issue_type": "OPEN_ITEM",
       "severity": "WARNING",
       "state": "OPEN",
-      "anchor_id": "0c070d32-bfa9-5f4b-9a0c-cefcc22dd690",
+      "anchor_id": "63d99cfe-bf63-5398-b3e6-5a708f639a9e",
       "fact_id": null,
       "description": "Agent Open Item · Execution date: Obtain the agreed signing date. A source document date does not establish execution.",
       "resolution_json": {},
@@ -2935,8 +2935,8 @@
   ],
   "family_deltas": [
     {
-      "family_id": "efdd52bd-4d73-547d-a1f2-49e3586b6b21",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "family_id": "6cfe836a-0b01-565a-947a-31a3d418739b",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "template_label": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf",
       "similarity_threshold": 0.95,
       "baseline_fields": {
@@ -2966,7 +2966,7 @@
       },
       "rows": [
         {
-          "document_id": "f6f5f472-0a46-4c4f-89ad-9f23606eb483",
+          "document_id": "58abbbdb-fc23-499f-8be7-0c14b8869d81",
           "filename": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf",
           "fields": {
             "Email": "do@helioform.com",
@@ -3007,7 +3007,7 @@
           "differs_from_baseline": []
         },
         {
-          "document_id": "f9d7519b-b93d-4eb6-996b-509544a86d8e",
+          "document_id": "8277a931-c8f0-4cb5-820e-7214302704ea",
           "filename": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Ethan Wright).pdf",
           "fields": {
             "Email": "ew@helioform.com",
@@ -3056,7 +3056,7 @@
           ]
         },
         {
-          "document_id": "85fb7f53-f09c-4d65-9308-384c1caa4d97",
+          "document_id": "13cc7e9d-9cc7-4f15-a37e-ea0cf1b4f653",
           "filename": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Lena Park).pdf",
           "fields": {
             "below are satisfied": "(1) a reduction of Purchaser’s then current base salary by 10% or more",
@@ -3112,7 +3112,7 @@
           ]
         },
         {
-          "document_id": "d23c8ece-ad00-4388-bf00-29a96991ae2a",
+          "document_id": "b3137eac-45e9-4d2b-92e2-3758287eaa70",
           "filename": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Maya Castillo).pdf",
           "fields": {
             "below are satisfied": "(1) a reduction of Purchaser’s then current base salary by 10% or more",
@@ -3170,8 +3170,8 @@
       ]
     },
     {
-      "family_id": "e3be3cfa-c206-58d1-a7a9-377a39ff6d08",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "family_id": "3dfa8d26-23a1-528e-a70c-0169b4c249e8",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "template_label": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Daniel Okafor).pdf",
       "similarity_threshold": 0.95,
       "baseline_fields": {
@@ -3187,7 +3187,7 @@
       },
       "rows": [
         {
-          "document_id": "5afa4cc1-9dec-4d42-afbc-976099d3092f",
+          "document_id": "5c7d92b8-466f-4745-bffd-58b6463de2e5",
           "filename": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Daniel Okafor).pdf",
           "fields": {
             "Effective Date": "(A) has been created by me or on my behalf; (B) (x) is “moral rights,” “artist’s rights,” “droit moral,” or the like (“Moral Rights”) in",
@@ -3214,7 +3214,7 @@
           "differs_from_baseline": []
         },
         {
-          "document_id": "93adaafa-c4d8-4f3f-9070-9bbcba085387",
+          "document_id": "716694ca-a164-4b42-a92d-aebdff8706e0",
           "filename": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Lena Park).pdf",
           "fields": {
             "Effective Date": "(A) has been created by me or on my behalf; (B) (x) is “moral rights,” “artist’s rights,” “droit moral,” or the like (“Moral Rights”) in",
@@ -3245,7 +3245,7 @@
           ]
         },
         {
-          "document_id": "b0fab692-40a1-4acd-b316-198f6adb9ea7",
+          "document_id": "996b84c9-09c2-43d9-815f-09e08b9367b0",
           "filename": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Maya Castillo).pdf",
           "fields": {
             "Effective Date": "(A) has been created by me or on my behalf; (B) (x) is “moral rights,” “artist’s rights,” “droit moral,” or the like (“Moral Rights”) in",
@@ -3278,8 +3278,8 @@
       ]
     },
     {
-      "family_id": "3ce7a6c8-5365-59dc-80fd-188972030ef5",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "family_id": "cfa523b0-b681-5818-86f9-676fb99cb2a7",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "template_label": "Helioform Technologies, Inc. - Indemnification Agreement (Daniel Okafor).pdf",
       "similarity_threshold": 0.95,
       "baseline_fields": {
@@ -3293,7 +3293,7 @@
       },
       "rows": [
         {
-          "document_id": "b936d185-53bb-48a1-8de6-28208a20d900",
+          "document_id": "69b4551a-5691-4ecf-b590-ee3c87d47646",
           "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Daniel Okafor).pdf",
           "fields": {
             "the election of the Board": "(i) by a majority vote of the disinterested directors, even though less",
@@ -3318,7 +3318,7 @@
           "differs_from_baseline": []
         },
         {
-          "document_id": "24613296-b6a1-4230-ac3f-cfc3db60b4dd",
+          "document_id": "fa4844d4-0e48-4e13-bd3e-17d92e48b79e",
           "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Ethan Wright).pdf",
           "fields": {
             "the election of the Board": "(i) by a majority vote of the disinterested directors, even though less",
@@ -3347,7 +3347,7 @@
           ]
         },
         {
-          "document_id": "60357bff-5401-40d7-a91f-b3c419adb4c7",
+          "document_id": "7bc9ad1d-fb03-4426-a5a7-67984605eb76",
           "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Lena Park) (2).pdf",
           "fields": {
             "the election of the Board": "(i) by a majority vote of the disinterested directors, even though less",
@@ -3376,7 +3376,7 @@
           ]
         },
         {
-          "document_id": "a65aebc8-f53a-45ed-97ca-97803e49c5b5",
+          "document_id": "37449760-d8c0-44a2-9532-e8cf5c039cf0",
           "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Lena Park).pdf",
           "fields": {
             "the election of the Board": "(i) by a majority vote of the disinterested directors, even though less",
@@ -3405,7 +3405,7 @@
           ]
         },
         {
-          "document_id": "d6b6071f-a8f4-47c6-8946-d08122f0c97e",
+          "document_id": "e198eb4d-d3aa-4ff6-b088-08e5c71fc7b6",
           "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Maya Castillo) (2).pdf",
           "fields": {
             "the election of the Board": "(i) by a majority vote of the disinterested directors, even though less",
@@ -3434,7 +3434,7 @@
           ]
         },
         {
-          "document_id": "55b6ebbe-8c3a-4473-8cc5-4feede3dd09e",
+          "document_id": "8ff0b2d4-bcfd-4708-8ddc-ad7773fe9086",
           "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Maya Castillo).pdf",
           "fields": {
             "the election of the Board": "(i) by a majority vote of the disinterested directors, even though less",
@@ -3465,8 +3465,8 @@
       ]
     },
     {
-      "family_id": "ebf43702-7d37-583a-bc34-792964d03154",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "family_id": "ae2765f8-e3fc-5856-a0f2-9e7404816ee0",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "template_label": "Helioform Technologies, Inc. - Section 83(b) Election Form - Daniel Okafor.pdf",
       "similarity_threshold": 0.95,
       "baseline_fields": {
@@ -3480,7 +3480,7 @@
       },
       "rows": [
         {
-          "document_id": "58a9c38f-08f8-49c4-9bb9-cbadc44aa20b",
+          "document_id": "477bdb33-7119-4a53-b37d-e3f6d04301c7",
           "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Daniel Okafor.pdf",
           "fields": {
             "counts": [
@@ -3505,7 +3505,7 @@
           "differs_from_baseline": []
         },
         {
-          "document_id": "2008fab8-6770-4b8c-aa18-6f460420b0f5",
+          "document_id": "039c9c4d-affd-4725-a9a0-84e895bc1449",
           "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Ethan Wright.pdf",
           "fields": {
             "counts": [
@@ -3530,7 +3530,7 @@
           "differs_from_baseline": []
         },
         {
-          "document_id": "e2453f74-9f48-48a2-b016-684626a07971",
+          "document_id": "0957a29d-df73-4c52-aec4-408902922d00",
           "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Lena Park.pdf",
           "fields": {
             "counts": [
@@ -3555,7 +3555,7 @@
           "differs_from_baseline": []
         },
         {
-          "document_id": "c5d84513-6950-40ba-9541-a058bc0a8da4",
+          "document_id": "af8a94b1-2c27-46a6-9e4b-186a4fc1b13a",
           "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Maya Castillo.pdf",
           "fields": {
             "counts": [
@@ -3582,8 +3582,8 @@
       ]
     },
     {
-      "family_id": "b2c1a800-f28f-59aa-a889-248a4188e0ec",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "family_id": "d010880d-4be9-5a9f-ab5e-7d77501d9962",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "template_label": "Offer Letter - Grace Holland.pdf",
       "similarity_threshold": 0.95,
       "baseline_fields": {
@@ -3604,7 +3604,7 @@
       },
       "rows": [
         {
-          "document_id": "f8bf2f2b-ed16-4cab-b9d3-5460886301dd",
+          "document_id": "0cc36be5-8b79-4c12-a17e-66c6c266d773",
           "filename": "Offer Letter - Grace Holland.pdf",
           "fields": {
             "Anticipated Start Date": "May 11, 2026",
@@ -3638,7 +3638,7 @@
           "differs_from_baseline": []
         },
         {
-          "document_id": "12a5c8cb-6e9f-412f-b431-09a8a8ad90f9",
+          "document_id": "5a9ae2cd-5d6a-4326-a497-9a3f3a7aa2b7",
           "filename": "Offer Letter - Mei Chen.pdf",
           "fields": {
             "Anticipated Start Date": "May 11, 2026",
@@ -3674,7 +3674,7 @@
           ]
         },
         {
-          "document_id": "218e8a8e-f1b3-462c-9374-8b5a89943be6",
+          "document_id": "308bbe10-e9fe-4814-8378-0ea70117d88f",
           "filename": "Offer Letter - Sam Ruiz.pdf",
           "fields": {
             "Anticipated Start Date": "May 11, 2026",
@@ -3712,8 +3712,8 @@
       ]
     },
     {
-      "family_id": "1515781b-73ac-512f-9d31-6f7a67bd4e60",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "family_id": "e99944a2-3d69-5cbf-9764-b57bbee29eb9",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "template_label": "Option Agreement - Grace Holland.pdf",
       "similarity_threshold": 0.95,
       "baseline_fields": {
@@ -3757,7 +3757,7 @@
       },
       "rows": [
         {
-          "document_id": "d11d9501-c357-4a25-a8b5-8bd1c1255295",
+          "document_id": "3658daae-e526-4a0e-a696-01231211099c",
           "filename": "Option Agreement - Grace Holland.pdf",
           "fields": {
             "Date of Grant": "May 13, 2026",
@@ -3812,7 +3812,7 @@
           "differs_from_baseline": []
         },
         {
-          "document_id": "8f0bdd50-9790-4a15-9753-40326ac477f0",
+          "document_id": "d8a5b253-7237-4fc8-900a-33dd02e618f4",
           "filename": "Option Agreement - Mei Chen.pdf",
           "fields": {
             "Date of Grant": "May 13, 2026",
@@ -3873,7 +3873,7 @@
           ]
         },
         {
-          "document_id": "04c5d92a-5e33-4b2a-9ec4-21e967152b88",
+          "document_id": "eae09b31-9daa-4d52-a2d4-19219ade898b",
           "filename": "Option Agreement - Sam Ruiz.pdf",
           "fields": {
             "Date of Grant": "May 13, 2026",
@@ -3936,8 +3936,8 @@
       ]
     },
     {
-      "family_id": "3a2d2342-82dc-5187-8cb3-acf3e6e209c2",
-      "matter_id": "087bd72d-a5ca-494b-be18-d22494e18a42",
+      "family_id": "1bf0009e-b893-559a-b55d-98fbcb7214e9",
+      "matter_id": "29b4b55d-8c4d-4ec9-a144-db92766d2354",
       "template_label": "SAFE - Felix Brennan.pdf",
       "similarity_threshold": 0.95,
       "baseline_fields": {
@@ -3954,7 +3954,7 @@
       },
       "rows": [
         {
-          "document_id": "a1516be2-7f3e-4f18-8502-869b4029e328",
+          "document_id": "7fa26e14-b764-4043-bbf3-4bd320ac727a",
           "filename": "SAFE - Felix Brennan.pdf",
           "fields": {
             "but not limited to": "(i) other Safes; (ii) convertible promissory notes and other convertible debt instruments; and (iii)",
@@ -3982,7 +3982,7 @@
           "differs_from_baseline": []
         },
         {
-          "document_id": "c6e41cc2-0855-4fd1-a897-90df1bf44008",
+          "document_id": "09de6cbf-041a-4db1-87d8-e20314916b10",
           "filename": "SAFE - Foxglove Ventures, LLC.pdf",
           "fields": {
             "but not limited to": "(i) other Safes; (ii) convertible promissory notes and other convertible debt instruments; and (iii)",
@@ -4014,7 +4014,7 @@
           ]
         },
         {
-          "document_id": "fed55bdb-d044-4259-a107-9e3690b6b858",
+          "document_id": "8ad83b72-aede-499f-a679-c578bdb0d143",
           "filename": "SAFE - Ridge Fund II, LP.pdf",
           "fields": {
             "but not limited to": "(i) other Safes; (ii) convertible promissory notes and other convertible debt instruments; and (iii)",
@@ -4110,13 +4110,13 @@
   "documents": [
     {
       "filename": "Helioform - Series A Preferred Stock Purchase Agreement (draft).docx",
-      "version": "ee25b2ce-6966-4c7f-90f6-e27b3198768a",
+      "version": "0a78c4f4-7e80-4b90-87eb-ee2229e5dabb",
       "sha256": "3ceedb532bb3a0a92d9db7607c487ad90726a6a3bc1b3ab613cc915edca7568d",
       "pages": []
     },
     {
       "filename": "Helioform - Series A Term Sheet.pdf",
-      "version": "ff73b3f8-6c19-4d0a-afee-37d427055f5c",
+      "version": "56624d7a-eabf-4095-840a-6c9102ca7a5a",
       "sha256": "c2ef3486edaae49fd7ab070cd181a1d198181c72dd8b857df70eafd18c082f89",
       "pages": [
         {
@@ -4157,7 +4157,7 @@
     },
     {
       "filename": "Board Consent - May 13, 2026 (Option Grants).pdf",
-      "version": "f9c92c46-c304-4832-b8d2-6ee6719bbdce",
+      "version": "9c852256-e32e-4694-987c-b27205ad805c",
       "sha256": "31e8350f30537b53ad8a4b37ed59cc02244e8dedb0b75b2fc03269b1f54dea72",
       "pages": [
         {
@@ -4187,14 +4187,14 @@
           "native_chars": 275,
           "image_area_ratio": 0.0,
           "borderless": true,
-          "ocr_error": "LookupError",
+          "ocr_error": "ReplayMiss",
           "fallback": "native"
         }
       ]
     },
     {
       "filename": "Board Consent - May 13, 2026 (SAFE Approval).pdf",
-      "version": "cedba95c-086b-45a3-9945-0bfbddf9348b",
+      "version": "fc62a2ab-631d-485d-8038-a28494f43893",
       "sha256": "d3c323dbb61758c07a2de3e2e93ad0bf11cea245d5abaec9c6152a8384a87ac3",
       "pages": [
         {
@@ -4278,7 +4278,7 @@
     },
     {
       "filename": "Helioform Certificate of Incorporation.pdf",
-      "version": "cf4c6a38-aaed-4f96-ace2-3cb7be40c8fd",
+      "version": "e4468853-0e89-433e-af37-0b8858b52ca8",
       "sha256": "3240e37016af761a0fd3d9310e35a45b31542bd93e941ecf21b82cca6fbe16d4",
       "pages": [
         {
@@ -4299,13 +4299,13 @@
     },
     {
       "filename": "Helioform Technologies - Cap Table (May 13, 2026).xlsx",
-      "version": "06980263-c701-49f1-a372-6f721a016aa5",
+      "version": "3b85ee65-4c59-4bb7-8fee-3a840b9797a7",
       "sha256": "eb08bc3a51b31fac440088684e7546f731a4a14041d4850d808a36ae9b8d21f6",
       "pages": []
     },
     {
       "filename": "Helioform Technologies, Inc. - Action of Incorporator.pdf",
-      "version": "93e021f2-7dda-4c7f-96a5-ee2bdc01c3a5",
+      "version": "8cd00cd9-1728-4387-a956-9eda9f2f7aee",
       "sha256": "942efab9f1785faa00750788882979f54f4ac1e10228c07e3150691f3d100a25",
       "pages": [
         {
@@ -4333,7 +4333,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Bylaws.pdf",
-      "version": "99c8549f-2665-492f-9771-af3e9e4531fa",
+      "version": "7f6809e8-535e-4ff7-8d86-b463606aa4a9",
       "sha256": "9f878d894f2207f4310d91df82a2f4d5ba7786ae15967d8e177778adb90da356",
       "pages": [
         {
@@ -4480,7 +4480,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Daniel Okafor).pdf",
-      "version": "9f8fdb01-3208-41f2-9b56-ae70c4c4f248",
+      "version": "58d10cf5-d119-486b-9d21-f6823a8107df",
       "sha256": "920ed348e6f3f52d0295d8e2b7bbe9266fefac4fb6cf6bb91bf643366b35d726",
       "pages": [
         {
@@ -4689,7 +4689,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Ethan Wright).pdf",
-      "version": "b99eb2bf-fb4a-48fa-8610-d4f8168bc216",
+      "version": "34a62344-3bf4-4e4d-a2db-0045d5a8031c",
       "sha256": "9b52c5ae8fc39ad3cafd634fc809753b0c1ab82a5a7499964bc965f09ac8fe03",
       "pages": [
         {
@@ -4898,7 +4898,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Lena Park).pdf",
-      "version": "9a382c56-f988-4862-b82f-b063dc97697c",
+      "version": "e2a643dc-276f-4dac-923f-cd0c26126af9",
       "sha256": "a74f04051e7208ef4801da980e867b10a24994d4f3e4a550e7191b767dfcc0a2",
       "pages": [
         {
@@ -5114,7 +5114,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Common Stock Purchase Agreement (Maya Castillo).pdf",
-      "version": "c6e0766e-57d8-47d7-98b4-dff4e1105529",
+      "version": "c4b5d653-cb9b-4aa4-a7b1-e9a854c487c3",
       "sha256": "d12867740c9645052aca309baafd74d434193ee3a44ef0de373398467e5eb556",
       "pages": [
         {
@@ -5330,7 +5330,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Daniel Okafor).pdf",
-      "version": "18347c31-33a5-459d-86e3-ca0081d9dcc8",
+      "version": "0c9e40fe-5d3f-4807-90f6-a81171ecf4a6",
       "sha256": "63ffd3270e31debaa1499141a71188cf1c95db7b5c5cc26a13e61cd0caa37b13",
       "pages": [
         {
@@ -5379,7 +5379,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Ethan Wright).pdf",
-      "version": "193f1571-9595-4ab4-91cc-f5172581e40e",
+      "version": "36c0a4ec-d6cf-402b-a607-3e1053fbedcb",
       "sha256": "829965962ca38ad1c7eec0aee93f4db6999c7d782f153b009fa7090ec8be5d9a",
       "pages": [
         {
@@ -5428,7 +5428,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Lena Park).pdf",
-      "version": "2792d910-bb93-4095-a26a-87121c7b6844",
+      "version": "f3e96cfc-c18e-4351-bd25-966c6cf63ec6",
       "sha256": "cd564910bdf0d46d152a79130641526cdee93cf506b8b7ae812dda004cd437ff",
       "pages": [
         {
@@ -5477,7 +5477,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Confidential Information and Invention Assignment Agreement (Maya Castillo).pdf",
-      "version": "cb994835-7add-4d6a-adf9-05fb628ab577",
+      "version": "39949009-e099-449e-8820-367fdb3ef177",
       "sha256": "6acdfccf3902cc7ce0e735bc678bed1b985615d02a0a35f962af67c4472e16f7",
       "pages": [
         {
@@ -5526,7 +5526,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Helioform 2026 Equity Incentive Plan.pdf",
-      "version": "5f277e4a-e985-43f5-857f-4bf43fc610ef",
+      "version": "d88a59da-0b03-4f1d-b2ea-d3efcc31c94b",
       "sha256": "b91d0c89d7f1dc9b1e084c08e71ab803aedf0a22fd4f0f65b30b6237642052da",
       "pages": [
         {
@@ -5666,7 +5666,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Daniel Okafor).pdf",
-      "version": "ab990600-4536-404a-8133-81d34e2be890",
+      "version": "35d2391c-b7c1-4994-a874-ce7fbb4e19fb",
       "sha256": "82b821e76a8423dbe9a8e4803d7612115229c8dc7e4a066dd5a63cc8817c882a",
       "pages": [
         {
@@ -5778,7 +5778,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Ethan Wright).pdf",
-      "version": "653bc11f-16fa-4f74-9d55-1a17ee127f8f",
+      "version": "423f273d-7d09-475b-9ac0-40fffc710b70",
       "sha256": "13fa85da3040597e6c6767f3180e3c2eacb07de66cb01c7b8c8a0c6153d394f4",
       "pages": [
         {
@@ -5890,7 +5890,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Lena Park) (2).pdf",
-      "version": "2af3c01c-5441-45b5-9434-de83d326a51c",
+      "version": "a84b55e9-26d3-493d-8c76-72e82339b606",
       "sha256": "8683c8bd1c3a3b082a85ee873da37f3214f263d191f54a226cfd9f569f069b27",
       "pages": [
         {
@@ -6002,7 +6002,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Lena Park).pdf",
-      "version": "797b69d1-09e5-4f9f-a43d-d3d04082a74e",
+      "version": "13c8dda2-522a-4c5e-947e-b30e9f4b79ad",
       "sha256": "720a98b88bc34c47cb61c3310c48255ab1aec8804e1edee1888570be1df30679",
       "pages": [
         {
@@ -6114,7 +6114,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Maya Castillo) (2).pdf",
-      "version": "c2956fc5-99cb-4a14-aa83-9d70011b1da3",
+      "version": "2011b7b8-e3e4-4f8f-8906-e02e385e1ab3",
       "sha256": "e4fb099475a40ebed1f5e80c7453aafbad51073438e2ec03e7b23fbdf77cfec4",
       "pages": [
         {
@@ -6226,7 +6226,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Indemnification Agreement (Maya Castillo).pdf",
-      "version": "84d58309-6692-45f2-934c-ecc5535cfd03",
+      "version": "6c801a28-efd8-4b58-9987-403b0ed1725e",
       "sha256": "5dfea9b87ca475ed1996f5e3a4b7087287253cf70e24c1cf014e3d91283ea3cd",
       "pages": [
         {
@@ -6338,7 +6338,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Initial Board Consent.pdf",
-      "version": "5fc79e96-3d10-4035-9931-936071d785f4",
+      "version": "847c8e9a-12ce-4d85-9664-f5fc026ff72c",
       "sha256": "9b2d7dc4c2f729e63d484db400659b56420c524068c414dbc31dfe075782a55b",
       "pages": [
         {
@@ -6347,7 +6347,7 @@
           "native_chars": 1426,
           "image_area_ratio": 0.0,
           "borderless": true,
-          "ocr_error": "LookupError",
+          "ocr_error": "ReplayMiss",
           "fallback": "native"
         },
         {
@@ -6391,7 +6391,7 @@
           "native_chars": 577,
           "image_area_ratio": 0.0,
           "borderless": true,
-          "ocr_error": "LookupError",
+          "ocr_error": "ReplayMiss",
           "fallback": "native"
         },
         {
@@ -6400,7 +6400,7 @@
           "native_chars": 402,
           "image_area_ratio": 0.0,
           "borderless": true,
-          "ocr_error": "LookupError",
+          "ocr_error": "ReplayMiss",
           "fallback": "native"
         },
         {
@@ -6409,7 +6409,7 @@
           "native_chars": 406,
           "image_area_ratio": 0.0,
           "borderless": true,
-          "ocr_error": "LookupError",
+          "ocr_error": "ReplayMiss",
           "fallback": "native"
         },
         {
@@ -6418,7 +6418,7 @@
           "native_chars": 419,
           "image_area_ratio": 0.0,
           "borderless": true,
-          "ocr_error": "LookupError",
+          "ocr_error": "ReplayMiss",
           "fallback": "native"
         },
         {
@@ -6467,7 +6467,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Initial Stockholder Consent.pdf",
-      "version": "a0602341-73ac-4cd8-8172-cd215ca16a30",
+      "version": "f4749c9b-9d35-4bfc-bffc-bdef33978bb4",
       "sha256": "c74c34a221ae877fcaf12d3e4d6978b650d3c2f93cf7a37a1867c9dcaf3dfdee",
       "pages": [
         {
@@ -6502,7 +6502,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Daniel Okafor.pdf",
-      "version": "73cea1e8-941a-426f-8aeb-67189840a328",
+      "version": "8364dacf-fcf0-48fe-b560-2b797fb39818",
       "sha256": "145f08639a40faed5c8d579eaf46f30823b150105b245ce2377a29773e7a2de8",
       "pages": [
         {
@@ -6530,7 +6530,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Ethan Wright.pdf",
-      "version": "e41b1bd7-ef27-43aa-afdc-ccde801521fa",
+      "version": "4ead6223-6353-4db7-b288-abdd702f087c",
       "sha256": "84fc92ddd222e422fbf8a1d60d424ef20956e047599a022b0a0274f3fa3c6fbc",
       "pages": [
         {
@@ -6558,7 +6558,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Lena Park.pdf",
-      "version": "bbcee714-bd42-4aa7-9a22-b89cec6df469",
+      "version": "fcd75158-fcb7-4178-9dc5-c0268bcde9df",
       "sha256": "6eee205e7a2c871406c1293e02fe4187ca8332f4ab70fd719a0e5500286726c2",
       "pages": [
         {
@@ -6586,7 +6586,7 @@
     },
     {
       "filename": "Helioform Technologies, Inc. - Section 83(b) Election Form - Maya Castillo.pdf",
-      "version": "3a441d5b-3b6d-4c6e-8d43-8988cbeaeb74",
+      "version": "57d344c1-0a09-4b31-9fd3-ab86e1e43e12",
       "sha256": "7e595f829fcb1bb9b0d539e71bb5511fd2ae8a0aa64998bf1c4ffe61fd39327c",
       "pages": [
         {
@@ -6614,7 +6614,7 @@
     },
     {
       "filename": "Offer Letter - Grace Holland.pdf",
-      "version": "d1c4e435-9455-40d7-b607-26b37ce12bb2",
+      "version": "33759a6b-d603-4277-97b3-1e1c770f6566",
       "sha256": "10b3d1292cb724f6697413c99aa7806402981af3f1d40a097f60abf5914f871a",
       "pages": [
         {
@@ -6656,7 +6656,7 @@
     },
     {
       "filename": "Offer Letter - Mei Chen.pdf",
-      "version": "db00aaf1-a2da-41ea-b600-21afd17615f5",
+      "version": "9685ee73-033e-499c-aeff-bda3e33a9c43",
       "sha256": "aef9423a4522a3f2279307b07503970608467ebdc7b2a9e0ecaa7748cda6159b",
       "pages": [
         {
@@ -6698,7 +6698,7 @@
     },
     {
       "filename": "Offer Letter - Sam Ruiz.pdf",
-      "version": "3cfa3279-e31e-4aa2-89c5-847ff42d86e9",
+      "version": "820a5f40-4b80-47e4-a8e0-650e245ac6f7",
       "sha256": "add17a1e3efddcb8908bfb03072e7530a494e3a647773e8b6816fc69368d1eb6",
       "pages": [
         {
@@ -6740,7 +6740,7 @@
     },
     {
       "filename": "Option Agreement - Grace Holland.pdf",
-      "version": "35f02ed9-bd1a-49ac-bd7b-534c2e76071c",
+      "version": "97c997da-b13c-4541-bdb9-f8f9eb2582f2",
       "sha256": "93f03bca849c9ea696a8073d604e21fc65c232f314cb20cb66c942d582be2a02",
       "pages": [
         {
@@ -6749,7 +6749,7 @@
           "native_chars": 1382,
           "image_area_ratio": 0.0,
           "borderless": true,
-          "ocr_error": "LookupError",
+          "ocr_error": "ReplayMiss",
           "fallback": "native"
         },
         {
@@ -6903,7 +6903,7 @@
     },
     {
       "filename": "Option Agreement - Mei Chen.pdf",
-      "version": "669b48cf-7048-4767-8a32-841715790b49",
+      "version": "68cdf57d-e8d6-4b49-ad1b-aff4e2106730",
       "sha256": "2d58d53efa2eb30a8f397420b17d84503b02379bb9f83988ff64d2ef07194fc3",
       "pages": [
         {
@@ -6912,7 +6912,7 @@
           "native_chars": 1372,
           "image_area_ratio": 0.0,
           "borderless": true,
-          "ocr_error": "LookupError",
+          "ocr_error": "ReplayMiss",
           "fallback": "native"
         },
         {
@@ -7066,7 +7066,7 @@
     },
     {
       "filename": "Option Agreement - Sam Ruiz.pdf",
-      "version": "bc53a7d8-2293-4089-92a2-75c0545aba28",
+      "version": "e3bfca48-295f-433a-9da4-aeab883595e2",
       "sha256": "b53bad1a1d56554b26629d235a29e0a0098098c12d0454d7f6b27de73deacce2",
       "pages": [
         {
@@ -7075,7 +7075,7 @@
           "native_chars": 1377,
           "image_area_ratio": 0.0,
           "borderless": true,
-          "ocr_error": "LookupError",
+          "ocr_error": "ReplayMiss",
           "fallback": "native"
         },
         {
@@ -7229,7 +7229,7 @@
     },
     {
       "filename": "SAFE - Felix Brennan.pdf",
-      "version": "4791876b-31de-4609-8c3d-c6bb7a120354",
+      "version": "7167ad43-f26e-4ec9-91c0-b64c30adfe82",
       "sha256": "7a99d8e2a1fc3bd40ce499fcaacd3862b8ddf14a5a98c3b253bec92b2fdf48cc",
       "pages": [
         {
@@ -7285,7 +7285,7 @@
     },
     {
       "filename": "SAFE - Foxglove Ventures, LLC.pdf",
-      "version": "c9a35697-ba51-4d27-803d-3817826cef3d",
+      "version": "73d5ff32-e241-42d6-9bb4-fb1f012c3985",
       "sha256": "83c567cbc472e2dbe590d4970d65f0638dadab40e78899bd1205467f3a44b2a6",
       "pages": [
         {
@@ -7341,7 +7341,7 @@
     },
     {
       "filename": "SAFE - Ridge Fund II, LP.pdf",
-      "version": "6567a5e5-e4c9-4320-a140-a1e8dd85a6d7",
+      "version": "75d9dcb3-57f0-440b-9fe6-18c060f64e2f",
       "sha256": "817f2fd5ef02d6fa21119d7869c5fe10109dfaa990582586a982c4451b413f4b",
       "pages": [
         {

@@ -75,7 +75,7 @@
     }
   ],
   "documents": 38,
-  "duration_seconds": 329.72,
+  "duration_seconds": 300.47,
   "status": "REQUIRES_COUNSEL_REVIEW",
   "model": "deterministic",
   "estimated_cost_usd": 0,
@@ -85,7 +85,7 @@
     "coverage": {
       "CONFLICT_REQUIRES_COUNSEL": 3,
       "FILLED_FROM_SOURCE": 23,
-      "OPEN_ITEM": 58,
+      "OPEN_ITEM": 68,
       "INTENTIONALLY_UNCHANGED": 205,
       "CALCULATED": 3
     },
