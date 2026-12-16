@@ -45,13 +45,13 @@ eval-docker:
 	$(COMPOSE) up -d --wait postgres temporal && \
 	($(COMPOSE) exec -T postgres psql -U ledger -Atc "select datname from pg_database" | grep -qx ledger_infra_test || $(COMPOSE) exec -T postgres createdb -U ledger ledger_infra_test) && \
 	$(COMPOSE) run --rm -e PGDATABASE=ledger_infra_test migrate && \
-	$(COMPOSE) run --rm --no-deps -v "$$(pwd)/evals:/app/evals" -v "$$DATA_ROOM:/app/data-room:ro" -e "DATA_ROOM_DIR=/app/data-room" -e TEST_DATABASE_URL=postgresql://ledger:ledger@postgres:5432/ledger_infra_test -e TEMPORAL_ADDRESS=temporal:7233 -e EVAL_APP=$(EVAL_APP) -e USE_DURABLE_WORKFLOWS=0 api sh -ec "pip install -q --no-cache-dir pytest pytest-asyncio reportlab && python -m evals.runner && chown $$(id -u):$$(id -g) /app/evals/latest_results.json"
+	$(COMPOSE) run --rm --no-deps -v "$$(pwd -P)/evals:/app/evals" -v "$$DATA_ROOM:/app/data-room:ro" -e "DATA_ROOM_DIR=/app/data-room" -e TEST_DATABASE_URL=postgresql://ledger:ledger@postgres:5432/ledger_infra_test -e TEMPORAL_ADDRESS=temporal:7233 -e EVAL_APP=$(EVAL_APP) -e USE_DURABLE_WORKFLOWS=0 api sh -ec "pip install -q --no-cache-dir pytest pytest-asyncio reportlab && python -m evals.runner && (chown $$(id -u):$$(id -g) /app/evals/latest_results.json 2>/dev/null || true)"
 
 benchmark benchmark-live:
 	DATA_ROOM="$$(bash infra/resolve_data_room.sh)" && \
 	$(COMPOSE) build api && \
 	mkdir -p outputs && \
-	$(COMPOSE) run --rm --no-deps $(if $(filter benchmark-live,$@),--env-from-file .env -e OCR_HTTP_TIMEOUT=$(or $(OCR_HTTP_TIMEOUT),600)) -e USE_DURABLE_WORKFLOWS=0 -e BLOB_ROOT= -e OCR_LIVE_PAGE_BUDGET="$(OCR_LIVE_PAGE_BUDGET)" -e EVAL_MODE=$(if $(filter benchmark-live,$@),live,offline) -e "DATA_ROOM_DIR=/app/data-room" -v "$$(pwd)/evals:/app/evals:ro" -v "$$(pwd)/outputs:/app/outputs" -v "$$DATA_ROOM:/app/data-room:ro" api sh -ec "python -m evals.benchmark && chown -R $$(id -u):$$(id -g) /app/outputs"
+	$(COMPOSE) run --rm --no-deps $(if $(filter benchmark-live,$@),--env-from-file .env -e OCR_HTTP_TIMEOUT=$(or $(OCR_HTTP_TIMEOUT),600)) -e USE_DURABLE_WORKFLOWS=0 -e BLOB_ROOT= -e OCR_LIVE_PAGE_BUDGET="$(OCR_LIVE_PAGE_BUDGET)" -e EVAL_MODE=$(if $(filter benchmark-live,$@),live,offline) -e "DATA_ROOM_DIR=/app/data-room" -v "$$(pwd -P)/evals:/app/evals:ro" -v "$$(pwd -P)/outputs:/app/outputs" -v "$$DATA_ROOM:/app/data-room:ro" api sh -ec "python -m evals.benchmark && (chown -R $$(id -u):$$(id -g) /app/outputs 2>/dev/null || true)"
 
 RECOVERY_ENV = $(foreach file,$(wildcard .env .env.recovery.local),--env-file $(file))
 RECOVERY_PROJECT ?= ledger-recovery
@@ -79,7 +79,7 @@ test-dispatch:
 test-lifecycle:
 	$(RECOVERY_COMPOSE) up -d --build api worker
 	mkdir -p $(RECOVERY_DIR)
-	$(RECOVERY_COMPOSE) run --rm --no-deps -v "$$(pwd)/evals:/app/evals:ro" api python -m evals.lifecycle > $(RECOVERY_DIR)/Lifecycle_Report.json
+	$(RECOVERY_COMPOSE) run --rm --no-deps -v "$$(pwd -P)/evals:/app/evals:ro" api python -m evals.lifecycle > $(RECOVERY_DIR)/Lifecycle_Report.json
 
 test-editor:
 	DATA_ROOM="$$(bash infra/resolve_data_room.sh)" && \
