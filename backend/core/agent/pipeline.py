@@ -79,10 +79,12 @@ class Pipeline(DraftingAgent):
     async def draft(self, documents, target, ledger, assumptions=None, emit=lambda *_: None):
         plan = await self.prepare(documents, target, ledger, assumptions, emit)
         if isinstance(plan, Plan):
-            if self.instruction:
+            if self.instruction or isinstance(self.provider, LiteLLMProvider):
                 from .tasks import respect_limits, standalone
 
                 respect_limits(plan, self.instruction)
+                if isinstance(self.provider, LiteLLMProvider):
+                    self.phase("Model-driven Word drafting through constrained tools")
                 await standalone(plan, self.instruction)
             await self.compile(plan)
 
