@@ -1,0 +1,5 @@
+**
+!packages/**
+!backend/**
+**/__pycache__
+**/.env*

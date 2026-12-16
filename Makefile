@@ -1,4 +1,10 @@
 COMPOSE ?= docker compose
+# macOS engines run inside a Linux VM: the processor broker has to run as a
+# container and publish its socket through the named jobs volume.
+ifeq ($(shell uname -s),Darwin)
+COMPOSE_FILE ?= docker-compose.yml:docker-compose.darwin.yml
+export COMPOSE_FILE
+endif
 CF = infra/cloudflare
 PYTHON ?= .venv/bin/python
 EVAL_APP ?= backend.app

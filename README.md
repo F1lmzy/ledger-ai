@@ -26,6 +26,10 @@ RUNPOD_ENDPOINT_ID=**********
 
 Use a private Linux host with Docker Engine, Compose v2, Make, and Bash.
 Install `uv` or Python 3.12 with `venv` and `pip`.
+macOS with Docker Desktop, Colima or OrbStack works too: the commands detect Darwin
+and add [docker-compose.darwin.yml](docker-compose.darwin.yml), which runs the
+processor broker as a container because a host Unix socket cannot cross the
+engine's Linux VM. No host Python environment is needed there.
 The first build needs internet access. No model API key is necessary for local review.
 Without a scan service, Ledger AI can read only scans with a stored transcript.
 

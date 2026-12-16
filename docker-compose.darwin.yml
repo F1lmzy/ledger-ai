@@ -1,0 +1,26 @@
+# macOS (Docker Desktop, Colima, OrbStack) runs Docker Engine inside a Linux VM.
+# A Unix domain socket created on the host filesystem is invisible to containers
+# and cannot be reached through a bind mount, so the host broker cannot serve
+# PROCESSOR_SOCKET. Run the trusted launcher as a container instead: it shares
+# the engine kernel, reaches Docker through the mounted socket and publishes
+# /run/jobs/processor.sock in the named `jobs` volume. The engine services mount
+# that volume read-only; leave PROCESSOR_DIR unset so `${PROCESSOR_DIR:-jobs}`
+# resolves to the named volume rather than a host directory.
+services:
+  broker:
+    build:
+      context: .
+      dockerfile: infra/Dockerfile.broker
+    environment:
+      PROCESSOR_DIR: /run/jobs
+      PROCESSOR_IMAGE: ${PROCESSOR_IMAGE:-ledger-processor:6a}
+    volumes:
+      - jobs:/run/jobs
+      - /var/run/docker.sock:/var/run/docker.sock
+    # A socket file left by a previous engine survives in the volume.
+    command: ["sh", "-ec", "rm -f /run/jobs/processor.sock && exec python -m backend.broker"]
+    healthcheck:
+      test: ["CMD", "test", "-S", "/run/jobs/processor.sock"]
+      interval: 1s
+      retries: 60
+    restart: unless-stopped
